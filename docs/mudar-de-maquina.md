@@ -37,39 +37,48 @@ vez com as mesmas credenciais. No momento em que arrancar na VPS, a casa da sua
 máquina deixa de responder. Não há um período com as duas — por isso a ordem dos
 passos abaixo importa.
 
-## ⚠ O que muda no comportamento da app, e não é pequeno
+## A saúde vai com a casa — decidido, e medido
 
-Hoje a app marca `http://127.0.0.1:8095`. Na máquina nova tem de marcar
-`https://casa.anossacasa.app`. E isso **fecha o travão da saúde**:
+Hoje a app marca `http://127.0.0.1:8095`. Na máquina nova marca
+`https://casa.anossacasa.app`, e **a saúde continua a subir**.
 
-```
-eEnderecoDeCasa('http://127.0.0.1:8095')       -> true   (sobe)
-eEnderecoDeCasa('https://casa.anossacasa.app') -> false  (não sobe)
-```
+⚠ **Isto foi uma decisão, tomada em 30/09/2026, e não o comportamento por
+omissão.** Até 29/09 a regra era outra — a saúde só subia para um servidor que
+vivesse dentro de casa, e o endereço é que decidia. Com essa regra, a mudança
+para a máquina alugada teria **desligado a sincronização da saúde em silêncio**:
+medido contra um endereço que não conta como de casa, davam 32 provas e 2
+histórias de aceitação a falhar, e o outro adulto deixava de ver as receitas e
+as alergias dos filhos.
 
-É a decisão de 03/09/2026 a cumprir-se — e desta vez com razão, porque um
-servidor alugado não é de casa por medida nenhuma: passa a haver um
-subcontratante que guarda fichas clínicas de menores, e os cinco pontos do
-`db/postgres/README.md` voltam inteiros.
+O dono da casa decidiu que sobe na mesma, e que o RGPD é preocupação dele. A
+decisão está declarada em `src/endereco.js` (`A_SAUDE_SOBE`), num sítio só,
+lida pelos seis caminhos por onde a saúde sai do dispositivo — inverte-se numa
+linha se um dia mudar.
 
-⚠ **E fechar o travão sem mais nada PARTE O APAGAMENTO.** O
-`apagarEpisodioDeSaude` chama o `recusaSaude` antes de falar com o servidor: com
-o travão fechado, rebenta, a app julga que apagou, e a consulta fica no
-servidor. Isso tem de estar resolvido **antes** da mudança — está na lista dos
-seis caminhos, e é o número 4.
+**Verificado nos dois mundos**, que é o que dá confiança para mudar de máquina:
 
-**Antes de migrar, os 22 registos clínicos que já estão no servidor têm de ser
-decididos.** Ficam, ou saem? Se ficarem, viajam para a máquina alugada dentro do
-`pb_data`.
+|  | hoje (`127.0.0.1`) | destino (fora de casa) |
+|---|---|---|
+| `db:provar` | 590 ✓ | **590 ✓** |
+| `aceitacao` | 10 / 70 ✓ | **10 / 70 ✓** |
+
+A simulação do destino faz-se com `PB_URL=http://localtest.me:8095` — um nome
+público que resolve para `127.0.0.1` e que **não** conta como de casa. Mesmo
+servidor, mesmos dados, comportamento do alugado.
+
+⚠ **E os 22 registos clínicos que já estão no servidor viajam dentro do
+`pb_data`.** É o que se quer, dada a decisão — mas fica dito, porque é a razão
+pela qual a cópia dessa pasta leva dados de saúde de menores para a máquina de
+outra pessoa.
 
 ## Antes de começar
 
-- [ ] Perguntar ao fornecedor, por escrito: **em que país fica a máquina** e se
-      dão **contrato de subcontratação (artigo 28.º)**. Guardar a resposta.
-- [ ] Resolver os caminhos de saúde por travar (commit `d9d439a`; falta a fila,
-      o apagamento, o `registo`, o `ler.saude()` e o `/api/casa/limpar`).
-- [ ] Decidir o que fazer aos 22 registos clínicos que já estão no servidor.
+- [ ] Perguntar ao fornecedor, por escrito, **em que país fica a máquina**.
+      Guardar a resposta. *(O contrato de subcontratação: ele disse que o RGPD
+      é preocupação dele — fica como decisão tomada, não como passo por fazer.)*
 - [ ] Ter uma cópia do `pb_data` **fora** das duas máquinas.
+- [ ] Correr as três baterias **também** com `PB_URL=http://localtest.me:8095`,
+      e as duas corridas têm de dar o mesmo. É o ensaio da mudança.
 
 ## A migração, por ordem
 
@@ -151,7 +160,9 @@ EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app
 CASA_URL_PUBLICA=https://casa.anossacasa.app
 ```
 
-⚠ E é aqui que o travão da saúde fecha. Ver a secção acima.
+⚠ E é aqui que a app passa a falar com a máquina alugada. A saúde **continua a
+subir** — ver a secção «A saúde vai com a casa», que explica porque é que isso
+foi uma decisão e não o que aconteceria sozinho.
 
 ### 8. O que fica para trás
 
