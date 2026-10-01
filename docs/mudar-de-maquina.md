@@ -283,12 +283,20 @@ duas pontas do mesmo túnel. Ver a secção das réplicas, acima.
 ⚠ **E pela ordem: primeiro o túnel, depois o servidor.** Ao contrário, fica uma
 janela em que o túnel entrega pedidos a um servidor que já morreu.
 
+São quatro comandos que têm de correr por esta ordem, e **cada um tem de ser
+medido depois** — mandar parar não é ter parado. Escritos à mão numa consola, a
+tentação é mandar os quatro e ler só o último. Por isso são um ficheiro:
+
 ```powershell
-Set-Service Cloudflared -StartupType Disabled
-Set-Service NossaCasaPocketBase -StartupType Disabled
-Stop-Service Cloudflared
-Stop-Service NossaCasaPocketBase
+# NUMA CONSOLA ELEVADA (Executar como administrador):
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cortar-a-casa-antiga.ps1
 ```
+
+O `scripts/cortar-a-casa-antiga.ps1` recusa correr sem elevação, desarma os dois
+serviços e **confere o `StartMode` depois** de os desarmar, para-os pela ordem
+certa esperando que parem de facto, confirma que o `127.0.0.1:8095` deixou de
+responder — o que apanha um segundo PocketBase a correr fora do serviço — e
+grava o resumo do §4 em `resumo-da-casa-antiga.txt`. Não apaga nada.
 
 ### 4. Gravar o resumo da casa antiga — **com ela já parada**
 
