@@ -113,6 +113,21 @@ APT::Periodic::Unattended-Upgrade "1";
 AUTO
 ok "actualizações de segurança automáticas: $(grep -c '"1"' /etc/apt/apt.conf.d/20auto-upgrades) linhas ligadas"
 
+# ⚠ O nome da máquina tem de resolver, nem que seja para si própria. Medido na
+# VPS do dono: o anfitrião chama-se `cloud.example.com` e não está no
+# `/etc/hosts`, pelo que TODO o `sudo` imprime
+# «unable to resolve host cloud.example.com» e espera por um tempo-limite de
+# DNS antes de correr. Não parte nada, mas suja toda a saída deste guião e
+# torna lento o que devia ser instantâneo.
+diz "2b. O nome da máquina"
+nome="$(hostname 2>/dev/null || true)"
+if [ -n "$nome" ] && ! getent hosts "$nome" >/dev/null 2>&1; then
+  printf '127.0.1.1\t%s %s\n' "$nome" "${nome%%.*}" >> /etc/hosts
+  ok "'$nome' não resolvia — acrescentado ao /etc/hosts"
+else
+  ok "'$nome' resolve"
+fi
+
 diz "3. O fuso e a memória"
 # Uma VPS nasce em UTC. A casa marca consultas e a validade da lista partilhada
 # em hora local: o `partilha-lista.pb.js` imprime a hora a que o endereço
@@ -129,6 +144,19 @@ else
   chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
   ok "1 GB em /swapfile, e no fstab para sobreviver ao reinício"
+fi
+
+# ⚠ E quanto resta DEPOIS do que já lá está. Esta máquina pode não ser só da
+# casa: medido a 01/10/2026, a VPS do dono tinha MariaDB, PostgreSQL, nginx,
+# php-fpm e Webmin a correr em 856 MB, com a swap já a ser usada. O PocketBase
+# é barato (dezenas de MB) mas a folga não é o que o plano presumia.
+livre_mb="$(free -m | awk '/^Mem:/{print $7}')"
+usado_swap="$(free -m | awk '/^Swap:/{print $3}')"
+if [ "${livre_mb:-0}" -lt 200 ]; then
+  aviso "só ${livre_mb} MB disponíveis — a casa cabe, mas a máquina está apertada"
+  aviso "já em swap: ${usado_swap} MB. Veja o que mais corre aqui antes de carregar mais."
+else
+  ok "memória disponível: ${livre_mb} MB (swap em uso: ${usado_swap} MB)"
 fi
 
 # ── 4. Quem corre a casa ─────────────────────────────────────────────────────
@@ -364,18 +392,58 @@ fi
 # ⚠ E o `set -e`: uma atribuição `x="$(cmd)"` com o `cmd` a falhar MATA o guião.
 # O `|| true` é o que mantém o valor por omissão vivo em vez de ser código morto.
 diz "8. A muralha"
+#
+# ⚠ ESTA MÁQUINA PODE NÃO SER SÓ DA CASA. Medido a 01/10/2026 na VPS do dono:
+# além do SSH, escutavam para a internet o nginx (80) e o Webmin (10000), e em
+# `127.0.0.1` uma MariaDB, uma PostgreSQL e mais um serviço. A versão anterior
+# deste bloco fazia `default deny incoming` e abria só o SSH — **cortava o
+# nginx e o Webmin**, em silêncio, numa máquina que não era dele saber que o
+# guião ia tocar.
+#
+# A regra passou a ser: **preservar o que já escuta, e DIZER o que preservou.**
+# Fechar o que outra pessoa abriu é uma decisão do dono, não deste ficheiro; mas
+# deixá-lo sem saber o que está aberto também não serve. Por isso enumera-se.
+#
+# (O Webmin já foi preso ao 127.0.0.1 no passo 7, portanto já não aparece aqui —
+# a ordem dos dois passos é de propósito.)
 portas_ssh="$(sshd -T 2>/dev/null | awk '/^port /{print $2}' || true)"
 [ -n "$portas_ssh" ] || portas_ssh="22"
+
+# Tudo o que escuta FORA do 127.0.0.1 — é o que a muralha iria cortar.
+ja_abertas="$(ss -ltnH 2>/dev/null \
+  | awk '{print $4}' \
+  | grep -vE '^(127\.|\[::1\])' \
+  | sed 's/.*:\([0-9]\{1,5\}\)$/\1/' \
+  | sort -un || true)"
+
 for p in $portas_ssh; do
   ufw allow "${p}/tcp" >/dev/null
   ok "entra na $p/tcp (o sshd escuta lá)"
 done
+
+preservadas=""
+for p in $ja_abertas; do
+  case " $portas_ssh " in *" $p "*) continue ;; esac
+  ufw allow "${p}/tcp" >/dev/null
+  preservadas="$preservadas $p"
+done
+
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw --force enable >/dev/null
 ok "sai tudo — o túnel da Cloudflare é uma ligação de SAÍDA"
+
+if [ -n "$preservadas" ]; then
+  aviso "ESTA MÁQUINA JÁ TINHA ISTO ABERTO À INTERNET, e foi PRESERVADO:"
+  for p in $preservadas; do
+    quem="$(ss -ltnpH 2>/dev/null | awk -v P=":$p\$" '$4 ~ P {print $NF}' | head -1)"
+    printf '\033[33m        %-6s %s\033[0m\n' "$p" "${quem:-?}"
+  done
+  aviso "a casa NÃO precisa de nenhuma delas — o túnel é de saída."
+  aviso "para fechar uma:  ufw delete allow <porta>/tcp"
+fi
 if [ -f "$MINISERV" ]; then
-  aviso "a $PORTA_WEBMIN NÃO é aberta: o Webmin abre-se pelo túnel de SSH (passo 7)"
+  ok "a $PORTA_WEBMIN não foi aberta: o Webmin abre-se pelo túnel de SSH (passo 7)"
 fi
 
 # fail2ban com o IP de quem está a correr isto na lista de nunca banir — senão o

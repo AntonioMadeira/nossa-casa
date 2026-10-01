@@ -96,14 +96,50 @@ A fazer, por ordem de importância:
       O Webmin corre como **root**. O guião passou a prendê-lo a `127.0.0.1` e
       a abri-lo pelo túnel de SSH, como o painel do PocketBase — ver o §2 do
       `docs/mudar-de-maquina.md`.
-- [ ] **É KVM ou contentor?** Num contentor (OpenVZ/LXC) as opções de contenção
-      da unidade do `systemd` — `ProtectSystem=strict`, `PrivateDevices`,
-      `PrivateTmp` — podem falhar ou ser ignoradas. O
-      `scripts/instalar-no-servidor.sh` corre um `systemd-analyze verify` e
-      **imprime** os reparos; é aí que se vê.
-- [ ] **Há swap?** Em 1 GB sem swap, um `apt upgrade` num dia mau mata o
-      processo com mais memória — que é a casa. O guião cria 1 GB de swap se não
-      houver.
+- [x] **É KVM ou contentor?** ✅ **KVM** (`systemd-detect-virt` → `kvm`).
+      Virtualização a sério: as opções de contenção da unidade do `systemd`
+      funcionam.
+- [x] **Há swap?** ✅ **2 GB**, já configurada. O guião deixa-a em paz.
+
+## ⚠ A máquina NÃO está vazia
+
+Medido a 01/10/2026, já lá dentro. Isto não é uma VPS limpa à espera da casa:
+
+| | |
+|---|---|
+| **nginx 1.18** | `0.0.0.0:80` — **aberto à internet**, a servir a página por omissão |
+| **Webmin** | `0.0.0.0:10000` — **aberto à internet** |
+| **MariaDB** | `127.0.0.1:3306` |
+| **PostgreSQL 14** | `127.0.0.1:5432` |
+| (outro) | `127.0.0.1:555` |
+| também a correr | `php8.1-fpm`, `fcgiwrap`, `fail2ban`, `snapd` |
+| memória | **856 MB**, ~384 disponíveis, **swap já em uso (322 MB)** |
+| disco | 25 GB, 17 GB livres |
+
+Três consequências, e nenhuma é pequena:
+
+1. ⚠ **A muralha do guião cortava o nginx e o Webmin.** Fazia `ufw default deny
+   incoming` e abria só o SSH. Passou a **preservar o que já escuta e a dizer o
+   que preservou** — fechar o que outra pessoa abriu é decisão do dono, não de
+   um guião; deixá-lo sem saber o que está aberto também não serve.
+2. ⚠ **A casa não é a única inquilina.** A frase «a VPS fica de propósito único»
+   do plano de mudança **não é verdade nesta máquina**. Cada serviço a mais é
+   mais uma porta por onde se chega ao disco onde ficam as fichas dos miúdos —
+   e o `nginx` com `php-fpm` é a combinação que mais costuma ser atacada.
+3. ⚠ **A folga de memória é menor do que o plano presumia.** O PocketBase custa
+   dezenas de MB e cabe; mas a máquina já está a usar swap antes de ele chegar.
+
+**Por decidir, e é do dono:** o `nginx` na porta 80 serve a página por omissão
+do Ubuntu, de 29/09 — ou seja, não parece estar a servir nada dele. Se for
+assim, fechá-lo (`ufw delete allow 80/tcp`, ou `systemctl disable --now nginx`)
+tira uma porta da internet sem lhe custar nada.
+
+- [x] **A conta.** `AntonioMadeira` (uid 1000), a única humana. ⚠ **Não está no
+      grupo `sudo`** (`getent group sudo` devolve o grupo vazio) e o `sudo -n`
+      pede palavra-passe — o que quer dizer que **o guião de instalação não pode
+      ser corrido por mim**: precisa de root, e a palavra-passe é dele.
+- [x] **O SSH já tem `PasswordAuthentication no`.** O endurecimento que o guião
+      faria nesse ponto já está feito.
 - [ ] **Os backups: o que são?** Instantâneo do disco ou cópia de ficheiros? De
       quantos em quantos dias, quantos se guardam, e restaura-se sozinho ou
       pede-se? *(Seja qual for a resposta, o `§11` do plano de mudança manda

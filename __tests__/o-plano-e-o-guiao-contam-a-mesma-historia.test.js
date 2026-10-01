@@ -398,6 +398,29 @@ describe('o que os guiões anunciam, mediram-no primeiro', () => {
     expect(GUIAO).toMatch(/forced-commands-only/);
   });
 
+  it('⚠ a muralha preserva o que já escutava — e diz o que preservou', () => {
+    // ⚠ 01/10/2026. A VPS do dono não era uma máquina vazia: além do SSH,
+    // escutavam para a internet o nginx (80) e o Webmin (10000), e em
+    // `127.0.0.1` uma MariaDB, uma PostgreSQL e mais um serviço. O bloco da
+    // muralha fazia `default deny incoming` e abria só o SSH — cortava os dois,
+    // em silêncio, numa máquina que o guião não pôs lá.
+    //
+    // É a terceira vez que a mesma forma aparece (o Webmin foi a segunda):
+    // **fechar o que outra pessoa abriu, sem olhar.** Fechar é decisão do dono;
+    // deixá-lo sem saber o que está aberto também não serve. Logo: enumerar.
+    const i = GUIAO.indexOf('ufw default deny incoming');
+    expect(i).toBeGreaterThan(0);
+    //
+    // ⚠ E não basta procurar `ss -ltn` antes do `ufw`: o bloco do Webmin também
+    // tem um, e com isso esta prova ficava verde depois de se apagar a
+    // enumeração da muralha. Exige-se a LISTA e o ciclo que a abre.
+    const antes = GUIAO.slice(0, i);
+    expect(antes).toMatch(/ja_abertas="\$\(ss -ltn/);   // enumerou o que escuta
+    expect(antes).toMatch(/for p in \$ja_abertas/);     // e abriu cada uma
+    expect(antes).toMatch(/ufw allow/);
+    expect(GUIAO.slice(i)).toMatch(/preservadas/);      // e di-lo, depois
+  });
+
   it('⚠ e valida a chave de QUEM entra, não a do root', () => {
     // Com `PermitRootLogin no` o root não entra de todo: validar
     // `/root/.ssh/authorized_keys` seria medir uma conta que ninguém usa, e
