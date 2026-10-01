@@ -68,7 +68,7 @@ Daí duas consequências que atravessam este documento:
 - **Desarmar não é parar.** Os dois serviços do Windows estão em `StartMode:
   Auto` (medido a 01/10/2026). Um `Stop-Service` sobrevive até ao reinício
   seguinte, e nesse dia a casa antiga volta e fica a responder em paralelo com a
-  nova. O §4 desarma-os primeiro.
+  nova. O §3 desarma-os primeiro.
 - **A casa nova arranca antes do túnel, e confere-se em `127.0.0.1`.** Só depois
   de os números baterem é que o túnel sobe. Ver o §7.
 
@@ -111,10 +111,14 @@ guardar noutro lado.
 
 ## Antes de começar
 
-- [ ] **Perguntar à Amen, por escrito, em que país fica a máquina.** Guardar a
-      resposta. Serve para saber sob que lei está aquele disco. *(O contrato de
-      subcontratação: ele disse que o RGPD é preocupação dele — fica como
-      decisão tomada, não como passo por fazer.)*
+- [x] **Em que país fica a máquina?** Já não é preciso perguntar: está medido.
+      O endereço da VPS pertence a `TRANSIP-NL-VPS-POD0-RTM0-CUSTOMERS`,
+      `country: NL` — o ferro é da **TransIP, nos Países Baixos**, do mesmo
+      grupo que a Amen. Marca portuguesa, máquina holandesa. UE, portanto sem
+      transferência para país terceiro; mas o disco está sob lei neerlandesa.
+      Ver `docs/onde-alojar.md`. *(O contrato de subcontratação: ele disse que o
+      RGPD é preocupação dele — fica como decisão tomada, não como passo por
+      fazer.)*
 - [ ] **Uma cópia de segurança tirada pelo próprio PocketBase**, e não uma cópia
       da pasta com o servidor a andar. Painel → *Settings* → *Backups* → *New
       backup*. Uma cópia de um SQLite tirada a quente pode sair rasgada a meio de
@@ -127,9 +131,28 @@ guardar noutro lado.
       traz `admin@nossacasa.local` como valor por omissão, e este repositório é
       público: o *login* de administração da casa está publicado no GitHub. Antes
       de a base viajar para uma máquina alugada, no painel local: endereço novo,
-      palavra-passe nova e gerada, e a autenticação de dois factores ligada (o
-      PocketBase 0.40 já a traz). Actualizar `PB_ADMIN` e `PB_ADMIN_PASS` no
+      e palavra-passe nova e gerada. Actualizar `PB_ADMIN` e `PB_ADMIN_PASS` no
       `.env.local`.
+
+      ⚠ **E NÃO ligar a autenticação de dois factores**, por mais tentador que
+      pareça. O PocketBase 0.40 tem-na, e ligá-la no `_superusers` parte o §8
+      inteiro e o `db:google` do §10: todos os scripts entram por
+      `authWithPassword`, e com dois factores essa chamada passa a devolver um
+      `mfaId` em vez de uma sessão. Perder-se-iam as 590 provas, as 10 histórias
+      e o `db:campos` — toda a manutenção. A tranca que faz o trabalho aqui é
+      outra: o `_superusers` não é alcançável da internet (regra do `config.yml`)
+      e o painel só se abre pelo túnel de SSH do §8.
+- [ ] **Confirmar que a máquina dele tem `rsync`.** O §5 usa-o quatro vezes, e o
+      Git Bash do Windows **não o traz**. Descobrir isso com a casa já desarmada
+      é a pior altura possível:
+
+      ```bash
+      rsync --version | head -1   # tem de escrever alguma coisa
+      ```
+
+      Se não tiver: instalar (`pacman -S rsync` no MSYS2, ou usar o WSL), ou
+      trocar os quatro `rsync` por `scp -r` — que funciona, mas não retoma nem
+      compara, e repete tudo a cada tentativa.
 - [ ] **Acrescentar dois URIs na consola da Google**, sem tirar os que lá estão:
       `https://casa.anossacasa.app/api/agenda/retorno` e
       `https://casa.anossacasa.app/api/oauth2-redirect`. São **acrescentos**: os
@@ -171,46 +194,74 @@ e não o de 28/09.
 
 ### 2. Preparar a VPS
 
+⚠ **Os dois guiões têm de LÁ CHEGAR primeiro.** Nenhum passo os copiava, e o
+`§7` manda correr um `/opt/nossa-casa/verificar-a-casa.sh` que nunca tinha sido
+posto lá. Na máquina dele:
+
+```bash
+scp scripts/instalar-no-servidor.sh scripts/verificar-a-casa.sh root@<a-maquina>:/root/
+```
+
+E depois, **na VPS**:
+
 ```bash
 ssh root@<a-maquina>
-# a chave pública dele já lá tem de estar, senão o passo 0 não fecha o SSH
-bash instalar-no-servidor.sh
+bash /root/instalar-no-servidor.sh
 ```
 
-O `scripts/instalar-no-servidor.sh` faz tudo o que não depende dos dados:
-o SSH (chave, `ufw`, `fail2ban`, actualizações automáticas), o fuso de Lisboa,
-1 GB de swap, o utilizador `casa`, **as pastas — incluindo `pb_hooks` e
-`pb_migrations`**, o PocketBase 0.40.1 fixo, e **as duas unidades do `systemd`**:
-a da casa e a do túnel. Deixa tudo pronto e **pára sem arrancar nada**.
+O guião faz tudo o que não depende dos dados: espera pelo `cloud-init`, instala
+os pacotes, o fuso de Lisboa, 1 GB de swap, o utilizador `casa`, **as pastas —
+incluindo `pb_hooks` e `pb_migrations`**, o PocketBase 0.40.1 fixo, **as duas
+unidades do `systemd`**, o Webmin, a `ufw` e o `fail2ban`. Instala também o
+verificador em `/opt/nossa-casa/`. Deixa tudo pronto e **pára sem arrancar nada**.
 
-⚠ **Leia o que ele imprime sobre o SSH.** Se não houver chave em
-`/root/.ssh/authorized_keys`, ele **não** fecha a entrada por palavra-passe, e
-diz porquê: fechá-la sem chave é ficar de fora da própria máquina. E depois de
-a fechar, abra uma **segunda** janela e confirme que entra antes de largar a
-primeira.
+#### ⚠ O SSH fecha-se num segundo passo, e só depois de provado
 
-### 3. Gravar o resumo da casa antiga
+O guião **não** fecha a entrada por palavra-passe sozinho. A razão é dura: a
+máquina não se consegue provar a si própria. Só o cliente dele prova que a chave
+dele serve — e a versão anterior fechava-a porque o `authorized_keys` não estava
+vazio, o que deixava passar por boa uma linha em branco, um comentário, ou o
+prefixo `command="echo 'Please login as the user...'"` que o `cloud-init` escreve
+no ficheiro do root e que liga, imprime uma frase e desliga.
 
-⚠ **Sem isto, o §7 mede que existe um servidor — não que é esta casa.** Um
-PocketBase acabado de nascer numa pasta vazia responde `200` ao `/api/health`
-exactamente como o verdadeiro. O `verificar-a-casa.ps1` já tem esse aviso
-escrito, em letras, desde o dia em que o NSSM comeu as aspas dos argumentos e o
-serviço arrancou a apontar para o sítio errado.
+**Na máquina dele, numa janela nova:**
 
-Com a casa **ainda a andar**, na máquina antiga:
-
-```powershell
-cd "C:\Users\amadeira\Claude\Projects\Nossa Casa"
-certutil -hashfile pb_data\data.db SHA256
-(Get-ChildItem -Recurse pb_data -File | Measure-Object Length -Sum).Sum
-(Get-ChildItem -Recurse pb_data\storage -File).Count
+```bash
+ssh -o BatchMode=yes -o PreferredAuthentications=publickey \
+    -o PasswordAuthentication=no root@<a-maquina> true && echo CHAVE-BOA
 ```
 
-Guarde os três números. O `sha256` do `data.db` é o que se repete do outro lado
-**antes do primeiro arranque** — o primeiro arranque escreve na base e a partir
-daí o resumo deixa de bater, e isso é normal.
+Só se escrever `CHAVE-BOA`, **na VPS**:
 
-### 4. Desarmar a casa antiga — e só depois pará-la
+```bash
+bash /root/instalar-no-servidor.sh --fechar-o-ssh
+```
+
+Esse passo **mede** o resultado com `sshd -T` e desfaz-se sozinho se o valor em
+vigor não for `no` — por exemplo porque um `50-cloud-init.conf` ganha ao ficheiro
+da casa (no Ubuntu o `Include` está no topo e o **primeiro** valor vence; é por
+isso que o ficheiro se chama `00-nossa-casa.conf`).
+
+#### ⚠ O Webmin sai da internet
+
+Esta máquina tem Webmin. Medido a 01/10/2026, de fora: a porta **10000 estava
+aberta para a internet**, a servir o formulário de entrada. O Webmin corre como
+**root** — é a maior superfície de ataque desta casa, maior do que o PocketBase,
+que escuta em `127.0.0.1` e tem o painel tapado pelo túnel.
+
+O guião prende-o a `127.0.0.1` (com cópia do ficheiro anterior em
+`miniserv.conf.antes-da-casa`) e **não** abre a 10000 na `ufw`. Passa a abrir-se
+como o painel do PocketBase:
+
+```bash
+ssh -N -L 10000:127.0.0.1:10000 root@<a-maquina>
+# e depois, no navegador:  https://127.0.0.1:10000/
+```
+
+Se preferir tirá-lo da máquina: `apt-get purge webmin`. É a superfície mais
+pequena, e perde-se o painel.
+
+### 3. Desarmar a casa antiga — e só depois pará-la
 
 ⚠ **Desarmar primeiro.** Os dois serviços estão em `StartMode: Auto`: um
 `Stop-Service` sozinho volta atrás no reinício seguinte, e aí passam a existir
@@ -225,6 +276,31 @@ Set-Service NossaCasaPocketBase -StartupType Disabled
 Stop-Service Cloudflared
 Stop-Service NossaCasaPocketBase
 ```
+
+### 4. Gravar o resumo da casa antiga — **com ela já parada**
+
+⚠ **Sem isto, o §7 mede que existe um servidor — não que é esta casa.** Um
+PocketBase acabado de nascer numa pasta vazia responde `200` ao `/api/health`
+exactamente como o verdadeiro. O `verificar-a-casa.ps1` já tem esse aviso
+escrito, em letras, desde o dia em que o NSSM comeu as aspas dos argumentos e o
+serviço arrancou a apontar para o sítio errado.
+
+⚠ **E é por isso que este passo vem DEPOIS de parar, e não antes.** A versão
+anterior mandava tirar o `sha256` «com a casa ainda a andar» e compará-lo do
+outro lado — e **nunca poderia bater**: entre a leitura e a cópia o servidor
+continuava a escrever na base. O resumo tem de ser tirado do mesmo ficheiro
+parado que vai ser copiado.
+
+```powershell
+cd "C:\Users\amadeira\Claude\Projects\Nossa Casa"
+certutil -hashfile pb_data\data.db SHA256
+(Get-ChildItem -Recurse pb_data -File | Measure-Object Length -Sum).Sum
+(Get-ChildItem -Recurse pb_data\storage -File).Count
+```
+
+Guarde os três números. O `sha256` do `data.db` repete-se do outro lado **antes
+do primeiro arranque** — o primeiro arranque escreve na base e a partir daí o
+resumo deixa de bater, e isso é normal.
 
 ### 5. Copiar o `pb_data` — **e o código**
 
@@ -254,16 +330,16 @@ os MB todos fora da janela de baixa, e os dados rasgados não interessam porque 
 segunda passagem corrige-os):
 
 ```bash
-rsync -a --exclude auxiliary.db \
+rsync -a --exclude 'auxiliary.db*' --exclude 'backups/' \
   "/c/Users/amadeira/Claude/Projects/Nossa Casa/pb_data/" \
   root@<a-maquina>:/root/chegada/pb_data/
 ```
 
-**Segunda passagem, com a casa já parada (§4).** Só move o que mudou, e é o que
+**Segunda passagem, com a casa já parada (§3).** Só move o que mudou, e é o que
 define a janela de baixa:
 
 ```bash
-rsync -a --delete --exclude auxiliary.db \
+rsync -a --delete --exclude 'auxiliary.db*' --exclude 'backups/' \
   "/c/Users/amadeira/Claude/Projects/Nossa Casa/pb_data/" \
   root@<a-maquina>:/root/chegada/pb_data/
 
@@ -273,8 +349,16 @@ rsync -a "/c/Users/amadeira/Claude/Projects/Nossa Casa/db/pocketbase/pb_migratio
   root@<a-maquina>:/root/chegada/pb_migrations/
 ```
 
+⚠ **`auxiliary.db*` com asterisco, e `backups/` nomeada.** O §1 decidiu que
+nenhum dos dois viaja, e a versão anterior destes comandos não os excluía: o
+`--exclude auxiliary.db` deixava passar o `auxiliary.db-wal` e o
+`auxiliary.db-shm` — que é onde vive o que ainda não foi gravado no ficheiro
+principal, e podem ser dezenas de MB —, e a pasta `backups` ia inteira. Uma
+decisão escrita no §1 que nenhum comando cumpre é uma decisão que não existe.
+
 *(`rsync` e não `scp`: o `scp` não retoma nem compara, e repete os 900 KB e as
-fotografias todas em cada tentativa.)*
+fotografias todas em cada tentativa. Confirme que o tem — está no «Antes de
+começar», e o Git Bash não o traz.)*
 
 **E entregar, na VPS:**
 
@@ -293,7 +377,7 @@ chmod 700 /opt/nossa-casa/.cloudflared
 ls -l /opt/nossa-casa/pb_data/data.db        # existe, ~900 KB, dono casa
 ls /opt/nossa-casa/pb_data/pb_data           # tem de dizer «não existe»
 ls /opt/nossa-casa/db/pocketbase/pb_hooks/   # tem de ter 8 ficheiros .js
-sha256sum /opt/nossa-casa/pb_data/data.db    # igual ao do §3
+sha256sum /opt/nossa-casa/pb_data/data.db    # igual ao do §4
 ```
 
 *(O `pb_data/pb_data` é a armadilha do `mv` para uma pasta que já existia: o
@@ -313,13 +397,20 @@ Get-Content "C:\Windows\System32\config\systemprofile\.cloudflared\config.yml"
 *(Sem elevação o acesso é negado, e um `Test-Path` sem `try` devolve «não
 existe» a um ficheiro que existe. Já enganou nesta mesma revisão.)*
 
-Copie **dois ficheiros nomeados**, e não a pasta:
+Copie **dois ficheiros nomeados**, e não a pasta. **Na máquina dele:**
 
 ```bash
 scp "<a-config-que-o-servico-usa>"  root@<a-maquina>:/opt/nossa-casa/.cloudflared/config.yml
-scp "C:/Users/amadeira/.cloudflared/458b213d-3be9-407a-8879-6e5c170e8042.json" \
+scp "C:/Users/amadeira/.cloudflared/458b213d-"*.json \
     root@<a-maquina>:/opt/nossa-casa/.cloudflared/
-chown -R casa:casa /opt/nossa-casa/.cloudflared && chmod 700 /opt/nossa-casa/.cloudflared
+```
+
+E **na VPS** — são outra máquina, e a versão anterior misturava os dois no mesmo
+bloco, sem dizer onde é que cada linha corre:
+
+```bash
+chown -R casa:casa /opt/nossa-casa/.cloudflared
+chmod 700 /opt/nossa-casa/.cloudflared
 ```
 
 ⚠ **O `cert.pem` que está ao lado NÃO vai.** É a credencial da **conta** da
@@ -332,8 +423,13 @@ ficheiros vão nomeados.
 arranca:
 
 ```yaml
-credentials-file: /opt/nossa-casa/.cloudflared/458b213d-3be9-407a-8879-6e5c170e8042.json
+credentials-file: /opt/nossa-casa/.cloudflared/<o-nome-do-json-que-copiou>
 ```
+
+*(O nome completo é o do único `.json` que está em `/opt/nossa-casa/.cloudflared/`
+— confirme-o com `ls` na VPS. **Não vai escrito aqui de propósito:** este
+repositório é público, e o identificador do túnel não é uma credencial mas também
+não precisa de estar indexado.)*
 
 O valor actual é `C:\Users\amadeira\.cloudflared\458b213d-...json` — um caminho
 de **Windows**. No Linux o `cloudflared` lê aquilo como um nome de ficheiro com
@@ -401,20 +497,35 @@ não conseguem entrar pelo endereço público — todos os scripts fazem
 A manutenção faz-se por um túnel de SSH, que é também por onde se abre o painel:
 
 ```bash
-ssh -N -L 8095:127.0.0.1:8095 root@<a-maquina>
+ssh -N -o ExitOnForwardFailure=yes -L 8096:127.0.0.1:8095 root@<a-maquina>
 ```
+
+⚠ **A porta local é a 8096, e não a 8095. Isto não é um detalhe.** Na máquina
+dele o `127.0.0.1:8095` é a casa ANTIGA. Se o túnel usasse a mesma porta e não
+conseguisse prendê-la — porque o serviço antigo ainda lá está, ou voltou num
+reinício —, o `ssh` escreve um aviso e **continua ligado na mesma**, e as 590
+provas correriam contra a casa antiga, verdes, a dizer que a mudança correu bem.
+Com a 8096 não há como confundir as duas. O `ExitOnForwardFailure=yes` é o
+segundo cinto: faz o `ssh` morrer em vez de avisar.
 
 Com ele aberto, noutra consola, na máquina dele:
 
 ```bash
-PB_URL=http://127.0.0.1:8095 npm run db:provar     # 35 ficheiros, 590 provas
-PB_URL=http://127.0.0.1:8095 npm run aceitacao     # 10 histórias, 70 passos
+PB_URL=http://127.0.0.1:8096 npm run db:provar     # 35 ficheiros, 590 provas
+PB_URL=http://127.0.0.1:8096 npm run aceitacao     # 10 histórias, 70 passos
 ```
 
-E o painel em `http://127.0.0.1:8095/_/`.
+E o painel em `http://127.0.0.1:8096/_/`.
 
 Isto prova muito mais do que contagens: prova as regras, os hooks, as rotas e o
 comportamento inteiro contra a base que acabou de chegar.
+
+⚠ **Confirme que está a falar com a casa NOVA antes de acreditar no verde:**
+
+```bash
+curl -s http://127.0.0.1:8096/api/health      # tem de responder
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8096/api/casa/pin   # 401
+```
 
 ### 9. Apontar a app
 
@@ -422,7 +533,7 @@ No `.env.local`:
 
 ```
 EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app
-PB_URL=http://127.0.0.1:8095
+PB_URL=http://127.0.0.1:8096
 ```
 
 ⚠ **O `PB_URL` ao lado do outro, de propósito.** O `ambiente.mjs` prefere-o, e
@@ -469,8 +580,15 @@ descobre-se em baixo pela família.
 
 - **Uma verificação diária na VPS.** O `scripts/verificar-a-casa.sh` já faz
   tudo: serviços, saúde local, hooks vivos, ligações do túnel, o `data.db` com
-  dono e tamanho certos, espaço em disco, swap, fuso e os erros do diário das
-  últimas 24 h. Pô-lo num `systemd timer` diário, ou num `cron`.
+  dono e tamanho certos, **o sshd, a `ufw`, o `fail2ban` e o Webmin preso ao
+  `127.0.0.1`**, espaço em disco, swap, fuso e os erros do diário das últimas
+  24 h. Pô-lo num `systemd timer` diário, ou num `cron`, **como root** — três
+  das medições precisam disso, e sem root ele diz «NÃO MEDIDO» em vez de dizer
+  que está bem.
+
+  ⚠ Ele sai com **0** quando está tudo bem, **1** quando há falhas e **2**
+  quando não houve falhas mas ficou coisa por medir. Um `cron` que só olhe para
+  «falhou ou não» lê o 2 como falha, que é o lado certo para errar.
 - **Uma cópia fora da VPS.** Ligar as cópias do próprio PocketBase (Painel →
   *Settings* → *Backups*, com calendário) e **puxá-las** para a máquina dele —
   `rsync` agendado. Os backups da Amen protegem do disco que avaria; não
@@ -485,7 +603,7 @@ descobre-se em baixo pela família.
 ### 12. O que fica para trás
 
 - Os serviços do Windows (`NossaCasaPocketBase` e `Cloudflared`) ficam
-  **desarmados** desde o §4. Remover com o NSSM depois de a casa nova estar
+  **desarmados** desde o §3. Remover com o NSSM depois de a casa nova estar
   provada, e **não antes**.
 - O `verificar-a-casa.ps1` passa a mentir nos dois sentidos: procura dois
   serviços que já não existem e lê o registo do Windows para confirmar um

@@ -68,18 +68,39 @@ ninguém os tome por medidos.
 
 A fazer, por ordem de importância:
 
-- [ ] **Em que país fica a máquina?** Perguntar por escrito e guardar a
-      resposta. É o que diz sob que lei está o disco onde ficam as fichas
-      clínicas dos filhos. *(O contrato de subcontratação não se faz: decisão do
-      dono da casa, 30/09/2026 — «o RGPD é preocupação minha».)*
+- [x] **Em que país fica a máquina?** ✅ **Países Baixos.** Medido a 01/10/2026,
+      do registo da RIPE para o endereço da máquina:
+
+      ```
+      TRANSIP-NL-VPS-POD0-RTM0-CUSTOMERS
+      country: NL
+      <...>.colo.transip.net
+      ```
+
+      O ferro é da **TransIP**, provavelmente em Roterdão (o `RTM0` do nome).
+      A Amen e a TransIP são do mesmo grupo — team.blue —, e é por isso que a
+      marca é portuguesa e a máquina não é.
+
+      ⚠ **Vale a pena estar escrito:** ele pediu um fornecedor **português**, e
+      o que comprou é alojamento **holandês com factura portuguesa**. Para a
+      decisão tomada não muda nada — os Países Baixos são UE, não há
+      transferência para país terceiro —, mas o disco onde ficam as fichas do
+      Léo e da Mia está sob lei neerlandesa, e não portuguesa. Já não é preciso
+      perguntar à Amen; está medido. *(O contrato de subcontratação não se faz:
+      decisão do dono da casa, 30/09/2026 — «o RGPD é preocupação minha».)*
+- [x] **Que imagem de sistema?** ✅ **Ubuntu 22.04 LTS.** É o que o
+      `scripts/instalar-no-servidor.sh` espera; ele próprio recusa arrancar fora
+      de Debian/Ubuntu, com a razão escrita.
+- [x] **A máquina já tem Webmin.** ⚠ E, medido a 01/10/2026 de fora, a porta
+      **10000 estava aberta para a internet**, a servir o formulário de entrada.
+      O Webmin corre como **root**. O guião passou a prendê-lo a `127.0.0.1` e
+      a abri-lo pelo túnel de SSH, como o painel do PocketBase — ver o §2 do
+      `docs/mudar-de-maquina.md`.
 - [ ] **É KVM ou contentor?** Num contentor (OpenVZ/LXC) as opções de contenção
       da unidade do `systemd` — `ProtectSystem=strict`, `PrivateDevices`,
-      `PrivateTmp` — podem falhar ou ser ignoradas, e o
-      `scripts/instalar-no-servidor.sh` corre um `systemd-analyze verify` que o
-      há-de dizer.
-- [ ] **Que imagem de sistema.** O guião de instalação só corre em Debian ou
-      Ubuntu — usa `apt-get`, `dpkg` e `adduser --system`. Ele próprio recusa
-      arrancar noutra coisa, com a razão escrita.
+      `PrivateTmp` — podem falhar ou ser ignoradas. O
+      `scripts/instalar-no-servidor.sh` corre um `systemd-analyze verify` e
+      **imprime** os reparos; é aí que se vê.
 - [ ] **Há swap?** Em 1 GB sem swap, um `apt upgrade` num dia mau mata o
       processo com mais memória — que é a casa. O guião cria 1 GB de swap se não
       houver.

@@ -1,30 +1,48 @@
 #!/usr/bin/env bash
 #
-# Prepara uma VPS Linux para receber a casa. NÃO copia dados e NÃO arranca nada:
+# Prepara uma VPS Ubuntu para receber a casa. NÃO copia dados e NÃO arranca nada:
 # deixa a máquina pronta e pára. A cópia e o arranque são passos do
 # `docs/mudar-de-maquina.md`, feitos com a casa antiga já desarmada.
 #
-#   ssh root@<a-maquina>
-#   bash instalar-no-servidor.sh
+#   scp scripts/instalar-no-servidor.sh scripts/verificar-a-casa.sh root@<ip>:/root/
+#   ssh root@<ip>
+#   bash /root/instalar-no-servidor.sh
 #
-# ⚠ Porque é que não arranca no fim: o mesmo túnel a correr em dois sítios NÃO
-# dá erro — dá RÉPLICAS. A Cloudflare reparte os pedidos pelas duas, e metade da
-# família fala com uma base de dados e metade com a outra. Um script que
-# arrancasse tudo partia a casa em duas, em silêncio, a meio de uma instalação.
+# E, DEPOIS de provar a chave (ver o passo 9), uma segunda vez:
 #
-# ── O que este ficheiro já foi ───────────────────────────────────────────────
+#   bash /root/instalar-no-servidor.sh --fechar-o-ssh
 #
-# A primeira versão (28/09/2026) preparava a máquina e mais nada. Uma revisão
-# adversarial a 01/10/2026 — cinco leitores, 67 achados, 62 de pé — mostrou que
-# o par plano+guião não chegava ao fim: o `scp` do plano era para um utilizador
-# sem shell, os ficheiros ficavam do `root` com o serviço a correr como `casa`,
-# os HOOKS não viajavam em comando nenhum (e o PocketBase arranca calado sem
-# eles), não existia unidade de `systemd` para o `cloudflared`, e o SSH — a
-# única porta aberta da máquina — não tinha uma linha escrita.
+# ⚠ Porque é que não arranca a casa no fim: o mesmo túnel a correr em dois
+# sítios NÃO dá erro — dá RÉPLICAS. A Cloudflare reparte os pedidos pelas duas,
+# e metade da família fala com uma base de dados e metade com a outra. Um script
+# que arrancasse tudo partia a casa em duas, em silêncio.
 #
-# O que se aprendeu, e vale mais do que a lista: **um guião que prepara e um
-# documento que manda copiar têm de ser lidos JUNTOS**, senão cada um assume
-# que o outro faz a parte que falta.
+# ── O que este ficheiro já foi, e porque é que mudou duas vezes ──────────────
+#
+# 28/09/2026: preparava a máquina e mais nada.
+#
+# 01/10/2026, de manhã: uma revisão adversarial do par plano+guião (67 achados,
+# 62 de pé) mostrou que a mudança não chegava ao fim — o `scp` do plano era para
+# um utilizador sem shell, os hooks não viajavam, não havia unidade de systemd
+# para o túnel. Acrescentou-se o SSH, a ufw, o fail2ban, as duas unidades.
+#
+# 01/10/2026, à tarde: uma SEGUNDA auditoria, já com a máquina conhecida
+# (Ubuntu 22.04 numa VPS), apanhou 46 defeitos no que tinha acabado de se
+# escrever — **30 deles silenciosos e 9 capazes de trancar o dono fora da
+# máquina**. O pior, e a razão desta reescrita:
+#
+#   o guião desligava a entrada por palavra-passe porque o `authorized_keys`
+#   não estava VAZIO. Não porque uma chave funcionasse. `grep -c .` conta
+#   linhas não vazias, não chaves — e passavam por boas um comentário, uma
+#   linha em branco, uma chave com marca de ordem de bytes colada do Windows,
+#   e o prefixo `command="echo 'Please login as the user...'"` que o cloud-init
+#   escreve no `authorized_keys` do root. Em todos, a palavra-passe era
+#   desligada a seguir e o acesso acabava ali.
+#
+# A lição, que vale mais do que a lista: **um passo sem volta não se dá com
+# base numa suposição, e anunciar que se fez não é medir que se fez.** Por isso
+# o fecho do SSH passou a ser um pedido explícito (`--fechar-o-ssh`), com uma
+# prova a correr da máquina dele antes, e uma MEDIÇÃO (`sshd -T`) depois.
 set -euo pipefail
 
 VERSAO_PB="0.40.1"
@@ -33,189 +51,152 @@ RAIZ="/opt/nossa-casa"
 PORTA="8095"
 METRICA="127.0.0.1:20241"
 FUSO="Europe/Lisbon"
+PORTA_WEBMIN="10000"
 
-diz() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+FECHAR_O_SSH=0
+[ "${1:-}" = "--fechar-o-ssh" ] && FECHAR_O_SSH=1
+
+diz()   { printf '\n\033[1m%s\033[0m\n' "$*"; }
+ok()    { printf '   %s\n' "$*"; }
 aviso() { printf '\033[33m   ⚠ %s\033[0m\n' "$*"; }
-erro() { printf '\n\033[31mFALHOU: %s\033[0m\n' "$*" >&2; exit 1; }
+erro()  { printf '\n\033[31mFALHOU: %s\033[0m\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || erro "corre isto como root"
+command -v apt-get   >/dev/null 2>&1 || erro "isto só corre em Debian ou Ubuntu"
+command -v systemctl >/dev/null 2>&1 || erro "não há systemd nesta máquina"
 
-command -v apt-get >/dev/null 2>&1 || erro \
-  "isto só corre em Debian ou Ubuntu — não há apt-get nesta máquina"
-command -v systemctl >/dev/null 2>&1 || erro \
-  "não há systemd nesta máquina; a unidade abaixo não serviria de nada"
-
-# ── 0. O SSH, que é a única porta aberta ─────────────────────────────────────
+# ── 1. Esperar pela máquina antes de lhe pedir seja o que for ────────────────
 #
-# ⚠ A tabela do plano diz «portas abertas na VPS: nenhuma». Isso é verdade para
-# a APP — o PocketBase escuta em 127.0.0.1 e a internet chega pelo túnel. Mas
-# para entrar na máquina há o SSH, e é por aí que uma VPS é atacada desde o
-# primeiro minuto de vida. Dizer «nenhuma» e depois abrir a secção seguinte com
-# `ssh root@...` era uma contradição dentro do mesmo documento.
-#
-# ⚠ E a ordem aqui tem uma razão de vida ou de morte: NÃO se desliga a entrada
-# por palavra-passe antes de haver uma chave que funcione. Quem o fizer fica de
-# fora da própria máquina, e a única saída é a consola do painel do fornecedor.
-diz "0. O SSH"
-
-chaves="/root/.ssh/authorized_keys"
-if [ -s "$chaves" ]; then
-  echo "   $(grep -c . "$chaves") chave(s) em $chaves"
-
-  cfg=/etc/ssh/sshd_config.d/nossa-casa.conf
-  mkdir -p /etc/ssh/sshd_config.d
-  cat > "$cfg" <<'SSHD'
-# A casa. Entra-se por chave; a palavra-passe deixa de servir.
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-PermitRootLogin prohibit-password
-SSHD
-  # ⚠ Validar ANTES de recarregar. Um sshd_config com um erro de sintaxe não
-  # arranca, e a sessão aberta é a última que existe.
-  if sshd -t 2>/dev/null; then
-    systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
-    echo "   entrada por palavra-passe desligada"
-    aviso "ABRA UMA SEGUNDA JANELA e confirme que entra, ANTES de fechar esta."
-  else
-    rm -f "$cfg"
-    aviso "o sshd recusou a configuração; fica como estava"
-  fi
-else
-  aviso "não há chave em $chaves — a entrada por palavra-passe FICA LIGADA"
-  aviso "ponha a sua chave pública lá (ssh-copy-id) e volte a correr isto"
+# ⚠ Uma VPS acabada de nascer tem o cloud-init a acabar e o
+# `unattended-upgrades` do primeiro arranque a segurar o cadeado do dpkg. Um
+# `apt-get install` nesse minuto falha com «Could not get lock», e com
+# `set -e` isso mata o guião a meio — no meio de uma instalação, que é o pior
+# sítio para parar.
+diz "1. Esperar que a máquina acabe de nascer"
+if command -v cloud-init >/dev/null 2>&1; then
+  cloud-init status --wait >/dev/null 2>&1 || true
+  ok "cloud-init: $(cloud-init status 2>/dev/null | head -1 || echo '?')"
 fi
+for _ in $(seq 1 60); do
+  if fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 \
+     || fuser /var/lib/apt/lists/lock >/dev/null 2>&1; then
+    sleep 5
+  else
+    break
+  fi
+done
+ok "o cadeado do dpkg está livre"
 
-porta_ssh="$(sshd -T 2>/dev/null | awk '/^port /{print $2; exit}')"
-porta_ssh="${porta_ssh:-22}"
-echo "   o sshd escuta na porta $porta_ssh"
-
-diz "0b. A muralha e as actualizações"
+diz "2. Os pacotes"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq ufw fail2ban unattended-upgrades rsync curl unzip ca-certificates >/dev/null
-# ⚠ O `allow` ANTES do `enable`, e com a porta que o sshd diz usar — não com o
-# 22 presumido. Ao contrário, a muralha sobe e corta a sessão que a está a pôr.
-ufw allow "${porta_ssh}/tcp" >/dev/null
-ufw default deny incoming >/dev/null
-ufw default allow outgoing >/dev/null
-ufw --force enable >/dev/null
-echo "   ufw: entra só a $porta_ssh; sai tudo (o túnel é uma ligação de SAÍDA)"
-systemctl enable --now fail2ban >/dev/null 2>&1 || true
-dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
-echo "   fail2ban e actualizações de segurança automáticas"
+apt-get update -qq || erro "o apt-get update falhou — veja a rede da máquina"
+apt-get install -y -qq ufw fail2ban unattended-upgrades rsync curl unzip \
+  ca-certificates sqlite3 >/dev/null || erro "o apt-get install falhou"
+ok "ufw, fail2ban, unattended-upgrades, rsync, curl, unzip, sqlite3"
 
-# ── 0c. O fuso ───────────────────────────────────────────────────────────────
-#
-# Uma VPS nasce em UTC. A casa marca consultas, tarefas e a validade da lista
-# partilhada em hora local — o `partilha-lista.pb.js` imprime a hora a que o
-# endereço expira, e em UTC diria menos uma hora em todo o Inverno e menos duas
-# no Verão. Quem estiver no supermercado vê a hora errada.
-diz "0c. O fuso horário"
+# ⚠ O `dpkg-reconfigure` sozinho NÃO liga nada: reescreve o que já lá está.
+# Quem liga é este ficheiro, e sem ele as actualizações de segurança são uma
+# intenção escrita no relatório do guião e mais nada.
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'AUTO'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+AUTO
+ok "actualizações de segurança automáticas: $(grep -c '"1"' /etc/apt/apt.conf.d/20auto-upgrades) linhas ligadas"
+
+diz "3. O fuso e a memória"
+# Uma VPS nasce em UTC. A casa marca consultas e a validade da lista partilhada
+# em hora local: o `partilha-lista.pb.js` imprime a hora a que o endereço
+# expira, e em UTC diria menos uma hora no Inverno e menos duas no Verão.
 timedatectl set-timezone "$FUSO" 2>/dev/null || aviso "não consegui pôr o fuso"
-echo "   $(timedatectl show -p Timezone --value 2>/dev/null || echo '?')"
+ok "fuso: $(timedatectl show -p Timezone --value 2>/dev/null || echo '?')"
 
-# ── 0d. A memória ────────────────────────────────────────────────────────────
-#
-# 1 GB sem swap chega para o PocketBase (que é um binário Go com um SQLite e uma
-# casa de 4 pessoas) e NÃO chega para um `apt upgrade` num dia mau. Um ficheiro
-# de swap de 1 GB custa 1 GB dos 25 e evita o dia em que o sistema mata o
-# processo com mais memória — que é, precisamente, a casa.
-diz "0d. A swap"
+# 1 GB sem swap chega para o PocketBase e não chega para um `apt upgrade` num
+# dia mau. O processo que o sistema mata é o que tem mais memória — a casa.
 if [ "$(swapon --show --noheadings 2>/dev/null | wc -l)" -gt 0 ]; then
-  echo "   já há swap: $(swapon --show=NAME,SIZE --noheadings | tr '\n' ' ')"
+  ok "swap: $(swapon --show=NAME,SIZE --noheadings | tr '\n' ' ')"
 else
   fallocate -l 1G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=1024 status=none
-  chmod 600 /swapfile
-  mkswap /swapfile >/dev/null
-  swapon /swapfile
+  chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
-  echo "   1 GB em /swapfile, e no fstab para sobreviver ao reinício"
+  ok "1 GB em /swapfile, e no fstab para sobreviver ao reinício"
 fi
 
-# ── 1. Quem corre a casa ─────────────────────────────────────────────────────
+# ── 4. Quem corre a casa ─────────────────────────────────────────────────────
 #
 # ⚠ Um utilizador de sistema, sem shell e sem palavra-passe. O PocketBase não
-# precisa de privilégios nenhuns: escuta em 127.0.0.1 numa porta alta e escreve
-# numa pasta sua. Correr isto como root seria dar à casa toda a máquina por um
-# defeito que ainda não conhecemos.
-#
-# ⚠ E é POR ISSO que a cópia do `pb_data` não pode ser feita para `casa@`: um
-# utilizador com `nologin` não recebe um `scp`. A primeira versão do plano
-# mandava `scp ... casa@<maquina>` e o comando nunca teria corrido. A resposta
-# certa não é dar-lhe uma shell — é copiar como `root` para a zona de chegada
-# abaixo e entregar a pasta a seguir, com um `chown`.
-diz "1. O utilizador"
+# precisa de privilégios nenhuns. E é POR ISSO que a cópia do `pb_data` não
+# pode ser feita para `casa@`: um utilizador com `nologin` não recebe um `scp`.
+# A resposta certa não é dar-lhe uma shell — é copiar como `root` para
+# `/root/chegada` e entregar a pasta a seguir, com um `chown`.
+diz "4. O utilizador e as pastas"
 if id "$UTILIZADOR" >/dev/null 2>&1; then
-  echo "   já existe"
+  ok "o utilizador $UTILIZADOR já existe"
 else
   adduser --system --group --home "$RAIZ" --shell /usr/sbin/nologin "$UTILIZADOR"
-  echo "   criado, sem shell e sem palavra-passe — de propósito"
+  ok "$UTILIZADOR criado, sem shell e sem palavra-passe — de propósito"
 fi
 
-diz "2. As pastas"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/pb_data"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db/pocketbase"
-# ⚠ As duas que faltavam. A unidade aponta-lhes com `--hooksDir` e
-# `--migrationsDir`, e um `--hooksDir` que não existe faz o PocketBase arrancar
-# a ler ZERO ficheiros, SEM ERRO NENHUM. Todas as medições do plano passavam —
-# `/api/health` a 200, o túnel a entregar — e desapareciam nove rotas: os dois
-# caminhos do PIN, o avatar, o «Começar de Zero», as quatro da agenda da Google
-# e o `/lista/{sinal}`. Pior: os `onRecordCreateRequest` deixavam de escrever o
-# `sinal` e o `expira_em` de uma partilha, e o `pin_definido` de um membro.
-# Isto já aconteceu nesta casa, com outra árvore de hooks (TAREFAS.md:396).
+# ⚠ As duas que faltavam na primeira versão. A unidade aponta-lhes com
+# `--hooksDir` e `--migrationsDir`, e um `--hooksDir` que não existe faz o
+# PocketBase arrancar a ler ZERO ficheiros, SEM ERRO NENHUM: desaparecem nove
+# rotas (os dois caminhos do PIN, o avatar, o «Começar de Zero», as quatro da
+# agenda e o `/lista/{sinal}`) e três escritas automáticas. Já aconteceu nesta
+# casa com outra árvore de hooks — `TAREFAS.md:396`.
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db/pocketbase/pb_hooks"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db/pocketbase/pb_migrations"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 700 "$RAIZ/.cloudflared"
-# A zona de chegada: é para aqui que o `root` copia, antes de entregar.
 install -d -o root -g root -m 700 /root/chegada
-echo "   $RAIZ (750), com pb_hooks e pb_migrations, e /root/chegada para a cópia"
+ok "$RAIZ (750), com pb_hooks e pb_migrations, e /root/chegada para a cópia"
 
-# ── 3. O binário ─────────────────────────────────────────────────────────────
+# O verificador vai para onde o plano diz que ele está. Nenhum passo o punha lá.
+if [ -f "$(dirname "$0")/verificar-a-casa.sh" ]; then
+  install -o root -g root -m 755 "$(dirname "$0")/verificar-a-casa.sh" "$RAIZ/verificar-a-casa.sh"
+  ok "verificar-a-casa.sh instalado em $RAIZ"
+else
+  aviso "o verificar-a-casa.sh não veio ao lado deste ficheiro — copie-o à mão"
+fi
+
+# ── 5. O binário ─────────────────────────────────────────────────────────────
 #
 # ⚠ A versão é FIXA, e não «a última». A casa tem 35 ficheiros de provas
 # escritos contra o comportamento do 0.40.1, e os hooks usam APIs do JSVM dessa
-# versão — o `getProviderConfig`, o `initProvider`, o `$os.getenv`. Subir de
-# versão é uma decisão com provas a correr, não um efeito secundário de instalar.
-diz "3. O PocketBase $VERSAO_PB"
+# versão. Subir de versão é uma decisão com provas a correr.
+diz "5. O PocketBase $VERSAO_PB"
 if [ -x "$RAIZ/pocketbase" ] && "$RAIZ/pocketbase" --version 2>/dev/null | grep -q "$VERSAO_PB"; then
-  echo "   já lá está, na versão certa"
+  ok "já lá está, na versão certa"
 else
   arq="$(uname -m)"
   case "$arq" in
-    x86_64)  alvo="linux_amd64" ;;
+    x86_64)        alvo="linux_amd64" ;;
     aarch64|arm64) alvo="linux_arm64" ;;
     *) erro "arquitectura não prevista: $arq" ;;
   esac
   url="https://github.com/pocketbase/pocketbase/releases/download/v${VERSAO_PB}/pocketbase_${VERSAO_PB}_${alvo}.zip"
-  echo "   $url"
+  ok "$url"
   tmp="$(mktemp -d)"
-  curl -fsSL "$url" -o "$tmp/pb.zip" || erro "não consegui descarregar"
+  curl -fsSL "$url" -o "$tmp/pb.zip" || erro "não consegui descarregar o PocketBase"
   unzip -q -o "$tmp/pb.zip" -d "$tmp"
   install -o "$UTILIZADOR" -g "$UTILIZADOR" -m 755 "$tmp/pocketbase" "$RAIZ/pocketbase"
   rm -rf "$tmp"
-  "$RAIZ/pocketbase" --version
+  ok "$("$RAIZ/pocketbase" --version)"
 fi
 
-# ── 4. O serviço da casa ─────────────────────────────────────────────────────
+# ── 6. As unidades ───────────────────────────────────────────────────────────
 #
-# ⚠ Escuta em 127.0.0.1, e não em 0.0.0.0. A porta para a internet é o túnel da
-# Cloudflare, que já traz as regras que tapam o painel `/_/` e os
-# superutilizadores.
-#
-# ⚠ `--automigrate=0` é uma DECISÃO, e não uma poupança. Neste projecto as
-# migrações e os hooks são CÓDIGO, versionado no git e levado para cá pelo passo
-# da cópia; um servidor que as escrevesse sozinho passaria a ter uma verdade que
-# o repositório não tem. E fecha a incoerência que a contenção abaixo criava:
+# ⚠ `--automigrate=0` é uma DECISÃO. Neste projecto as migrações e os hooks são
+# CÓDIGO, versionado no git; um servidor que as escrevesse sozinho passaria a
+# ter uma verdade que o repositório não tem. E fecha a incoerência da contenção:
 # com `ProtectSystem=strict` e `ReadWritePaths` só no `pb_data`, uma escrita
-# automática numa migração falhava em silêncio no `journalctl`, e o remédio
-# natural seria afrouxar a contenção — pela razão errada.
-diz "4. O serviço do systemd: nossa-casa"
+# automática falhava em silêncio e o remédio natural era afrouxar a contenção —
+# pela razão errada.
+diz "6. As unidades do systemd"
 cat > /etc/systemd/system/nossa-casa.service <<UNIDADE
 [Unit]
 Description=Nossa Casa - PocketBase
-Documentation=file://$RAIZ/docs/mudar-de-maquina.md
 After=network-online.target
 Wants=network-online.target
 
@@ -233,7 +214,6 @@ ExecStart=$RAIZ/pocketbase serve \\
 Restart=always
 RestartSec=5
 
-# A casa só precisa de escrever na pasta dela.
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
@@ -248,40 +228,27 @@ AmbientCapabilities=
 [Install]
 WantedBy=multi-user.target
 UNIDADE
-echo "   /etc/systemd/system/nossa-casa.service"
+ok "/etc/systemd/system/nossa-casa.service"
 
-# ── 5. O cloudflared, e a unidade que faltava ────────────────────────────────
-#
-# ⚠ O `.deb` instala o BINÁRIO. Não deixa nenhum serviço configurado: o
-# `cloudflared service install` é que o faria, e esse quer as credenciais, que
-# ainda não chegaram. O plano mandava `systemctl enable --now cloudflared`
-# contra uma unidade que não existia em lado nenhum — e no Windows a mesma
-# classe de defeito já custou dez reinícios em ciclo, com o serviço a ler a
-# configuração de outro perfil.
-#
-# Por isso a unidade escreve-se aqui, com o caminho EXPLÍCITO da configuração.
-diz "5. O cloudflared"
-if command -v cloudflared >/dev/null 2>&1; then
-  echo "   binário já instalado: $(cloudflared --version 2>&1 | head -1)"
-else
+# ⚠ O `.deb` do cloudflared instala o BINÁRIO, não o serviço. A primeira versão
+# do plano mandava `systemctl enable --now cloudflared` contra uma unidade que
+# não existia em lado nenhum. `--no-autoupdate` pela mesma razão que o
+# PocketBase está fixo; `--metrics` fixo para o verificador medir sempre no
+# mesmo sítio (por omissão o cloudflared escolhe uma porta ao acaso, e um
+# verificador que bate na porta errada grita numa casa sã).
+if ! command -v cloudflared >/dev/null 2>&1; then
   arq="$(uname -m)"
   case "$arq" in
-    x86_64) a=amd64 ;;
+    x86_64)        a=amd64 ;;
     aarch64|arm64) a=arm64 ;;
     *) erro "arquitectura não prevista para o cloudflared: $arq" ;;
   esac
-  curl -fsSL "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${a}.deb" -o /tmp/cf.deb \
-    || erro "não consegui descarregar o cloudflared"
+  curl -fsSL "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${a}.deb" \
+    -o /tmp/cf.deb || erro "não consegui descarregar o cloudflared"
   dpkg -i /tmp/cf.deb >/dev/null && rm -f /tmp/cf.deb
-  echo "   binário instalado: $(cloudflared --version 2>&1 | head -1)"
 fi
+ok "cloudflared: $(cloudflared --version 2>&1 | head -1)"
 
-# A unidade que o `.deb` não traz. `--no-autoupdate` pela mesma razão que o
-# PocketBase está fixo em 0.40.1: uma versão nova a entrar sem ninguém pedir é
-# uma mudança por efeito secundário. `--metrics` fixo para o verificador poder
-# medir sempre no mesmo sítio — por omissão o cloudflared escolhe uma porta ao
-# acaso, e um verificador que bate numa porta errada grita numa casa sã.
-diz "5b. A unidade do túnel"
 cat > /etc/systemd/system/cloudflared.service <<UNIDADE
 [Unit]
 Description=Nossa Casa - tunel da Cloudflare
@@ -300,7 +267,6 @@ ExecStart=/usr/bin/cloudflared --no-autoupdate \\
 Restart=always
 RestartSec=5
 
-# O túnel não escreve em lado nenhum.
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
@@ -315,57 +281,221 @@ AmbientCapabilities=
 WantedBy=multi-user.target
 UNIDADE
 systemctl daemon-reload
-echo "   /etc/systemd/system/cloudflared.service"
+ok "/etc/systemd/system/cloudflared.service"
 
-# ⚠ Provar que as unidades existem e que o systemd as lê — sem as arrancar.
-# Uma unidade com um erro de sintaxe só se descobre no `start`, e o `start`
-# certo é daqui a três passos, com a casa antiga já desarmada. É tarde.
-diz "6. As unidades lêem-se?"
+# ⚠ Provar que o systemd as lê, sem as arrancar. Uma unidade com um erro de
+# sintaxe só se descobre no `start`, e o `start` certo é daqui a três passos,
+# com a casa antiga já desarmada. É tarde.
 for u in nossa-casa cloudflared; do
   systemctl cat "$u" >/dev/null 2>&1 || erro "o systemd não lê a unidade $u"
-  echo "   $u: lida"
 done
-if systemd-analyze verify /etc/systemd/system/nossa-casa.service \
-     /etc/systemd/system/cloudflared.service 2>&1 | grep -q .; then
-  aviso "o systemd-analyze tem reparos — leia-os acima antes de avançar"
+# ⚠ E os reparos IMPRIMEM-SE. A primeira versão fazia `| grep -q .` e mandava
+# lê-los «acima» — o `grep -q` tinha-os deitado fora.
+reparos="$(systemd-analyze verify /etc/systemd/system/nossa-casa.service \
+             /etc/systemd/system/cloudflared.service 2>&1 || true)"
+if [ -n "$reparos" ]; then
+  aviso "o systemd-analyze tem reparos:"
+  printf '%s\n' "$reparos" | sed 's/^/      /'
 else
-  echo "   systemd-analyze: sem reparos"
+  ok "as duas unidades lêem-se, e o systemd-analyze não tem reparos"
 fi
 
+# ── 7. O Webmin ──────────────────────────────────────────────────────────────
+#
+# ⚠ Esta máquina tem Webmin, e a ufw do passo 8 fecha tudo menos o SSH — o que
+# o trancaria para fora do painel que acabou de instalar, SEM AVISAR. Medido a
+# 01/10/2026 de fora da máquina: a porta 10000 estava ABERTA para a internet, a
+# servir `<title>Login to Webmin</title>`.
+#
+# O Webmin corre como ROOT. Um formulário de entrada de root na internet aberta,
+# numa máquina que vai ter fichas clínicas de menores, é a maior superfície de
+# ataque que esta casa alguma vez teve — maior do que o PocketBase, que escuta
+# em 127.0.0.1 e tem o painel tapado pelo túnel.
+#
+# A decisão, que é a mesma que o plano já tomou para o painel `/_/`: o Webmin
+# FICA, e sai da internet. Prende-se a 127.0.0.1 e abre-se pelo túnel de SSH.
+# Não se perde nada a não ser abrir o SSH primeiro.
+diz "7. O Webmin"
+MINISERV=/etc/webmin/miniserv.conf
+if [ -f "$MINISERV" ]; then
+  antes="$(grep -E '^bind=' "$MINISERV" || echo '(sem bind: escuta em TODAS as interfaces)')"
+  ok "encontrado. bind actual: $antes"
+  if grep -qE '^bind=127\.0\.0\.1$' "$MINISERV"; then
+    ok "já está preso a 127.0.0.1 — nada a fazer"
+  else
+    cp -a "$MINISERV" "$MINISERV.antes-da-casa"
+    sed -i '/^bind=/d' "$MINISERV"
+    echo 'bind=127.0.0.1' >> "$MINISERV"
+    systemctl restart webmin 2>/dev/null || /etc/init.d/webmin restart >/dev/null 2>&1 || true
+    sleep 2
+    # ⚠ MEDIR, não anunciar. É a lição do bloco do SSH.
+    if ss -ltn 2>/dev/null | grep -q "127.0.0.1:${PORTA_WEBMIN}"; then
+      ok "preso a 127.0.0.1:${PORTA_WEBMIN} — medido com ss, não suposto"
+    elif ss -ltn 2>/dev/null | grep -q ":${PORTA_WEBMIN}"; then
+      aviso "AINDA escuta fora do 127.0.0.1: $(ss -ltn | grep ":${PORTA_WEBMIN}")"
+      aviso "a cópia de antes está em $MINISERV.antes-da-casa"
+    else
+      aviso "o Webmin não está a escutar em lado nenhum — reinicie-o à mão"
+    fi
+    ok "para o abrir:  ssh -N -L ${PORTA_WEBMIN}:127.0.0.1:${PORTA_WEBMIN} root@<esta-maquina>"
+    ok "               e depois  https://127.0.0.1:${PORTA_WEBMIN}/"
+  fi
+else
+  ok "não há Webmin nesta máquina"
+fi
+
+# ── 8. A muralha ─────────────────────────────────────────────────────────────
+#
+# ⚠ `allow` ANTES de `enable`, e com TODAS as portas que o sshd diz escutar —
+# não só a primeira. A versão anterior fazia `awk '/^port /{print $2; exit}'`:
+# num sshd com duas portas, abria uma e cortava a outra, possivelmente aquela
+# por onde a sessão que está a correr isto entrou.
+#
+# ⚠ E o `set -e`: uma atribuição `x="$(cmd)"` com o `cmd` a falhar MATA o guião.
+# O `|| true` é o que mantém o valor por omissão vivo em vez de ser código morto.
+diz "8. A muralha"
+portas_ssh="$(sshd -T 2>/dev/null | awk '/^port /{print $2}' || true)"
+[ -n "$portas_ssh" ] || portas_ssh="22"
+for p in $portas_ssh; do
+  ufw allow "${p}/tcp" >/dev/null
+  ok "entra na $p/tcp (o sshd escuta lá)"
+done
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+ufw --force enable >/dev/null
+ok "sai tudo — o túnel da Cloudflare é uma ligação de SAÍDA"
+if [ -f "$MINISERV" ]; then
+  aviso "a $PORTA_WEBMIN NÃO é aberta: o Webmin abre-se pelo túnel de SSH (passo 7)"
+fi
+
+# fail2ban com o IP de quem está a correr isto na lista de nunca banir — senão o
+# guião pode banir o próprio dono a meio da instalação.
+diz "9. O fail2ban"
+meu_ip="${SSH_CONNECTION%% *}"
+if [ -n "${meu_ip:-}" ]; then
+  cat > /etc/fail2ban/jail.d/nossa-casa.conf <<JAIL
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1 $meu_ip
+JAIL
+  ok "o seu endereço ($meu_ip) nunca é banido"
+fi
+systemctl enable fail2ban >/dev/null 2>&1 || true
+systemctl restart fail2ban >/dev/null 2>&1 || true
+sleep 1
+# ⚠ MEDIR. A versão anterior fazia `|| true` e anunciava-o como feito.
+estado_f2b="$(systemctl is-active fail2ban 2>/dev/null || echo inactive)"
+if [ "$estado_f2b" = "active" ]; then ok "fail2ban: active"
+else aviso "fail2ban: $estado_f2b — NÃO está a proteger nada"; fi
+
+# ── 10. O SSH: o passo sem volta ─────────────────────────────────────────────
+#
+# ⚠ ISTO SÓ CORRE COM `--fechar-o-ssh`, e é a correcção mais importante deste
+# ficheiro. A versão anterior fechava a entrada por palavra-passe sempre que o
+# `authorized_keys` não estivesse vazio — e «não vazio» não é «uma chave que
+# funciona». Uma auditoria a 01/10/2026 enumerou o que passava por boa: um
+# comentário, uma linha em branco, uma chave com marca de ordem de bytes colada
+# do Windows, e — o caso mais provável numa imagem de fornecedor — o prefixo
+# `command="echo 'Please login as the user...'"` que o cloud-init escreve no
+# `authorized_keys` do root, que liga, imprime uma frase e desliga.
+#
+# A máquina NÃO SE CONSEGUE PROVAR A SI PRÓPRIA. Só o cliente dele prova que a
+# chave dele serve. Por isso a prova é um comando que ele corre na máquina
+# dele, e este passo é um pedido explícito feito depois.
+if [ "$FECHAR_O_SSH" -eq 0 ]; then
+  diz "10. O SSH — NÃO FECHADO (de propósito)"
+  cat <<PROVA
+   A entrada por palavra-passe continua LIGADA. Para a fechar, prove primeiro,
+   NA SUA MÁQUINA e numa janela nova, que entra só com a chave:
+
+     ssh -o BatchMode=yes -o PreferredAuthentications=publickey \\
+         -o PasswordAuthentication=no root@<esta-maquina> true && echo CHAVE-BOA
+
+   Se escrever CHAVE-BOA, volte aqui e corra:
+
+     bash $0 --fechar-o-ssh
+
+   ⚠ Se NÃO escrever, não feche nada: a palavra-passe é a única porta que resta.
+PROVA
+else
+  diz "10. O SSH — a fechar, a seu pedido"
+  chaves="/root/.ssh/authorized_keys"
+  [ -s "$chaves" ] || erro "não há $chaves — fechar agora é ficar de fora"
+
+  # Chaves a sério, e não linhas. E nenhuma delas presa a um comando forçado.
+  reais="$(grep -cE '(^|[ ,])(ssh-(rsa|ed25519|dss)|ecdsa-sha2-|sk-(ssh|ecdsa))' "$chaves" || true)"
+  [ "${reais:-0}" -gt 0 ] || erro "o $chaves não tem nenhuma chave reconhecível"
+  forcados="$(grep -cE 'command="' "$chaves" || true)"
+  livres=$(( reais - ${forcados:-0} ))
+  [ "$livres" -gt 0 ] || erro \
+    "as $reais chaves de $chaves têm todas um command= forçado (é o que o cloud-init escreve): não dão shell"
+  ok "$reais chave(s), $livres sem command= forçado"
+  chmod 700 /root/.ssh; chmod 600 "$chaves"
+
+  cfg=/etc/ssh/sshd_config.d/00-nossa-casa.conf
+  mkdir -p /etc/ssh/sshd_config.d
+  # ⚠ `00-` e não o nome nu. No Ubuntu 22.04 o `sshd_config` faz
+  # `Include /etc/ssh/sshd_config.d/*.conf` NO TOPO, e o sshd usa o PRIMEIRO
+  # valor que encontra para cada chave. A imagem de nuvem costuma deixar lá um
+  # `50-cloud-init.conf` com `PasswordAuthentication yes` — e «50» ordena antes
+  # de «nossa-casa». O ficheiro era lido e ignorado, e o guião anunciava que
+  # tinha fechado o que continuava aberto.
+  rm -f /etc/ssh/sshd_config.d/nossa-casa.conf
+  cat > "$cfg" <<'SSHD'
+# A casa. Entra-se por chave; a palavra-passe deixa de servir.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+SSHD
+
+  sshd -t || { rm -f "$cfg"; erro "o sshd recusou a configuração; fica tudo como estava"; }
+  systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null \
+    || { rm -f "$cfg"; erro "não consegui recarregar o sshd; fica tudo como estava"; }
+
+  # ⚠ MEDIR O EFEITO, e não anunciar a intenção. O `sshd -t` valida a SINTAXE;
+  # quem diz o valor em vigor é o `sshd -T`. A versão anterior imprimia
+  # «entrada por palavra-passe desligada» logo a seguir ao `-t`, e isso era
+  # verdade sobre um ficheiro, não sobre a máquina.
+  valor="$(sshd -T 2>/dev/null | awk '/^passwordauthentication /{print $2}' || true)"
+  if [ "$valor" = "no" ]; then
+    ok "medido com sshd -T: passwordauthentication $valor"
+    aviso "ABRA UMA SEGUNDA JANELA e confirme que entra, ANTES de fechar esta."
+  else
+    rm -f "$cfg"
+    systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
+    erro "o sshd continua com passwordauthentication=${valor:-?} — desfiz a alteração.
+       Procure quem ganha em /etc/ssh/sshd_config.d/ (o primeiro valor vence)."
+  fi
+fi
+
+# ── O que falta ──────────────────────────────────────────────────────────────
+diz "Pronto — e NADA da casa está a correr. É de propósito."
 cat <<FIM
-
-────────────────────────────────────────────────────────────────────────────
-A máquina está pronta, e NADA da casa está a correr. É de propósito.
-
-  utilizador  $UTILIZADOR (sem shell — não recebe scp, e é assim que fica)
-  raiz        $RAIZ
-  chegada     /root/chegada   ← é para aqui que a cópia entra
-  serviços    nossa-casa.service, cloudflared.service (escritos, parados)
-  ssh         porta $porta_ssh, só por chave, com ufw e fail2ban
-  fuso        $(timedatectl show -p Timezone --value 2>/dev/null || echo '?')
+   utilizador  $UTILIZADOR (sem shell — não recebe scp, e é assim que fica)
+   raiz        $RAIZ
+   chegada     /root/chegada   ← é para aqui que a cópia entra
+   serviços    nossa-casa.service, cloudflared.service (escritos, PARADOS)
+   ssh         portas: $portas_ssh | palavra-passe: $(sshd -T 2>/dev/null | awk '/^passwordauthentication /{print $2}' || echo '?')
+   webmin      $([ -f "$MINISERV" ] && (ss -ltn 2>/dev/null | grep -q "127.0.0.1:$PORTA_WEBMIN" && echo "preso a 127.0.0.1" || echo "⚠ AINDA EXPOSTO") || echo "não instalado")
+   fuso        $(timedatectl show -p Timezone --value 2>/dev/null || echo '?')
 
 Falta, e está no \`docs/mudar-de-maquina.md\`, por esta ordem:
 
-  §3  gravar o resumo da casa antiga (contagens e sha256) — é o que prova,
-      do outro lado, que chegou ESTA casa e não uma casa qualquer
-  §4  DESARMAR a casa antiga: Set-Service ... -StartupType Disabled nos dois,
-      e só depois Stop-Service. Parar não chega: no reinício seguinte ela
-      volta, e duas pontas do mesmo túnel são RÉPLICAS, não um conflito
+  §4  DESARMAR a casa antiga (Set-Service ... -StartupType Disabled nos dois) e
+      só depois pará-la. Parar não chega: no reinício seguinte ela volta, e duas
+      pontas do mesmo túnel são RÉPLICAS, não um conflito.
+  §3  gravar o resumo da casa antiga COM ELA JÁ PARADA — é o que prova, do
+      outro lado, que chegou ESTA casa e não uma casa qualquer.
   §5  copiar para /root/chegada e entregar:
         mv /root/chegada/pb_data $RAIZ/
         mv /root/chegada/pb_hooks /root/chegada/pb_migrations $RAIZ/db/pocketbase/
         chown -R $UTILIZADOR:$UTILIZADOR $RAIZ && chmod 700 $RAIZ/.cloudflared
-  §6  as credenciais do túnel para $RAIZ/.cloudflared/, e no config.yml
-      trocar o \`credentials-file\` — o valor que lá está é um caminho de
-      WINDOWS e o cloudflared não arranca com ele
+  §6  as credenciais do túnel, e no config.yml trocar o \`credentials-file\` —
+      o valor que lá está é um caminho de WINDOWS e o cloudflared não arranca.
   §7  systemctl enable --now nossa-casa       ← a casa PRIMEIRO
-      conferir aqui, em 127.0.0.1, contra o resumo do §3
+      conferir aqui, em 127.0.0.1, contra o resumo
       systemctl enable --now cloudflared      ← e só então a internet
 
-⚠ A casa antes do túnel, e não ao contrário: enquanto a casa nova não estiver
-  conferida, nenhum telemóvel deve conseguir falar com ela. Qualquer resposta
-  entre 400 e 499 faz a app chamar \`auth.sair()\` — uma medição falhada com o
-  túnel já aberto custa as sessões de toda a família, e o regresso não as
-  devolve.
-────────────────────────────────────────────────────────────────────────────
+⚠ A casa antes do túnel. Qualquer resposta entre 400 e 499 faz a app chamar
+  \`auth.sair()\`: uma medição falhada com o túnel já aberto custa as sessões de
+  toda a família, e o regresso não as devolve.
 FIM

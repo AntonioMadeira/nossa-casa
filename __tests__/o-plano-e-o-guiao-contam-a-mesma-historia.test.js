@@ -248,7 +248,47 @@ describe('o plano de mudança e o guião de instalação contam a mesma históri
     expect(v).toMatch(/pb_data\/pb_data/);   // a armadilha do `mv`
   });
 
-  // ── 7. O cabo sem ponta ────────────────────────────────────────────────────
+  // ── 7. O túnel de manutenção não pode confundir-se com a casa antiga ───────
+  it('⚠ o túnel de SSH do plano não usa a porta onde vive a casa antiga', () => {
+    // Na máquina dele o `127.0.0.1:8095` É a casa antiga. Um `ssh -L 8095:...`
+    // que não consiga prender a porta escreve um aviso e CONTINUA LIGADO — e as
+    // 590 provas correriam contra a casa antiga, verdes, a dizer que a mudança
+    // correu bem.
+    const tuneis = COMANDOS.filter((l) => /ssh\b.*-L\s+\d+:/.test(l));
+    expect(tuneis.length).toBeGreaterThan(0);
+
+    const maus = tuneis.filter((l) => /-L\s+8095:/.test(l));
+    expect(maus).toEqual([]);
+
+    // E o que leva a casa tem de morrer se não conseguir prender a porta.
+    const paraACasa = tuneis.filter((l) => /:8095\b/.test(l));
+    expect(paraACasa.length).toBeGreaterThan(0);
+    expect(paraACasa.every((l) => /ExitOnForwardFailure=yes/.test(l))).toBe(true);
+  });
+
+  it('⚠ e o `PB_URL` que o plano manda escrever aponta ao túnel, não ao 8095', () => {
+    // Senão o `.env.local` manda os scripts para a casa antiga para sempre.
+    const pburl = COMANDOS.filter((l) => /^PB_URL=/.test(l));
+    expect(pburl.length).toBeGreaterThan(0);
+    expect(pburl.some((l) => /127\.0\.0\.1:8095/.test(l))).toBe(false);
+  });
+
+  // ── 8. O que o §1 decide, algum comando tem de cumprir ─────────────────────
+  it('⚠ o que o plano decide não copiar é excluído por um comando', () => {
+    // O §1 decidiu que o `auxiliary.db` e a pasta `backups` não viajam, e
+    // nenhum dos `rsync` os excluía. Uma decisão que nenhum comando cumpre é
+    // uma decisão que não existe.
+    //
+    // ⚠ E com asterisco: o `-wal` e o `-shm` do SQLite são onde vive o que
+    // ainda não foi gravado no ficheiro principal, e podem ter dezenas de MB.
+    const copias = COMANDOS.filter((l) => /^\s*rsync\b/.test(l) && /pb_data/.test(l));
+    expect(copias.length).toBeGreaterThan(0);
+    const semExclusao = copias.filter((l) =>
+      !/--exclude\s+'?auxiliary\.db\*/.test(l) || !/--exclude\s+'?backups/.test(l));
+    expect(semExclusao).toEqual([]);
+  });
+
+  // ── 9. O cabo sem ponta ────────────────────────────────────────────────────
   it('⚠ o plano não manda definir variáveis que ninguém lê', () => {
     // O `CASA_URL_PUBLICA` esteve no `.env.local` e na unidade do systemd, e
     // uma procura em todo o repositório devolvia essas duas linhas e mais nada.
@@ -256,5 +296,132 @@ describe('o plano de mudança e o guião de instalação contam a mesma históri
     const emComando = COMANDOS.some((l) => /^\s*CASA_URL_PUBLICA\s*=/.test(l));
     expect(emComando).toBe(false);
     expect(GUIAO_NU).not.toMatch(/Environment=CASA_URL_PUBLICA/);
+  });
+});
+
+/**
+ * ── E a segunda família: ANUNCIAR NÃO É MEDIR ────────────────────────────────
+ *
+ * Uma auditoria a 01/10/2026, já com a máquina conhecida (Ubuntu 22.04 numa
+ * VPS), encontrou 46 defeitos nos dois guiões — **30 deles silenciosos**. Quase
+ * todos eram a mesma forma, repetida em sítios diferentes:
+ *
+ *   o guião faz uma coisa, não verifica o resultado, e IMPRIME que a fez.
+ *
+ *  • escrevia `PasswordAuthentication no` num ficheiro, corria `sshd -t` (que
+ *    valida a SINTAXE) e anunciava «entrada por palavra-passe desligada» — sem
+ *    nunca correr o `sshd -T`, que é quem diz o valor em vigor. E o ficheiro
+ *    podia estar a ser ignorado por ordem de leitura.
+ *  • `systemctl enable --now fail2ban >/dev/null 2>&1 || true` seguido de
+ *    `echo "fail2ban e actualizações automáticas"`.
+ *  • `systemd-analyze verify ... | grep -q .` e depois «leia os reparos acima»,
+ *    com o `grep -q` a tê-los deitado fora.
+ *  • no verificador, seis medições da saúde que calculavam o valor ESPERADO a
+ *    partir do OBTIDO — e não podiam falhar, nem com o servidor em baixo.
+ *
+ * Estas provas não perguntam «está escrito». Perguntam **«o que se afirma foi
+ * medido?»** — e proíbem a forma que torna uma medição incapaz de falhar.
+ */
+describe('o que os guiões anunciam, mediram-no primeiro', () => {
+  const GUIAO = guiaoSemComentarios();
+  const VERIF = ler('scripts/verificar-a-casa.sh');
+  const VERIF_NU = VERIF.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+
+  it('⚠ o passo sem volta do SSH só corre a pedido explícito', () => {
+    // A máquina não se consegue provar a si própria: só o cliente dele prova
+    // que a chave dele serve. Fechar por omissão é apostar a máquina.
+    expect(GUIAO).toMatch(/FECHAR_O_SSH/);
+    const i = GUIAO.indexOf('PasswordAuthentication no');
+    expect(i).toBeGreaterThan(0);
+    // O bloco que escreve isso vive dentro do ramo do pedido explícito.
+    const antes = GUIAO.slice(0, i);
+    expect(antes).toMatch(/FECHAR_O_SSH["' ]*-eq 0|FECHAR_O_SSH["' ]*-eq 1|if \[ "\$FECHAR_O_SSH"/);
+  });
+
+  it('⚠ e mede o EFEITO com `sshd -T` — e a medição pode REPROVAR o passo', () => {
+    // ⚠ Não basta que o `sshd -T` apareça: o resumo final do guião também o
+    // imprime, e com isso esta prova ficava verde mesmo tirando a medição a
+    // sério. O que se exige é que o valor medido tenha um ramo que DESFAZ a
+    // alteração — uma medição que não pode reprovar nada não é uma medição.
+    const i = GUIAO.indexOf('PasswordAuthentication no');
+    const depois = GUIAO.slice(i);
+    expect(depois).toMatch(/sshd -T/);
+    expect(depois).toMatch(/erro\s+"[^"]*passwordauthentication/);
+  });
+
+  it('⚠ e o ficheiro ordena ANTES do que o cloud-init deixa', () => {
+    // No Ubuntu o `Include` está no topo do sshd_config e o PRIMEIRO valor
+    // vence. Um `50-cloud-init.conf` com `PasswordAuthentication yes` ganhava a
+    // um ficheiro chamado `nossa-casa.conf`.
+    const m = GUIAO.match(/sshd_config\.d\/([\w.-]+\.conf)/);
+    expect(m).toBeTruthy();
+    const nome = m[1];
+    const prefixo = (nome.match(/^(\d+)-/) || [])[1];
+    expect(prefixo).toBeTruthy();
+    expect(Number(prefixo)).toBeLessThan(50);
+  });
+
+  it('⚠ nada que leve `|| true` é anunciado como feito sem um `is-active`', () => {
+    // O fail2ban era ligado com `|| true` e dado por ligado na linha seguinte.
+    const i = GUIAO.indexOf('fail2ban');
+    expect(i).toBeGreaterThan(0);
+    expect(GUIAO).toMatch(/is-active fail2ban/);
+  });
+
+  it('⚠ os reparos do systemd são IMPRESSOS, não engolidos por um `grep -q`', () => {
+    expect(GUIAO).toMatch(/systemd-analyze verify/);
+    expect(GUIAO).not.toMatch(/systemd-analyze verify[^\n]*\|\s*grep -q/);
+  });
+
+  it('⚠ se o guião prende o Webmin, mede-o — e o verificador também', () => {
+    if (!/miniserv\.conf/.test(GUIAO)) return;    // não mexe nele: nada a impor
+    expect(GUIAO).toMatch(/ss -ltn/);             // mediu onde ele escuta
+    expect(VERIF_NU).toMatch(/miniserv\.conf/);   // e o verificador vigia-o
+    expect(VERIF_NU).toMatch(/ss -ltn/);
+  });
+
+  it('⚠ NENHUMA medição do verificador calcula o esperado a partir do obtido', () => {
+    // A forma proibida, e é a que lá estava:
+    //   ver "$c" "${itens:-recusado}" "$([ -n "$itens" ] && echo 0 || echo recusado)"
+    // O terceiro argumento do `ver` é o que se EXIGE: tem de ser uma constante
+    // ou uma variável de configuração, nunca uma expressão calculada. Seis
+    // linhas assim davam OK a qualquer resposta, incluindo a nenhuma.
+    //
+    // ⚠ E esta prova JÁ FALHOU EM APANHAR O QUE PROCURA. A primeira versão
+    // exigia `"\$\([^"]*\)"$` — sem aspas dentro do `$(...)`. Mas a forma real,
+    // tanto a que estava no ficheiro como a que se repôs para a provar, TEM
+    // aspas lá dentro (`[ -n "${itens:-}" ]`). O guarda contra medições que não
+    // podem falhar era, ele próprio, uma medição que não podia falhar.
+    // Apanhado a 01/10/2026 pela 13.ª das catorze injecções.
+    const tautologias = VERIF_NU.split('\n')
+      .map((l) => l.trim())
+      .filter((l) => /^ver(UmDe)?\s/.test(l))
+      .filter((l) => /"\$\(.*\)"\s*$/.test(l));
+    expect(tautologias).toEqual([]);
+  });
+
+  it('⚠ e o que não se conseguiu medir diz-se, em vez de passar por bom', () => {
+    // Um verificador que dá por boa uma coisa que não viu é pior do que não
+    // existir. O `naoMedi` e o código de saída 2 são o que impede isso.
+    expect(VERIF_NU).toMatch(/naoMedi\(/);
+    expect(VERIF_NU).toMatch(/NÃO MEDIDO/);
+    expect(VERIF_NU).toMatch(/exit 2/);
+  });
+
+  it('⚠ e o `codigo()` não concatena o 000 do curl com a sua própria mensagem', () => {
+    // `curl -w %{http_code}` escreve `000` E sai com erro: um `|| echo "sem
+    // resposta"` não substitui, acrescenta — saía `000sem resposta`.
+    const i = VERIF_NU.indexOf('codigo()');
+    expect(i).toBeGreaterThan(0);
+    const corpo = VERIF_NU.slice(i, VERIF_NU.indexOf('\n}', i));
+    expect(corpo).not.toMatch(/\|\|\s*echo\s+["']sem resposta/);
+    expect(corpo).toMatch(/000/);   // trata-o explicitamente
+  });
+
+  it('⚠ e o verificador mede a única porta por onde a máquina se perde', () => {
+    // A primeira versão verificava a casa e ignorava o SSH, a ufw e o fail2ban.
+    for (const oque of ['sshd -T', 'ufw status', 'is-active fail2ban']) {
+      expect([oque, VERIF_NU.includes(oque)]).toEqual([oque, true]);
+    }
   });
 });
