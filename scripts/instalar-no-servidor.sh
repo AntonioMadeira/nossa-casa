@@ -365,15 +365,32 @@ if [ -f "$MINISERV" ]; then
     sed -i '/^bind=/d' "$MINISERV"
     echo 'bind=127.0.0.1' >> "$MINISERV"
     systemctl restart webmin 2>/dev/null || /etc/init.d/webmin restart >/dev/null 2>&1 || true
-    sleep 2
-    # ⚠ MEDIR, não anunciar. É a lição do bloco do SSH.
+
+    # ⚠ ESPERAR, e não medir ao segundo seguinte. A versão anterior fazia
+    # `sleep 2` e perguntava; o Webmin é um Perl que demora mais do que isso a
+    # subir, e o guião gritou «não está a escutar em lado nenhum — reinicie-o à
+    # mão» a um serviço que subiu dois segundos depois e ficou perfeito.
+    # Medido a 01/10/2026, e o susto foi real: o dono julgou que lhe tinha
+    # derrubado o painel.
+    #
+    # Um instrumento que mede cedo de mais mente tão bem como um que não mede.
+    for _ in $(seq 1 20); do
+      ss -ltn 2>/dev/null | grep -q ":${PORTA_WEBMIN}" && break
+      sleep 1
+    done
+
     if ss -ltn 2>/dev/null | grep -q "127.0.0.1:${PORTA_WEBMIN}"; then
       ok "preso a 127.0.0.1:${PORTA_WEBMIN} — medido com ss, não suposto"
     elif ss -ltn 2>/dev/null | grep -q ":${PORTA_WEBMIN}"; then
       aviso "AINDA escuta fora do 127.0.0.1: $(ss -ltn | grep ":${PORTA_WEBMIN}")"
       aviso "a cópia de antes está em $MINISERV.antes-da-casa"
     else
-      aviso "o Webmin não está a escutar em lado nenhum — reinicie-o à mão"
+      # Vinte segundos e nada: aí sim, desfaz-se. Deixar o painel do dono em
+      # baixo por causa de uma linha minha não é uma opção.
+      aviso "o Webmin não subiu em 20 s — a repor a configuração anterior"
+      cp -a "$MINISERV.antes-da-casa" "$MINISERV"
+      systemctl restart webmin 2>/dev/null || true
+      aviso "reposto. O Webmin fica como estava, e a $PORTA_WEBMIN volta a ficar exposta."
     fi
     ok "para o abrir:  ssh -N -L ${PORTA_WEBMIN}:127.0.0.1:${PORTA_WEBMIN} $QUEM@<esta-maquina>"
     ok "               e depois  https://127.0.0.1:${PORTA_WEBMIN}/"
@@ -449,7 +466,22 @@ fi
 # fail2ban com o IP de quem está a correr isto na lista de nunca banir — senão o
 # guião pode banir o próprio dono a meio da instalação.
 diz "9. O fail2ban"
-meu_ip="${SSH_CONNECTION%% *}"
+# ⚠ `${SSH_CONNECTION%% *}` MATAVA O GUIÃO AQUI. Com `set -u`, ler uma variável
+# que não existe é um erro fatal — e o `sudo` limpa o ambiente por omissão
+# (`env_reset`), pelo que o `SSH_CONNECTION` da sessão NÃO chega cá dentro.
+# Medido a 01/10/2026 na VPS do dono: «line 452: SSH_CONNECTION: unbound
+# variable», e o guião morreu no passo 9 sem escrever o fail2ban nem imprimir o
+# resumo final — depois de já ter mexido na muralha e no Webmin.
+#
+# Um guião que para a meio é pior do que um que não começa: deixa a máquina num
+# estado que ninguém escreveu.
+meu_ip="${SSH_CONNECTION:-}"
+meu_ip="${meu_ip%% *}"
+# E se o sudo o comeu, o `who` sabe de onde vem a sessão.
+if [ -z "$meu_ip" ]; then
+  meu_ip="$(who 2>/dev/null | awk 'NR==1{gsub(/[()]/,"",$NF); print $NF}' || true)"
+  case "$meu_ip" in *[!0-9.]*) meu_ip="" ;; esac   # só serve se for um endereço
+fi
 if [ -n "${meu_ip:-}" ]; then
   cat > /etc/fail2ban/jail.d/nossa-casa.conf <<JAIL
 [DEFAULT]

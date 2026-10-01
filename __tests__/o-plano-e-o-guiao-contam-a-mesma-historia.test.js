@@ -398,6 +398,54 @@ describe('o que os guiões anunciam, mediram-no primeiro', () => {
     expect(GUIAO).toMatch(/forced-commands-only/);
   });
 
+  it('⚠ com `set -u`, nenhuma variável de AMBIENTE é lida sem valor por omissão', () => {
+    // ⚠ 01/10/2026, a correr na VPS do dono: «line 452: SSH_CONNECTION:
+    // unbound variable». O guião morreu no passo 9 — depois de já ter mexido na
+    // muralha e no Webmin — sem escrever o fail2ban nem imprimir o resumo.
+    //
+    // A causa: o `sudo` limpa o ambiente (`env_reset`), por isso o
+    // `SSH_CONNECTION` da sessão não chega lá dentro; e com `set -u` ler uma
+    // variável que não existe é fatal. **Um guião que pára a meio é pior do que
+    // um que não começa**: deixa a máquina num estado que ninguém escreveu.
+    //
+    // Enumera-se: qualquer nome em MAIÚSCULAS que o guião LEIA sem o ter
+    // atribuído é ambiente, e ambiente debaixo de `sudo` pode não existir.
+    expect(GUIAO).toMatch(/set -[a-z]*u[a-z]* /);
+
+    const atribuidas = new Set([
+      // Da shell, sempre definidas.
+      'IFS', 'PATH', 'HOME', 'PWD', 'LANG', 'LC_ALL',
+      // ⚠ E as do AWK. O guião tem `awk '{print $NF}'` e companhia: o `$NF` ali
+      // é do awk, não da shell, e o `set -u` não lhe toca. Foi o primeiro (e
+      // único) achado desta prova, e era um falso positivo meu.
+      'NF', 'NR', 'FS', 'OFS', 'ORS', 'RS', 'FILENAME', 'FNR',
+    ]);
+    for (const m of GUIAO.matchAll(/^\s*(?:export\s+|local\s+)?([A-Z][A-Z0-9_]*)=/gm)) {
+      atribuidas.add(m[1]);
+    }
+    const semOmissao = new Set();
+    for (const m of GUIAO.matchAll(/\$\{?([A-Z][A-Z0-9_]*)(:-|:=|:\?|[}\s]|$)?/g)) {
+      if (atribuidas.has(m[1])) continue;
+      if (m[2] === ':-' || m[2] === ':=' || m[2] === ':?') continue;
+      semOmissao.add(m[1]);
+    }
+    expect([...semOmissao]).toEqual([]);
+  });
+
+  it('⚠ e o que o guião reinicia, espera-o — não pergunta ao segundo seguinte', () => {
+    // O Webmin é um Perl que demora mais do que os 2 s que o guião esperava.
+    // Ele gritou «não está a escutar em lado nenhum — reinicie-o à mão» a um
+    // serviço que subiu logo a seguir, e o dono julgou que lhe tinham derrubado
+    // o painel. Um instrumento que mede cedo de mais mente tão bem como um que
+    // não mede.
+    const i = GUIAO.indexOf('systemctl restart webmin');
+    if (i < 0) return;
+    const depois = GUIAO.slice(i, i + 900);
+    expect(depois).not.toMatch(/^\s*sleep 2\s*$/m);
+    expect(depois).toMatch(/for _ in \$\(seq/);     // espera em ciclo
+    expect(depois).toMatch(/antes-da-casa/);        // e desfaz se não subir
+  });
+
   it('⚠ a muralha preserva o que já escutava — e diz o que preservou', () => {
     // ⚠ 01/10/2026. A VPS do dono não era uma máquina vazia: além do SSH,
     // escutavam para a internet o nginx (80) e o Webmin (10000), e em
