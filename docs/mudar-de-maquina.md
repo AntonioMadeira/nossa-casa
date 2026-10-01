@@ -1,41 +1,76 @@
 # Mudar a casa para uma máquina alugada
 
-> Escrito a 28/09/2026, antes de haver máquina. Decisão do dono da casa: uma VPS
-> alugada, com a Cloudflare à frente. O fornecedor recomendado é a **Amen VPS
-> XS** (1 GB, 1 vCPU, 25 GB NVMe, backups incluídos, 4 €/mês +IVA) — e a razão
-> está em `docs/onde-alojar.md`.
+> Escrito a 28/09/2026. **Reescrito a 01/10/2026**, depois de uma revisão
+> adversarial — cinco leitores sobre o plano e o guião, 67 achados, 62 de pé,
+> 20 deles capazes de deixar a casa em baixo ou de a partir em duas.
+>
+> A versão anterior mandava correr comandos que **não podiam funcionar**: um
+> `scp` para um utilizador sem shell, um `systemctl enable` para uma unidade que
+> ninguém escrevia, e uma cópia que deixava para trás o código de que o servidor
+> precisa para ter rotas. Nenhum desses defeitos se via lendo o plano sozinho —
+> viam-se lendo o plano **ao lado** do `scripts/instalar-no-servidor.sh`, porque
+> cada um assumia que o outro fazia a parte que falta.
+>
+> Alojamento e domínio: **Amen** (`www.amen.pt`).
 
 ## A ideia que torna isto pequeno
 
 ⚠ **O túnel vai com a casa, e mais nada muda lá fora.**
 
-Seria natural pensar que mudar de máquina obriga a mexer no DNS, nos URIs
-autorizados da consola da Google. **Não obriga** — desde que o `cloudflared` passe a correr na máquina nova com as
-mesmas credenciais do túnel.
+Seria natural pensar que mudar de máquina obriga a mexer no DNS e nos URIs
+autorizados da consola da Google. Quase não obriga — desde que o `cloudflared`
+passe a correr na máquina nova com as mesmas credenciais do túnel.
 
 Um túnel da Cloudflare não é um endereço: é uma ligação de saída. O
 `casa.anossacasa.app` aponta para o **túnel**, não para um IP. Quem corre o
 `cloudflared` com aquele ficheiro de credenciais **é** o outro lado do túnel.
 Mover o ficheiro move a casa.
 
-O que isso poupa:
-
 | | |
 |---|---|
-| DNS na Cloudflare | **não muda** |
-| URIs autorizados na consola da Google | **não mudam** |
+| DNS de `anossacasa.app` | **não muda** |
 | Certificado TLS | **não há** — é da Cloudflare, como hoje |
-| Portas abertas na VPS | **nenhuma** — nem 80, nem 443, nem 8095 |
+| Portas abertas para a APP | **nenhuma** — nem 80, nem 443, nem 8095 |
+| Portas abertas, ao todo | **uma: o SSH.** Trata-se no §2 — ver abaixo |
+| URIs autorizados na Google | **os da app não mudam; os do servidor mudam, e são dois** |
 
-E fica com a mesma propriedade que já provámos: o PocketBase escuta em
-`127.0.0.1`, as regras do túnel tapam `/_/` e os superutilizadores, e a máquina
-não tem porta nenhuma exposta à internet. Numa VPS alugada isso vale mais do que
-aqui, porque uma VPS leva varrimentos de portas desde o primeiro minuto.
+⚠ **O domínio está registado na Amen, mas o DNS não.** Medido a 01/10/2026: os
+servidores de nomes de `anossacasa.app` são `drew.ns.cloudflare.com` e
+`raegan.ns.cloudflare.com`, e o `casa.anossacasa.app` resolve para endereços da
+Cloudflare. É **essa delegação** que faz o túnel funcionar, e não o registador.
+Se um dia alguém "arrumar" o domínio apontando os servidores de nomes de volta
+para a Amen, o túnel morre e a casa deixa de ter endereço — o registo continuar
+na Amen não é problema nenhum, mudar os NS é.
 
-⚠ **O que MUDA, e é o preço disto:** o túnel só pode correr num sítio de cada
-vez com as mesmas credenciais. No momento em que arrancar na VPS, a casa da sua
-máquina deixa de responder. Não há um período com as duas — por isso a ordem dos
-passos abaixo importa.
+⚠ **«Nenhuma porta aberta» era meia verdade, e a meia que falta é a que conta.**
+A app não expõe nada. Mas entra-se na máquina por SSH, e uma VPS leva
+varrimentos de portas desde o primeiro minuto de vida. O
+`scripts/instalar-no-servidor.sh` passou a tratar disso no passo 0: chave
+pública apenas, `ufw` a deixar entrar só a porta do SSH, `fail2ban` e
+actualizações de segurança automáticas. Dizer «nenhuma» e abrir o parágrafo
+seguinte com `ssh root@...` era uma contradição dentro do mesmo documento.
+
+## ⚠ O que muda, e é o preço disto: duas pontas do mesmo túnel são RÉPLICAS
+
+A versão anterior deste plano dizia que o túnel «só pode correr num sítio de
+cada vez» e que, ao arrancar na VPS, «a casa da sua máquina deixa de responder».
+**É falso, e é falso na direcção perigosa.**
+
+O mesmo túnel a correr em dois sítios com as mesmas credenciais não dá erro nem
+exclui ninguém: dá **réplicas**. A Cloudflare reparte os pedidos pelas duas
+pontas. Metade da família fala com a base de dados da VPS e metade com a do
+computador dele, ao acaso, pedido a pedido — e as duas bases divergem sem que
+nada se queixe. Uma despesa lançada pela Rita pode nunca chegar ao telefone do
+Tomás, e um dia depois é impossível saber qual das duas casas é a verdadeira.
+
+Daí duas consequências que atravessam este documento:
+
+- **Desarmar não é parar.** Os dois serviços do Windows estão em `StartMode:
+  Auto` (medido a 01/10/2026). Um `Stop-Service` sobrevive até ao reinício
+  seguinte, e nesse dia a casa antiga volta e fica a responder em paralelo com a
+  nova. O §4 desarma-os primeiro.
+- **A casa nova arranca antes do túnel, e confere-se em `127.0.0.1`.** Só depois
+  de os números baterem é que o túnel sobe. Ver o §7.
 
 ## A saúde vai com a casa — decidido, e medido
 
@@ -66,17 +101,46 @@ A simulação do destino faz-se com `PB_URL=http://localtest.me:8095` — um nom
 público que resolve para `127.0.0.1` e que **não** conta como de casa. Mesmo
 servidor, mesmos dados, comportamento do alugado.
 
-⚠ **E os 22 registos clínicos que já estão no servidor viajam dentro do
-`pb_data`.** É o que se quer, dada a decisão — mas fica dito, porque é a razão
-pela qual a cópia dessa pasta leva dados de saúde de menores para a máquina de
-outra pessoa.
+⚠ **Os registos clínicos viajam dentro do `pb_data`, e o disco da VPS não é
+cifrado.** O fornecedor consegue ler o `data.db` e as fotografias dos exames em
+repouso, e um instantâneo do disco leva-os inteiros. Isto faz parte do que foi
+decidido — fica escrito para que seja uma decisão informada e não uma surpresa.
+Quem quiser reduzir o que lá fica **sem tocar na decisão**, o alvo prático é a
+pasta `storage`: as fotografias são o que mais dói e o que mais fácil seria
+guardar noutro lado.
 
 ## Antes de começar
 
-- [ ] Perguntar ao fornecedor, por escrito, **em que país fica a máquina**.
-      Guardar a resposta. *(O contrato de subcontratação: ele disse que o RGPD
-      é preocupação dele — fica como decisão tomada, não como passo por fazer.)*
-- [ ] Ter uma cópia do `pb_data` **fora** das duas máquinas.
+- [ ] **Perguntar à Amen, por escrito, em que país fica a máquina.** Guardar a
+      resposta. Serve para saber sob que lei está aquele disco. *(O contrato de
+      subcontratação: ele disse que o RGPD é preocupação dele — fica como
+      decisão tomada, não como passo por fazer.)*
+- [ ] **Uma cópia de segurança tirada pelo próprio PocketBase**, e não uma cópia
+      da pasta com o servidor a andar. Painel → *Settings* → *Backups* → *New
+      backup*. Uma cópia de um SQLite tirada a quente pode sair rasgada a meio de
+      uma escrita; a do PocketBase fecha a base no momento certo.
+- [ ] **E restaurá-la uma vez**, num PocketBase descartável noutra porta, antes
+      de começar. *Uma cópia que nunca foi aberta não é uma cópia.*
+- [ ] **Levar essa cópia para fora das duas máquinas** (disco externo, ou a
+      nuvem que ele usa).
+- [ ] **Mudar o superutilizador do PocketBase.** O `db/pocketbase/ambiente.mjs`
+      traz `admin@nossacasa.local` como valor por omissão, e este repositório é
+      público: o *login* de administração da casa está publicado no GitHub. Antes
+      de a base viajar para uma máquina alugada, no painel local: endereço novo,
+      palavra-passe nova e gerada, e a autenticação de dois factores ligada (o
+      PocketBase 0.40 já a traz). Actualizar `PB_ADMIN` e `PB_ADMIN_PASS` no
+      `.env.local`.
+- [ ] **Acrescentar dois URIs na consola da Google**, sem tirar os que lá estão:
+      `https://casa.anossacasa.app/api/agenda/retorno` e
+      `https://casa.anossacasa.app/api/oauth2-redirect`. São **acrescentos**: os
+      de `127.0.0.1:8095` e `localhost:8082` ficam, e são o que faz o «voltar
+      atrás» funcionar. *(Ver mais abaixo porque é que estes mudam e os da app
+      não.)*
+- [ ] **Escrever o que os telemóveis da casa marcam HOJE.** O `.env.local` desta
+      máquina diz `127.0.0.1:8095`, e isso não pode ser o que os telefones usam —
+      um telefone não fala com o `127.0.0.1` do computador dele. O regresso tem
+      de repor **o que eles usam**, não o que está no ficheiro.
+- [ ] **Avisar a casa.** Há uma janela de minutos em que a app não responde.
 - [ ] Correr as três baterias **também** com `PB_URL=http://localtest.me:8095`,
       e as duas corridas têm de dar o mesmo. É o ensaio da mudança.
 
@@ -84,99 +148,406 @@ outra pessoa.
 
 ### 1. Encolher o que se vai copiar
 
-⚠ O `auxiliary.db` tem **132 MB** e o `data.db` tem **909 KB**. Aquilo são os
-registos de pedidos do PocketBase — 244 mil linhas a 28/09/2026 —, não é a casa.
-Copiar 132 MB de registos de acesso para uma máquina nova é começar torto, e num
-disco de 25 GB é o que mais cresce com o tempo.
+⚠ O `auxiliary.db` são os registos de pedidos do PocketBase — 244 mil linhas a
+28/09/2026, 132 MB, e 163 MB uma semana depois. **Não é a casa**, e não precisa
+de viajar: o PocketBase recria-o no arranque. Levá-lo seria levar o histórico de
+acessos de uma app de saúde de uma família para a máquina de outra pessoa sem
+razão nenhuma.
 
-No painel, em *Settings → Logs*, reduzir a retenção (7 dias chega) e deixar o
-PocketBase limpar. Só depois copiar.
+**Decisão: o `auxiliary.db` não se copia.** A retenção reduz-se dos dois lados
+(Painel → *Settings* → *Logs*; 7 dias chegam) para o problema não voltar a
+crescer no disco de 25 GB.
+
+**E a pasta `pb_data/backups` também não.** São as cópias que o PocketBase já
+tirou nesta máquina (8,5 MB a 28/09). Copiá-las seria levar o retrato da casa
+antiga para dentro da casa nova — e o §12 promete que a máquina antiga fica
+**intacta** como cópia de segurança, o que só é verdade se as cópias ficarem lá.
+Do lado novo nascem cópias novas, que é o que o §11 manda ligar.
+
+⚠ E se algum dia se quiser mesmo encolher o ficheiro: reduzir a retenção **não
+encolhe o ficheiro**. O SQLite liberta as páginas para dentro e o tamanho fica.
+Só um `VACUUM`, com o servidor parado, o reduz. Escreva o número medido no dia,
+e não o de 28/09.
 
 ### 2. Preparar a VPS
 
 ```bash
 ssh root@<a-maquina>
-adduser --system --group --home /opt/nossa-casa casa
+# a chave pública dele já lá tem de estar, senão o passo 0 não fecha o SSH
+bash instalar-no-servidor.sh
 ```
 
-O `scripts/instalar-no-servidor.sh` faz o resto: descarrega o PocketBase 0.40.1,
-põe o serviço do `systemd`, cria as pastas e deixa tudo pronto **sem arrancar**.
+O `scripts/instalar-no-servidor.sh` faz tudo o que não depende dos dados:
+o SSH (chave, `ufw`, `fail2ban`, actualizações automáticas), o fuso de Lisboa,
+1 GB de swap, o utilizador `casa`, **as pastas — incluindo `pb_hooks` e
+`pb_migrations`**, o PocketBase 0.40.1 fixo, e **as duas unidades do `systemd`**:
+a da casa e a do túnel. Deixa tudo pronto e **pára sem arrancar nada**.
 
-### 3. Parar a casa antiga
+⚠ **Leia o que ele imprime sobre o SSH.** Se não houver chave em
+`/root/.ssh/authorized_keys`, ele **não** fecha a entrada por palavra-passe, e
+diz porquê: fechá-la sem chave é ficar de fora da própria máquina. E depois de
+a fechar, abra uma **segunda** janela e confirme que entra antes de largar a
+primeira.
 
-⚠ Pela ordem: primeiro o túnel, depois o servidor. Ao contrário, fica uma
+### 3. Gravar o resumo da casa antiga
+
+⚠ **Sem isto, o §7 mede que existe um servidor — não que é esta casa.** Um
+PocketBase acabado de nascer numa pasta vazia responde `200` ao `/api/health`
+exactamente como o verdadeiro. O `verificar-a-casa.ps1` já tem esse aviso
+escrito, em letras, desde o dia em que o NSSM comeu as aspas dos argumentos e o
+serviço arrancou a apontar para o sítio errado.
+
+Com a casa **ainda a andar**, na máquina antiga:
+
+```powershell
+cd "C:\Users\amadeira\Claude\Projects\Nossa Casa"
+certutil -hashfile pb_data\data.db SHA256
+(Get-ChildItem -Recurse pb_data -File | Measure-Object Length -Sum).Sum
+(Get-ChildItem -Recurse pb_data\storage -File).Count
+```
+
+Guarde os três números. O `sha256` do `data.db` é o que se repete do outro lado
+**antes do primeiro arranque** — o primeiro arranque escreve na base e a partir
+daí o resumo deixa de bater, e isso é normal.
+
+### 4. Desarmar a casa antiga — e só depois pará-la
+
+⚠ **Desarmar primeiro.** Os dois serviços estão em `StartMode: Auto`: um
+`Stop-Service` sozinho volta atrás no reinício seguinte, e aí passam a existir
+duas pontas do mesmo túnel. Ver a secção das réplicas, acima.
+
+⚠ **E pela ordem: primeiro o túnel, depois o servidor.** Ao contrário, fica uma
 janela em que o túnel entrega pedidos a um servidor que já morreu.
 
 ```powershell
+Set-Service Cloudflared -StartupType Disabled
+Set-Service NossaCasaPocketBase -StartupType Disabled
 Stop-Service Cloudflared
 Stop-Service NossaCasaPocketBase
 ```
 
-### 4. Copiar o `pb_data` inteiro
+### 5. Copiar o `pb_data` — **e o código**
 
-É só isto. O PocketBase tem o SQLite embutido: não há *dump*, não há restauro,
-não há versões de motor a acertar. **A pasta é a base de dados.**
+⚠ **«É só isto» não era só isto.** A versão anterior copiava o `pb_data` e
+dizia que a pasta é a base de dados. É verdade para os DADOS e falso para a
+casa: os **hooks** são código, vivem em `db/pocketbase/pb_hooks`, e a unidade do
+`systemd` aponta-lhes com `--hooksDir`. Um `--hooksDir` para uma pasta vazia faz
+o PocketBase arrancar **sem erro nenhum**, e desaparecem nove rotas — os dois
+caminhos do PIN (ninguém repõe nem muda o PIN de uma criança, e a criança fica
+de fora da app), o avatar, o «Começar de Zero», as quatro da agenda da Google e
+o `/lista/{sinal}` de quem está no supermercado. E pior do que as rotas: as
+escritas automáticas caem — uma partilha nasce sem `sinal` e sem prazo, um
+membro sem `pin_definido`, e o `Cross-Origin-Opener-Policy` da entrada pela
+Google deixa de ser posto. Todas as medições do plano antigo passavam.
+
+Esta casa já apanhou exactamente este defeito uma vez, com o servidor a correr
+com o `--hooksDir` de outra árvore (`TAREFAS.md:396`): *«a rota dava 404 SEM
+ERRO NENHUM»*.
+
+⚠ **E a cópia é feita como `root`, não como `casa`.** O utilizador `casa` é
+criado sem shell e sem palavra-passe, de propósito — não recebe um `scp`. A
+resposta certa **não** é dar-lhe uma shell: é copiar para uma zona de chegada do
+`root` e entregar a pasta a seguir.
+
+**Primeira passagem, com a casa ainda a andar** (opcional mas recomendada: move
+os MB todos fora da janela de baixa, e os dados rasgados não interessam porque a
+segunda passagem corrige-os):
 
 ```bash
-scp -r "C:/Users/amadeira/Claude/Projects/Nossa Casa/pb_data" casa@<a-maquina>:/opt/nossa-casa/
+rsync -a --exclude auxiliary.db \
+  "/c/Users/amadeira/Claude/Projects/Nossa Casa/pb_data/" \
+  root@<a-maquina>:/root/chegada/pb_data/
 ```
 
-Leva com ela: a casa, os membros, as credenciais da Google (que vivem numa
-coleção, não no `.env.local`) e a pasta `storage` com as fotografias.
-
-### 5. Levar o túnel
+**Segunda passagem, com a casa já parada (§4).** Só move o que mudou, e é o que
+define a janela de baixa:
 
 ```bash
-scp C:/Users/amadeira/.cloudflared/458b213d-*.json  casa@<a-maquina>:/opt/nossa-casa/.cloudflared/
-scp C:/Users/amadeira/.cloudflared/config.yml        casa@<a-maquina>:/opt/nossa-casa/.cloudflared/
+rsync -a --delete --exclude auxiliary.db \
+  "/c/Users/amadeira/Claude/Projects/Nossa Casa/pb_data/" \
+  root@<a-maquina>:/root/chegada/pb_data/
+
+rsync -a "/c/Users/amadeira/Claude/Projects/Nossa Casa/db/pocketbase/pb_hooks/" \
+  root@<a-maquina>:/root/chegada/pb_hooks/
+rsync -a "/c/Users/amadeira/Claude/Projects/Nossa Casa/db/pocketbase/pb_migrations/" \
+  root@<a-maquina>:/root/chegada/pb_migrations/
 ```
 
-⚠ **O `config.yml` tem de ser revisto**, não copiado às cegas: uma regra que
-aponte para uma porta sem nada atrás dá 502 a quem lá bater.
+*(`rsync` e não `scp`: o `scp` não retoma nem compara, e repete os 900 KB e as
+fotografias todas em cada tentativa.)*
 
-### 6. Arrancar, e medir antes de acreditar
+**E entregar, na VPS:**
 
 ```bash
+rmdir /opt/nossa-casa/pb_data 2>/dev/null
+mv /root/chegada/pb_data /opt/nossa-casa/
+mv /root/chegada/pb_hooks /root/chegada/pb_migrations /opt/nossa-casa/db/pocketbase/
+chown -R casa:casa /opt/nossa-casa
+chmod 750 /opt/nossa-casa
+chmod 700 /opt/nossa-casa/.cloudflared
+```
+
+⚠ **Confirme antes de avançar** — as três coisas que já partiram casas:
+
+```bash
+ls -l /opt/nossa-casa/pb_data/data.db        # existe, ~900 KB, dono casa
+ls /opt/nossa-casa/pb_data/pb_data           # tem de dizer «não existe»
+ls /opt/nossa-casa/db/pocketbase/pb_hooks/   # tem de ter 8 ficheiros .js
+sha256sum /opt/nossa-casa/pb_data/data.db    # igual ao do §3
+```
+
+*(O `pb_data/pb_data` é a armadilha do `mv` para uma pasta que já existia: o
+servidor arranca com uma base **vazia** e responde 200 a tudo.)*
+
+### 6. Levar o túnel
+
+⚠ **Leia primeiro o ficheiro que o serviço usa de facto.** O serviço do Windows
+corre com `--config "C:\Windows\System32\config\systemprofile\.cloudflared\config.yml"`
+(medido a 01/10/2026) — **não** com o que está no perfil do utilizador. Podem
+ser diferentes. Numa consola **elevada**:
+
+```powershell
+Get-Content "C:\Windows\System32\config\systemprofile\.cloudflared\config.yml"
+```
+
+*(Sem elevação o acesso é negado, e um `Test-Path` sem `try` devolve «não
+existe» a um ficheiro que existe. Já enganou nesta mesma revisão.)*
+
+Copie **dois ficheiros nomeados**, e não a pasta:
+
+```bash
+scp "<a-config-que-o-servico-usa>"  root@<a-maquina>:/opt/nossa-casa/.cloudflared/config.yml
+scp "C:/Users/amadeira/.cloudflared/458b213d-3be9-407a-8879-6e5c170e8042.json" \
+    root@<a-maquina>:/opt/nossa-casa/.cloudflared/
+chown -R casa:casa /opt/nossa-casa/.cloudflared && chmod 700 /opt/nossa-casa/.cloudflared
+```
+
+⚠ **O `cert.pem` que está ao lado NÃO vai.** É a credencial da **conta** da
+Cloudflare: com ela criam-se e apagam-se túneis e mexe-se no DNS de
+`anossacasa.app`. O túnel a correr não precisa dela — só o `.json` do túnel. O
+atalho natural, `scp -r ~/.cloudflared`, levava-a junto; é por isso que os
+ficheiros vão nomeados.
+
+⚠ **E há uma linha do `config.yml` que tem de mudar**, sem a qual o túnel não
+arranca:
+
+```yaml
+credentials-file: /opt/nossa-casa/.cloudflared/458b213d-3be9-407a-8879-6e5c170e8042.json
+```
+
+O valor actual é `C:\Users\amadeira\.cloudflared\458b213d-...json` — um caminho
+de **Windows**. No Linux o `cloudflared` lê aquilo como um nome de ficheiro com
+barras invertidas, não o encontra, e sai no arranque com `tunnel credentials
+file not found`. Com a casa antiga já desarmada, nesse momento não há casa
+nenhuma a responder.
+
+*(A versão anterior deste plano avisava «o config.yml tem de ser revisto» e dava
+como razão uma regra de encaminhamento para uma porta vazia — a da Alexa, que
+saiu a 29/09. Apontava para o problema errado. As regras de ingresso em si
+copiam-se tal e qual: estão certas e a ordem delas está certa.)*
+
+### 7. Arrancar — a casa primeiro, o túnel só depois
+
+⚠ **A ordem aqui não é estética.** Qualquer resposta entre 400 e 499 faz o
+`src/sessao.js` chamar `auth.sair()`, e a app renova a sessão a cada arranque.
+Se o túnel subir antes de a casa estar conferida, uma medição falhada custa as
+sessões de **toda a família** — e o «voltar atrás» não as devolve: quem volta a
+entrar pela Google é só o dono da casa, e as crianças ficam à espera dele.
+
+```bash
+sudo -u casa test -w /opt/nossa-casa/pb_data/data.db && echo "escreve"
 systemctl enable --now nossa-casa
-systemctl enable --now cloudflared
-curl -s http://127.0.0.1:8095/api/health          # na máquina
-curl -s http://127.0.0.1:20241/ready              # readyConnections > 0
+systemctl status nossa-casa      # «active (running)», e NÃO «auto-restart»
 ```
+
+**Confira aqui, em `127.0.0.1`, antes de deixar entrar alguém:**
+
+```bash
+curl -s http://127.0.0.1:8095/api/health
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8095/api/casa/pin
+```
+
+⚠ **O segundo comando tem de dar `401`.** É a única medição que distingue uma
+casa com o seu código de uma casa sem ele: a rota existe e recusa quem não se
+identificou. Um **`404` aqui é a assinatura de hooks em falta** — e todas as
+outras medições continuariam verdes.
+
+E só então:
+
+```bash
+systemctl enable --now cloudflared
+curl -s http://127.0.0.1:20241/ready          # readyConnections > 0
+bash /opt/nossa-casa/verificar-a-casa.sh
+```
+
+⚠ **Confirme no painel da Cloudflare que o túnel tem ligações de UM anfitrião
+só.** É a prova de que a casa antiga não voltou.
 
 E de fora, **de uma rede que não a da empresa** — o filtro FortiGuard bloqueia
 o domínio na máquina dele:
 
 ```bash
-curl -s https://casa.anossacasa.app/api/health     # 200
+curl -s https://casa.anossacasa.app/api/health                          # 200
 curl -s -o /dev/null -w "%{http_code}" https://casa.anossacasa.app/_/   # 404
 ```
 
-### 7. Apontar a app
+### 8. A prova a sério: as baterias contra a casa nova
+
+⚠ **O túnel tapa o `_superusers` de propósito**, e é por isso que as baterias
+não conseguem entrar pelo endereço público — todos os scripts fazem
+`authWithPassword` em `_superusers`, e a regra do `config.yml` devolve-lhes 404.
+**Essas três regras não se apagam para desbloquear um script.**
+
+A manutenção faz-se por um túnel de SSH, que é também por onde se abre o painel:
+
+```bash
+ssh -N -L 8095:127.0.0.1:8095 root@<a-maquina>
+```
+
+Com ele aberto, noutra consola, na máquina dele:
+
+```bash
+PB_URL=http://127.0.0.1:8095 npm run db:provar     # 35 ficheiros, 590 provas
+PB_URL=http://127.0.0.1:8095 npm run aceitacao     # 10 histórias, 70 passos
+```
+
+E o painel em `http://127.0.0.1:8095/_/`.
+
+Isto prova muito mais do que contagens: prova as regras, os hooks, as rotas e o
+comportamento inteiro contra a base que acabou de chegar.
+
+### 9. Apontar a app
 
 No `.env.local`:
 
 ```
 EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app
-CASA_URL_PUBLICA=https://casa.anossacasa.app
+PB_URL=http://127.0.0.1:8095
 ```
 
-⚠ E é aqui que a app passa a falar com a máquina alugada. A saúde **continua a
-subir** — ver a secção «A saúde vai com a casa», que explica porque é que isso
-foi uma decisão e não o que aconteceria sozinho.
+⚠ **O `PB_URL` ao lado do outro, de propósito.** O `ambiente.mjs` prefere-o, e
+assim o endereço da app nunca mais arrasta os scripts atrás dele — eles
+continuam a falar com o túnel de SSH do §8.
 
-### 8. O que fica para trás
+⚠ **E mudar o ficheiro não chega.** As variáveis `EXPO_PUBLIC_*` são
+substituídas pelo Metro **no momento em que o pacote é construído**, não lidas
+no arranque. É preciso parar o Expo e voltar a arrancar **com a cache limpa**:
 
-- Os serviços do Windows (`NossaCasaPocketBase` e `Cloudflared`)
-  deixam de fazer sentido — remover com o NSSM depois de a casa nova estar
+```bash
+npx expo start -c
+```
+
+Sem o `-c` a cache serve o valor antigo e a app continua a falar com a máquina
+que já não existe.
+
+⚠ **Cada telemóvel com pacote instalado precisa de um pacote novo.** Até lá fala
+com a máquina antiga (ou com nada). No Expo Go basta voltar a ler o código; numa
+instalação, é uma compilação nova. Uma linha por pessoa da casa, e confirme em
+cada uma que o primeiro pedido vai a `https://casa.anossacasa.app/api/health`.
+
+### 10. Fechar as credenciais que viajaram
+
+A base leva consigo as credenciais da Google dos dois adultos — vivem na
+configuração OAuth2 da coleção `membros` e nos `refresh_token` da
+`credenciais_agenda`, e viajaram em claro para a máquina de outra pessoa. Isso é
+conveniente (a agenda continua a funcionar) e é também uma janela aberta.
+
+- [ ] Cada adulto revoga o acesso da aplicação em `myaccount.google.com` →
+      *acessos de terceiros*, e volta a autorizar já contra a máquina nova. São
+      dois toques, e invalida os tokens que viajaram.
+- [ ] Gerar um **segredo de cliente novo** na consola da Google, correr
+      `npm run db:google` contra a máquina nova (pelo túnel do §8), e só então
+      apagar o antigo.
+- [ ] Limpar o `.env.local` e o `pb_data` da máquina antiga quando ela deixar de
+      ser a cópia de segurança (§12). O plano trata a máquina antiga como cópia
+      e esquece que ela é também um armazém de credenciais.
+
+### 11. Quem olha por ela
+
+O plano antigo acabava na medição do §7. Uma casa numa máquina que ninguém vê
+descobre-se em baixo pela família.
+
+- **Uma verificação diária na VPS.** O `scripts/verificar-a-casa.sh` já faz
+  tudo: serviços, saúde local, hooks vivos, ligações do túnel, o `data.db` com
+  dono e tamanho certos, espaço em disco, swap, fuso e os erros do diário das
+  últimas 24 h. Pô-lo num `systemd timer` diário, ou num `cron`.
+- **Uma cópia fora da VPS.** Ligar as cópias do próprio PocketBase (Painel →
+  *Settings* → *Backups*, com calendário) e **puxá-las** para a máquina dele —
+  `rsync` agendado. Os backups da Amen protegem do disco que avaria; não
+  protegem de um apagamento, de uma migração errada, nem do dia em que a conta
+  do fornecedor tiver um problema.
+- **E restaurar uma, umas semanas depois**, num PocketBase descartável noutra
+  porta, como o `npm run simular:casa` já faz. *Uma cópia que nunca foi
+  restaurada é uma hipótese, não uma cópia de segurança.*
+- **A retenção dos registos** fica nos 7 dias também do lado novo, senão o
+  `auxiliary.db` volta a crescer — agora num disco de 25 GB.
+
+### 12. O que fica para trás
+
+- Os serviços do Windows (`NossaCasaPocketBase` e `Cloudflared`) ficam
+  **desarmados** desde o §4. Remover com o NSSM depois de a casa nova estar
   provada, e **não antes**.
-- O `pb_data` da máquina antiga **não se apaga**: é a cópia de segurança que
-  resta enquanto a nova não tiver uma semana de vida.
+- O `verificar-a-casa.ps1` passa a mentir nos dois sentidos: procura dois
+  serviços que já não existem e lê o registo do Windows para confirmar um
+  caminho que já não é o da casa. Reduzi-lo ao que ainda é verdade daquela
+  máquina — se o endereço público responde — ou marcá-lo como histórico. *Um
+  verificador que grita numa casa sã desaparece de uso em duas semanas.*
+- O `pb_data` da máquina antiga **não se apaga** enquanto a nova não tiver uma
+  semana de vida e uma cópia restaurada com sucesso (§11). Depois disso, apaga-se
+  — e com ele as credenciais do §10.
 
 ## Como voltar atrás
 
-Parar o `cloudflared` na VPS, arrancar o `Cloudflared` e o
-`NossaCasaPocketBase` na máquina antiga, e repor o `EXPO_PUBLIC_PB_URL`. A casa
-antiga está intacta — é por isso que o passo 8 diz para não apagar nada.
+Pela ordem inversa, e completa:
+
+```bash
+# na VPS: desligar E desarmar, senão volta no reinício
+systemctl disable --now cloudflared
+systemctl disable --now nossa-casa
+```
+
+Confirmar no painel da Cloudflare que o túnel não tem ligações. Depois, no
+Windows, **o servidor antes do túnel**:
+
+```powershell
+Set-Service NossaCasaPocketBase -StartupType Auto
+Set-Service Cloudflared -StartupType Auto
+Start-Service NossaCasaPocketBase
+Start-Service Cloudflared
+```
+
+E repor o `EXPO_PUBLIC_PB_URL` no `.env.local` com `npx expo start -c` — e um
+pacote novo em cada telemóvel, pelas mesmas razões do §9.
 
 ⚠ O que **não** volta atrás sozinho: o que tiver sido escrito na casa nova
 depois da mudança. Voltar atrás é voltar ao estado do momento da cópia.
+
+⚠ E as sessões perdidas não voltam com o servidor. Se algum telemóvel tiver
+apanhado um 4xx durante a mudança, essa pessoa tem de entrar outra vez — e as
+crianças só entram depois de o dono da casa entrar.
+
+## Porque é que os URIs da Google mudam, se a tabela do topo diz que não
+
+Mudam os do **servidor**, não os da **app**.
+
+A app entra pela Google por redireccionamento para `http://localhost:8082/`, que
+é o computador de quem está a entrar — não muda com a máquina do servidor.
+
+Mas o `agenda-google-comum.js` constrói o endereço de retorno a partir do
+**pedido** (`X-Forwarded-Host` e `X-Forwarded-Proto`, que o `cloudflared`
+preenche). Hoje esse endereço é o `127.0.0.1:8095`; na VPS passa a ser
+`https://casa.anossacasa.app/api/agenda/retorno`. É por isso que o «Antes de
+começar» manda acrescentá-lo na consola — e **acrescentar**, não substituir,
+porque o regresso precisa dos antigos.
+
+⚠ **E por isso é que o `CASA_URL_PUBLICA` saiu.** A versão anterior punha-o no
+`.env.local` e na unidade do `systemd`, e **ninguém o lia** — uma procura em
+todo o repositório devolvia essas duas linhas e mais nada. A tentação era ligá-lo
+a este cálculo, para o endereço público passar a ser declarado em vez de
+inferido. Não se fez, e a razão está escrita no comentário do próprio
+`agenda-google-comum.js`: a primeira versão preferia um valor declarado
+(`appURL`), esse valor apodreceu — dizia `localhost:8090` com o servidor em
+`127.0.0.1:8095` —, e a Google respondia `redirect_uri_mismatch`, que soa a
+credencial mal configurada e manda quem o lê para o sítio errado. O endereço
+certo é aquele por onde o navegador **chegou**. Declará-lo outra vez era repetir
+um defeito já pago.
