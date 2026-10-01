@@ -48,7 +48,7 @@ varrimentos de portas desde o primeiro minuto de vida. O
 `scripts/instalar-no-servidor.sh` passou a tratar disso no passo 0: chave
 pública apenas, `ufw` a deixar entrar só a porta do SSH, `fail2ban` e
 actualizações de segurança automáticas. Dizer «nenhuma» e abrir o parágrafo
-seguinte com `ssh root@...` era uma contradição dentro do mesmo documento.
+seguinte com `ssh <utilizador>@...` era uma contradição dentro do mesmo documento.
 
 ## ⚠ O que muda, e é o preço disto: duas pontas do mesmo túnel são RÉPLICAS
 
@@ -194,20 +194,33 @@ e não o de 28/09.
 
 ### 2. Preparar a VPS
 
+⚠ **O root NÃO entra nesta máquina.** Medido a 01/10/2026: a VPS tem
+`PermitRootLogin no`, que é a postura certa e mais apertada do que a que este
+plano presumia. Tudo o que se segue passa por **uma conta com `sudo`** — o
+`ssh`, os `scp`, o guião. Onde estiver `<utilizador>`, é essa conta.
+
+⚠ **E o guião não baixa isso.** A versão anterior escrevia sempre
+`PermitRootLogin prohibit-password`, o que **abriria** a entrada do root por
+chave numa máquina que a tem fechada, enquanto imprimia que estava a endurecer.
+Agora lê o valor em vigor e nunca o afrouxa.
+
 ⚠ **Os dois guiões têm de LÁ CHEGAR primeiro.** Nenhum passo os copiava, e o
 `§7` manda correr um `/opt/nossa-casa/verificar-a-casa.sh` que nunca tinha sido
 posto lá. Na máquina dele:
 
 ```bash
-scp scripts/instalar-no-servidor.sh scripts/verificar-a-casa.sh root@<a-maquina>:/root/
+scp scripts/instalar-no-servidor.sh scripts/verificar-a-casa.sh <utilizador>@<a-maquina>:~/
 ```
 
 E depois, **na VPS**:
 
 ```bash
-ssh root@<a-maquina>
-bash /root/instalar-no-servidor.sh
+ssh <utilizador>@<a-maquina>
+sudo bash ~/instalar-no-servidor.sh
 ```
+
+*(O `sudo` conta: o guião recusa correr sem ser como root, e usa o `SUDO_USER`
+para saber de quem é a chave a validar e onde é que a cópia aterra.)*
 
 O guião faz tudo o que não depende dos dados: espera pelo `cloud-init`, instala
 os pacotes, o fuso de Lisboa, 1 GB de swap, o utilizador `casa`, **as pastas —
@@ -228,7 +241,7 @@ no ficheiro do root e que liga, imprime uma frase e desliga.
 
 ```bash
 ssh -o BatchMode=yes -o PreferredAuthentications=publickey \
-    -o PasswordAuthentication=no root@<a-maquina> true && echo CHAVE-BOA
+    -o PasswordAuthentication=no <utilizador>@<a-maquina> true && echo CHAVE-BOA
 ```
 
 Só se escrever `CHAVE-BOA`, **na VPS**:
@@ -254,7 +267,7 @@ O guião prende-o a `127.0.0.1` (com cópia do ficheiro anterior em
 como o painel do PocketBase:
 
 ```bash
-ssh -N -L 10000:127.0.0.1:10000 root@<a-maquina>
+ssh -N -L 10000:127.0.0.1:10000 <utilizador>@<a-maquina>
 # e depois, no navegador:  https://127.0.0.1:10000/
 ```
 
@@ -325,50 +338,55 @@ criado sem shell e sem palavra-passe, de propósito — não recebe um `scp`. A
 resposta certa **não** é dar-lhe uma shell: é copiar para uma zona de chegada do
 `root` e entregar a pasta a seguir.
 
-**Primeira passagem, com a casa ainda a andar** (opcional mas recomendada: move
-os MB todos fora da janela de baixa, e os dados rasgados não interessam porque a
-segunda passagem corrige-os):
+#### O que viaja são 1,7 MB, e não os 169
+
+Medido a 01/10/2026, na máquina antiga:
+
+| | |
+|---|---|
+| `auxiliary.db` (+ `-wal`, `-shm`) | **159 MB** — **fica** (§1) |
+| `backups/` | **8,6 MB** — **fica** (§1) |
+| `types.d.ts` | 784 KB — fica; é um ficheiro gerado, para escrever hooks |
+| **`data.db`** | **888 KB** — **vai** |
+| **`storage/`** | **vazia** — vai na mesma, para existir |
+
+⚠ **A pasta `storage` não tem um único ficheiro.** O plano assumia que levava as
+fotografias dos exames; hoje não há nenhuma. Muda duas coisas: a cópia é
+minúscula, e **nenhuma imagem clínica viaja nesta mudança**. No dia em que
+houver anexos, isto deixa de ser verdade — e é por isso que fica medido, com
+data.
+
+**Por isso a cópia nomeia o que vai, em vez de copiar a pasta e excluir.** É
+mais curto, não precisa de `rsync` (que o Git Bash **não traz** — confirmado
+nesta máquina) e não há como enganar-se a excluir.
+
+**Com a casa já parada (§3), na máquina dele:**
 
 ```bash
-rsync -a --exclude 'auxiliary.db*' --exclude 'backups/' \
-  "/c/Users/amadeira/Claude/Projects/Nossa Casa/pb_data/" \
-  root@<a-maquina>:/root/chegada/pb_data/
+ssh <utilizador>@<a-maquina> 'mkdir -p ~/chegada/pb_data'
+scp pb_data/data.db* <utilizador>@<a-maquina>:~/chegada/pb_data/
+scp -r pb_data/storage <utilizador>@<a-maquina>:~/chegada/pb_data/
+scp -r db/pocketbase/pb_hooks db/pocketbase/pb_migrations <utilizador>@<a-maquina>:~/chegada/
 ```
 
-**Segunda passagem, com a casa já parada (§3).** Só move o que mudou, e é o que
-define a janela de baixa:
+⚠ **`data.db*` com asterisco.** Com o servidor parado o SQLite normalmente já
+fechou o `-wal` dentro do ficheiro principal — mas se ainda lá estiver, é onde
+vivem as últimas escritas, e deixá-lo para trás perde-as em silêncio.
 
-```bash
-rsync -a --delete --exclude 'auxiliary.db*' --exclude 'backups/' \
-  "/c/Users/amadeira/Claude/Projects/Nossa Casa/pb_data/" \
-  root@<a-maquina>:/root/chegada/pb_data/
-
-rsync -a "/c/Users/amadeira/Claude/Projects/Nossa Casa/db/pocketbase/pb_hooks/" \
-  root@<a-maquina>:/root/chegada/pb_hooks/
-rsync -a "/c/Users/amadeira/Claude/Projects/Nossa Casa/db/pocketbase/pb_migrations/" \
-  root@<a-maquina>:/root/chegada/pb_migrations/
-```
-
-⚠ **`auxiliary.db*` com asterisco, e `backups/` nomeada.** O §1 decidiu que
-nenhum dos dois viaja, e a versão anterior destes comandos não os excluía: o
-`--exclude auxiliary.db` deixava passar o `auxiliary.db-wal` e o
-`auxiliary.db-shm` — que é onde vive o que ainda não foi gravado no ficheiro
-principal, e podem ser dezenas de MB —, e a pasta `backups` ia inteira. Uma
-decisão escrita no §1 que nenhum comando cumpre é uma decisão que não existe.
-
-*(`rsync` e não `scp`: o `scp` não retoma nem compara, e repete os 900 KB e as
-fotografias todas em cada tentativa. Confirme que o tem — está no «Antes de
-começar», e o Git Bash não o traz.)*
+*(Se um dia a `storage` crescer, vale a pena o `rsync`, que retoma e compara:
+`rsync -a --exclude 'auxiliary.db*' --exclude 'backups/' pb_data/ <utilizador>@…:~/chegada/pb_data/`.
+O `scp` repete tudo a cada tentativa, o que com 1,7 MB é indiferente e com
+1,7 GB não é.)*
 
 **E entregar, na VPS:**
 
 ```bash
 rmdir /opt/nossa-casa/pb_data 2>/dev/null
-mv /root/chegada/pb_data /opt/nossa-casa/
-mv /root/chegada/pb_hooks /root/chegada/pb_migrations /opt/nossa-casa/db/pocketbase/
-chown -R casa:casa /opt/nossa-casa
-chmod 750 /opt/nossa-casa
-chmod 700 /opt/nossa-casa/.cloudflared
+sudo mv ~/chegada/pb_data /opt/nossa-casa/
+sudo mv ~/chegada/pb_hooks ~/chegada/pb_migrations /opt/nossa-casa/db/pocketbase/
+sudo chown -R casa:casa /opt/nossa-casa
+sudo chmod 750 /opt/nossa-casa
+sudo chmod 700 /opt/nossa-casa/.cloudflared
 ```
 
 ⚠ **Confirme antes de avançar** — as três coisas que já partiram casas:
@@ -400,17 +418,18 @@ existe» a um ficheiro que existe. Já enganou nesta mesma revisão.)*
 Copie **dois ficheiros nomeados**, e não a pasta. **Na máquina dele:**
 
 ```bash
-scp "<a-config-que-o-servico-usa>"  root@<a-maquina>:/opt/nossa-casa/.cloudflared/config.yml
+scp "<a-config-que-o-servico-usa>"  <utilizador>@<a-maquina>:~/chegada/config.yml
 scp "C:/Users/amadeira/.cloudflared/458b213d-"*.json \
-    root@<a-maquina>:/opt/nossa-casa/.cloudflared/
+    <utilizador>@<a-maquina>:~/chegada/
 ```
 
 E **na VPS** — são outra máquina, e a versão anterior misturava os dois no mesmo
 bloco, sem dizer onde é que cada linha corre:
 
 ```bash
-chown -R casa:casa /opt/nossa-casa/.cloudflared
-chmod 700 /opt/nossa-casa/.cloudflared
+sudo mv ~/chegada/config.yml ~/chegada/458b213d-*.json /opt/nossa-casa/.cloudflared/
+sudo chown -R casa:casa /opt/nossa-casa/.cloudflared
+sudo chmod 700 /opt/nossa-casa/.cloudflared
 ```
 
 ⚠ **O `cert.pem` que está ao lado NÃO vai.** É a credencial da **conta** da
@@ -452,8 +471,8 @@ entrar pela Google é só o dono da casa, e as crianças ficam à espera dele.
 
 ```bash
 sudo -u casa test -w /opt/nossa-casa/pb_data/data.db && echo "escreve"
-systemctl enable --now nossa-casa
-systemctl status nossa-casa      # «active (running)», e NÃO «auto-restart»
+sudo systemctl enable --now nossa-casa
+sudo systemctl status nossa-casa      # «active (running)», e NÃO «auto-restart»
 ```
 
 **Confira aqui, em `127.0.0.1`, antes de deixar entrar alguém:**
@@ -471,9 +490,9 @@ outras medições continuariam verdes.
 E só então:
 
 ```bash
-systemctl enable --now cloudflared
+sudo systemctl enable --now cloudflared
 curl -s http://127.0.0.1:20241/ready          # readyConnections > 0
-bash /opt/nossa-casa/verificar-a-casa.sh
+sudo bash /opt/nossa-casa/verificar-a-casa.sh
 ```
 
 ⚠ **Confirme no painel da Cloudflare que o túnel tem ligações de UM anfitrião
@@ -497,7 +516,7 @@ não conseguem entrar pelo endereço público — todos os scripts fazem
 A manutenção faz-se por um túnel de SSH, que é também por onde se abre o painel:
 
 ```bash
-ssh -N -o ExitOnForwardFailure=yes -L 8096:127.0.0.1:8095 root@<a-maquina>
+ssh -N -o ExitOnForwardFailure=yes -L 8096:127.0.0.1:8095 <utilizador>@<a-maquina>
 ```
 
 ⚠ **A porta local é a 8096, e não a 8095. Isto não é um detalhe.** Na máquina
@@ -620,8 +639,8 @@ Pela ordem inversa, e completa:
 
 ```bash
 # na VPS: desligar E desarmar, senão volta no reinício
-systemctl disable --now cloudflared
-systemctl disable --now nossa-casa
+sudo systemctl disable --now cloudflared
+sudo systemctl disable --now nossa-casa
 ```
 
 Confirmar no painel da Cloudflare que o túnel não tem ligações. Depois, no

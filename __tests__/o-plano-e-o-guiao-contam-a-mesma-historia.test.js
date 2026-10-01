@@ -281,11 +281,29 @@ describe('o plano de mudança e o guião de instalação contam a mesma históri
     //
     // ⚠ E com asterisco: o `-wal` e o `-shm` do SQLite são onde vive o que
     // ainda não foi gravado no ficheiro principal, e podem ter dezenas de MB.
-    const copias = COMANDOS.filter((l) => /^\s*rsync\b/.test(l) && /pb_data/.test(l));
+    //
+    // ⚠ A regra não é «o rsync exclui» — é mais funda, e sobreviveu à mudança
+    // de ferramenta. Medido a 01/10/2026: o `rsync` não existe na máquina dele
+    // (o Git Bash não o traz), e o que viaja são 1,7 MB dos 169, por isso a
+    // cópia passou a NOMEAR o que vai em vez de copiar a pasta e excluir.
+    //
+    // A invariante que vale nas duas formas: **nenhum comando leva a pasta
+    // `pb_data` inteira sem excluir os dois.** Quem nomeia um ficheiro lá
+    // dentro está a cumprir a decisão pela construção.
+    const copias = COMANDOS.filter((l) => /^\s*(scp|rsync)\b/.test(l) && /pb_data/.test(l));
     expect(copias.length).toBeGreaterThan(0);
-    const semExclusao = copias.filter((l) =>
-      !/--exclude\s+'?auxiliary\.db\*/.test(l) || !/--exclude\s+'?backups/.test(l));
-    expect(semExclusao).toEqual([]);
+
+    const aPastaInteira = copias.filter((l) => {
+      const nomeiaOQueVai = /pb_data\/[A-Za-z.]/.test(l);
+      const excluiOsDois = /--exclude\s+'?auxiliary\.db\*/.test(l)
+                        && /--exclude\s+'?backups/.test(l);
+      return !nomeiaOQueVai && !excluiOsDois;
+    });
+    expect(aPastaInteira).toEqual([]);
+
+    // E nenhuma os leva como ORIGEM, por nome.
+    const levamOQueFica = copias.filter((l) => /pb_data\/(auxiliary\.db|backups)/.test(l));
+    expect(levamOQueFica).toEqual([]);
   });
 
   // ── 9. O cabo sem ponta ────────────────────────────────────────────────────
@@ -359,6 +377,33 @@ describe('o que os guiões anunciam, mediram-no primeiro', () => {
     const prefixo = (nome.match(/^(\d+)-/) || [])[1];
     expect(prefixo).toBeTruthy();
     expect(Number(prefixo)).toBeLessThan(50);
+  });
+
+  it('⚠ o guião NUNCA afrouxa uma definição de SSH que já esteja mais apertada', () => {
+    // ⚠ 01/10/2026. O guião escrevia `PermitRootLogin prohibit-password` sempre.
+    // A VPS do dono tem `PermitRootLogin no` — mais apertado — e correr o guião
+    // ter-lhe-ia **ABERTO** a entrada do root por chave, numa máquina que a
+    // tinha fechada, enquanto imprimia que a estava a endurecer.
+    //
+    // A classe não é «faltou uma linha»: é **presumir que o guião manda mais do
+    // que o dono da máquina**. Um guião de segurança lê o que lá está e nunca
+    // baixa — no limite, não mexe.
+    expect(GUIAO).toMatch(/PermitRootLogin/);
+    // Não pode ser um valor fixo escrito no heredoc.
+    expect(GUIAO).not.toMatch(/^\s*PermitRootLogin\s+(prohibit-password|yes|without-password)\s*$/m);
+    // Tem de ser calculado a partir do que o sshd diz estar em vigor...
+    expect(GUIAO).toMatch(/PermitRootLogin \$\w+/);
+    expect(GUIAO).toMatch(/permitrootlogin /);
+    // ...e conhecer os valores mais apertados, para os deixar em paz.
+    expect(GUIAO).toMatch(/forced-commands-only/);
+  });
+
+  it('⚠ e valida a chave de QUEM entra, não a do root', () => {
+    // Com `PermitRootLogin no` o root não entra de todo: validar
+    // `/root/.ssh/authorized_keys` seria medir uma conta que ninguém usa, e
+    // fechar a palavra-passe com base nisso tranca o dono fora da máquina.
+    expect(GUIAO).toMatch(/SUDO_USER/);
+    expect(GUIAO).not.toMatch(/chaves="\/root\/\.ssh\/authorized_keys"/);
   });
 
   it('⚠ nada que leve `|| true` é anunciado como feito sem um `is-active`', () => {

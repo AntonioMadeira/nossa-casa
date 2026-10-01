@@ -56,6 +56,16 @@ PORTA_WEBMIN="10000"
 FECHAR_O_SSH=0
 [ "${1:-}" = "--fechar-o-ssh" ] && FECHAR_O_SSH=1
 
+# ⚠ QUEM entra nesta máquina — e não «o root», que era o que a primeira versão
+# presumia. Esta VPS tem `PermitRootLogin no`: o root não entra de todo, e todo
+# o plano passa por uma conta com `sudo`. O `SUDO_USER` diz quem invocou isto.
+# É a chave DESSA conta que tem de ser validada antes de fechar a palavra-passe,
+# e é na casa DELA que a cópia aterra.
+QUEM="${SUDO_USER:-root}"
+CASA_DE_QUEM="$(getent passwd "$QUEM" 2>/dev/null | cut -d: -f6)"
+CASA_DE_QUEM="${CASA_DE_QUEM:-/root}"
+CHEGADA="$CASA_DE_QUEM/chegada"
+
 diz()   { printf '\n\033[1m%s\033[0m\n' "$*"; }
 ok()    { printf '   %s\n' "$*"; }
 aviso() { printf '\033[33m   ⚠ %s\033[0m\n' "$*"; }
@@ -127,7 +137,7 @@ fi
 # precisa de privilégios nenhuns. E é POR ISSO que a cópia do `pb_data` não
 # pode ser feita para `casa@`: um utilizador com `nologin` não recebe um `scp`.
 # A resposta certa não é dar-lhe uma shell — é copiar como `root` para
-# `/root/chegada` e entregar a pasta a seguir, com um `chown`.
+# `$CHEGADA` (a casa de quem entra) e entregar a pasta a seguir, com um `chown`.
 diz "4. O utilizador e as pastas"
 if id "$UTILIZADOR" >/dev/null 2>&1; then
   ok "o utilizador $UTILIZADOR já existe"
@@ -149,8 +159,8 @@ install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db/pocketbase"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db/pocketbase/pb_hooks"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 750 "$RAIZ/db/pocketbase/pb_migrations"
 install -d -o "$UTILIZADOR" -g "$UTILIZADOR" -m 700 "$RAIZ/.cloudflared"
-install -d -o root -g root -m 700 /root/chegada
-ok "$RAIZ (750), com pb_hooks e pb_migrations, e /root/chegada para a cópia"
+install -d -o "$QUEM" -g "$QUEM" -m 700 "$CHEGADA"
+ok "$RAIZ (750), com pb_hooks e pb_migrations, e $CHEGADA para a cópia"
 
 # O verificador vai para onde o plano diz que ele está. Nenhum passo o punha lá.
 if [ -f "$(dirname "$0")/verificar-a-casa.sh" ]; then
@@ -337,7 +347,7 @@ if [ -f "$MINISERV" ]; then
     else
       aviso "o Webmin não está a escutar em lado nenhum — reinicie-o à mão"
     fi
-    ok "para o abrir:  ssh -N -L ${PORTA_WEBMIN}:127.0.0.1:${PORTA_WEBMIN} root@<esta-maquina>"
+    ok "para o abrir:  ssh -N -L ${PORTA_WEBMIN}:127.0.0.1:${PORTA_WEBMIN} $QUEM@<esta-maquina>"
     ok "               e depois  https://127.0.0.1:${PORTA_WEBMIN}/"
   fi
 else
@@ -408,7 +418,7 @@ if [ "$FECHAR_O_SSH" -eq 0 ]; then
    NA SUA MÁQUINA e numa janela nova, que entra só com a chave:
 
      ssh -o BatchMode=yes -o PreferredAuthentications=publickey \\
-         -o PasswordAuthentication=no root@<esta-maquina> true && echo CHAVE-BOA
+         -o PasswordAuthentication=no $QUEM@<esta-maquina> true && echo CHAVE-BOA
 
    Se escrever CHAVE-BOA, volte aqui e corra:
 
@@ -418,7 +428,7 @@ if [ "$FECHAR_O_SSH" -eq 0 ]; then
 PROVA
 else
   diz "10. O SSH — a fechar, a seu pedido"
-  chaves="/root/.ssh/authorized_keys"
+  chaves="$CASA_DE_QUEM/.ssh/authorized_keys"
   [ -s "$chaves" ] || erro "não há $chaves — fechar agora é ficar de fora"
 
   # Chaves a sério, e não linhas. E nenhuma delas presa a um comando forçado.
@@ -429,7 +439,28 @@ else
   [ "$livres" -gt 0 ] || erro \
     "as $reais chaves de $chaves têm todas um command= forçado (é o que o cloud-init escreve): não dão shell"
   ok "$reais chave(s), $livres sem command= forçado"
-  chmod 700 /root/.ssh; chmod 600 "$chaves"
+  chmod 700 "$CASA_DE_QUEM/.ssh"; chmod 600 "$chaves"
+  chown -R "$QUEM" "$CASA_DE_QUEM/.ssh"
+
+  # ⚠ NUNCA AFROUXAR O QUE JÁ ESTÁ MAIS APERTADO.
+  #
+  # A versão anterior escrevia `PermitRootLogin prohibit-password` sempre. Numa
+  # máquina com `PermitRootLogin no` — que é mais apertado, e era o caso desta —
+  # isso **abria** a entrada do root por chave. Um guião de segurança que relaxa
+  # uma definição mais dura do que a sua, sem o dizer, é pior do que um que não
+  # mexe em nada: o dono fica a pensar que endureceu a máquina.
+  #
+  # A ordem, do mais frouxo para o mais apertado:
+  #   yes  <  prohibit-password / without-password  <  forced-commands-only  <  no
+  raiz_actual="$(sshd -T 2>/dev/null | awk '/^permitrootlogin /{print $2}' || true)"
+  case "${raiz_actual:-}" in
+    no|forced-commands-only)
+      raiz_nova="$raiz_actual"
+      ok "PermitRootLogin fica em '$raiz_actual' — já é mais apertado, não baixo" ;;
+    *)
+      raiz_nova="prohibit-password"
+      ok "PermitRootLogin: '${raiz_actual:-?}' → 'prohibit-password'" ;;
+  esac
 
   cfg=/etc/ssh/sshd_config.d/00-nossa-casa.conf
   mkdir -p /etc/ssh/sshd_config.d
@@ -440,11 +471,11 @@ else
   # de «nossa-casa». O ficheiro era lido e ignorado, e o guião anunciava que
   # tinha fechado o que continuava aberto.
   rm -f /etc/ssh/sshd_config.d/nossa-casa.conf
-  cat > "$cfg" <<'SSHD'
+  cat > "$cfg" <<SSHD
 # A casa. Entra-se por chave; a palavra-passe deixa de servir.
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-PermitRootLogin prohibit-password
+PermitRootLogin $raiz_nova
 SSHD
 
   sshd -t || { rm -f "$cfg"; erro "o sshd recusou a configuração; fica tudo como estava"; }
@@ -472,7 +503,8 @@ diz "Pronto — e NADA da casa está a correr. É de propósito."
 cat <<FIM
    utilizador  $UTILIZADOR (sem shell — não recebe scp, e é assim que fica)
    raiz        $RAIZ
-   chegada     /root/chegada   ← é para aqui que a cópia entra
+   entra como  $QUEM
+   chegada     $CHEGADA   ← é para aqui que a cópia entra
    serviços    nossa-casa.service, cloudflared.service (escritos, PARADOS)
    ssh         portas: $portas_ssh | palavra-passe: $(sshd -T 2>/dev/null | awk '/^passwordauthentication /{print $2}' || echo '?')
    webmin      $([ -f "$MINISERV" ] && (ss -ltn 2>/dev/null | grep -q "127.0.0.1:$PORTA_WEBMIN" && echo "preso a 127.0.0.1" || echo "⚠ AINDA EXPOSTO") || echo "não instalado")
@@ -485,9 +517,9 @@ Falta, e está no \`docs/mudar-de-maquina.md\`, por esta ordem:
       pontas do mesmo túnel são RÉPLICAS, não um conflito.
   §3  gravar o resumo da casa antiga COM ELA JÁ PARADA — é o que prova, do
       outro lado, que chegou ESTA casa e não uma casa qualquer.
-  §5  copiar para /root/chegada e entregar:
-        mv /root/chegada/pb_data $RAIZ/
-        mv /root/chegada/pb_hooks /root/chegada/pb_migrations $RAIZ/db/pocketbase/
+  §5  copiar para $CHEGADA e entregar (com sudo):
+        sudo mv $CHEGADA/pb_data $RAIZ/
+        sudo mv $CHEGADA/pb_hooks $CHEGADA/pb_migrations $RAIZ/db/pocketbase/
         chown -R $UTILIZADOR:$UTILIZADOR $RAIZ && chmod 700 $RAIZ/.cloudflared
   §6  as credenciais do túnel, e no config.yml trocar o \`credentials-file\` —
       o valor que lá está é um caminho de WINDOWS e o cloudflared não arranca.
