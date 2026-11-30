@@ -3966,17 +3966,39 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       // da casa, e era uma das cinco escritas de dinheiro sem rasto.
       registo: maisRegisto(x, `Envelope «${n}» criado · limite ${EUR(limite)}`, 'Dinheiro'),
     }));
-    if (sync) {
-      const ses = sync.sessao();
-      if (ses) sync.criarEnvelope({ casa: ses.casa, nome: n, limite })
-        // O `id` do servidor cola-se à linha que já existe cá, e não cria uma
-        // segunda: sem isto o envelope aparecia a dobrar assim que a resposta
-        // chegasse.
+    // ⚠ Sobe o novo E os que ainda só vivem neste telefone (30/11/2026).
+    // Subia só o novo: numa casa sem envelopes no servidor, a leitura seguinte
+    // trazia uma casa com UM envelope, e os três de origem desapareciam.
+    subirEnvelopesQueFaltam([...listaDeEnvelopes(s), { id: null, name: n, limit: limite }]);
+  };
+
+  // Os envelopes que este telefone mostra e o servidor não tem.
+  //
+  // 30/11/2026, o dono da casa: «porque é que não consigo pôr a zero???». A VPS
+  // não tinha envelope nenhum: os três que a Gestão mostrava eram os de origem
+  // (`ENV_BASE`), sem `id`, e editar um não subia — o `envelopeNoServidor`
+  // devolvia nulo e o `alterarEnvelope` desistia em silêncio. É a mesma classe
+  // dos corredores no mesmo dia: o que a app mostra por omissão vivia só no
+  // telefone.
+  //
+  // Sobe cada um UMA vez (o conjunto `envelopesASubir`, na referência que
+  // sobrevive aos renders), e o `id` que o servidor devolve cola-se à linha
+  // que já existe cá — sem isto o envelope aparecia a dobrar à resposta.
+  const subirEnvelopesQueFaltam = (lista) => {
+    if (!sync || !sync.ligado()) return;
+    const ses = sync.sessao();
+    if (!ses) return;
+    const aSubir = listaEmAbertura.envelopesASubir || (listaEmAbertura.envelopesASubir = new Set());
+    for (const e of lista || []) {
+      if (e.id || aSubir.has(e.name)) continue;
+      aSubir.add(e.name);
+      sync.criarEnvelope({ casa: ses.casa, nome: e.name, limite: e.limit, cor: e.color })
         .then((r) => { if (r && r.id) set(x => ({
-          envelopesDaCasa: (x.envelopesDaCasa || []).map(e => (
-            e.name === n && !e.id ? { ...e, id: r.id } : e)),
+          envelopesDaCasa: listaDeEnvelopes(x).map(v => (
+            v.name === e.name && !v.id ? { ...v, id: r.id } : v)),
         })); })
-        .catch(() => {});
+        .catch((err) => { console.warn(`O envelope «${e.name}» não subiu:`, err && err.message); })
+        .finally(() => { aSubir.delete(e.name); });
     }
   };
 
@@ -3987,6 +4009,16 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const alterarEnvelope = (nome, campos) => {
     const id = envelopeNoServidor(nome);
     if (sync && id) sync.alterarEnvelope(id, campos).catch(() => {});
+    // Sem `id`, o envelope nunca chegou ao servidor: sobe — e com ele os que
+    // faltam —, já com o nome e o limite novos.
+    if (!id) {
+      const novoNome = campos.nome && campos.nome !== nome ? campos.nome : nome;
+      subirEnvelopesQueFaltam(listaDeEnvelopes(s).map(e => (e.name !== nome ? e : {
+        ...e,
+        name: novoNome,
+        ...('limite' in campos ? { limit: Number(campos.limite) || 0 } : {}),
+      })));
+    }
     set(x => {
       const limites = { ...(x.monthLimits || {}) };
       const novoNome = campos.nome && campos.nome !== nome ? campos.nome : nome;

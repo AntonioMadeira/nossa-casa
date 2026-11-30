@@ -812,12 +812,24 @@ export default function Gestao({ t, user, onClose }) {
             setSelectedEnvelope(null);
             setInput('');
             setLimitInput('');
+            setErro(null);
           }}
           action={
             <Primary t={t} comum label="Guardar" onPress={() => {
-              if (input.trim() && limitInput.trim()) {
+              // ⚠ ZERO É UM LIMITE (30/11/2026). Aqui estava `newLimit <= 0`,
+              // e o «Guardar» não fazia nada a um envelope posto a 0,00 € —
+              // sem mensagem, com a folha aberta: «porque é que não consigo pôr
+              // a zero???». O servidor sempre aceitou (`limite_base`, mínimo 0)
+              // e o campo também (`min={0}`); só este botão recusava. Um
+              // envelope a zero é um que este mês não leva dinheiro.
+              //
+              // E o que ainda se recusa diz porquê, em vez de não fazer nada.
+              if (!input.trim()) { setErro('O envelope precisa de um nome.'); return; }
+              if (!limitInput.trim()) { setErro('Escreva o limite mensal, em euros — pode ser 0,00 €.'); return; }
+              {
                 const newLimit = parseFloat(limitInput.replace(',', '.'));
-                if (isNaN(newLimit) || newLimit <= 0) return;
+                if (isNaN(newLimit) || newLimit < 0) { setErro('O limite não pode ser negativo.'); return; }
+                setErro(null);
 
                 const oldName = selectedEnvelope;
                 const newName = input.trim();
@@ -868,6 +880,7 @@ export default function Gestao({ t, user, onClose }) {
                   onChange={(v) => setLimitInput(v == null ? '' : String(v))} />
               </View>
             </View>
+            {erro ? <Tile t={t} kind="warn">{erro}</Tile> : null}
           </View>
         </Sheet>
       )}
