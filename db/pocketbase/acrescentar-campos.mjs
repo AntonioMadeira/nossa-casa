@@ -96,6 +96,14 @@ const CAMPOS = [
   // também pela NEGATIVA — uma casa que já escolheu ícones não os pode perder
   // por o campo ter chegado. Ver o comentário no `criar-colecoes.mjs`.
   ['casas', 'icones_desligados', { type: 'bool' }],
+  // Nascidos na VPS em 15 e 16/10/2026 (ver o `criar-colecoes.mjs`): o
+  // orçamento anual, o carimbo do «Começar de Zero» e a responsabilidade
+  // aceite por quem criou a casa.
+  ['casas', 'orcamento', { type: 'json', maxSize: 20000 }],
+  ['casas', 'zerado_em', { type: 'text', max: 40 }],
+  ['casas', 'responsabilidade_versao', { type: 'text', max: 20 }],
+  ['casas', 'responsabilidade_aceite_em', { type: 'text', max: 40 }],
+  ['casas', 'responsabilidade_por', { type: 'text', max: 120 }],
 ];
 
 // As coleções que nasceram depois da base. A definição é a MESMA do

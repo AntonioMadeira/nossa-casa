@@ -345,6 +345,23 @@ const CAMPOS_DA_CASA = [
     // escolha nenhuma: o `seccoes.icone` fica, e voltar a ligar traz tudo.
     // Nasce também na tabela `CAMPOS` do `acrescentar-campos.mjs`.
     bool('icones_desligados'),
+    // ⚠ Os cinco seguintes nasceram NA VPS, em migrações escritas lá (15 e
+    // 16/10/2026), e só chegaram aqui a 30/11/2026 — uma base criada do zero
+    // nascia sem eles. Nascem também na tabela `CAMPOS` do
+    // `acrescentar-campos.mjs`, e as migrações `17922…`/`17923…` são a cópia
+    // para um servidor onde nenhum dos dois scripts corre.
+    //
+    // O orçamento por mês ou para o ano: `{ modo, ano, total, meses }`.
+    // Ausente lê-se como mensal — é o que a casa sempre fez.
+    json('orcamento'),
+    // O carimbo do último «Começar de Zero», escrito pelo hook `limpar-casa`.
+    // Texto e não `date`: só se compara por igualdade.
+    txt('zerado_em', { max: 40 }),
+    // Quem criou a casa aceitou a responsabilidade pelos dados: a versão do
+    // texto, quando, e com que e-mail. Escreve-os o hook `casa-criar`.
+    txt('responsabilidade_versao', { max: 20 }),
+    txt('responsabilidade_aceite_em', { max: 40 }),
+    txt('responsabilidade_por', { max: 120 }),
 ];
 
 if (casaHabitada) await aplicarCampos('casas', CAMPOS_DA_CASA);
