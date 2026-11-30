@@ -10,6 +10,7 @@ import NovoArtigo from '../sheets/NovoArtigo';
 import Carrinho from '../sheets/Carrinho';
 import { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import { ICONE_POR_ESCOLHER } from '../icone-do-corredor';
+import { SEM_CORREDOR } from '../data';
 
 // Modo de loja. Vivia dentro do Compras.jsx e num `<Modal>` — que no
 // react-native-web sai da raiz da app e tapava o rodapé: `elementFromPoint`
@@ -27,7 +28,7 @@ const ENVELOPE_DAS_COMPRAS = 'Mercearia';
 
 export default function ModoCompras({ t, user, onClose }) {
   const { s, set, allItems, envelopes, precoDe, definirPrecoPago, registarPrecos,
-          lojaDoPlano, marcarArtigo, registarDespesa, fecharIdaAsCompras, seccoes,
+          lojaDoPlano, marcarArtigo, registarDespesa, fecharIdaAsCompras, corredores,
           iconeDaSeccao } = useStore();
   const [step, setStep] = useState(null);          // null = Todos
   const [novoArtigo, setNovoArtigo] = useState(false);
@@ -41,6 +42,9 @@ export default function ModoCompras({ t, user, onClose }) {
   const [precoAberto, setPrecoAberto] = useState(null);
 
   const items = allItems();
+  // O «-» só é aba na loja quando tem artigos: um separador vazio é um toque
+  // perdido com o carrinho na mão, e não diz nada a quem está no corredor.
+  const seccoes = corredores.filter(n => n !== SEM_CORREDOR || items.some(i => i.s === SEM_CORREDOR));
   const stateOf = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
   const doneItems = items.filter(i => stateOf(i) === 'done');
   const loja = lojaDoPlano();

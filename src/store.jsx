@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { TASKS, ITEMS, EVENTS, EQUIP, ENV_BASE, SECTIONS, MEMBERS, ROLES, HEALTH, HEALTH_DOCS,
+import { TASKS, ITEMS, EVENTS, EQUIP, ENV_BASE, SECTIONS, SEM_CORREDOR, MEMBERS, ROLES, HEALTH, HEALTH_DOCS,
   VAULT, GOALS, META_MOVS, DE } from './data';
 import { TODAY_KEY, TODAY, MONTHS, dueInfo, daysUntil, warrantyDaysLeft, chaveDeDMY,
          chaveRelativa, plural, EUR, parseKey, dkey, pad2, agoraNaApp } from './format';
@@ -3246,7 +3246,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       // faz-se aqui, num sítio só.
       newItems: [...(x.newItems || []), {
         id,
-        s: typeof section === 'number' ? (listaDeSeccoes(x)[section] || listaDeSeccoes(x)[0]) : section,
+        s: typeof section === 'number' ? (listaDeSeccoes(x)[section] || listaDeSeccoes(x)[0]) : (section || SEM_CORREDOR),
         label: rotulo, est: est || 0, staple, by, vis: visibilidade,
       }],
     }));
@@ -3263,10 +3263,16 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       //
       // Acrescentar um artigo é começar a próxima ida, como mudar o plano já o
       // era. A promessa partilhada impede que três toques rápidos abram três.
-      if (ses) abrirListaSeFaltar(ses).then((lista) => (lista ? sync.artigoDeCompras({
+      //
+      // ⚠ E o CORREDOR também tem de existir lá. Numa casa sem `seccoes` no
+      // servidor a app usa os quatro do `data.js`, que só vivem no telefone, e
+      // o artigo subia com `corredor: ''`. Sobem primeiro, uma vez.
+      const nomeDoCorredor = typeof section === 'number' ? (seccoes[section] || seccoes[0]) : (section || SEM_CORREDOR);
+      const semCorredor = nomeDoCorredor === SEM_CORREDOR;
+      if (ses) Promise.all([abrirListaSeFaltar(ses), semCorredor ? {} : corredoresNoServidor(ses)])
+        .then(([lista, ids]) => (lista ? sync.artigoDeCompras({
         casa: ses.casa, lista, rotulo,
-        corredor: seccaoNoServidor(
-          typeof section === 'number' ? (seccoes[section] || seccoes[0]) : section),
+        corredor: semCorredor ? null : ((ids || {})[nomeDoCorredor] || seccaoNoServidor(nomeDoCorredor)),
         pedidoPor: idDoMembro(by), habitual: !!staple, estimativa: est,
         visibilidade,
       }) : null))
@@ -3278,6 +3284,28 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         .catch((e) => { console.warn('O artigo não subiu para o servidor:', e && e.message); });
     }
     return id;
+  };
+
+  // Os corredores da casa no servidor, `nome → id`. Se a casa não tem nenhum
+  // lá, sobem os que a app está a usar, pela ordem em que estão. Uma só
+  // promessa em voo, guardada na mesma referência da ida (`corredores`): dois
+  // artigos seguidos não criam os corredores duas vezes.
+  const corredoresNoServidor = (ses) => {
+    const ja = (s.listasIds || {}).seccoes || {};
+    if (Object.keys(ja).length) return Promise.resolve(ja);
+    if (listaEmAbertura.corredores) return listaEmAbertura.corredores;
+    const nomes = listaDeSeccoes(s);
+    const p = Promise.all(nomes.map((nome, i) =>
+      sync.criarSeccao({ casa: ses.casa, nome, posto: i + 1 })
+        .then(r => [nome, r && r.id]).catch(() => [nome, null])))
+      .then((pares) => {
+        const ids = Object.fromEntries(pares.filter(([, id]) => id));
+        if (!Object.keys(ids).length) { listaEmAbertura.corredores = null; return {}; }
+        set(x => ({ listasIds: { ...x.listasIds, seccoes: { ...((x.listasIds || {}).seccoes || {}), ...ids } } }));
+        return ids;
+      });
+    listaEmAbertura.corredores = p;
+    return p;
   };
 
   // A ida aberta, ou uma nova se não houver. Uma só promessa em voo: quem
@@ -3398,7 +3426,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       if (!rotulo) return 'O artigo precisa de um nome.';
       mudanca.label = rotulo;
     }
-    if (mudanca.s !== undefined && !seccoes.includes(mudanca.s)) {
+    if (mudanca.s !== undefined && !corredores.includes(mudanca.s)) {
       return 'Esse corredor não existe nesta casa.';
     }
 
@@ -3759,6 +3787,9 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // mesma armadilha da grelha de envelopes que mostrava uma lista e aplicava
   // outra.
   const seccoes = (s.seccoesDaCasa || []).length ? s.seccoesDaCasa : SECTIONS;
+  // O que se ESCOLHE e por onde se AGRUPA: o «-» primeiro, e depois os da casa.
+  // A gestão dos corredores continua a ler `seccoes`, sem o «-».
+  const corredores = [SEM_CORREDOR, ...seccoes.filter(n => n !== SEM_CORREDOR)];
 
   // Materializa-se antes de se lhe mexer, como os envelopes: enquanto ninguém
   // lhes tocar, a lista são as sementes e o `seccoesDaCasa` está vazio.
@@ -6209,7 +6240,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     contasDoMes, contasAVencer, contasNaAgenda, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
     marcarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
-    seccoes, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,
+    seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,
     iconeDaSeccao, escolherIconeDaSeccao, donoDosIcones, corredoresSemIcone,
     // Pela positiva, como o `ementaNaCasa`. A grelha de escolher e os títulos
     // dos corredores leem isto; o dado é que está pela negativa.

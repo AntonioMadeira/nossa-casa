@@ -19,6 +19,11 @@ export const FEM = (nome) => !!(MEMBERS[nome] && MEMBERS[nome].fem);
 export const ROLES = { 'Rita': 'admin', 'Tomás': 'adulto', 'Léo': 'crianca', 'Mia': 'crianca' };
 
 export const SECTIONS = ['Frutas & Legumes', 'Frescos', 'Mercearia', 'Casa'];
+// O corredor «-»: o artigo que ainda não tem corredor (30/11/2026, decisão do
+// dono da casa — «deve aparecer um corredor chamado "-" pré-seleccionado por
+// omissão»). NÃO é uma linha de `seccoes`: no servidor é `corredor` vazio, e
+// por isso não se renomeia, não se apaga, nem aparece na gestão dos corredores.
+export const SEM_CORREDOR = '-';
 
 export const ENV_BASE = [
   { name: 'Mercearia',         used: 412, limit: 550, color: '#1890FF' },

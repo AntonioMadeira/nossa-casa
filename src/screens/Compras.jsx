@@ -24,7 +24,7 @@ const diaDaSemana = (k) => {
 
 export default function Compras({ t, user, onModoCompras, onIda }) {
   const st = useStore();
-  const { s, set, allItems, envelopes, membros: MEMBERS, precoDe, compararLojas, removerArtigo, marcarArtigo, mudarPlanoDeCompras, seccoes } = st;
+  const { s, set, allItems, envelopes, membros: MEMBERS, precoDe, compararLojas, removerArtigo, marcarArtigo, mudarPlanoDeCompras, corredores: seccoes } = st;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [aApagar, setAApagar] = useState(null);
   // A ida às compras que se vai repetir, à espera de confirmação. Trinta

@@ -31,7 +31,7 @@ import { EUR } from '../format';
  * tecla era uma escrita no servidor por cada letra do nome.
  */
 export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
-  const { alterarArtigo, seccoes, iconeDaSeccao } = useStore();
+  const { alterarArtigo, corredores: seccoes, iconeDaSeccao } = useStore();
   const [form, setForm] = useState({
     label: artigo.label || '',
     s: artigo.s,

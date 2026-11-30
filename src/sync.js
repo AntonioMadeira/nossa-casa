@@ -57,6 +57,7 @@ import { eColecaoDeSaude } from './colecoes-de-saude';
 import { chaveDeDMY, dmyDeChave } from './format';
 import { extractosDe } from './extracto-do-mes';
 import { paraOServidor, paraALoja } from './compras-estado';
+import { SEM_CORREDOR } from './data';
 
 export { eEnderecoDeCasa, PORQUE_NAO_SOBE };
 
@@ -735,9 +736,13 @@ export async function puxarCasa() {
     // aponta para outra coisa a cada mudança. A reserva para o índice antigo
     // fica enquanto houver linhas por migrar: `migrar-seccoes.mjs` enche o
     // `corredor`, e até lá o número ainda diz onde o artigo estava.
-    s: nomeDoCorredor[a.corredor]
-      || seccoesDaCasa[Number(a.seccao) || 0]
-      || seccoesDaCasa[0] || null,
+    //
+    // ⚠ E sem corredor é o «-», nunca `null` (30/11/2026). Um artigo com
+    // `s: null` não cabia em grupo nenhum: guardava-se e não aparecia — o
+    // «adicionei 2 mas não os vejo». A reserva do índice antigo (`seccao`)
+    // saiu com isto: o `number` nasce a zero em toda a linha nova, e mandava
+    // todo o artigo sem corredor para o primeiro, em vez do «-».
+    s: nomeDoCorredor[a.corredor] || SEM_CORREDOR,
     staple: !!a.habitual,
     est: Number(a.estimativa) || 0,
     // A linha pequena debaixo do rótulo. As sementes trazem-na escrita; aqui

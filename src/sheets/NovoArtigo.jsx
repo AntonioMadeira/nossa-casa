@@ -7,7 +7,7 @@ import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
 
 export default function NovoArtigo({ t, user, onClose }) {
-  const { criarArtigo, seccoes, iconeDaSeccao } = useStore();
+  const { criarArtigo, corredores: seccoes, iconeDaSeccao } = useStore();
   const [form, setForm] = useState({
     label: '',
     // ⚠ O primeiro corredor já ESCOLHIDO, como no protótipo (`itemDraft.s: 0`).

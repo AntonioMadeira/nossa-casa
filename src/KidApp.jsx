@@ -442,7 +442,7 @@ function KidTasksView({ t, kid, tasks }) {
 // servidor). O filtro daqui é para a demonstração sem servidor e para o que já
 // estivesse gravado neste aparelho.
 function FolhaPedirArtigo({ t, kid, onClose }) {
-  const { criarArtigo, seccoes, iconeDaSeccao } = useStore();
+  const { criarArtigo, corredores: seccoes, iconeDaSeccao } = useStore();
   const [rotulo, setRotulo] = useState('');
   const [seccao, setSeccao] = useState(seccoes[0] || null);
   const pronto = !!rotulo.trim();
@@ -484,7 +484,7 @@ function FolhaPedirArtigo({ t, kid, onClose }) {
 
 function KidComprasView({ t, kid }) {
   const st = useStore();
-  const { s, allItems, seccoes } = st;
+  const { s, allItems, corredores: seccoes } = st;
   const [aPedir, setAPedir] = useState(false);
   const visiveis = allItems().filter(i => i.vis !== 'adultos');
   const stateOf = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
