@@ -111,9 +111,20 @@ describe('e a lista fechada num telemóvel fecha no outro', () => {
     expect(loja).toMatch(/shopPlan: null/);
   });
 
+  // ⚠ Desde 30/11/2026 o ramo nulo não é `newItems: []` a seco: um artigo
+  // acabado de tocar, ainda sem `idServidor`, sobrevive à leitura que partiu
+  // antes dele chegar — era assim que «a app não guardava itens». O que o
+  // guarda exige continua a ser a ausência a propagar-se: SÓ ficam os que
+  // nunca chegaram ao servidor, e por pouco tempo.
   it('e leva os artigos e os estados com ele', () => {
-    const bloco = loja.slice(loja.indexOf('casa.shopPlan'), loja.indexOf('casa.shopPlan') + 420);
-    expect(bloco).toMatch(/newItems: \[\]/);
+    const i = loja.indexOf('set(x => (casa.shopPlan');
+    expect(i).toBeGreaterThan(-1);
+    const bloco = loja.slice(i, i + 420);
+    expect(bloco).toMatch(/newItems: (\[\]|aSubir\(x, \[\]\))/);
     expect(bloco).toMatch(/status: \{\}/);
+    expect(bloco).toMatch(/shopPlan: null/);
+    const aSubir = loja.slice(loja.indexOf('const aSubir'), loja.indexOf('const aSubir') + 600);
+    expect(aSubir).toMatch(/!a\.idServidor/);
+    expect(aSubir).toMatch(/AINDA_A_SUBIR_MS/);
   });
 });

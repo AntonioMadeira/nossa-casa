@@ -904,6 +904,9 @@ export function StoreProvider({ children }) {
   // As linhas do registo que já não é preciso mandar. Nulo = o disco ainda não
   // foi lido, e nada sobe até isso acontecer.
   const registosEnviados = useRef(null);
+  // A ida às compras que está a ser aberta no servidor — ver `abrirListaSeFaltar`,
+  // no `build`. Vive aqui porque a leitura do servidor também a limpa.
+  const listaEmAbertura = useRef(null);
   // Se o ecrã das Compras está aberto. Só enquanto estiver é que vale a pena
   // ter uma subscrição aberta contra o servidor.
   const [aSeguirCompras, setASeguirCompras] = useState(false);
@@ -1171,14 +1174,39 @@ export function StoreProvider({ children }) {
       // pela mesma razão: os postos são relativos, e fundir os do servidor com
       // os deste telefone dá dois números iguais no mesmo corredor e uma lista
       // que salta de cada vez que se lê.
+      //
+      // ⚠ E um artigo AINDA A SUBIR não se apaga (30/11/2026). Entre o toque e
+      // a resposta do servidor há uma janela — maior quando é preciso abrir a
+      // ida primeiro — e uma leitura que caia lá dentro substituía a lista pela
+      // do servidor, que ainda não o tem. Fica o artigo local sem `idServidor`
+      // acabado de criar (dois minutos), e só enquanto o servidor não tiver um
+      // com o mesmo rótulo. Velho ou já lá, vale o servidor.
+      const AINDA_A_SUBIR_MS = 2 * 60 * 1000;
+      const aSubir = (x, doServidor) => {
+        const chave = (r) => String(r || '').trim().toLowerCase()
+          .normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const rotulos = new Set((doServidor || []).map(a => chave(a.label)));
+        return (x.newItems || []).filter(a => !a.idServidor
+          && /^art-\d+$/.test(String(a.id))
+          && Date.now() - Number(String(a.id).slice(4)) < AINDA_A_SUBIR_MS
+          && !rotulos.has(chave(a.label)));
+      };
+      // A ida que este telefone abriu esquece-se quando o servidor diz que não
+      // há nenhuma (outro telefone fechou-a) — mas não nos primeiros trinta
+      // segundos, em que a leitura pode simplesmente ter partido antes dela.
+      const emAbertura = listaEmAbertura.current;
+      if (casa.shopPlan === null && emAbertura
+        && emAbertura.abertaEm && Date.now() - emAbertura.abertaEm > 30 * 1000) {
+        listaEmAbertura.current = null;
+      }
       set(x => (casa.shopPlan
         ? {
-          newItems: casa.newItems,
+          newItems: [...(casa.newItems || []), ...aSubir(x, casa.newItems)],
           itemOrder: casa.itemOrder || {},
           status: casa.status || {},
           shopPlan: { ...x.shopPlan, ...casa.shopPlan },
         }
-        : { newItems: [], itemOrder: {}, status: {}, shopPlan: null }));
+        : { newItems: aSubir(x, []), itemOrder: {}, status: {}, shopPlan: null }));
 
       // ⚠ O histórico das idas vem à parte da lista ABERTA, e é de propósito:
       // entre duas idas não há lista aberta nenhuma — `casa.shopPlan` é nulo — e
@@ -1429,7 +1457,7 @@ export function StoreProvider({ children }) {
     };
   }, [aSeguirCompras]);
 
-  const api = useMemo(() => build(state, set, mapaServidor, lerDoServidor, setASeguirCompras), [state]);
+  const api = useMemo(() => build(state, set, mapaServidor, lerDoServidor, setASeguirCompras, listaEmAbertura), [state]);
 
   // ── O que ficou por empurrar para a agenda da Google tenta outra vez ──────
   //
@@ -1465,7 +1493,8 @@ export const useStore = () => {
 // e a referência ao mapa do servidor. Passá-lo é mais honesto do que duplicá-lo
 // aqui — havia duas cópias a divergir à espera de acontecer.
 function build(s, set, mapaServidor = { current: { casa: null, membros: {}, envelopes: {} } },
-               lerDoServidor = async () => false, seguirCompras = () => {}) {
+               lerDoServidor = async () => false, seguirCompras = () => {},
+               listaEmAbertura = { current: null }) {
   // Quem vive nesta casa. Vinha de listas escritas à mão — `['Léo', 'Mia']` em
   // seis sítios, `['Rita', 'Tomás', 'Léo', 'Mia']` noutros seis. Acrescentar
   // alguém à casa dava-lhe um avatar e mais nada: não aparecia no filtro das
@@ -3213,24 +3242,54 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       }],
     }));
 
-    if (sync) {
+    if (sync && sync.ligado()) {
       const ses = sync.sessao();
-      const lista = listaAberta();
-      // Sem lista aberta o artigo não tem onde entrar — fica local até haver
-      // uma, que é melhor do que inventar uma ida às compras.
-      if (ses && lista) sync.artigoDeCompras({
+      // ⚠ Sem lista aberta, ABRE-SE UMA (30/11/2026).
+      //
+      // Aqui estava «sem lista aberta o artigo fica local até haver uma». E a
+      // leitura seguinte do servidor, sem lista aberta, escreve `newItems: []`:
+      // o artigo aparecia, e uns segundos depois desaparecia. Numa casa acabada
+      // de mudar para a VPS — ou logo depois de fechar uma ida — NENHUM artigo
+      // se guardava. «A app não guarda items na lista de compras.»
+      //
+      // Acrescentar um artigo é começar a próxima ida, como mudar o plano já o
+      // era. A promessa partilhada impede que três toques rápidos abram três.
+      if (ses) abrirListaSeFaltar(ses).then((lista) => (lista ? sync.artigoDeCompras({
         casa: ses.casa, lista, rotulo,
         corredor: seccaoNoServidor(
           typeof section === 'number' ? (seccoes[section] || seccoes[0]) : section),
         pedidoPor: idDoMembro(by), habitual: !!staple, estimativa: est,
         visibilidade,
-      })
+      }) : null))
         .then((r) => { if (r && r.id) set(x => ({
           newItems: (x.newItems || []).map(a => (a.id === id ? { ...a, idServidor: r.id } : a)),
         })); })
-        .catch(() => {});
+        // Uma recusa do servidor não se engole em silêncio: foi assim que este
+        // defeito viveu sem ninguém o ver.
+        .catch((e) => { console.warn('O artigo não subiu para o servidor:', e && e.message); });
     }
     return id;
+  };
+
+  // A ida aberta, ou uma nova se não houver. Uma só promessa em voo: quem
+  // acrescenta três artigos seguidos espera pela mesma lista.
+  const abrirListaSeFaltar = (ses) => {
+    const ja = listaAberta();
+    if (ja) return Promise.resolve(ja);
+    // ⚠ A promessa FICA depois de resolver, e não se limpa num `finally`: este
+    // fecho lê o `s` do render em que nasceu, e um segundo toque antes do
+    // render seguinte ainda vê `listaAberta()` nula — abriria outra ida. Quem
+    // a limpa é quem fecha a ida, e a leitura que diz que não há nenhuma.
+    if (listaEmAbertura.current) return listaEmAbertura.current;
+    const p = sync.listaDeCompras({ casa: ses.casa })
+      .then((r) => {
+        if (!r || !r.id) { listaEmAbertura.current = null; return null; }
+        p.abertaEm = Date.now();
+        set(x => ({ shopPlan: { ...(x.shopPlan || {}), idServidor: r.id } }));
+        return r.id;
+      }, (e) => { listaEmAbertura.current = null; throw e; });
+    listaEmAbertura.current = p;
+    return p;
   };
 
   // ── Repetir uma ida às compras ──────────────────────────────────────────
@@ -3504,6 +3563,14 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
     // Sem lista aberta, abre-se uma: mudar o plano É começar a planear a ida.
     if (lista) { sync.alterarListaDeCompras(lista, linha).catch(() => {}); return; }
+    // Um artigo acabado de acrescentar pode estar a abrir a ida neste momento:
+    // espera-se por ela em vez de abrir uma segunda.
+    if (listaEmAbertura.current) {
+      listaEmAbertura.current
+        .then((id) => (id ? sync.alterarListaDeCompras(id, linha) : null))
+        .catch(() => {});
+      return;
+    }
     sync.listaDeCompras({
       casa: ses.casa,
       loja: linha.loja, comprador: linha.comprador,
@@ -3539,6 +3606,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (sync && lista) {
       sync.alterarListaDeCompras(lista, { fechadaEm: TODAY_KEY, total }).catch(() => {});
       set(x => ({ shopPlan: { ...x.shopPlan, idServidor: null } }));
+      listaEmAbertura.current = null;
     }
   };
 
