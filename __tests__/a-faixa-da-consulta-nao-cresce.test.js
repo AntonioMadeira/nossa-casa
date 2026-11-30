@@ -92,7 +92,10 @@ describe('⚠ a faixa curta', () => {
 
   it('⚠ a consulta da Saúde usa a faixa curta — é a única linha da app que abre em acordeão', () => {
     const saude = semComentarios(ler('src/screens/Saude.jsx'));
-    const i = saude.indexOf('const RecordCard');
+    // `cartaoDaConsulta` desde 30/11/2026 — era o componente `RecordCard`, e
+    // passou a função para a caixa das notas não perder o foco a cada tecla.
+    const i = saude.indexOf('const cartaoDaConsulta');
+    expect(i).toBeGreaterThan(-1);
     const bloco = saude.slice(i, i + 1500);
     expect(bloco).toMatch(/<Linha[^>]*faixaCurta=\{corDoMembro\(record\.member/);
     expect(bloco).not.toMatch(/<Linha[^>]*\bfaixa=\{corDoMembro/);

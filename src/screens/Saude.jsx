@@ -99,7 +99,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   // ⚠ As arquivadas saem daqui. Arquivar não apaga, mas uma consulta
   // arquivada não «precisa de ação» — se ficasse, arquivar não fazia nada ao
   // que o ecrã mostra em primeiro lugar, que é o único sítio onde se nota.
-  // ⚠ `eArquivada` e não `arquivada`: o `RecordCard` tem um `arquivada`
+  // ⚠ `eArquivada` e não `arquivada`: o `cartaoDaConsulta` tem um `arquivada`
   // BOOLEANO, e dois nomes iguais com tipos diferentes no mesmo ficheiro é
   // onde alguém escreve `if (arquivada)` sobre uma função e passa sempre.
   const eArquivada = (h) => st.estaArquivada(h.id);
@@ -214,7 +214,17 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
     }
   };
 
-  const RecordCard = ({ record }) => {
+  // ⚠ Uma FUNÇÃO que devolve o cartão, e não um componente (30/11/2026).
+  //
+  // Era `const RecordCard = ({ record }) => …`, usado como `<RecordCard />`. Um
+  // componente definido DENTRO da `Saude` é um tipo novo a cada render — e cada
+  // letra escrita numa nota é um render. O React via «outro componente»,
+  // desmontava o cartão e montava outro, e a caixa de texto perdia o foco a
+  // cada tecla: «cada vez que pressiono uma letra o focus salta fora da caixa
+  // de texto». Chamado como função, o cartão é só JSX dentro da `Saude`, e a
+  // caixa fica a mesma. Não tem hooks próprios, que é o que o permite.
+  // Guarda: `__tests__/um-campo-nao-vive-num-componente-interno.test.js`.
+  const cartaoDaConsulta = (record) => {
     const expanded = expandedRecord === record.id;
     const notes = s.healthNotes[record.id] || [];
     const recipes = s.healthRecipes[record.id] || [];
@@ -888,7 +898,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   <SectionTitle t={t}>{memberFilter ? `Precisa de ação · ${memberFilter} (${aDecidir.length})` : `Precisa de ação (${aDecidir.length})`}</SectionTitle>
                   <View>
                     {aDecidir.map(record => (
-                      <RecordCard key={record.id} record={record} />
+                      <React.Fragment key={record.id}>{cartaoDaConsulta(record)}</React.Fragment>
                     ))}
                   </View>
                 </View>
@@ -900,7 +910,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                 <SectionTitle t={t}>Arquivo Clínico</SectionTitle>
                 <View>
                   {filtered.filter(h => !needsDecision.includes(h)).map(record => (
-                    <RecordCard key={record.id} record={record} />
+                    <React.Fragment key={record.id}>{cartaoDaConsulta(record)}</React.Fragment>
                   ))}
                 </View>
               </View>
@@ -916,7 +926,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                 <SectionTitle t={t}>Arquivadas ({arquivadas.length})</SectionTitle>
                 <View>
                   {arquivadas.map(record => (
-                    <RecordCard key={record.id} record={record} />
+                    <React.Fragment key={record.id}>{cartaoDaConsulta(record)}</React.Fragment>
                   ))}
                 </View>
               </View>
