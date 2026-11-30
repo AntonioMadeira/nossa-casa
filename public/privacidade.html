@@ -22,6 +22,7 @@
   a { color: var(--link); }
   a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   ul { padding-left: 1.25rem; }
+  li { margin: .35rem 0; }
   footer { margin-top: 3rem; color: var(--muted); font-size: .95rem; }
 </style>
 </head>
@@ -30,29 +31,55 @@
   <h1>Política de Privacidade</h1>
   <p class="meta">Nossa Casa · Última atualização: 30 de novembro de 2026</p>
 
-  <p>Esta política explica que dados a aplicação Nossa Casa (anossacasa.app) recolhe, para que os usa e que direitos tens sobre eles.</p>
+  <p>Esta política explica que dados a aplicação Nossa Casa (anossacasa.app) guarda, onde os guarda, quem os pode ver e que direitos tem quem os forneceu. A Nossa Casa é uma aplicação para uma família organizar a casa: agenda, tarefas, compras, dinheiro, equipamentos e saúde.</p>
 
-  <h2>Que dados recolhemos</h2>
+  <h2>Quem responde pelos dados</h2>
+  <p>Cada casa é criada por um adulto, que no momento da criação aceita expressamente a responsabilidade pelos dados que a família lá introduz — incluindo os dos filhos. Esse adulto é o responsável pelo tratamento dos dados da sua casa. Quem disponibiliza e mantém a aplicação trata esses dados apenas por conta da casa, para a fazer funcionar, e não os usa para nenhum outro fim.</p>
+
+  <h2>Que dados são guardados</h2>
   <ul>
-    <li><strong>Dados da conta Google:</strong> nome, endereço de email e fotografia de perfil, obtidos quando inicias sessão com a Google.</li>
-    <li><strong>Google Calendar:</strong> se ligares a tua agenda, a app acede aos eventos necessários para mostrar e criar marcações da casa. Só acedemos à agenda depois de dares autorização.</li>
-    <li><strong>Dados que introduzes na app:</strong> informação sobre a casa, tarefas, membros e marcações que crias.</li>
+    <li><strong>Conta dos adultos:</strong> nome, endereço de email e fotografia de perfil, obtidos da Google quando o adulto entra com a sua conta.</li>
+    <li><strong>Crianças:</strong> nome e um PIN de 6 dígitos. As crianças não usam conta Google. O PIN é guardado no servidor apenas em forma cifrada e nunca chega aos aparelhos.</li>
+    <li><strong>Organização da casa:</strong> agenda, tarefas e respetivos pontos, ementa da semana e listas de compras.</li>
+    <li><strong>Dinheiro:</strong> despesas, orçamento por envelopes, contas fixas, acertos de contas entre adultos e os cofres das crianças.</li>
+    <li><strong>Equipamentos e contratos:</strong> datas de compra, garantias, manutenções e os documentos anexados (faturas, apólices, contratos).</li>
+    <li><strong>Saúde:</strong> consultas, receitas e tomas de medicação, alergias, notas e documentos clínicos dos membros da casa, incluindo das crianças.</li>
+    <li><strong>Registo de atividade:</strong> que membro alterou o quê, e quando.</li>
+  </ul>
+  <p><strong>Os dados de saúde são uma categoria especial de dados pessoais</strong> (artigo 9.º do RGPD), e muitos dizem respeito a menores. São introduzidos pela própria família, para seu uso, e com o consentimento dado pelo adulto responsável pela casa.</p>
+
+  <h2>Quem pode ver os dados</h2>
+  <p>Só os membros da mesma casa, e cada um apenas o que lhe é permitido. Essa decisão é tomada no servidor, não no telemóvel: um evento marcado como privado, uma ficha de saúde ou a informação de orçamento não são enviados ao aparelho de quem não tem permissão para os ver. A informação de saúde de cada adulto só é enviada a esse adulto; a das crianças, aos adultos da casa. As crianças não recebem informação de dinheiro nem de saúde — nem a sua própria.</p>
+
+  <h2>Onde estão os dados</h2>
+  <ul>
+    <li><strong>Servidor:</strong> uma máquina virtual alugada à TransIP, localizada nos Países Baixos, na União Europeia. Os dados não são transferidos para fora da União Europeia para serem guardados.</li>
+    <li><strong>Cópias de segurança:</strong> uma por dia, guardadas no mesmo servidor durante 14 dias.</li>
+    <li><strong>Aparelhos:</strong> cada telemóvel ou navegador guarda uma cópia local dos dados que o membro pode ver, para a app abrir rapidamente e funcionar sem rede.</li>
+    <li><strong>Ligação:</strong> a Cloudflare encaminha as ligações entre a app e o servidor. As comunicações passam pelos seus sistemas, cifradas entre o aparelho e a Cloudflare e entre a Cloudflare e o servidor.</li>
   </ul>
 
-  <h2>Para que usamos os dados</h2>
-  <p>Usamos os dados exclusivamente para fazer a app funcionar: identificar-te, mostrar a informação da tua casa e sincronizar marcações com a tua agenda. Não vendemos dados, não os usamos para publicidade e não os partilhamos com terceiros, exceto com os prestadores técnicos necessários para alojar a app.</p>
+  <h2>O que é enviado à Google</h2>
+  <ul>
+    <li><strong>Entrada:</strong> os adultos entram com a conta Google. A app recebe o nome, o email e a fotografia de perfil, e nada mais da conta.</li>
+    <li><strong>Agenda:</strong> se um adulto ligar o seu Google Calendar, os eventos que a app marca passam a aparecer nessa agenda. A app só pede permissão para criar e alterar eventos (<code>calendar.events</code>).</li>
+    <li><strong>Consultas de saúde:</strong> vão para a Google Calendar apenas como «Consulta», com o dia e a hora — sem especialidade, sem médico, sem o nome da pessoa, sem descrição e sem convidados. O resto fica na app.</li>
+  </ul>
 
   <h2>Dados de APIs da Google</h2>
-  <p>A utilização e transferência, para qualquer outra aplicação, de informação recebida das APIs da Google cumpre a <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, incluindo os requisitos de Utilização Limitada (Limited Use).</p>
+  <p>A utilização e a transferência, para qualquer outra aplicação, de informação recebida das APIs da Google cumpre a <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, incluindo os requisitos de Utilização Limitada (Limited Use). A informação recebida da Google é usada só para as funcionalidades acima e não é vendida, usada para publicidade, nem lida por pessoas, salvo a pedido do próprio utilizador ou por obrigação legal.</p>
 
-  <h2>Conservação e segurança</h2>
-  <p>Guardamos os dados enquanto tiveres conta na app. Os tokens de acesso à Google são guardados de forma segura e usados apenas para as funcionalidades que autorizaste. Podes revogar o acesso a qualquer momento em <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+  <h2>O que não é feito</h2>
+  <p>A app não tem publicidade nem ferramentas de análise ou de rastreio, e os dados não são vendidos nem partilhados com terceiros para além dos prestadores técnicos indicados acima (TransIP, Cloudflare e Google).</p>
 
-  <h2>Os teus direitos</h2>
-  <p>Podes pedir acesso, correção ou eliminação dos teus dados, nos termos do RGPD. Para isso, escreve para <a href="mailto:tojomadeira@gmail.com">tojomadeira@gmail.com</a>. Quando pedires a eliminação da conta, apagamos os teus dados num prazo máximo de 30 dias.</p>
+  <h2>Conservação</h2>
+  <p>Os dados ficam guardados enquanto a casa existir. O adulto responsável pode apagar todos os dados da casa a partir da própria app («Começar de Zero»); o que foi apagado desaparece também das cópias de segurança ao fim de 14 dias. O acesso da app à conta Google pode ser revogado a qualquer momento em <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+  <h2>Direitos</h2>
+  <p>Nos termos do RGPD, qualquer membro — ou, no caso de uma criança, quem exerce as responsabilidades parentais — pode pedir acesso aos seus dados, a sua correção, a sua eliminação, a limitação do tratamento ou a sua portabilidade, e retirar o consentimento dado. Os pedidos podem ser feitos ao adulto responsável pela casa ou para <a href="mailto:tojomadeira@gmail.com">tojomadeira@gmail.com</a>, e são respondidos no prazo máximo de 30 dias. Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt">www.cnpd.pt</a>).</p>
 
   <h2>Alterações</h2>
-  <p>Se esta política mudar, atualizamos a data no topo desta página.</p>
+  <p>Se esta política mudar, a data no topo desta página é atualizada.</p>
 
   <footer>Contacto: <a href="mailto:tojomadeira@gmail.com">tojomadeira@gmail.com</a> · <a href="/termos">Termos de Serviço</a></footer>
 </main>
