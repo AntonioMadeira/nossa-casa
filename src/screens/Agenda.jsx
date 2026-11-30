@@ -346,7 +346,10 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
             // título e o que fazer a seguir; este dizia só «Nada agendado
             // neste dia.» a 13 px e não dizia o passo seguinte.
             <View style={{ gap: S.md }}>
-              <Empty t={t} icon="calendar" title="Nada agendado neste dia."
+              <Empty t={t} icon="calendar"
+                title={proximosDepoisDe(sel).length
+                  ? 'Nada agendado neste dia.'
+                  : 'Nada agendado neste dia nem nos seguintes.'}
                 hint="Toque em «agendar» aqui em baixo para marcar o primeiro." />
               {blocoDeProximos(proximosDepoisDe(sel))}
             </View>
@@ -385,7 +388,13 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
             <View>
               <SectionTitle t={t}>{dayLabel(k)}</SectionTitle>
               {evs.length === 0 ? (
-                <Empty t={t} icon="calendar" title="Nada agendado." />
+                // ⚠ O vazio diz até onde olhou (30/11/2026). «Nada agendado.»
+                // sozinho, com os próximos também vazios, lia-se como «a lista
+                // dos próximos não funciona» — e era só uma casa sem nada à frente.
+                <Empty t={t} icon="calendar"
+                  title={k === TODAY_KEY && !proximosDeHoje.length
+                    ? 'Nada agendado para hoje nem para os próximos dias.'
+                    : 'Nada agendado.'} />
               ) : (
                 <View>
                   {/* Linhas planas, sem cartão — desenho C (09/09/2026). */}
