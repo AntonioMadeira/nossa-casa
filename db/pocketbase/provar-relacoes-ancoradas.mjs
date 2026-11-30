@@ -312,6 +312,11 @@ const ATAQUES = [
   // prova de cima apanhou-a, como apanhou o `corredor`. É para isso que ela
   // enumera em vez de contar.
   ['meta_movimentos', 'meta', { valor: 50, idem_key: 'anc-4', meta: () => nosso.meta.id }],
+  // As duas da ficha partilhada (30/11/2026). A vizinha não partilha a sua
+  // ficha com a Rita, que é de outra casa (`com.casa`), nem cria uma partilha
+  // em nome da Rita (`dono = @request.auth.id`).
+  ['partilhas_saude', 'com', { dono: '@eu', com: () => rita.id }],
+  ['partilhas_saude', 'dono', { dono: () => rita.id, com: '@eu' }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {

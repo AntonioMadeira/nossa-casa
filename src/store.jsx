@@ -58,6 +58,19 @@ const carregarSync = async () => {
 export const podeVerSaude = (member, viewer, quadro = MEMBERS) =>
   quadro[member] && quadro[member].kid
     ? !!(quadro[viewer] && !quadro[viewer].kid)
+    : member === viewer
+      // ⚠ E a ficha que o PRÓPRIO adulto partilhou comigo (30/11/2026). O
+      // `saudeCom` vem das `partilhas_saude` que o servidor devolve — que é
+      // quem decide de facto; isto é só não oferecer o que ele recusaria.
+      || !!(quadro[viewer] && !quadro[viewer].kid && quadro[member]
+        && (quadro[member].saudeCom || {})[viewer]);
+
+// Quem ESCREVE numa ficha (30/11/2026). Era a mesma regra de ver, até a ficha
+// se poder partilhar: quem a recebe LÊ e não escreve — nem o servidor deixa.
+// É a regra de antes da partilha, sem tirar nem pôr.
+export const podeEscreverSaude = (member, viewer, quadro = MEMBERS) =>
+  quadro[member] && quadro[member].kid
+    ? !!(quadro[viewer] && !quadro[viewer].kid)
     : member === viewer;
 
 // As receitas com prazo a acabar que este membro pode ver.
@@ -2015,6 +2028,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   // ⚠ Com o quadro DESTA casa, e não com a família do `data.js`.
   const canSeeHealth = (member, viewer) => podeVerSaude(member, viewer, quadro);
+  const canWriteHealth = (member, viewer) => podeEscreverSaude(member, viewer, quadro);
+  // A ficha que ESTE membro vê por partilha — lê-a, não lhe escreve.
+  const fichaPartilhadaComigo = (member, viewer) =>
+    canSeeHealth(member, viewer) && !canWriteHealth(member, viewer);
 
   const allHealth = () => [...(s.clearedSeeds ? [] : HEALTH), ...(s.health || [])]
     .filter(h => !(s.healthGone || {})[h.id]);
@@ -5580,7 +5597,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   // Devolve `{ id }` quando ficou, ou a frase do que falta.
   const criarAlergia = (member, viewer, { nome, gravidade, nota } = {}) => {
-    if (!canSeeHealth(member, viewer)) return 'Não pode escrever nesta ficha.';
+    if (!canWriteHealth(member, viewer)) return 'Não pode escrever nesta ficha.';
     const n = String(nome || '').trim();
     if (!n) return 'Diga a que é a alergia.';
     const g = ['leve', 'moderada', 'grave'].includes(gravidade) ? gravidade : 'moderada';
@@ -5606,7 +5623,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   };
 
   const apagarAlergia = (member, viewer, id) => {
-    if (!canSeeHealth(member, viewer)) return 'Não pode escrever nesta ficha.';
+    if (!canWriteHealth(member, viewer)) return 'Não pode escrever nesta ficha.';
     const a = ((s.healthAlergias || {})[member] || []).find(k => k.id === id);
     if (!a) return 'Essa alergia já não está na ficha.';
     if (sync && a.idServidor) {
@@ -5674,7 +5691,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const porqueNaoApaga = (healthId, quemPede) => {
     const r = allHealth().find(h => h.id === healthId);
     if (!r) return 'Essa consulta já não existe.';
-    if (!podeVerSaude(r.member, quemPede)) return 'Esta ficha não é sua.';
+    if (!canWriteHealth(r.member, quemPede)) return 'Esta ficha não é sua.';
     return null;
   };
 
@@ -5759,6 +5776,49 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const ids = new Set([healthId, noServidor].filter(Boolean));
     for (const e of allEvents().filter(ev => ev.healthId && ids.has(ev.healthId))) {
       editarEvento(e.id, { day, time: hora || e.time });
+    }
+    return null;
+  };
+
+  // ── Partilhar a minha ficha com outro adulto da casa (30/11/2026) ───────
+  //
+  // O interruptor da ficha. O servidor PRIMEIRO: se recusar, o interruptor
+  // fica como estava e a ficha diz porquê — um interruptor ligado sem o
+  // servidor saber era uma partilha que ninguém via e que a ficha prometia.
+  //
+  // ⚠ Só o PRÓPRIO: `dono` tem de ser quem tem a sessão. O servidor recusa o
+  // resto de qualquer modo (`provar-partilha-saude.mjs`).
+  const partilharFicha = async (dono, com, ligar) => {
+    if (!quadro[dono] || quadro[dono].kid) return 'Só um adulto partilha a sua ficha.';
+    if (!quadro[com] || quadro[com].kid || com === dono) return 'Só se partilha com outro adulto da casa.';
+    if (!sync || !sync.ligado()) return 'Só com o servidor ligado se partilha a ficha.';
+    const ses = sync.sessao();
+    if (!ses) return 'Entre outra vez para partilhar a ficha.';
+    if (idDoMembro(dono) !== ses.membro) return 'Só o próprio partilha a sua ficha.';
+
+    const atual = (quadro[dono].saudeCom || {})[com] || null;
+    const mudar = (x, id) => {
+      const membros = { ...(x.membros || {}) };
+      const saudeCom = { ...((membros[dono] || {}).saudeCom || {}) };
+      if (id) saudeCom[com] = id; else delete saudeCom[com];
+      membros[dono] = { ...membros[dono], saudeCom };
+      return {
+        membros,
+        // Sem nomes: o registo é lido por todos os adultos da casa.
+        registo: maisRegisto(x, id ? 'Uma ficha de saúde passou a ser partilhada'
+          : 'Uma ficha de saúde deixou de ser partilhada', 'Saúde'),
+      };
+    };
+    try {
+      if (ligar && !atual) {
+        const r = await sync.partilharSaude({ casa: ses.casa, dono: ses.membro, com: idDoMembro(com) });
+        set(x => mudar(x, r.id));
+      } else if (!ligar && atual) {
+        await sync.deixarDePartilharSaude(atual);
+        set(x => mudar(x, null));
+      }
+    } catch (e) {
+      return (e && e.message) || 'O servidor recusou. A partilha ficou como estava.';
     }
     return null;
   };
@@ -6306,7 +6366,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     artigo, oNome, aoNome, deNome,
     nomeDaCasa: s.nomeDaCasa || 'Bengui',
     deDemonstracao: s.deDemonstracao !== false,
-    canSeeHealth, allHealth, healthOf, allHealthDocs, docsOf, nextHealth,
+    canSeeHealth, canWriteHealth, fichaPartilhadaComigo, allHealth, healthOf, allHealthDocs, docsOf, nextHealth,
     garantiasAExpirar, receitasAExpirar, consultasProximas,
     tapTask, isAdmin, canChangeRole, setRole, setPin, pinError, isRecurring, definirAvatar, trazerFotografia,
     removerTarefa, criarTarefa, editarTarefa, mudarUrgencia, mudarPrazo, tarefaNoServidor, mudarRegraDaCasa, mudarListaDaCasa,
@@ -6339,7 +6399,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     definirTomas, alterarReceita, tomasDaReceita, marcarToma, desmarcarToma, agendaTemTomas, porTomasNaAgenda,
     alergiasDe, criarAlergia, apagarAlergia, fichaDeEmergencia,
     addHealthDoc, arquivarConsulta, docsDaConsulta, estaArquivada,
-    apagarConsulta, alterarConsulta, porqueNaoApaga, oQueCaiCom, lerSaudeDoServidor,
+    apagarConsulta, alterarConsulta, partilharFicha, porqueNaoApaga, oQueCaiCom, lerSaudeDoServidor,
     addSpecialty, removeSpecialty, renameSpecialty, consultasDaEspecialidade,
     reordenarTarefas,
     // ⚠ UMA leitura da bandeira, e não `s.pontosLigados !== false` repetido em

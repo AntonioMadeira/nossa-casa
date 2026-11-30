@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partilhar a ficha</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#FAFAFA;
+  --border:#D9D9D9; --divider:#F0F2F5;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB;
+  --chrome:#0B5E63;
+  --ok:#52C41A; --okTexto:#237804;
+  --warnBg:#FEFFD0; --warn:#FAAD14; --warnTexto:#8F5600;
+  --infoBg:#EEF3FB; --info:#4A6FA5; --infoTexto:#2F4B78;
+  --rc:8px; --rr:6px; --rp:100px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;color:var(--t1);padding:26px;
+  font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:27px;letter-spacing:-.02em;margin:0 0 8px}
+p.intro{color:var(--t2);max-width:88ch;margin:0 0 6px;line-height:1.6}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);
+  margin:30px 0 14px;padding-bottom:7px;border-bottom:1px solid #DADDE2}
+.diz{color:var(--t3);font-size:12.5px;line-height:1.55;margin:8px 0 0;max-width:46ch}
+.aviso{background:var(--warnBg);border-left:3px solid var(--warn);padding:12px 14px;
+  border-radius:0 var(--rc) var(--rc) 0;max-width:88ch;margin:14px 0 6px}
+.aviso b{color:var(--warnTexto)}
+
+.comando{position:sticky;top:0;z-index:9;background:#EEF0F3;padding:14px 0 12px;
+  margin:18px 0 6px;border-bottom:1px solid #DADDE2;display:flex;align-items:center;
+  gap:10px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-right:4px}
+.comando button{min-height:36px;padding:0 15px;border-radius:var(--rp);cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--t2);
+  font:600 13.5px/1 inherit}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.comando .sep{width:1px;height:26px;background:#D3D7DD;margin:0 6px}
+
+.lado{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start}
+.tel{width:402px;background:var(--page);border-radius:12px;overflow:hidden;
+  box-shadow:0 8px 24px rgba(16,18,29,.13),0 0 0 1px rgba(16,18,29,.07)}
+.cab{background:var(--chrome);color:#fff;padding:16px 16px 14px;display:flex;align-items:center;gap:12px}
+.cab .t{font-size:19px;font-weight:600;line-height:1.2}
+.cab .s{font-size:12.5px;color:rgba(255,255,255,.78)}
+.cab .vol{width:44px;height:44px;display:grid;place-items:center;font-size:20px}
+.corpo{padding:16px;display:flex;flex-direction:column;gap:16px}
+.titulo{font-size:13px;font-weight:600;color:var(--acFg);padding-bottom:6px;border-bottom:1px solid var(--border)}
+.card{background:var(--card);border-radius:var(--rc);padding:14px 16px;border:1px solid var(--divider)}
+.linha{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--divider)}
+.linha:last-child{border-bottom:none}
+.av{width:36px;height:36px;border-radius:var(--rp);display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;flex:none}
+.nome{flex:1;min-width:0}
+.nome .n{font-size:15px;color:var(--t1)}
+.nome .d{font-size:12px;color:var(--t3)}
+/* O Toggle da app: 46 × 27 dentro de um alvo de 44. */
+.tog{width:46px;min-height:44px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;flex:none;background:none;border:0;padding:0}
+.tog i{width:46px;height:27px;border-radius:var(--rp);background:#CDD2DA;position:relative;transition:background .15s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.tog[aria-checked="true"] i{background:var(--ac)}
+.tog[aria-checked="true"] i::after{left:22px}
+.peq{font-size:12px;color:var(--t3);line-height:1.5}
+.tile{border-radius:var(--rr);padding:10px 12px;font-size:12.5px;line-height:1.5}
+.tile.info{background:var(--infoBg);color:var(--infoTexto)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--rp);border:1px solid}
+.pill.ler{color:var(--infoTexto);border-color:#B9C9E2;background:var(--infoBg)}
+.pill.acao{color:var(--warnTexto);border-color:#F3D27A;background:var(--warnBg)}
+.cons{display:flex;align-items:center;gap:12px;min-height:56px;padding-left:10px;border-left:3px solid #7C3AED}
+.vazio{color:var(--t3);font-size:13.5px;text-align:center;padding:18px 8px}
+.btn{min-height:44px;border-radius:var(--rr);border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);
+  font:600 14px/1 inherit;display:grid;place-items:center}
+.oculto{display:none}
+.rotulo{font-size:12px;font-weight:600;color:var(--slate);margin:0 0 4px}
+</style>
+</head>
+<body>
+<h1>Partilhar a ficha de saúde</h1>
+<p class="intro">«A ficha médica pode ser partilhada pelo próprio para outro(s) adulto(s) pertencentes à casa,
+com um switch.» Dois ecrãs: à esquerda, <b>a sua ficha</b>, onde liga a partilha; à direita, <b>a Saúde vista
+por outro adulto</b>. Toque nos interruptores e mude, em cima, quem está a ver o ecrã da direita.</p>
+<div class="aviso"><b>Só leitura.</b> Quem recebe a ficha vê as consultas, as notas, as receitas, as tomas, as
+alergias e os anexos — e não altera nada: sem «Alterar», sem caixa de notas, sem «Marcar consulta» para si.
+É o servidor que decide, não o ecrã: desligar o interruptor corta o acesso no pedido seguinte.</div>
+
+<div class="comando">
+  <b>Onde se liga</b>
+  <button data-onde="ficha" aria-pressed="true">A · Na minha ficha</button>
+  <button data-onde="perfil" aria-pressed="false">B · No Perfil</button>
+  <span class="sep"></span>
+  <b>À direita, quem vê</b>
+  <button data-quem="Bruna" aria-pressed="true">Bruna Moreira</button>
+  <button data-quem="Guilherme" aria-pressed="false">Guilherme Madeira</button>
+</div>
+
+<h2>A sua ficha (António) · e a Saúde de outro adulto</h2>
+<div class="lado">
+  <div>
+    <!-- A · na própria ficha -->
+    <div class="tel" id="telFicha">
+      <div class="cab"><span class="vol">‹</span><div><div class="t">António</div><div class="s">A minha ficha de saúde</div></div></div>
+      <div class="corpo">
+        <div class="titulo">Consultas</div>
+        <div class="card"><div class="cons"><div class="nome"><div class="n">Otorrinolaringologia</div><div class="d">Quinta, 03/12 às 09:00</div></div><span class="pill acao">Ação</span></div></div>
+
+        <div class="titulo">Partilhar a minha ficha</div>
+        <div class="card" style="padding-top:6px;padding-bottom:6px" id="listaA"></div>
+        <p class="peq" id="resumoA"></p>
+        <p class="peq">Só os adultos da casa aparecem aqui. As crianças não veem fichas, e a ficha delas já é dos adultos.</p>
+      </div>
+    </div>
+
+    <!-- B · no Perfil -->
+    <div class="tel oculto" id="telPerfil">
+      <div class="cab"><div class="av" style="background:#6D28D9">A</div><div><div class="t">António Madeira</div><div class="s">Administrador</div></div></div>
+      <div class="corpo">
+        <div class="titulo">Saúde</div>
+        <div class="card" style="padding-top:6px;padding-bottom:6px">
+          <div class="linha"><div class="nome"><div class="n">A minha ficha</div><div class="d">1 consulta · 1 alergia</div></div><span style="color:var(--t3)">›</span></div>
+        </div>
+        <div class="titulo">Quem pode ler a minha ficha</div>
+        <div class="card" style="padding-top:6px;padding-bottom:6px" id="listaB"></div>
+        <p class="peq" id="resumoB"></p>
+      </div>
+    </div>
+    <p class="diz" id="dizOnde"></p>
+  </div>
+
+  <div>
+    <div class="tel">
+      <div class="cab"><span class="vol">♡</span><div><div class="t">Saúde da Família</div><div class="s" id="quemVe">Bruna Moreira</div></div></div>
+      <div class="corpo" id="direita"></div>
+    </div>
+    <p class="diz">A ficha partilhada aparece num grupo próprio, com «Só leitura» na linha e uma frase a dizer quem a
+    partilhou. As fichas das crianças continuam como hoje.</p>
+  </div>
+</div>
+
+<script>
+const ADULTOS = [
+  { nome: 'Bruna', completo: 'Bruna Moreira', cor: '#1E3A8A' },
+  { nome: 'Guilherme', completo: 'Guilherme Madeira', cor: '#A16207' },
+];
+const estado = { Bruna: true, Guilherme: false };
+let onde = 'ficha', quem = 'Bruna';
+
+function lista(id) {
+  const el = document.getElementById(id);
+  el.innerHTML = ADULTOS.map(a => `
+    <div class="linha">
+      <div class="av" style="background:${a.cor}">${a.nome[0]}</div>
+      <div class="nome"><div class="n">${a.completo}</div>
+        <div class="d">${estado[a.nome] ? 'Pode ler a sua ficha' : 'Não vê a sua ficha'}</div></div>
+      <button class="tog" role="switch" aria-checked="${estado[a.nome]}" aria-label="Partilhar a minha ficha com ${a.completo}" data-n="${a.nome}"><i></i></button>
+    </div>`).join('');
+  el.querySelectorAll('.tog').forEach(b => b.onclick = () => { estado[b.dataset.n] = !estado[b.dataset.n]; desenhar(); });
+}
+function resumo() {
+  const com = ADULTOS.filter(a => estado[a.nome]).map(a => a.completo);
+  return com.length
+    ? `Partilhada com ${com.join(' e ')}. ${com.length === 1 ? 'Lê' : 'Leem'} tudo e não ${com.length === 1 ? 'altera' : 'alteram'} nada.`
+    : 'Ninguém além de si vê a sua ficha.';
+}
+function direita() {
+  const a = ADULTOS.find(x => x.nome === quem);
+  document.getElementById('quemVe').textContent = a.completo;
+  const recebe = estado[quem];
+  document.getElementById('direita').innerHTML = `
+    <div class="titulo">Fichas</div>
+    <div class="card" style="padding-top:6px;padding-bottom:6px">
+      <div class="linha"><div class="av" style="background:${a.cor}">${a.nome[0]}</div><div class="nome"><div class="n">${a.completo}</div><div class="d">A minha ficha</div></div><span style="color:var(--t3)">›</span></div>
+    </div>
+    <div class="titulo">Partilhadas comigo</div>
+    ${recebe ? `
+    <div class="card" style="padding-top:6px;padding-bottom:6px">
+      <div class="linha"><div class="av" style="background:#6D28D9">A</div><div class="nome"><div class="n">António</div><div class="d">1 consulta · 1 alergia</div></div><span class="pill ler">Só leitura</span></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="tile info">Ficha partilhada por António. Pode lê-la; não a altera.</div>
+      <div class="cons"><div class="nome"><div class="n">Otorrinolaringologia</div><div class="d">António · Quinta, 03/12 às 09:00</div></div><span class="pill acao">Ação</span></div>
+      <div><p class="rotulo">Notas do episódio (1)</p><div class="peq" style="color:var(--t2)">«Levar os exames de setembro.» — António</div></div>
+      <div><p class="rotulo">Alergias</p><div class="peq" style="color:var(--t2)">Penicilina · grave</div></div>
+      <p class="peq">Sem «Alterar», sem caixa de notas, sem «Resolvida / Pendente».</p>
+    </div>` : `<div class="vazio">Ninguém partilhou uma ficha consigo.</div>`}
+  `;
+}
+function desenhar() {
+  document.getElementById('telFicha').classList.toggle('oculto', onde !== 'ficha');
+  document.getElementById('telPerfil').classList.toggle('oculto', onde !== 'perfil');
+  lista(onde === 'ficha' ? 'listaA' : 'listaB');
+  document.getElementById(onde === 'ficha' ? 'resumoA' : 'resumoB').textContent = resumo();
+  document.getElementById('dizOnde').textContent = onde === 'ficha'
+    ? 'A · Na própria ficha, por baixo das consultas. Está onde está o que se partilha — mas só aparece a quem abre a sua ficha.'
+    : 'B · No Perfil, junto ao resto das definições pessoais. Encontra-se sem abrir a ficha — mas fica longe do que partilha.';
+  direita();
+}
+document.querySelectorAll('[data-onde]').forEach(b => b.onclick = () => {
+  onde = b.dataset.onde;
+  document.querySelectorAll('[data-onde]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  desenhar();
+});
+document.querySelectorAll('[data-quem]').forEach(b => b.onclick = () => {
+  quem = b.dataset.quem;
+  document.querySelectorAll('[data-quem]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>

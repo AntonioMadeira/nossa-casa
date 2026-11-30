@@ -51,6 +51,8 @@ const mockCasa = {
   especialidades: [{ id: 'es1', nome: 'Pediatria' }],
   categorias_equip: [{ id: 'cat1', nome: 'Cozinha' }],
   lojas: [{ id: 'l1', nome: 'Continente' }],
+  // A Rita partilhou a sua ficha de saúde com o António (30/11/2026).
+  partilhas_saude: [{ id: 'ps1', casa: 'c1', dono: 'm2', com: 'm1' }],
   seccoes: [{ id: 's1', nome: 'Mercearia', posto: 1 }],
   listas_compras: [{ id: 'lc1', loja: 'l1', comprador: 'm1', planeada_para: `${HOJE} 10:00:00.000Z` },
     { id: 'lc0', loja: 'l1', comprador: 'm1', fechada_em: `${HOJE} 18:00:00.000Z`, total: 42 }],

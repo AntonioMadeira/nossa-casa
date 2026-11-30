@@ -164,11 +164,16 @@ describe('⚠ e a validação recusa quando tem de recusar', () => {
     expect(l().porqueNaoApaga(id, 'Tomás')).toBe(null);
   });
 
-  it('e a razão é a MESMA do `podeVerSaude` — não uma segunda regra ao lado', () => {
+  // ⚠ Desde 30/11/2026 é a regra de ESCREVER (`podeEscreverSaude`, pelo
+  // `canWriteHealth` da loja), e não a de ver: uma ficha pode ser partilhada,
+  // e quem a recebe lê-a mas não lhe apaga consultas. Continua a ser UMA regra,
+  // a mesma das outras escritas da saúde — não uma segunda ao lado.
+  it('e a razão é a regra de ESCREVER — quem lê por partilha não apaga', () => {
     const codigo = ler('src/store.jsx');
     const bloco = codigo.slice(codigo.indexOf('const porqueNaoApaga'),
       codigo.indexOf('const apagarConsulta'));
-    expect(bloco).toMatch(/podeVerSaude\(r\.member, quemPede\)/);
+    expect(bloco).toMatch(/canWriteHealth\(r\.member, quemPede\)/);
+    expect(codigo).toMatch(/const canWriteHealth = \(member, viewer\) => podeEscreverSaude\(member, viewer, quadro\)/);
   });
 });
 

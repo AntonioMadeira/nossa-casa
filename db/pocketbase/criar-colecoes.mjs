@@ -71,7 +71,10 @@ const NOSSAS = [
   // enquanto outra a referir: em baixo na lista, a limpeza parava com «existing
   // reference in eventos». É o mesmo erro que a `credenciais_agenda` ensinou.
   'eventos',
-  'anexos', 'episodios_saude', 'especialidades', 'manutencoes', 'categorias_equip',
+  'anexos', 'episodios_saude',
+  // ⚠ Depois das de saúde: as regras delas referem-na (30/11/2026).
+  'partilhas_saude',
+  'especialidades', 'manutencoes', 'categorias_equip',
   // ⚠ A `seccoes` vem DEPOIS dos `artigos`, e é por causa da ordem de limpeza:
   // apaga-se pela ordem inversa das relações, e o artigo aponta para o corredor.
   // À frente dele, a limpeza parava com «existing reference in artigos» — a
@@ -1325,8 +1328,54 @@ await criar({
 //
 // ⚠ Isto NÃO dispensa a conformidade. Ver db/README.md: são dados clínicos de
 // menores, e há cinco pontos por resolver antes da primeira linha real.
+// ── A ficha de saúde PARTILHADA pelo próprio adulto (30/11/2026) ─────────────
+//
+// «A ficha médica pode ser partilhada pelo próprio para outro(s) adulto(s)
+// pertencentes à casa, com um switch.» Uma linha por partilha: o `dono` da
+// ficha e o adulto `com` quem a partilha. Ligar o interruptor cria a linha;
+// desligá-lo apaga-a — e a leitura deixa de passar NO SERVIDOR (INVARIANTE #3).
+//
+// ⚠ Só LEITURA. A partilha entra nas `listRule`/`viewRule` das sete coleções de
+// saúde e em mais nenhuma regra: quem recebe a ficha vê, não escreve nem apaga.
+// As regras de escrita ficam exactamente como estavam.
+//
+// ⚠ Só o próprio partilha (`dono = @request.auth.id`), só com um adulto da
+// MESMA casa (`com.casa`, `com.papel`), e nunca consigo próprio. A ficha de uma
+// criança não se partilha: já é dos adultos da casa.
+//
+// ⚠ Tem de nascer ANTES das coleções de saúde: as regras delas referem-na
+// (`@collection.partilhas_saude`), e o PocketBase recusa uma regra que aponte
+// para uma coleção que não existe. Pela mesma razão, apaga-se DEPOIS delas — ver
+// a lista `NOSSAS`.
+//
+// `PARTILHADA(m)`: a ficha do membro `m` foi partilhada com quem pede. As duas
+// condições sobre `@collection.partilhas_saude` SEM alias referem-se à MESMA
+// linha — é isso que impede que «a Ana partilhou com alguém» e «alguém partilhou
+// comigo» se juntem numa autorização que ninguém deu. Há uma prova para isso.
+const PARTILHADA = (m) =>
+  `(@collection.partilhas_saude.dono ?= ${m} && @collection.partilhas_saude.com ?= @request.auth.id)`;
+
+await criar({
+  name: 'partilhas_saude', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    rel('dono', ids.membros, { required: true, cascadeDelete: true }),
+    rel('com', ids.membros, { required: true, cascadeDelete: true }),
+  ],
+  indexes: ['CREATE UNIQUE INDEX idx_partilha_saude ON partilhas_saude (dono, com)'],
+  listRule: `${DA_CASA} && ${ADULTO} && (dono = @request.auth.id || com = @request.auth.id)`,
+  viewRule: `${DA_CASA} && ${ADULTO} && (dono = @request.auth.id || com = @request.auth.id)`,
+  createRule: `${DA_CASA} && ${ADULTO} && dono = @request.auth.id`
+    + ` && com.casa = @request.auth.casa && com.papel != "crianca" && com != @request.auth.id`,
+  updateRule: null,
+  deleteRule: `${DA_CASA} && dono = @request.auth.id`,
+});
+
+// ⚠ Desde 30/11/2026 ler NÃO é escrever: ler soma as fichas partilhadas comigo
+// (`PARTILHADA`), escrever não. As regras de escrita estão escritas por extenso
+// em cada coleção, e continuam iguais.
 const SAUDE_VISIVEL =
-  `${DA_CASA} && ${ADULTO} && (membro = @request.auth.id || membro.papel = "crianca")`;
+  `${DA_CASA} && ${ADULTO} && (membro = @request.auth.id || membro.papel = "crianca" || ${PARTILHADA('membro')})`;
 
 await criar({
   name: 'episodios_saude', type: 'base',
@@ -1529,6 +1578,12 @@ await criar({
 const PELO_EPISODIO =
   `episodio.casa = @request.auth.casa && ${ADULTO}`
   + ` && (episodio.membro = @request.auth.id || episodio.membro.papel = "crianca")`;
+// A LEITURA, que soma as fichas partilhadas comigo (30/11/2026). A escrita
+// continua no `PELO_EPISODIO`, sem partilha: quem recebe a ficha só a lê.
+const PELO_EPISODIO_LER =
+  `episodio.casa = @request.auth.casa && ${ADULTO}`
+  + ` && (episodio.membro = @request.auth.id || episodio.membro.papel = "crianca"`
+  + ` || ${PARTILHADA('episodio.membro')})`;
 
 await criar({
   name: 'anexos', type: 'base',
@@ -1539,8 +1594,8 @@ await criar({
     txt('titulo', { required: true }),
     fich('ficheiro'),
   ],
-  listRule: PELO_EPISODIO,
-  viewRule: PELO_EPISODIO,
+  listRule: PELO_EPISODIO_LER,
+  viewRule: PELO_EPISODIO_LER,
   createRule: PELO_EPISODIO,
   updateRule: PELO_EPISODIO,
   deleteRule: PELO_EPISODIO,
@@ -1576,8 +1631,8 @@ await criar({
     txt('texto', { required: true, max: 2000 }),
     data('editada_em'),
   ],
-  listRule: PELO_EPISODIO,
-  viewRule: PELO_EPISODIO,
+  listRule: PELO_EPISODIO_LER,
+  viewRule: PELO_EPISODIO_LER,
   createRule: `${PELO_EPISODIO} && autor = @request.auth.id`,
   updateRule: `${PELO_EPISODIO} && autor = @request.auth.id`,
   deleteRule: `${PELO_EPISODIO} && autor = @request.auth.id`,
@@ -1612,8 +1667,8 @@ await criar({
     num('duracao_dias', { min: 0, onlyInt: true }),
     num('caixa', { min: 0, onlyInt: true }),
   ],
-  listRule: PELO_EPISODIO,
-  viewRule: PELO_EPISODIO,
+  listRule: PELO_EPISODIO_LER,
+  viewRule: PELO_EPISODIO_LER,
   createRule: PELO_EPISODIO,
   updateRule: PELO_EPISODIO,
   deleteRule: PELO_EPISODIO,
@@ -1632,6 +1687,11 @@ await criar({
 const PELA_RECEITA =
   `receita.episodio.casa = @request.auth.casa && ${ADULTO}`
   + ` && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca")`;
+// A leitura das tomas, com a partilha (30/11/2026) — como o `PELO_EPISODIO_LER`.
+const PELA_RECEITA_LER =
+  `receita.episodio.casa = @request.auth.casa && ${ADULTO}`
+  + ` && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca"`
+  + ` || ${PARTILHADA('receita.episodio.membro')})`;
 
 await criar({
   name: 'tomas_saude', type: 'base',
@@ -1642,8 +1702,8 @@ await criar({
     rel('por', ids.membros, { required: true }),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_toma_por_instante ON tomas_saude (receita, quando)'],
-  listRule: PELA_RECEITA,
-  viewRule: PELA_RECEITA,
+  listRule: PELA_RECEITA_LER,
+  viewRule: PELA_RECEITA_LER,
   // ⚠ `por = @request.auth.id`: uma toma fica assinada por quem a marcou, e a
   // assinatura não se escolhe — é a mesma regra do `autor` das notas.
   createRule: `${PELA_RECEITA} && por = @request.auth.id`,
@@ -1669,8 +1729,8 @@ await criar({
     data('atualizada_em'),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_decisao_por_episodio ON decisoes_saude (episodio)'],
-  listRule: PELO_EPISODIO,
-  viewRule: PELO_EPISODIO,
+  listRule: PELO_EPISODIO_LER,
+  viewRule: PELO_EPISODIO_LER,
   createRule: PELO_EPISODIO,
   updateRule: PELO_EPISODIO,
   deleteRule: PELO_EPISODIO,

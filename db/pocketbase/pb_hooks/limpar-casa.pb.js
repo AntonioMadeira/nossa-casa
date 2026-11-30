@@ -125,6 +125,9 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     'manutencoes', 'eventos', 'tarefas', 'equipamentos',
     'envelopes', 'metas', 'meses',
     'lojas', 'categorias_equip', 'especialidades', 'preferencias',
+    // Com quem cada adulto partilhava a ficha de saúde (30/11/2026): a casa
+    // recomeça com as fichas privadas, como nasceram.
+    'partilhas_saude',
   ];
 
   const apagadas = {};

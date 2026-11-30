@@ -33,7 +33,9 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   // É o que o protótipo faz — o `consDraft` dele está no estado do pai —, e é
   // também o que permite que criar uma especialidade a deixe já escolhida no
   // rascunho ao voltar.
-  const marcaveis = membrosDaCasa.filter(n => st.canSeeHealth(n, user));
+  // Marcar é ESCREVER: uma ficha partilhada comigo lê-se, não se lhe marcam
+  // consultas (30/11/2026).
+  const marcaveis = membrosDaCasa.filter(n => st.canWriteHealth(n, user));
   const rascunhoVazio = (membro) => ({
     member: membro || st.criancas[0] || marcaveis[0],
     date: '', time: '', specialty: '', doctor: '', nota: '',
@@ -229,6 +231,10 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   // Guarda: `__tests__/um-campo-nao-vive-num-componente-interno.test.js`.
   const cartaoDaConsulta = (record) => {
     const expanded = expandedRecord === record.id;
+    // ⚠ Uma ficha PARTILHADA comigo lê-se e não se escreve (30/11/2026): sem
+    // «Alterar», sem notas novas, sem receitas, tomas, decisões, anexos,
+    // arquivar ou apagar. O servidor recusaria todas — isto é não as oferecer.
+    const soLeitura = st.fichaPartilhadaComigo(record.member, user);
     const notes = s.healthNotes[record.id] || [];
     const recipes = s.healthRecipes[record.id] || [];
     const decision = s.healthDecisions[record.id];
@@ -292,6 +298,9 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
           {/* Conteúdo expandido */}
           {expanded && (
             <View style={{ gap: S.md, paddingTop: S.md, borderTopWidth: 1, borderTopColor: t.border }}>
+              {soLeitura ? (
+                <Tile t={t} kind="info">{`Ficha partilhada por ${record.member}. Pode lê-la; não a altera.`}</Tile>
+              ) : null}
               {/* ── O dia e a hora (30/11/2026) ──────────────────────────────
                   «Não consigo alterar a data e hora. Deve dar para alterar e,
                   após a alteração, ser alterada no calendário também.» Uma
@@ -310,10 +319,12 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     {!aEditar ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
                         <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{legenda}</Text>
-                        <BotaoCompacto t={t} tom="contorno" label="Alterar"
-                          etiqueta="Alterar o dia e a hora da consulta"
-                          onPress={() => setQuando({ healthId: record.id, date: dmyDeChave(record.day),
-                            time: record.time || '', erro: null, aGuardar: false })} />
+                        {!soLeitura ? (
+                          <BotaoCompacto t={t} tom="contorno" label="Alterar"
+                            etiqueta="Alterar o dia e a hora da consulta"
+                            onPress={() => setQuando({ healthId: record.id, date: dmyDeChave(record.day),
+                              time: record.time || '', erro: null, aGuardar: false })} />
+                        ) : null}
                       </View>
                     ) : (
                       <View style={{ gap: S.sm }}>
@@ -412,7 +423,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                               para «isto não se desfaz» — e marcar uma receita
                               como guardada não é nada disso. Desenho E de
                               `design/botoes-da-saude.dc.html`. */}
-                          {!recipe.decision && (
+                          {!soLeitura && !recipe.decision && (
                             <PastilhaTocavel t={t} label="Guardada"
                               fg={t.state.okDeep} bg={t.state.okBg} border={t.state.okBorder}
                               onPress={() => setRecipeDecision(record.id, recipe.id, 'guardada')} />
@@ -440,10 +451,12 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                               {p && p.aviso ? (
                                 <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, fontWeight: '600', color: t.state.warnTexto }}>{p.aviso}</Text>
                               ) : null}
-                              <BotaoCompacto t={t} tom="contorno"
-                                label={p ? `Tomas · ${hoje.length} de ${p.frequencia} hoje` : 'Tomas'}
-                                etiqueta={`Tomas de ${recipe.name}`}
-                                onPress={() => setTomasDe({ healthId: record.id, recipeId: recipe.id })} />
+                              {!soLeitura ? (
+                                <BotaoCompacto t={t} tom="contorno"
+                                  label={p ? `Tomas · ${hoje.length} de ${p.frequencia} hoje` : 'Tomas'}
+                                  etiqueta={`Tomas de ${recipe.name}`}
+                                  onPress={() => setTomasDe({ healthId: record.id, recipeId: recipe.id })} />
+                              ) : null}
                             </View>
                           );
                         })()}
@@ -452,6 +465,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   })}
 
                   {/* Botão para adicionar receita */}
+                  {!soLeitura ? (
                   <Pressable accessibilityRole="button"
                     onPress={() => setExpandedNote(expandedNote === `rx-${record.id}` ? null : `rx-${record.id}`)}
                     accessibilityLabel="Adicionar receita"
@@ -464,6 +478,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                       Adicionar receita
                     </Text>
                   </Pressable>
+                  ) : null}
 
                   {expandedNote === `rx-${record.id}` && (
                     <View style={{ gap: S.md, padding: S.md, backgroundColor: t.card, borderRadius: R.row }}>
@@ -681,6 +696,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     nota escreve-se na sala de espera e corrige-se depois — dois
                     toques para começar a escrever é um a mais. É também o que o
                     protótipo faz: campo e `+` numa linha, sempre à vista. */}
+                {!soLeitura ? (
                 <View style={{ flexDirection: 'row', gap: S.sm, alignItems: 'flex-start' }}>
                   <TextInput
                     value={rascunhoDe(record.id)}
@@ -710,6 +726,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     <Icon name="plus" size={19} color={t.page} />
                   </Pressable>
                 </View>
+                ) : null}
 
                 {erroDaNota ? (
                   <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.state.errTexto }}>
@@ -736,6 +753,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                       Escolher «Resolvida» faz esta caixa desaparecer, porque o
                       `needsDec` deixa de ser verdadeiro. Por isso o valor aceso
                       é só «pendente» ou nenhum. */}
+                  {!soLeitura ? (
                   <Segmented t={t} small
                     value={decision && decision.status === 'pendente' ? 'pendente' : null}
                     options={[
@@ -745,6 +763,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     onChange={(v) => (v === 'resolvido'
                       ? setHealthDecision(record.id, 'acompanhamento', 'resolvido', 'Consulta marcada')
                       : setHealthDecision(record.id, 'seguimento', 'pendente', 'A aguardar resultado'))} />
+                  ) : null}
                 </View>
               )}
 
@@ -790,9 +809,12 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   </View>
                 ))}
 
-                <AddButton t={t} label="anexar exame ou receita"
-                  onPress={() => { setAnexoDe(record.id); setAnexoForm({ kind: 'Exame', title: '', expires: '', foto: null }); }} />
+                {!soLeitura ? (
+                  <AddButton t={t} label="anexar exame ou receita"
+                    onPress={() => { setAnexoDe(record.id); setAnexoForm({ kind: 'Exame', title: '', expires: '', foto: null }); }} />
+                ) : null}
 
+                {!soLeitura ? (<>
                 {/* ── Arquivar ──────────────────────────────────────────
                     Arquivar NÃO apaga, e a frase do protótipo diz-o. É por
                     isso que é um sinalizador e não uma remoção: o `healthGone`
@@ -834,6 +856,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     Apagar Consulta
                   </Text>
                 </Pressable>
+                </>) : null}
               </View>
             </View>
           )}
@@ -844,7 +867,12 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
 
   // Uma ficha por membro, como manda o desenho. Quem a pode abrir vem do
   // store; a lista só mostra as que o utilizador pode ver.
-  const fichas = Object.keys(MEMBERS).filter(m => st.canSeeHealth(m, user));
+  // ⚠ Em dois grupos desde 30/11/2026: as minhas e as das crianças, e as que
+  // outro adulto PARTILHOU comigo — que se leem e não se alteram.
+  const todasAsFichas = Object.keys(MEMBERS).filter(m => st.canSeeHealth(m, user));
+  const fichas = todasAsFichas.filter(m => !st.fichaPartilhadaComigo(m, user));
+  const partilhadas = todasAsFichas.filter(m => st.fichaPartilhadaComigo(m, user));
+  const minhaPartilhadaCom = Object.keys((MEMBERS[user] && MEMBERS[user].saudeCom) || {});
 
   // Nenhuma das fichas visíveis tem NADA lá dentro.
   //
@@ -876,8 +904,10 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
     <>
       <View style={{ gap: S.md }}>
         <Tile t={t} kind="err" icon="lock">
-          A sua ficha é privada — nem o outro adulto a vê. As fichas das crianças
-          são visíveis aos adultos e invisíveis às próprias.
+          {minhaPartilhadaCom.length
+            ? `A sua ficha só é vista por si e por ${minhaPartilhadaCom.join(' e ')}, com quem a partilhou. `
+            : 'A sua ficha é privada — só a partilha quem quiser, na própria ficha. '}
+          As fichas das crianças são visíveis aos adultos e invisíveis às próprias.
         </Tile>
 
         <View>
@@ -923,6 +953,36 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
               );
             })}
           </View>
+
+          {/* ── Partilhadas comigo (30/11/2026) ─────────────────────────────
+              A ficha que outro adulto da casa partilhou, com «Só leitura» na
+              linha — opção A de `design/partilhar-a-ficha.dc.html`. */}
+          {partilhadas.length ? (
+            <View style={{ marginTop: S.lg }}>
+              <SectionTitle t={t}>Partilhadas Comigo</SectionTitle>
+              {partilhadas.map((m, k) => {
+                const n = st.healthOf(m, user).length;
+                const d = st.docsOf(m, user).length;
+                return (
+                  <Linha key={m} t={t} faixa={corDoMembro(m, MEMBERS[m]?.cor)} last={k === partilhadas.length - 1}>
+                    <Pressable onPress={() => onAbrirFicha(m)} accessibilityRole="button"
+                      accessibilityLabel={`Ficha de ${m}, partilhada consigo, só leitura`}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                      <Avatar {...avatarDe(m, MEMBERS[m], t.text3)} size={40} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{m}</Text>
+                        <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+                          {plural(n, 'consulta', 'consultas')} · {plural(d, 'documento', 'documentos')}
+                        </Text>
+                      </View>
+                      <Pill label="Só leitura" bg={t.tileInfo} fg={t.state.infoTexto} border={t.state.info} />
+                      <Icon name="caretRight" size={18} color={t.text3} />
+                    </Pressable>
+                  </Linha>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
 
         {/* Botão Marcar Consulta */}

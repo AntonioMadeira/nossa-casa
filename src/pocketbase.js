@@ -835,6 +835,10 @@ const COLECOES = ['casas', 'membros', 'eventos', 'tarefas', 'tarefas_feitas',
   // As três listas da casa. Têm a mesma forma — casa e nome — e por isso levam
   // uma tradução só, no `sync`.
   'especialidades', 'categorias_equip', 'lojas',
+  // Com quem cada adulto partilhou a sua ficha de saúde (30/11/2026). Não é um
+  // dado clínico — é QUEM pode ler —, e o servidor só devolve a cada um as
+  // linhas em que entra: as que partilhou e as que recebeu.
+  'partilhas_saude',
   // As compras: a lista aberta e os artigos dela. O `estado` vive na LINHA do
   // artigo — é isso que faz dois telefones na mesma loja fundirem-se.
   //

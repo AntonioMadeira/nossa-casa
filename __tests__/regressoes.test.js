@@ -1005,8 +1005,17 @@ describe('Camada de ligação ao servidor — PocketBase', () => {
     // primeiro ramo servia QUALQUER membro — criança incluída. Uma criança
     // lia a sua própria ficha, contra o que o `podeVerSaude` do cliente diz e
     // contra o que o ecrã da Saúde promete em letras. Trocado em 03/09/2026.
-    expect(colecoes).toContain('${DA_CASA} && ${ADULTO} && (membro = @request.auth.id || membro.papel = "crianca")');
+    //
+    // ⚠ E desde 30/11/2026 há um terceiro ramo, só na LEITURA: a ficha que o
+    // próprio adulto partilhou comigo (`partilhas_saude`). Continua a não haver
+    // caminho de um adulto para a ficha de outro sem ser esse.
+    expect(colecoes).toContain('${DA_CASA} && ${ADULTO} && (membro = @request.auth.id || membro.papel = "crianca" || ${PARTILHADA(\'membro\')})');
     expect(colecoes).not.toContain('membro = @request.auth.id || (${ADULTO}');
+    // A partilha não entra na ESCRITA: as regras de criar, alterar e apagar
+    // das fichas não falam dela.
+    for (const linha of colecoes.split('\n').filter(l => /(create|update|delete)Rule:/.test(l))) {
+      expect(linha).not.toMatch(/PARTILHADA|partilhas_saude\.com|_LER\b/);
+    }
   });
 
   test('⚠ e a leitura ficou IGUAL à escrita, porque era a criança que as separava', () => {

@@ -242,8 +242,8 @@ const COLECOES = [
     ],
     indexes: ['CREATE UNIQUE INDEX idx_alergia_por_membro ON alergias_saude (membro, nome)'],
     regras: {
-      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (membro = @request.auth.id || membro.papel = "crianca")',
-      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (membro = @request.auth.id || membro.papel = "crianca")',
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (membro = @request.auth.id || membro.papel = "crianca" || (@collection.partilhas_saude.dono ?= membro && @collection.partilhas_saude.com ?= @request.auth.id))',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (membro = @request.auth.id || membro.papel = "crianca" || (@collection.partilhas_saude.dono ?= membro && @collection.partilhas_saude.com ?= @request.auth.id))',
       createRule: 'casa = @request.auth.casa && membro.casa = @request.auth.casa && (membro = @request.auth.id && @request.auth.papel != "crianca" || @request.auth.papel != "crianca" && membro.papel = "crianca")',
       updateRule: 'casa = @request.auth.casa && membro.casa = @request.auth.casa && (membro = @request.auth.id && @request.auth.papel != "crianca" || @request.auth.papel != "crianca" && membro.papel = "crianca")',
       deleteRule: 'casa = @request.auth.casa && membro.casa = @request.auth.casa && (membro = @request.auth.id && @request.auth.papel != "crianca" || @request.auth.papel != "crianca" && membro.papel = "crianca")',
@@ -262,8 +262,8 @@ const COLECOES = [
     ],
     indexes: ['CREATE UNIQUE INDEX idx_toma_por_instante ON tomas_saude (receita, quando)'],
     regras: {
-      listRule: 'receita.episodio.casa = @request.auth.casa && @request.auth.papel != "crianca" && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca")',
-      viewRule: 'receita.episodio.casa = @request.auth.casa && @request.auth.papel != "crianca" && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca")',
+      listRule: 'receita.episodio.casa = @request.auth.casa && @request.auth.papel != "crianca" && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca" || (@collection.partilhas_saude.dono ?= receita.episodio.membro && @collection.partilhas_saude.com ?= @request.auth.id))',
+      viewRule: 'receita.episodio.casa = @request.auth.casa && @request.auth.papel != "crianca" && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca" || (@collection.partilhas_saude.dono ?= receita.episodio.membro && @collection.partilhas_saude.com ?= @request.auth.id))',
       createRule: 'receita.episodio.casa = @request.auth.casa && @request.auth.papel != "crianca" && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca") && por = @request.auth.id',
       updateRule: null,
       deleteRule: 'receita.episodio.casa = @request.auth.casa && @request.auth.papel != "crianca" && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca") && por = @request.auth.id',
@@ -325,6 +325,26 @@ const COLECOES = [
         + ' && (@request.auth.papel != "crianca" || aceite_em = "" && (proposta_por = @request.auth.id || tarefa_para.atribuido_a = @request.auth.id))',
     },
   },
+  // A ficha de saúde partilhada pelo próprio adulto (30/11/2026). A mesma
+  // definição do `criar-colecoes.mjs`, letra a letra. ⚠ Nasce ANTES das regras
+  // de leitura da tabela `REGRAS`, que a referem — e esta lista corre primeiro.
+  {
+    nome: 'partilhas_saude',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'dono', type: 'relation', alvo: 'membros', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'com', type: 'relation', alvo: 'membros', maxSelect: 1, required: true, cascadeDelete: true },
+    ],
+    indexes: ['CREATE UNIQUE INDEX idx_partilha_saude ON partilhas_saude (dono, com)'],
+    regras: {
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (dono = @request.auth.id || com = @request.auth.id)',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (dono = @request.auth.id || com = @request.auth.id)',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && dono = @request.auth.id'
+        + ' && com.casa = @request.auth.casa && com.papel != "crianca" && com != @request.auth.id',
+      updateRule: null,
+      deleteRule: 'casa = @request.auth.casa && dono = @request.auth.id',
+    },
+  },
 ];
 
 // ⚠ O que uma coleção NÃO pode ter. `[coleção, campo, porquê]`.
@@ -348,6 +368,21 @@ const CAMPOS_A_TIRAR = [
 // `[coleção, { regra: texto }]`. Só as regras listadas mudam; as outras ficam.
 const DA_CASA = 'casa = @request.auth.casa';
 const ADULTO = '@request.auth.papel != "crianca"';
+// A leitura da saúde com a partilha (30/11/2026) — o mesmo texto do
+// `criar-colecoes.mjs`. As duas condições sobre `@collection.partilhas_saude`
+// sem alias referem-se à MESMA linha.
+const PARTILHADA = (m) =>
+  `(@collection.partilhas_saude.dono ?= ${m} && @collection.partilhas_saude.com ?= @request.auth.id)`;
+const SAUDE_LER =
+  `${DA_CASA} && ${ADULTO} && (membro = @request.auth.id || membro.papel = "crianca" || ${PARTILHADA('membro')})`;
+const EPISODIO_LER =
+  `episodio.casa = @request.auth.casa && ${ADULTO}`
+  + ` && (episodio.membro = @request.auth.id || episodio.membro.papel = "crianca"`
+  + ` || ${PARTILHADA('episodio.membro')})`;
+const RECEITA_LER =
+  `receita.episodio.casa = @request.auth.casa && ${ADULTO}`
+  + ` && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca"`
+  + ` || ${PARTILHADA('receita.episodio.membro')})`;
 const REGRAS = [
   // ⚠ A `users` fecha-se. É a coleção de autenticação que o PocketBase traz de
   // origem e que esta casa NUNCA usa — quem entra na app entra pelos `membros`.
@@ -412,6 +447,18 @@ const REGRAS = [
     updateRule: `${DA_CASA} && membro.casa = @request.auth.casa && (membro = @request.auth.id && ${ADULTO} || ${ADULTO} && membro.papel = "crianca")`,
     deleteRule: `${DA_CASA} && membro.casa = @request.auth.casa && (membro = @request.auth.id && ${ADULTO} || ${ADULTO} && membro.papel = "crianca")`,
   }],
+  // A quinta (30/11/2026): a LEITURA das sete coleções de saúde soma as fichas
+  // partilhadas pelo próprio adulto (`partilhas_saude`). Só a leitura — a
+  // escrita fica como estava. O texto é o do `criar-colecoes.mjs`
+  // (`SAUDE_VISIVEL`, `PELO_EPISODIO_LER`, `PELA_RECEITA_LER`). As `alergias` e
+  // as `tomas` não estão aqui: nasceram depois da base e vivem na lista
+  // `COLECOES`, onde a leitura delas foi mudada — duas linhas para a mesma regra
+  // escreviam uma por cima da outra, e a verificação da primeira falhava.
+  ['episodios_saude', { listRule: SAUDE_LER, viewRule: SAUDE_LER }],
+  ['anexos', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
+  ['notas_saude', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
+  ['receitas_saude', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
+  ['decisoes_saude', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
 ];
 
 const idDaColecao = async (nome) => (await pb.collections.getOne(nome)).id;

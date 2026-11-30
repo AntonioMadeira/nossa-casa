@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { dayLabel, plural, TODAY_KEY, parseKey } from '../format';
 
-import { Card, SectionTitle, Linha, Empty, Pill, Row } from '../ui';
+import { Card, SectionTitle, Linha, Empty, Pill, Row, Toggle, Tile, Avatar, avatarDe } from '../ui';
 import Icon from '../Icon';
 import ExportarSaude from '../sheets/ExportarSaude';
 import FichaEmergencia from '../sheets/FichaEmergencia';
@@ -24,7 +24,8 @@ const whenLabel = (h) => {
 // A ficha de um membro: a próxima consulta em destaque, as consultas todas,
 // e o arquivo clínico. Quem pode ver isto decide-se no store, não aqui.
 export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
-  const { s, healthOf, docsOf, nextHealth, alergiasDe, membros: MEMBERS, nomeDaCasa } = useStore();
+  const { s, healthOf, docsOf, nextHealth, alergiasDe, membros: MEMBERS, nomeDaCasa,
+    partilharFicha, fichaPartilhadaComigo } = useStore();
 
   const consultas = healthOf(member, user);
   const docs = docsOf(member, user);
@@ -41,9 +42,35 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
   // faz todos os meses; dois para o que se faz uma vez por ano.
   const [exportar, setExportar] = useState(null);
 
+  // ── A partilha (30/11/2026, opção A de `design/partilhar-a-ficha.dc.html`) ──
+  // Na PRÓPRIA ficha de um adulto, por baixo das consultas: um interruptor por
+  // cada outro adulto da casa. O servidor decide primeiro; enquanto responde,
+  // o interruptor desse adulto fica parado.
+  const souAdulto = !!(MEMBERS[user] && !MEMBERS[user].kid);
+  const outrosAdultos = Object.keys(MEMBERS).filter(n => n !== user && !MEMBERS[n].kid);
+  const partilhadaCom = (MEMBERS[user] && MEMBERS[user].saudeCom) || {};
+  const [aMudar, setAMudar] = useState(null);
+  const [erroPartilha, setErroPartilha] = useState(null);
+  const mudarPartilha = async (com) => {
+    setAMudar(com);
+    setErroPartilha(null);
+    const erro = await partilharFicha(user, com, !partilhadaCom[com]);
+    setAMudar(null);
+    if (erro) setErroPartilha(erro);
+  };
+  const comQuem = outrosAdultos.filter(n => partilhadaCom[n]);
+  // Quem vê esta ficha por PARTILHA lê-a e não lhe escreve — nem marca.
+  const soLeitura = fichaPartilhadaComigo(member, user);
+
   return (
     <>
       <View style={{ gap: S.lg }}>
+
+        {soLeitura ? (
+          <Tile t={t} kind="info">
+            {`Ficha partilhada por ${member}. Pode lê-la; não a altera.`}
+          </Tile>
+        ) : null}
 
         {/* Próxima consulta */}
         {proxima ? (
@@ -98,7 +125,7 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
                   <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>Exportar</Text>
                 </Pressable>
               ) : null}
-              {onMarcar ? (
+              {onMarcar && !soLeitura ? (
                 <Pressable onPress={onMarcar} accessibilityRole="button" accessibilityLabel="Marcar consulta"
                   style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: R.row,
                     flexDirection: 'row', alignItems: 'center', gap: S.sm,
@@ -161,6 +188,42 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
             </View>
           )}
         </View>
+
+        {/* ── Partilhar a minha ficha ───────────────────────────────────── */}
+        {propria && souAdulto && outrosAdultos.length ? (
+          <View>
+            <SectionTitle t={t}>Partilhar a Minha Ficha</SectionTitle>
+            <View>
+              {outrosAdultos.map((n, i) => {
+                const ligada = !!partilhadaCom[n];
+                return (
+                  <Linha key={n} t={t} last={i === outrosAdultos.length - 1}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
+                      <Avatar {...avatarDe(n, MEMBERS[n], t.text3)} size={36} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{n}</Text>
+                        <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+                          {aMudar === n ? 'A guardar…' : ligada ? 'Pode ler a sua ficha' : 'Não vê a sua ficha'}
+                        </Text>
+                      </View>
+                      <Toggle t={t} on={ligada} label={`Partilhar a minha ficha com ${n}`}
+                        onPress={() => { if (!aMudar) mudarPartilha(n); }} />
+                    </View>
+                  </Linha>
+                );
+              })}
+            </View>
+            {erroPartilha ? <View style={{ marginTop: S.sm }}><Tile t={t} kind="warn">{erroPartilha}</Tile></View> : null}
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text3, marginTop: S.sm }}>
+              {comQuem.length
+                ? `Partilhada com ${comQuem.join(' e ')}. ${comQuem.length === 1 ? 'Lê' : 'Leem'} tudo e não ${comQuem.length === 1 ? 'altera' : 'alteram'} nada.`
+                : 'Ninguém além de si vê a sua ficha.'}
+            </Text>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text3, marginTop: S.xs }}>
+              Só os adultos da casa aparecem aqui. As crianças não veem fichas, e a ficha delas já é dos adultos.
+            </Text>
+          </View>
+        ) : null}
 
         {/* Arquivo clínico */}
         <View>

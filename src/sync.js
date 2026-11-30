@@ -101,8 +101,15 @@ export const sessao = () => {
 //
 // A inicial deriva do nome em vez de ser um campo: um campo separado é uma
 // segunda verdade sobre a mesma coisa, e mais cedo ou mais tarde discordam.
-export const membrosDoServidor = (linhas) => Object.fromEntries(
-  (linhas || []).map(m => [m.nome, {
+// `partilhas`: as linhas de `partilhas_saude` que o servidor devolveu a quem lê.
+// Cada membro leva `saudeCom` — `{ nome de quem recebe: id da partilha }` —, que
+// é o que o `podeVerSaude` lê e o que o interruptor da ficha apaga (30/11/2026).
+export const membrosDoServidor = (linhas, partilhas = []) => {
+  const nomeDe = Object.fromEntries((linhas || []).map(m => [m.id, m.nome]));
+  return Object.fromEntries((linhas || []).map(m => [m.nome, {
+    saudeCom: Object.fromEntries((partilhas || [])
+      .filter(p => p.dono === m.id && nomeDe[p.com])
+      .map(p => [nomeDe[p.com], p.id])),
     id: m.id,
     initial: String(m.nome || '?').trim().charAt(0).toUpperCase(),
     email: m.email || null,
@@ -122,6 +129,7 @@ export const membrosDoServidor = (linhas) => Object.fromEntries(
     avatar: m.avatar || null,
     figura: m.figura || null,
   }]));
+};
 
 // ── Duas traduções de data, e são as duas o mesmo defeito à espera ──────────
 //
@@ -954,7 +962,7 @@ export async function puxarCasa() {
     extractos,
     // O servidor manda: se responder, é esta a casa e são estes os membros.
     // Sem servidor, a app fica com a família de demonstração — e diz-o.
-    membros: membrosDoServidor(casa.membros),
+    membros: membrosDoServidor(casa.membros, casa.partilhas_saude),
     nomeDaCasa: aCasa ? aCasa.nome : null,
     casaId: aCasa ? aCasa.id : null,
     _servidor: casa,
@@ -2119,6 +2127,23 @@ export async function alterarEpisodioDeSaude(idNoServidor, { dia, hora } = {}) {
   };
   if (!Object.keys(linha).length) return { pendente: true };
   return servidor.pb.collection('episodios_saude').update(idNoServidor, linha);
+}
+
+// ── Partilhar a minha ficha de saúde (30/11/2026) ────────────────────────────
+//
+// Uma linha em `partilhas_saude` por adulto com quem se partilha. O servidor só
+// deixa o PRÓPRIO criá-la e apagá-la, e só com um adulto da mesma casa — ver
+// `provar-partilha-saude.mjs`. Direto e não pela fila: o interruptor precisa do
+// `id` para se desligar, e uma partilha que ficasse «pendente» era um
+// interruptor ligado sem ninguém ver nada.
+export async function partilharSaude({ casa, dono, com }) {
+  if (!ligado()) throw new Error('Só com o servidor ligado se partilha a ficha.');
+  return servidor.pb.collection('partilhas_saude').create({ casa, dono, com });
+}
+
+export async function deixarDePartilharSaude(idNoServidor) {
+  if (!ligado() || !idNoServidor) return { pendente: true };
+  return servidor.pb.collection('partilhas_saude').delete(idNoServidor);
 }
 
 export async function apagarEpisodioDeSaude(idNoServidor) {
