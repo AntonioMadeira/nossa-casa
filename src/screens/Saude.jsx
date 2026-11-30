@@ -138,6 +138,9 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   // campo sempre visível, o que se escrevesse numa consulta aparecia na outra
   // ao mudar de cartão.
   const [notaEmEdicao, setNotaEmEdicao] = useState(null);   // { healthId, notaId }
+  // O dia e a hora de uma consulta a ser alterados (30/11/2026):
+  // { healthId, date (dd/mm/aaaa), time, erro, aGuardar }. Um de cada vez.
+  const [quando, setQuando] = useState(null);
   const [textoEmEdicao, setTextoEmEdicao] = useState('');
   const [erroDaNota, setErroDaNota] = useState(null);
 
@@ -289,6 +292,63 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
           {/* Conteúdo expandido */}
           {expanded && (
             <View style={{ gap: S.md, paddingTop: S.md, borderTopWidth: 1, borderTopColor: t.border }}>
+              {/* ── O dia e a hora (30/11/2026) ──────────────────────────────
+                  «Não consigo alterar a data e hora. Deve dar para alterar e,
+                  após a alteração, ser alterada no calendário também.» Uma
+                  consulta no dia errado só se corrigia apagando-a, e com ela
+                  iam as notas, as receitas e os anexos. O `alterarConsulta`
+                  leva o servidor primeiro, e o evento da agenda (e da Google)
+                  com ela. O controlo é o mesmo do «Marcar Consulta». */}
+              {(() => {
+                const aEditar = quando && quando.healthId === record.id;
+                const legenda = `${dayLabel(record.day)}${record.time ? ` às ${record.time}` : ''}`;
+                return (
+                  <View style={{ gap: S.sm }}>
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.slate }}>
+                      Dia e hora
+                    </Text>
+                    {!aEditar ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+                        <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{legenda}</Text>
+                        <BotaoCompacto t={t} tom="contorno" label="Alterar"
+                          etiqueta="Alterar o dia e a hora da consulta"
+                          onPress={() => setQuando({ healthId: record.id, date: dmyDeChave(record.day),
+                            time: record.time || '', erro: null, aGuardar: false })} />
+                      </View>
+                    ) : (
+                      <View style={{ gap: S.sm }}>
+                        <CampoData t={t} valor={chaveDeDMY(quando.date)}
+                          onChange={(k) => setQuando(q => ({ ...q, date: dmyDeChave(k), erro: null }))}
+                          hora={quando.time}
+                          onHora={(v) => setQuando(q => ({ ...q, time: v, erro: null }))} />
+                        <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text3 }}>
+                          O evento na agenda — e na Google Calendar, se estiver ligada — muda com a consulta.
+                        </Text>
+                        {quando.erro ? <Tile t={t} kind="warn">{quando.erro}</Tile> : null}
+                        <View style={{ flexDirection: 'row', gap: S.sm }}>
+                          <View style={{ flex: 1 }}>
+                            <BotaoCompacto t={t} tom="contorno" label="Cancelar"
+                              disabled={quando.aGuardar} onPress={() => setQuando(null)} />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <BotaoCompacto t={t} tom="comum"
+                              label={quando.aGuardar ? 'A guardar…' : 'Guardar'}
+                              disabled={quando.aGuardar}
+                              onPress={async () => {
+                                setQuando(q => ({ ...q, aGuardar: true }));
+                                const erro = await st.alterarConsulta(record.id,
+                                  { day: chaveDeDMY(quando.date), time: quando.time });
+                                if (erro) setQuando(q => ({ ...q, aGuardar: false, erro }));
+                                else setQuando(null);
+                              }} />
+                          </View>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                );
+              })()}
+
               {/* Receitas com aviso de expiração */}
               {recipes.length > 0 && (
                 <View style={{ gap: S.sm }}>

@@ -5714,6 +5714,55 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // O comentário a seguir promete «se o servidor recusar, a consulta fica
   // intacta aqui» — e o código fazia exactamente o contrário. A app dava a
   // consulta por apagada e a linha ficava no servidor.
+  // ── Mudar o dia e a hora de uma consulta (30/11/2026) ──────────────────
+  //
+  // «Não consigo alterar a data e hora. Deve dar para alterar e, após a
+  // alteração, ser alterada no calendário também.» Não havia forma: uma
+  // consulta no dia errado só se corrigia apagando-a, e com ela iam as notas,
+  // as receitas e os anexos.
+  //
+  // ⚠ O servidor PRIMEIRO, como no `apagarConsulta` e pela mesma razão: se ele
+  // recusar, a consulta fica como estava e quem pediu sabe porquê.
+  //
+  // ⚠ E o EVENTO vai com ela — pelo `editarEvento`, que o leva ao servidor e à
+  // agenda da Google. Procura-se pelos DOIS ids: o evento criado neste
+  // telefone guarda o `healthId` local; o que veio do servidor guarda o id do
+  // episódio LÁ. Procurar só por um deixava a agenda do outro telemóvel à hora
+  // antiga, que é pior do que não ter evento nenhum.
+  const alterarConsulta = async (healthId, { day, time } = {}) => {
+    const r = allHealth().find(h => h.id === healthId);
+    if (!r) return 'Essa consulta já não existe.';
+    if (!(s.health || []).some(h => h.id === healthId)) {
+      return 'Uma consulta de demonstração não se altera.';
+    }
+    if (!parseKey(day)) return 'Escolha o dia da consulta.';
+    const hora = String(time || '').trim();
+    if (hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return 'A hora tem de ser hh:mm, por exemplo 09:30.';
+    if (day === r.day && hora === (r.time || '')) return null;   // nada mudou
+
+    const noServidor = episodioNoServidor(healthId);
+    if (sync && noServidor) {
+      try {
+        await sync.alterarEpisodioDeSaude(noServidor, { dia: day.replace(/^d/, ''), hora });
+      } catch (e) {
+        return (e && e.message) || 'O servidor recusou a alteração. A consulta ficou como estava.';
+      }
+    }
+
+    set(x => ({
+      health: (x.health || []).map(h => (h.id === healthId ? { ...h, day, time: hora } : h)),
+      // ⚠ Sem a especialidade nem o nome, como no apagar: o registo é lido por
+      // todos os adultos da casa.
+      registo: maisRegisto(x, 'Uma consulta mudou de dia ou de hora', 'Saúde'),
+    }));
+
+    const ids = new Set([healthId, noServidor].filter(Boolean));
+    for (const e of allEvents().filter(ev => ev.healthId && ids.has(ev.healthId))) {
+      editarEvento(e.id, { day, time: hora || e.time });
+    }
+    return null;
+  };
+
   const apagarConsulta = async (healthId, quemPede) => {
     const porque = porqueNaoApaga(healthId, quemPede);
     if (porque) return porque;
@@ -6290,7 +6339,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     definirTomas, alterarReceita, tomasDaReceita, marcarToma, desmarcarToma, agendaTemTomas, porTomasNaAgenda,
     alergiasDe, criarAlergia, apagarAlergia, fichaDeEmergencia,
     addHealthDoc, arquivarConsulta, docsDaConsulta, estaArquivada,
-    apagarConsulta, porqueNaoApaga, oQueCaiCom, lerSaudeDoServidor,
+    apagarConsulta, alterarConsulta, porqueNaoApaga, oQueCaiCom, lerSaudeDoServidor,
     addSpecialty, removeSpecialty, renameSpecialty, consultasDaEspecialidade,
     reordenarTarefas,
     // ⚠ UMA leitura da bandeira, e não `s.pontosLigados !== false` repetido em

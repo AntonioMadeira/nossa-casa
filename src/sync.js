@@ -2102,6 +2102,25 @@ export async function apagarNotaDeSaude(idNoServidor) {
 // As notas, as receitas, as decisões e os anexos caem com ela: a relação tem
 // `cascadeDelete` no servidor, e há uma prova em `provar-notas-saude.mjs` que
 // mede exatamente isso — «restantes 0» nas três coleções filhas.
+// Mudar o DIA e a HORA de uma consulta (30/11/2026). Não havia: uma consulta
+// marcada no dia errado só se corrigia apagando-a — e com ela as notas, as
+// receitas e os anexos, que caem em cascata. A regra do servidor já deixava
+// (`updateRule` = a de escrever); faltava quem pedisse.
+//
+// ⚠ Pelo `recusaSaude`, como toda a escrita de saúde: a mesma porta, o mesmo
+// travão. E rebenta em vez de enfileirar — quem chama altera primeiro aqui e
+// só depois cá, como no apagar.
+export async function alterarEpisodioDeSaude(idNoServidor, { dia, hora } = {}) {
+  recusaSaude('episodios_saude');
+  if (!ligado() || !idNoServidor) return { pendente: true };
+  const linha = {
+    ...(dia !== undefined ? { dia } : {}),
+    ...(hora !== undefined ? { hora: hora || '' } : {}),
+  };
+  if (!Object.keys(linha).length) return { pendente: true };
+  return servidor.pb.collection('episodios_saude').update(idNoServidor, linha);
+}
+
 export async function apagarEpisodioDeSaude(idNoServidor) {
   apagarPodeSempre('episodios_saude');
   if (!idNoServidor) return { pendente: true };
