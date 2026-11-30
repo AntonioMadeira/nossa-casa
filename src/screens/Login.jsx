@@ -210,8 +210,9 @@ export default function Login({ t, onEnter, erroInicial = null }) {
 
   const press = (k) => {
     if (k === '←') return setPin(p => p.slice(0, -1));
-    if (k === 'OK') return pin.length === 4 && submitPin(pin);
-    if (pin.length >= 4) return;
+    // 6 dígitos nos PIN novos; 4 continua a entrar para quem já tinha um antigo.
+    if (k === 'OK') return pin.length >= 4 && submitPin(pin);
+    if (pin.length >= 6) return;
     setPin(pin + k);
   };
 
@@ -250,7 +251,7 @@ export default function Login({ t, onEnter, erroInicial = null }) {
           `opacity: 0`. O que se vê é um `div` irmão com `background-image` e
           `background-size`. O `object-fit` do `<img>` não quer dizer nada —
           diz `fill` mesmo quando está tudo bem, e enganou-me. */}
-      <Image source={require('../../assets/login-bg.png')} resizeMode="cover"
+      <Image source={require('../../assets/login-bg.jpg')} resizeMode="cover"
         accessibilityIgnoresInvertColors
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
           width: '100%', height: '100%' }} />
@@ -457,7 +458,7 @@ export default function Login({ t, onEnter, erroInicial = null }) {
               </View>
             </View>
             <View style={{ flexDirection: 'row', gap: 14, justifyContent: 'center' }}>
-              {[0, 1, 2, 3].map(i => (
+              {[0, 1, 2, 3, 4, 5].map(i => (
                 <View key={i} style={{ width: 16, height: 16, borderRadius: R.pill, borderWidth: 2,
                   borderColor: 'rgba(255,255,255,0.6)', backgroundColor: pin.length > i ? '#FFFFFF' : 'transparent' }} />
               ))}

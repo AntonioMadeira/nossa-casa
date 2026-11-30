@@ -1,5 +1,26 @@
 # Mudar a casa para uma máquina alugada
 
+> ✅ **Feito a 14/10/2026.** A casa vive em `root@136.144.202.8` (Ubuntu 22.04),
+> em `/opt/nossa-casa`, com os serviços `nossa-casa` e `cloudflared` no
+> `systemd`. A firewall deixa o SSH (22) e, desde 14/10/2026, o 80 e o 443: o
+> Nginx serve a app web em `anossacasa.app` diretamente, sem túnel, e com as
+> portas fechadas o site ficava inacessível. O PocketBase (8095) continua só em
+> `127.0.0.1`, e a casa (`casa.anossacasa.app`) continua a chegar pelo túnel.
+> O login por password está desligado. A máquina antiga ficou com os serviços
+> parados e o `pb_data.antes-da-vps` como cópia de regresso.
+>
+> **Os scripts `db/pocketbase/*.mjs` apontam a `127.0.0.1:8095` por omissão**, e
+> esse endereço já não é a casa. Contra a casa a sério, abra um túnel e corra-os
+> como sempre: `ssh -L 8095:127.0.0.1:8095 root@136.144.202.8`.
+> `npm run db:servir` arranca um servidor LOCAL — serve para desenvolver, já não
+> é a casa. Para verificar a casa: `verificar-a-casa.ps1`.
+>
+> **Cópia diária:** o próprio PocketBase faz uma às 03:00 e guarda as 14 mais
+> recentes, em `/opt/nossa-casa/pb_data/backups/` (Settings → Backups). Fica na
+> mesma máquina: para ter uma fora dela, puxe-as com
+> `scp root@136.144.202.8:/opt/nossa-casa/pb_data/backups/*.zip .`.
+> A cópia pontual de 14/10/2026 está em `copias-da-vps/`, na máquina antiga.
+
 > Escrito a 28/09/2026. **Reescrito a 01/10/2026**, depois de uma revisão
 > adversarial — cinco leitores sobre o plano e o guião, 67 achados, 62 de pé,
 > 20 deles capazes de deixar a casa em baixo ou de a partir em duas.
