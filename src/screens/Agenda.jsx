@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
-import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, dayLabel, evTime, plural } from '../format';
+import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, dayLabel, evTime, plural, parseKey } from '../format';
 
 import { Card, SectionTitle, Linha, Avatar, Empty, AddButton, Tap, usePaged, Pager, PastilhaVisibilidade, avatarDe } from '../ui';
 import Icon from '../Icon';
@@ -48,9 +48,76 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
   const mine = [...allEvents().filter(e => podeVerEvento(e, user)), ...contasNaAgenda(user)];
   const editavel = (e) => !e.contaFixa && podeEditarEvento(e, user);
 
+  // ── Os próximos cinco, quando o dia está vazio (30/11/2026) ─────────────
+  //
+  // O dono da casa, a olhar para «Hoje · Nada agendado.»: «se não houver nada
+  // no dia mostra os próximos 5 eventos em lista». Um dia vazio dizia só que
+  // estava vazio, e o que vinha a seguir ficava escondido atrás de um toque.
+  //
+  // Depois do dia `k`, por dia e por hora — a mesma ordem da lista por dias.
+  const PROXIMOS = 5;
+  const porDiaEHora = (a, b) => (a.day + (a.time || '')).localeCompare(b.day + (b.time || ''));
+  const proximosDepoisDe = (k) => mine.filter(e => e.day > k).sort(porDiaEHora).slice(0, PROXIMOS);
+  const diaCurto = (k) => {
+    const o = parseKey(k);
+    if (!o) return '';
+    const wd = WD_SHORT[(new Date(o.y, o.m, o.d).getDay() + 6) % 7];
+    return `${wd} ${String(o.d).padStart(2, '0')}/${String(o.m + 1).padStart(2, '0')}`;
+  };
+
+  // Hoje vazio: os próximos cinco entram por baixo do «Hoje», e por isso SAEM
+  // da lista por dias — o mesmo evento duas vezes, um por cima do outro, lia-se
+  // como dois eventos. Um dia de que só entrou parte continua lá, com o resto.
+  const hojeVazio = !mine.some(e => e.day === TODAY_KEY);
+  const proximosDeHoje = hojeVazio ? proximosDepoisDe(TODAY_KEY) : [];
+  const jaMostrados = new Set(proximosDeHoje.map(e => e.id));
+  const aindaPorMostrar = mine.filter(e => !jaMostrados.has(e.id));
+
   // A Agenda começa em hoje — o passado vive na ficha de cada membro
-  const keys = [...new Set([TODAY_KEY, ...mine.map(e => e.day)])].filter(k => k >= TODAY_KEY).sort();
+  const keys = [...new Set([TODAY_KEY, ...aindaPorMostrar.map(e => e.day)])].filter(k => k >= TODAY_KEY).sort();
   const pg = usePaged(keys);
+
+  // Uma linha de evento — a mesma na lista por dias e nos próximos. Nos
+  // próximos leva o DIA na coluna da esquerda, por cima da hora: sem ele, cinco
+  // linhas de dias diferentes liam-se como cinco coisas de hoje.
+  const linhaDeEvento = (e, i, n, comDia = false) => (
+    <Linha key={e.id} t={t} last={i === n - 1}>
+      <Pressable
+        onPress={() => editavel(e) && setEditar(e)}
+        accessibilityRole={editavel(e) ? 'button' : undefined}
+        accessibilityLabel={editavel(e) ? `Editar ${e.title}` : undefined}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center',
+          gap: 12, minHeight: 44,
+          opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ width: comDia ? 64 : 42 }}>
+          {comDia ? (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>{diaCurto(e.day)}</Text>
+          ) : null}
+          {evTime(e.time) ? (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
+          ) : null}
+        </View>
+        <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{e.title}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{e.who}</Text>
+        </View>
+        <PastilhaVisibilidade t={t} evento={e} />
+        {editavel(e)
+          ? <Icon name="caretRight" size={18} color={t.text3} />
+          : null}
+      </Pressable>
+    </Linha>
+  );
+
+  // Os próximos, com o seu título. Nada a seguir = nada a mostrar: o vazio do
+  // dia já diz o resto.
+  const blocoDeProximos = (lista) => (!lista.length ? null : (
+    <View>
+      <SectionTitle t={t}>{lista.length === 1 ? 'Próximo evento' : `Próximos ${lista.length} eventos`}</SectionTitle>
+      {lista.map((e, i) => linhaDeEvento(e, i, lista.length, true))}
+    </View>
+  ));
 
   // A semana de hoje, de segunda a domingo. É o estado fechado do cartão do
   // calendário — em docs/referencia/08-agenda.png são sete colunas com a
@@ -278,8 +345,11 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
             // mão. Este ecrã tem dois `<Empty>` dez linhas abaixo, com ícone,
             // título e o que fazer a seguir; este dizia só «Nada agendado
             // neste dia.» a 13 px e não dizia o passo seguinte.
-            <Empty t={t} icon="calendar" title="Nada agendado neste dia."
-              hint="Toque em «agendar» aqui em baixo para marcar o primeiro." />
+            <View style={{ gap: S.md }}>
+              <Empty t={t} icon="calendar" title="Nada agendado neste dia."
+                hint="Toque em «agendar» aqui em baixo para marcar o primeiro." />
+              {blocoDeProximos(proximosDepoisDe(sel))}
+            </View>
           ) : selEvents.map(e => (
             <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
               <Text style={{ width: 42, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
@@ -309,39 +379,21 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
       {keys.length === 0 ? (
         <Empty t={t} icon="calendar" title="Sem eventos agendados." hint="Use Agendar evento para acrescentar o primeiro." />
       ) : pg.slice.map(k => {
-        const evs = mine.filter(e => e.day === k).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        const evs = aindaPorMostrar.filter(e => e.day === k).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
         return (
-          <View key={k}>
-            <SectionTitle t={t}>{dayLabel(k)}</SectionTitle>
-            {evs.length === 0 ? (
-              <Empty t={t} icon="calendar" title="Nada agendado." />
-            ) : (
-              <View>
-                {/* Linhas planas, sem cartão — desenho C (09/09/2026). */}
-                {evs.map((e, i) => (
-                  <Linha key={e.id} t={t} last={i === evs.length - 1}>
-                    <Pressable
-                      onPress={() => editavel(e) && setEditar(e)}
-                      accessibilityRole={editavel(e) ? 'button' : undefined}
-                      accessibilityLabel={editavel(e) ? `Editar ${e.title}` : undefined}
-                      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center',
-                        gap: 12, minHeight: 44,
-                        opacity: pressed ? 0.7 : 1 })}>
-                      <Text style={{ width: 42, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
-                      <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{e.title}</Text>
-                        <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{e.who}</Text>
-                      </View>
-                      <PastilhaVisibilidade t={t} evento={e} />
-                      {editavel(e)
-                        ? <Icon name="caretRight" size={18} color={t.text3} />
-                        : null}
-                    </Pressable>
-                  </Linha>
-                ))}
-              </View>
-            )}
+          <View key={k} style={{ gap: S.md }}>
+            <View>
+              <SectionTitle t={t}>{dayLabel(k)}</SectionTitle>
+              {evs.length === 0 ? (
+                <Empty t={t} icon="calendar" title="Nada agendado." />
+              ) : (
+                <View>
+                  {/* Linhas planas, sem cartão — desenho C (09/09/2026). */}
+                  {evs.map((e, i) => linhaDeEvento(e, i, evs.length))}
+                </View>
+              )}
+            </View>
+            {k === TODAY_KEY ? blocoDeProximos(proximosDeHoje) : null}
           </View>
         );
       })}
