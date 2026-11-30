@@ -21,10 +21,23 @@
 //
 // ── Quem pode ───────────────────────────────────────────────────────────────
 //
-// Só um administrador, e só na SUA casa. A app exige por cima disso a
-// confirmação de todos os administradores — mas essa é a regra da interface, e
-// uma regra de interface não é uma regra. Aqui verifica-se o que não se pode
-// contornar: o papel e a casa de quem pede.
+// Só um administrador, e só na SUA casa — e com TODOS os administradores de
+// acordo (30/11/2026).
+//
+// ⚠ Este comentário dizia que «a app exige por cima disso a confirmação de
+// todos os administradores». Não exigia: não havia essa confirmação em lado
+// nenhum, e um só administrador apagava a casa inteira, fichas de saúde
+// incluídas. Achado no exame de segurança desse dia.
+//
+// Agora é o servidor que a exige. A app já recolhia, no mesmo aparelho, a
+// palavra-passe de cada administrador (`ConfirmarAdministradores`); agora cada
+// uma dessas verificações REGISTA a confirmação aqui, com a sessão desse
+// administrador e `?so_confirmar=1`, que confirma sem apagar. O pedido final só
+// apaga se todos tiverem confirmado; senão nada se apaga, e a resposta é 409
+// com quem falta. Também se pode confirmar cada um no seu aparelho. As
+// confirmações valem trinta minutos e vivem em `$app.store()` como texto
+// («ids|desde») — reiniciar o servidor limpa-as, e recomeça-se. Uma casa com um
+// só administrador apaga à primeira, como sempre.
 //
 // ⚠ Cada handler corre num contexto ISOLADO no JSVM: a lista de coleções vive
 // DENTRO do handler. Fora dele dá `ReferenceError` em cada pedido — já
@@ -39,6 +52,46 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
   }
   const casa = membro.get('casa');
   if (!casa) throw new BadRequestError('Este membro não tem casa.');
+
+  // ── Todos os administradores, dentro de trinta minutos ──────────────────────
+  const VALIDADE = 30 * 60 * 1000;
+  const soConfirmar = String(e.request.url.query().get('so_confirmar') || '') === '1';
+  const administradores = $app.findRecordsByFilter(
+    'membros', 'casa = {:c} && papel = "admin"', '', 0, 0, { c: casa });
+  if (soConfirmar && administradores.length <= 1) {
+    return e.json(200, { confirmado: true, faltam: [] });
+  }
+  if (administradores.length > 1) {
+    const chave = 'limpar:' + casa;
+    const agora = Date.now();
+    const guardado = String($app.store().get(chave) || '');
+    const [lista, desdeTxt] = guardado.split('|');
+    const desde = Number(desdeTxt) || 0;
+    const valido = desde && agora - desde < VALIDADE;
+    const confirmados = new Set(valido && lista ? lista.split(',') : []);
+    confirmados.add(membro.id);
+
+    const faltam = administradores.filter(a => !confirmados.has(a.id));
+    // Só confirmar: regista e responde, MESMO que já estejam todos. Quem apaga é
+    // o pedido final, de propósito — uma verificação de palavra-passe a meio da
+    // folha não pode ser ela a disparar a limpeza.
+    if (soConfirmar) {
+      $app.store().set(chave, `${[...confirmados].join(',')}|${valido ? desde : agora}`);
+      return e.json(200, { confirmado: true, faltam: faltam.map(a => a.get('nome')) });
+    }
+    if (faltam.length) {
+      $app.store().set(chave, `${[...confirmados].join(',')}|${valido ? desde : agora}`);
+      const nomes = faltam.map(a => a.get('nome'));
+      return e.json(409, {
+        message: `A sua confirmação ficou registada. Para apagar os dados da casa falta `
+          + `a confirmação de ${nomes.join(' e ')}, no seu aparelho, nos próximos 30 minutos. `
+          + `Ainda nada foi apagado.`,
+        faltam: nomes,
+      });
+    }
+    // Todos confirmaram: a limpeza segue, e o registo sai.
+    $app.store().remove(chave);
+  }
 
   // A ORDEM importa: primeiro o que aponta para outras linhas, depois as
   // apontadas. Ao contrário, o servidor recusa por causa das relações — e uma

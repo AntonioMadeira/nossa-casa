@@ -638,12 +638,21 @@ export const auth = {
   // Devolve o membro quando a credencial está certa, e `null` quando não está.
   // Não distingue «não existe» de «palavra-passe errada»: isso diria a quem
   // tentasse quais os endereços que existem nesta casa.
-  async confirmarCredencial(identidade, palavraPasse) {
+  // `registarLimpeza`: a verificação conta também como a confirmação deste
+  // administrador no SERVIDOR para o «Começar de Zero» (30/11/2026) — que passou
+  // a exigir todos os administradores lá, e não só neste ecrã.
+  async confirmarCredencial(identidade, palavraPasse, { registarLimpeza = false } = {}) {
     if (!estaLigado()) return null;
     try {
       const descartavel = new PocketBase(URL);   // sem AsyncAuthStore, de propósito
       const r = await descartavel.collection('membros').authWithPassword(identidade, palavraPasse);
       const membro = r && r.record ? { id: r.record.id, nome: r.record.nome, papel: r.record.papel } : null;
+      if (membro && registarLimpeza) {
+        await fetch(`${URL.replace(/\/+$/, '')}/api/casa/limpar?so_confirmar=1`, {
+          method: 'POST',
+          headers: { Authorization: descartavel.authStore.token },
+        }).catch(() => null);   // se falhar, o pedido final responde 409 e diz quem falta
+      }
       descartavel.authStore.clear();
       return membro;
     } catch (e) {
@@ -926,9 +935,38 @@ const OPCOES_POR_COLECAO = {
   } },
 };
 
+// ── O token de FICHEIRO (30/11/2026) ─────────────────────────────────────────
+//
+// Os ficheiros da casa (documentos clínicos, contratos, faturas, fotos) passaram a
+// PROTEGIDOS: sem token, o servidor recusa-os. Antes descarregavam-se só com o
+// endereço, sem sessão — achado no exame de segurança desse dia.
+//
+// O token dura uma hora no servidor (`fileToken` dos `membros`). Guarda-se aqui,
+// num sítio só, e renova-se quando lhe faltam menos de vinte minutos: a cada
+// leitura da casa e antes de cada subida. O `ficheiro()` lá em baixo é
+// síncrono — os ecrãs pedem o endereço a meio de um render — e por isso lê este
+// valor em vez de o ir buscar.
+const tokenDeFicheiros = { valor: '', ate: 0 };
+export async function renovarTokenDeFicheiros() {
+  if (!estaLigado() || !pb.authStore.isValid) return '';
+  if (tokenDeFicheiros.valor && Date.now() < tokenDeFicheiros.ate - 20 * 60 * 1000) {
+    return tokenDeFicheiros.valor;
+  }
+  try {
+    tokenDeFicheiros.valor = await pb.files.getToken();
+    tokenDeFicheiros.ate = Date.now() + 60 * 60 * 1000;
+  } catch (e) {
+    // Sem token, os ficheiros não abrem — mas o resto da casa lê-se na mesma.
+    tokenDeFicheiros.valor = '';
+    tokenDeFicheiros.ate = 0;
+  }
+  return tokenDeFicheiros.valor;
+}
+
 export const ler = {
   async casa() {
     if (!estaLigado()) return semLigacao();
+    await renovarTokenDeFicheiros();
     const res = await Promise.all(COLECOES.map((c) => {
       const opts = OPCOES_POR_COLECAO[c];
       // Um filtro por data: a lista inteira, mas só do que ainda interessa.
@@ -1009,9 +1047,13 @@ export const ler = {
     return { episodios, anexos, notas, receitas, decisoes, tomas, alergias };
   },
 
-  // Ficheiros: o URL é assinado pelo servidor, não construído aqui.
+  // Ficheiros: o endereço leva o token de ficheiro, porque os campos são
+  // PROTEGIDOS. ⚠ Este comentário dizia «o URL é assinado pelo servidor» e não
+  // era: era um endereço nu, que abria a quem o tivesse (30/11/2026).
   ficheiro: (registo, campo) => (estaLigado() && registo && registo[campo]
-    ? pb.files.getURL(registo, registo[campo]) : null),
+    ? pb.files.getURL(registo, registo[campo],
+      tokenDeFicheiros.valor ? { token: tokenDeFicheiros.valor } : {})
+    : null),
 };
 
 // ─── Google Calendar ─────────────────────────────────────────────────────────
@@ -1447,6 +1489,7 @@ export const escrever = {
   // que a prova de aceitação em Node manda um ficheiro a sério.
   async criarComFicheiro(colecao, dados, ficheiro) {
     if (!estaLigado()) throw new Error('Sem ligação ao servidor.');
+    await renovarTokenDeFicheiros();
     return pb.collection(colecao).create(await formDataDe(dados, ficheiro));
   },
 
@@ -1459,6 +1502,7 @@ export const escrever = {
   async atualizarComFicheiro(colecao, id, ficheiro) {
     if (!estaLigado()) throw new Error('Sem ligação ao servidor.');
     if (!id || !ficheiro) throw new Error('Sem linha ou sem ficheiro para pôr nela.');
+    await renovarTokenDeFicheiros();
     return pb.collection(colecao).update(id, await formDataDe({}, ficheiro));
   },
 };

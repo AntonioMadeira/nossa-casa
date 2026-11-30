@@ -82,9 +82,13 @@ await prova('⚠ o documento sobe para a linha do contrato, num update só com o
 
 await prova('⚠ e volta a poder ser pedido, com o tamanho certo', async () => {
   const c = await admin.collection('contratos').getOne(seguro);
-  const url = admin.files.getURL(c, c.ficheiro);
+  // ⚠ Com token de ficheiro (30/11/2026): o campo passou a protegido, e o
+  // endereço nu deixou de abrir — que é o que se quer.
+  const url = admin.files.getURL(c, c.ficheiro, { token: await admin.files.getToken() });
   const resposta = await fetch(url);
   igual(resposta.status, 200, url);
+  igual((await fetch(admin.files.getURL(c, c.ficheiro))).status === 200, false,
+    'sem token, o documento do contrato não pode abrir');
   const bytes = Buffer.from(await resposta.arrayBuffer());
   igual(bytes.length, PNG_1x1.length, `${bytes.length} bytes`);
 });

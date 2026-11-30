@@ -50,6 +50,29 @@ export const SUPER_PALAVRA = doAmbiente('PB_ADMIN_PASS') || 'casa-de-testes-123'
 // O endereço do servidor, para os scripts. `PB_URL` primeiro porque é o nome
 // que eles já usavam; o `EXPO_PUBLIC_PB_URL` é o da app e serve de reserva, para
 // não haver dois endereços a divergir no mesmo `.env.local`.
-export const URL_DO_SERVIDOR = doAmbiente('PB_URL')
+const ENDERECO_PEDIDO = doAmbiente('PB_URL')
   || doAmbiente('EXPO_PUBLIC_PB_URL')
   || 'http://127.0.0.1:8095';
+
+// ⚠ Só endereços LOCAIS, salvo pedido explícito (30/11/2026).
+//
+// Desde a mudança para a VPS, o `.env.local` diz
+// `EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app` — é o da app, e está certo.
+// Mas sem `PB_URL` os scripts caíam nele: as provas, que criam e apagam casas, e
+// o `criar-colecoes.mjs`, que numa reconstrução apaga TUDO, iam falar com a
+// casa a sério pela internet. O que os travava era só o túnel tapar o
+// `_superusers` — uma regra de outro sítio, que ninguém lê ao correr uma prova.
+// Achado no exame de segurança de 30/11/2026.
+//
+// Local inclui o túnel de SSH para a casa (`127.0.0.1:8095`), que é o caminho
+// de administração documentado. Um endereço da internet pede `PB_REMOTO=1`.
+const eLocal = (u) => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/i.test(u);
+if (!eLocal(ENDERECO_PEDIDO) && doAmbiente('PB_REMOTO') !== '1') {
+  console.error(`RECUSADO: ${ENDERECO_PEDIDO} não é um servidor local.`);
+  console.error('Os scripts de base de dados só falam com 127.0.0.1/localhost — onde também');
+  console.error('chega o túnel de SSH para a casa. Para outro servidor, diga-o:');
+  console.error(`  PB_URL=<endereço> PB_REMOTO=1 node ...`);
+  process.exit(2);
+}
+
+export const URL_DO_SERVIDOR = ENDERECO_PEDIDO;

@@ -118,7 +118,11 @@ describe('com dois administradores', () => {
       && n.props.accessibilityLabel === 'Confirmar')[0];
     await TestRenderer.act(async () => { await botao.props.onPress(); });
 
-    expect(confirmarCredencial).toHaveBeenCalledWith('tomas@exemplo.pt', 'seja-o-que-for');
+    // O terceiro argumento (30/11/2026): se a verificação regista também a
+    // confirmação no servidor — só no «Começar de Zero». Este teste monta a
+    // folha sem `registarNoServidor`, por isso vai `false`.
+    expect(confirmarCredencial).toHaveBeenCalledWith('tomas@exemplo.pt', 'seja-o-que-for',
+      { registarLimpeza: false });
     expect(acao(a).props.accessibilityState.disabled).toBe(false);
   });
 

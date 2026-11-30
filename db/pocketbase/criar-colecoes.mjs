@@ -31,7 +31,14 @@ const bool = (name, o = {}) => ({ name, type: 'bool', ...o });
 const data = (name, o = {}) => ({ name, type: 'date', ...o });
 const sel = (name, values, o = {}) => ({ name, type: 'select', values, maxSelect: 1, ...o });
 const rel = (name, collectionId, o = {}) => ({ name, type: 'relation', collectionId, maxSelect: 1, cascadeDelete: false, ...o });
-const fich = (name, o = {}) => ({ name, type: 'file', maxSelect: 1, maxSize: 8388608, ...o });
+// ⚠ PROTEGIDO por omissão (30/11/2026). Sem `protected`, o PocketBase serve o
+// ficheiro a QUALQUER pedido que traga o endereço — sem sessão e sem passar pela
+// `viewRule` da coleção. Os anexos são documentos clínicos de crianças: o
+// endereço não se adivinha, mas escapa por um link reencaminhado ou pelo
+// histórico do navegador. Protegido, o pedido tem de trazer um token de
+// ficheiro (`pb.files.getToken()`), e a `viewRule` volta a mandar. A migração
+// `1792400000_ficheiros_protegidos.js` faz o mesmo à casa que já corre.
+const fich = (name, o = {}) => ({ name, type: 'file', maxSelect: 1, maxSize: 8388608, protected: true, ...o });
 // Um valor estruturado pequeno — a lista de ingredientes de um prato. Não é
 // para dados que se consultem ou anexem linha a linha: esses são coleções.
 const json = (name, o = {}) => ({ name, type: 'json', maxSize: 20000, ...o });
@@ -387,6 +394,7 @@ else await criar({ name: 'casas', type: 'base', fields: CAMPOS_DA_CASA });
 // habitada: é o único caminho que a coleção `membros` percorre quando este
 // script corre pela segunda vez.
 const DURACAO_TOKEN = 30 * 24 * 60 * 60;
+const DURACAO_TOKEN_DE_FICHEIRO = 60 * 60;
 
 const REGRAS_MEMBROS = {
   listRule: 'casa = @request.auth.casa',
@@ -395,6 +403,9 @@ const REGRAS_MEMBROS = {
   updateRule: '@request.auth.papel = "admin" && casa = @request.auth.casa',
   deleteRule: '@request.auth.papel = "admin" && casa = @request.auth.casa',
   authToken: { duration: DURACAO_TOKEN },
+  // O token de FICHEIRO (30/11/2026): uma hora. É o que abre um anexo
+  // protegido; a app pede um novo a cada leitura da casa (`ler.casa`).
+  fileToken: { duration: DURACAO_TOKEN_DE_FICHEIRO },
 };
 if (casaHabitada) {
   // A coleção fica; as regras aplicam-se, que é para isso que se corre isto.
@@ -402,6 +413,7 @@ if (casaHabitada) {
 } else await criar({
   name: 'membros', type: 'auth',
   authToken: { duration: DURACAO_TOKEN },
+  fileToken: { duration: DURACAO_TOKEN_DE_FICHEIRO },
   // Os adultos entram por e-mail. As crianças não têm e-mail nem conta própria
   // — §8 pede que assim continue — por isso entram por `login`, um
   // identificador interno «casa_nome». O campo de identidade tem de ser único

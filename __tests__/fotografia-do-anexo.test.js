@@ -124,7 +124,9 @@ describe('⚠ um anexo nunca sobe pela fila — a fila não leva ficheiros', () 
     // `http:` trazem-se com um `fetch`; `file://` não, em nenhum ambiente.
     const i = cliente.indexOf('async criarComFicheiro');
     expect(i).toBeGreaterThan(0);
-    const bloco = cliente.slice(i, i + 1200);
+    // 1500 e não 1200 (30/11/2026): as escritas com ficheiro passaram a renovar
+    // o token de ficheiro antes de subir, e o `formDataDe` ficou mais abaixo.
+    const bloco = cliente.slice(i, i + 1500);
     expect(bloco).toMatch(/\/\^\(blob:\|data:\|https\?:\)\/i\.test/);
     expect(bloco).toContain('name: nome');
     expect(bloco).toContain('ficheiro.blob');

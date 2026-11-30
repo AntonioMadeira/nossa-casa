@@ -186,4 +186,66 @@ for (const m of [adminA.id, adultoA.id, criancaA.id, adminB.id]) {
   for (const l of linhas) await admin.collection('credenciais_agenda').delete(l.id).catch(() => {});
 }
 
+// ── ⚠ Com DOIS administradores, um só não apaga (30/11/2026) ─────────────────
+//
+// O comentário do hook prometia que «a app exige a confirmação de todos os
+// administradores», e ninguém a exigia: um administrador apagava a casa
+// inteira, fichas de saúde incluídas. Agora é o servidor.
+console.log('\n── com dois administradores, os dois têm de confirmar ──');
+const casaC = await criarCasa(admin, 'limpar-C');
+await criarMembro(admin, casaC, 'Ana', 'admin', { email: 'ana.limpar@exemplo.pt', ...senha(5), verified: true });
+await criarMembro(admin, casaC, 'Rui', 'admin', { email: 'rui.limpar@exemplo.pt', ...senha(6), verified: true });
+await admin.collection('lojas').create({ casa: casaC.id, nome: 'Mercado' });
+const comoAna = await entrar('ana.limpar@exemplo.pt', 5);
+const comoRui = await entrar('rui.limpar@exemplo.pt', 6);
+const lojasDaC = async () => (await admin.collection('lojas').getFullList({ filter: `casa = "${casaC.id}"` })).length;
+const json = (r) => { try { return JSON.parse(r.corpo); } catch (e) { return {}; } };
+
+await prova('⚠ a Ana pede sozinha — 409, e nada é apagado', async () => {
+  const r = await chamar(comoAna.authStore.token);
+  if (r.estado !== 409) throw new Error(`esperava 409, veio ${r.estado}: ${r.corpo}`);
+  if ((await lojasDaC()) !== 1) throw new Error('apagou com a confirmação de um só administrador');
+});
+
+await prova('e a resposta diz quem falta, pelo nome', async () => {
+  const r = await chamar(comoAna.authStore.token);
+  if (r.estado !== 409) throw new Error(`esperava 409, veio ${r.estado}`);
+  const faltam = JSON.stringify(json(r).faltam);
+  if (faltam !== '["Rui"]') throw new Error(`faltam: ${faltam}`);
+});
+
+await prova('o Rui confirma — agora sim, apaga', async () => {
+  const r = await chamar(comoRui.authStore.token);
+  if (r.estado !== 200) throw new Error(`esperava 200, veio ${r.estado}: ${r.corpo}`);
+  if ((await lojasDaC()) !== 0) throw new Error('confirmado pelos dois, não apagou');
+});
+
+await prova('⚠ e a confirmação não fica para a próxima vez: a Ana sozinha volta a ter 409', async () => {
+  const r = await chamar(comoAna.authStore.token);
+  if (r.estado !== 409) throw new Error(`esperava 409, veio ${r.estado}`);
+});
+
+// O caminho da APP: o ecrã recolhe a palavra-passe do Rui no telemóvel da Ana,
+// e essa verificação regista a confirmação dele com `?so_confirmar=1`.
+console.log('\n── o caminho da app: confirmar sem apagar, e o pedido final apaga ──');
+await admin.collection('lojas').create({ casa: casaC.id, nome: 'Talho' });
+const soConfirmar = async (cliente) => {
+  const r = await fetch(`${URL}/api/casa/limpar?so_confirmar=1`, {
+    method: 'POST', headers: { Authorization: cliente.authStore.token } });
+  return { estado: r.status, corpo: await r.text() };
+};
+
+await prova('⚠ só confirmar NUNCA apaga — nem quando já estão todos', async () => {
+  // A Ana já confirmou (o 409 da prova anterior registou-a); o Rui confirma agora.
+  const r = await soConfirmar(comoRui);
+  if (r.estado !== 200) throw new Error(`esperava 200, veio ${r.estado}: ${r.corpo}`);
+  if ((await lojasDaC()) !== 1) throw new Error('uma confirmação a meio da folha disparou a limpeza');
+});
+
+await prova('e o pedido final da Ana apaga — os dois confirmaram', async () => {
+  const r = await chamar(comoAna.authStore.token);
+  if (r.estado !== 200) throw new Error(`esperava 200, veio ${r.estado}: ${r.corpo}`);
+  if ((await lojasDaC()) !== 0) throw new Error('não apagou');
+});
+
 resumo();

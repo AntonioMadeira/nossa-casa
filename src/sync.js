@@ -1653,7 +1653,8 @@ export async function apagarEquipamento(idNoServidor) {
   return servidor.pb.collection('equipamentos').delete(idNoServidor);
 }
 
-// O URL assinado de um ficheiro que o servidor acabou de guardar — para a loja
+// O URL de um ficheiro que o servidor acabou de guardar, já com o token de
+// ficheiro (os campos são protegidos desde 30/11/2026) — para a loja
 // pôr no lugar do `blob:`/`file://` local depois de uma escrita com ficheiro.
 export const urlDoFicheiro = (registo, campo) => servidor.ler.ficheiro(registo, campo);
 

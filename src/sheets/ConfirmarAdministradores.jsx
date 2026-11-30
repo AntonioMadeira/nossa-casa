@@ -38,6 +38,9 @@ import * as servidor from '../pocketbase';
 // fechadura.
 export default function ConfirmarAdministradores({
   t, user, titulo, aviso, rotuloAcao, erro: erroDeFora, onConfirmado, onCancelar,
+  // Só o «Começar de Zero»: cada palavra-passe certa regista a confirmação desse
+  // administrador no servidor, que é quem decide se a limpeza avança.
+  registarNoServidor = false,
 }) {
   const { s, membros: MEMBROS } = useStore();
 
@@ -70,7 +73,8 @@ export default function ConfirmarAdministradores({
     }
     setAVerificar(nome);
     setErro(e => ({ ...e, [nome]: null }));
-    const membro = await servidor.auth.confirmarCredencial(email, escrito[nome] || '');
+    const membro = await servidor.auth.confirmarCredencial(email, escrito[nome] || '',
+      { registarLimpeza: registarNoServidor });
     setAVerificar(null);
 
     // ⚠ Não basta a credencial estar certa: tem de ser a DAQUELE administrador.

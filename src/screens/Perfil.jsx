@@ -380,6 +380,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
             aviso={APAGAR[aApagar].aviso}
             rotuloAcao={APAGAR[aApagar].rotulo}
             erro={erroAoApagar}
+            registarNoServidor={aApagar === 'zero'}
             onCancelar={() => setAApagar(null)}
             onConfirmado={async () => {
               try {

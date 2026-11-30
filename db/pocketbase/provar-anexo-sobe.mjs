@@ -88,11 +88,60 @@ await prova('o anexo sobe COM o ficheiro', async () => {
 await prova('⚠ e o ficheiro volta a poder ser pedido, com o tamanho certo', async () => {
   // A prova mais dura: o registo pode existir com o campo vazio, que é o modo
   // silencioso de falhar.
-  const url = admin.files.getURL(anexo, anexo.ficheiro);
+  //
+  // ⚠ Com TOKEN de ficheiro (30/11/2026): o campo é protegido, e um endereço
+  // nu deixou de abrir — a prova seguinte tenta-o.
+  const url = admin.files.getURL(anexo, anexo.ficheiro, { token: await admin.files.getToken() });
   const resposta = await fetch(url);
   igual(resposta.status, 200, url);
   const bytes = Buffer.from(await resposta.arrayBuffer());
   igual(bytes.length, PNG_1x1.length, `${bytes.length} bytes`);
+});
+
+console.log('\n── ⚠ o ficheiro é PROTEGIDO: o endereço sozinho não abre ──');
+// Achado no exame de segurança de 30/11/2026: os campos de ficheiro não eram
+// `protected`, e o PocketBase servia um documento clínico a quem trouxesse o
+// endereço — sem sessão e sem passar pela `viewRule`. Cada prova abaixo tenta o
+// que não pode acontecer e falha se PASSAR.
+const abreCom = async (cliente) => {
+  const token = cliente ? await cliente.files.getToken() : '';
+  const url = admin.files.getURL(anexo, anexo.ficheiro, token ? { token } : {});
+  return (await fetch(url)).status;
+};
+
+await prova('⚠ sem sessão e sem token, o endereço do anexo NÃO abre', async () => {
+  const s = await abreCom(null);
+  if (s === 200) throw new Error('o documento clínico descarregou-se só com o endereço');
+});
+
+await prova('a Rita, adulta da casa, abre-o com o seu token', async () => {
+  igual(await abreCom(await como('rita@x.pt', 'palavra-longa-1')), 200);
+});
+
+await prova('o Tomás, adulto da casa, abre o anexo do Léo — a saúde das crianças é dos adultos', async () => {
+  igual(await abreCom(await como('tomas@x.pt', 'palavra-longa-2')), 200);
+});
+
+await prova('⚠ o Léo, com o token DELE, não abre a sua própria ficha', async () => {
+  const s = await abreCom(await como(`${casa.id}_leo`, '135790'));
+  if (s === 200) throw new Error('a criança descarregou um documento da ficha de saúde');
+});
+
+await prova('⚠ uma adulta de OUTRA casa, com token válido, não abre', async () => {
+  const outra = await admin.collection('casas').create({ nome: PREFIXO + 'Vizinha', valor_ponto: 0.1 });
+  await admin.collection('membros').create({
+    nome: 'vizinha', login: `${outra.id}_vizinha`, casa: outra.id, papel: 'admin', verified: true,
+    email: 'vizinha@x.pt', password: 'palavra-longa-9', passwordConfirm: 'palavra-longa-9' });
+  const s = await abreCom(await como('vizinha@x.pt', 'palavra-longa-9'));
+  if (s === 200) throw new Error('outra casa descarregou o documento');
+});
+
+await prova('⚠ e o esquema diz `protected` nos quatro campos de ficheiro da casa', async () => {
+  for (const [c, campo] of [['anexos', 'ficheiro'], ['contratos', 'ficheiro'], ['equipamentos', 'fatura'], ['equipamentos', 'foto']]) {
+    const col = await admin.collections.getOne(c);
+    const f = col.fields.find(x => x.name === campo);
+    if (!f || f.protected !== true) throw new Error(`${c}.${campo} não é protegido`);
+  }
 });
 
 await prova('o tipo foi traduzido para o que o servidor aceita', async () => {
