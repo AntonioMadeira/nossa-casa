@@ -220,7 +220,12 @@ await prova('⚠ e o `puxarCasa` traduz os estados de volta para a forma da loja
   // nenhum nome existe — o `s` é NULO, e isso é o estado de uma casa por
   // migrar, não um defeito. Ficou a falhar dois dias porque empurrei o
   // `sync.js` sem correr as provas do servidor.
-  igual(b.s, null, 'uma casa sem corredores não tem nome para dar ao artigo');
+  //
+  // ⚠ E o NULO era o defeito, afinal (30/11/2026). Um artigo com `s: null` não
+  // cabia em grupo nenhum dos ecrãs: guardava-se e não aparecia — «adicionei 2
+  // mas não os vejo», na casa da VPS, que não tinha corredores. Sem corredor, o
+  // artigo vai para o «-» (`SEM_CORREDOR`), que os ecrãs mostram primeiro.
+  igual(b.s, '-', 'sem corredor, o artigo vai para o «-» — nulo não aparecia em lado nenhum');
   igual(b.staple, true);
   // E o plano: a loja pelo ÍNDICE na lista `stores`, que é o que o ecrã lê.
   igual(lida.shopPlan.who, 'Rita');
