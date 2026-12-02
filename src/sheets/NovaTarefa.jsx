@@ -109,6 +109,7 @@ export default function NovaTarefa({ t, user, onClose }) {
         <View style={{ gap: S.sm }}>
           <Label t={t}>Concluir até</Label>
           <CampoData t={t} valor={form.dueKey} minimo={TODAY_KEY}
+            avisoSePassou="esta hora já passou: a tarefa conta como concluída assim que a guardar."
             onChange={(k) => setForm(f => ({ ...f, dueKey: k || f.dueKey }))}
             hora={form.dueTime}
             onHora={(v) => setForm(f => ({ ...f, dueTime: v }))} />

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { S, R, FONT } from './theme';
-import { MONTHS, WD_SHORT, TODAY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel } from './format';
+import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel } from './format';
 import { Tap } from './ui';
 import Icon from './Icon';
 
@@ -80,8 +80,13 @@ const partesDaHora = (hhmm) => {
   return { h, min };
 };
 
+// `avisoSePassou` (02/12/2026): `true`, ou a frase a dizer. Liga-se onde a data
+// é de uma coisa que VAI acontecer — uma consulta, um evento, um prazo. A
+// «Consulta Otorrino» foi marcada para 03/11 em vez de 03/12, e nada disse que
+// o dia já tinha passado. É um aviso e não um bloqueio: há datas no passado
+// que são de propósito (registar uma consulta que já foi).
 export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaaa',
-  minimo, maximo, hora, onHora }) {
+  minimo, maximo, hora, onHora, avisoSePassou }) {
   const comHora = typeof onHora === 'function';
   const [texto, setTexto] = useState(paraTexto(valor));
   const [aberto, setAberto] = useState(false);
@@ -131,14 +136,32 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
   // O que a caixa diz por baixo. Um campo de data tem três estados que valem a
   // pena distinguir, e antes tinha um: silêncio, ou vermelho.
   const horaValida = comHora ? !!partesDaHora(hora) : true;
+  // Já passou? Com hora, conta o instante; sem ela, conta o dia — hoje ainda
+  // não passou.
+  const jaPassou = (() => {
+    if (!avisoSePassou || !valor) return false;
+    const o = parseKey(valor);
+    if (!o) return false;
+    if (comHora && hora && horaValida) {
+      const [h, m] = String(hora).split(':').map(Number);
+      return new Date(o.y, o.m, o.d, h, m) < new Date();
+    }
+    return valor < TODAY_KEY;
+  })();
+  const fraseDoAviso = typeof avisoSePassou === 'string' ? avisoSePassou
+    : 'esta data já passou. Confirme se é mesmo esta.';
+
   const legenda = escritoMasInvalido ? { texto: 'Esse dia não existe nesse mês.', cor: t.state.err }
     : (comHora && hora && !horaValida) ? { texto: 'Essa hora não existe.', cor: t.state.err }
     : valor ? {
       // «Hoje, Quinta, 03/09 às 09:00» — o dia e a hora numa frase, que é o
       // que o protótipo mostra na linha de resumo.
       texto: dayLabel(valor).replace('Hoje · ', 'Hoje, ')
-        + (comHora && horaValida && hora ? ` às ${hora}` : ''),
-      cor: t.text3,
+        + (comHora && horaValida && hora ? ` às ${hora}` : '')
+        + (jaPassou ? ` — ${fraseDoAviso}` : ''),
+      // `warnTexto`: o texto de aviso sobre as superfícies do tema (4,5:1 nos
+      // doze temas), e não o `warn`, que é o do objeto gráfico.
+      cor: jaPassou ? t.state.warnTexto : t.text3,
     }
     : { texto: comHora ? 'Escreva o dia, ou toque no calendário para o dia e a hora.'
                        : 'Escreva a data, ou toque no calendário.', cor: t.text3 };

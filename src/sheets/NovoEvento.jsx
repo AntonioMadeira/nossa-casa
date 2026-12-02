@@ -221,7 +221,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
               a prometer um calendário para mais tarde. Um controlo que parece
               tocável e não faz nada, a meio do caminho de marcar um evento.
               Agora escreve-se a data ou escolhe-se no calendário. */}
-          <CampoData t={t} valor={form.day}
+          <CampoData t={t} valor={form.day} avisoSePassou
             onChange={(chave) => setForm(f => ({ ...f, day: chave }))} />
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: S.sm }}>

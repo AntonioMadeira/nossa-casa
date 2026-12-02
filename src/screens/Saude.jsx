@@ -328,7 +328,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                       </View>
                     ) : (
                       <View style={{ gap: S.sm }}>
-                        <CampoData t={t} valor={chaveDeDMY(quando.date)}
+                        <CampoData t={t} valor={chaveDeDMY(quando.date)} avisoSePassou
                           onChange={(k) => setQuando(q => ({ ...q, date: dmyDeChave(k), erro: null }))}
                           hora={quando.time}
                           onHora={(v) => setQuando(q => ({ ...q, time: v, erro: null }))} />
@@ -1391,7 +1391,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
                 frase inteira: «Hoje, Quinta, 03/09 às 09:00». */}
             <View style={{ gap: S.sm }}>
               <Label t={t}>Dia e hora</Label>
-              <CampoData t={t} valor={chaveDeDMY(form.date)}
+              <CampoData t={t} valor={chaveDeDMY(form.date)} avisoSePassou
                 onChange={(k) => setForm(f => ({ ...f, date: dmyDeChave(k) }))}
                 hora={form.time}
                 onHora={(v) => setForm(f => ({ ...f, time: v }))} />

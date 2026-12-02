@@ -412,6 +412,7 @@ export default function Tarefas({ t, user, abrir }) {
             <View style={{ gap: S.sm }}>
               <Label t={t}>Concluir até</Label>
               <CampoData t={t} valor={task.dueKey}
+                avisoSePassou="esta hora já passou: a tarefa conta já como concluída."
                 onChange={(k) => { if (k) mudarPrazo(task.id, { key: k, time: task.dueTime || '18:00' }); }}
                 hora={task.dueTime || '18:00'}
                 onHora={(v) => mudarPrazo(task.id, { key: task.dueKey, time: v })} />
