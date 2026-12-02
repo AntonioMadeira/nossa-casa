@@ -22,8 +22,10 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 ### Por fazer
 - [ ] **Avisos B — notificações da própria app** (push): serviço de envio na VPS, chaves VAPID,
       registo de cada telemóvel, app instalável. Decidido usar primeiro os avisos pela Google.
-- [ ] **Cópias no Google Drive**: confirmar a primeira subida e o teste de recuperação; guardar a
-      chave de cifra (`/root/chave-das-copias-nossa-casa.txt`) fora da VPS.
+- [ ] **Cópias no Google Drive — falta só a chave**: as cópias sobem cifradas todas as noites
+      (confirmado a 02/12/2026: 16 no Drive, e a de 02/12 descarregada de volta é igual à original).
+      Falta guardar a chave de cifra (`/root/chave-das-copias-nossa-casa.txt`) fora da VPS — sem
+      ela, as cópias do Drive não se abrem.
 - [ ] **Correio**: a TransIP bloqueia o SMTP de saída — pedir à Amen que o levante. O resto está
       configurado (Gmail, remetente geral@anossacasa.app, SPF).
 - [ ] **CSP**: passar de «só relatório» a obrigatória, depois de uns dias sem avisos.
