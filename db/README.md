@@ -4,12 +4,13 @@ O alvo é o **PocketBase**: um binário só, SQLite por dentro, com autenticaç�
 regras por coleção, tempo real e armazenamento de ficheiros já lá.
 
 ```
-db/pocketbase/pb_migrations/   o esquema — um instantâneo, gerado pelo PocketBase
-db/pocketbase/pb_hooks/        as regras que as regras de API não conseguem exprimir
-db/pocketbase/criar-colecoes.mjs   como as coleções foram definidas
-db/pocketbase/provar-regras.mjs    19 provas: tenta o que NÃO deve ser possível
-db/pocketbase/provar-hooks.mjs     12 provas: PIN, palavra-passe, papéis
-db/postgres/                   o esquema PostgreSQL anterior, como referência
+db/pocketbase/pb_migrations/       o que a casa que JÁ CORRE aplica ao arrancar
+db/pocketbase/pb_hooks/            as regras que as regras de API não conseguem exprimir
+db/pocketbase/criar-colecoes.mjs   a base construída do zero — a verdade do esquema
+db/pocketbase/acrescentar-campos.mjs   o que mudou depois, para uma casa a andar
+db/pocketbase/provar-*.mjs         as provas: tentam o que NÃO deve ser possível (~670)
+db/pocketbase/aceitacao/           as histórias, de ponta a ponta pela camada da app (10)
+db/postgres/                       o esquema PostgreSQL anterior, como referência
 ```
 
 ## Correr
@@ -19,8 +20,14 @@ db/postgres/                   o esquema PostgreSQL anterior, como referência
                    --hooksDir db/pocketbase/pb_hooks
 ```
 
-As migrações aplicam-se sozinhas ao arrancar. Para criar o primeiro
-administrador: `./pocketbase superuser upsert <email> <palavra-passe>`.
+⚠ **Numa base NOVA, as migrações não a constroem.** O histórico delas cria e
+apaga as mesmas coleções várias vezes, e numa base vazia rebenta («Collection
+name must be unique»). Uma base nova constrói-se com o `criar-colecoes.mjs`
+(arranque com uma pasta de migrações VAZIA), seguido do
+`criar-credenciais-agenda.mjs` e do `acrescentar-campos.mjs`. As migrações são
+para a casa que já corre: aplicam-se ao arrancar, só as que faltam.
+
+Para criar o primeiro administrador: `./pocketbase superuser upsert <email> <palavra-passe>`.
 
 Depois, no projeto: copie `.env.example` para `.env.local` e aponte
 `EXPO_PUBLIC_PB_URL` ao servidor. Sem essa variável, a app corre local como
@@ -48,6 +55,47 @@ falha se **passar**. Entre elas:
 - a mesma chave de idempotência duas vezes não duplica (§6);
 - uma casa vizinha não vê nada desta;
 - o PIN errado é recusado pelo servidor, e o hash nunca chega ao cliente (§3).
+
+## Mudar o esquema — três sítios
+
+Um campo, uma coleção ou uma regra nova nasce em **três** sítios: o
+`criar-colecoes.mjs` (uma base do zero), o `acrescentar-campos.mjs` (uma casa a
+andar, pela tabela `CAMPOS`, `COLECOES` ou `REGRAS`) e uma migração em
+`pb_migrations/` (o que a VPS aplica). Uma escolha (`select`) que ganha valores
+alarga-se no `acrescentar-campos.mjs` — só acrescenta, nunca tira.
+
+Os acrescentos de 30/11 a 02/12/2026, com as suas provas:
+
+| O quê | Onde | Provas |
+|---|---|---|
+| Ficheiros protegidos (anexos, contratos, faturas, fotos) | `fich(…, protected)`, migração 1792400000 | `provar-anexo-sobe`, `provar-contratos` |
+| Bloqueio do PIN por conta | `pb_hooks/bloqueio-de-tentativas.pb.js` | `provar-bloqueio-de-tentativas` |
+| «Começar de Zero» com todos os administradores | `pb_hooks/limpar-casa.pb.js` | `provar-limpar-casa` |
+| A ficha de saúde partilhada | `partilhas_saude`, leitura das 7 coleções, migração 1792500000 | `provar-partilha-saude` |
+| «Só eu» nas tarefas e nos artigos | `tarefas.autor/visibilidade`, regras, migração 1792600000 | `provar-so-eu` |
+| O arquivo das tarefas | `tarefas.arquivada_em/fora_do_arquivo`, migração 1792700000 | `provar-arquivo-tarefas` |
+| Os avisos das tarefas | `preferencias.avisos_tarefas`, migração 1792800000 | (só o campo) |
+
+## Provar sem tocar na casa
+
+As provas e as histórias criam e apagam casas — **nunca contra a casa a
+sério**. A receita que se usa desde 30/11/2026:
+
+1. Na VPS, um PocketBase descartável noutra porta (8097) e noutra pasta, com o
+   mesmo executável e os hooks a provar, e uma pasta de migrações **vazia**;
+   guardar o PID.
+2. Um túnel `ssh -N -L 8097:127.0.0.1:8097 root@<vps>`.
+3. Com `PB_URL=http://127.0.0.1:8097` e o superutilizador do descartável:
+   `criar-colecoes.mjs`, `criar-credenciais-agenda.mjs`, `acrescentar-campos.mjs`,
+   `provar-tudo.mjs` e `aceitacao/correr.mjs`. As 3 provas da agenda falham ali
+   por falta de credenciais Google — é ambiente.
+4. Antes de aplicar uma migração à casa: ensaiá-la numa CÓPIA da base da casa
+   (cópia com a API de backup do SQLite), noutra porta, e comparar o esquema
+   resultante com o do descartável, regra a regra — tem de dar 0 diferenças.
+5. Parar pelo PID (nunca por filtro de nome), apagar as pastas, fechar o túnel.
+
+Os scripts recusam qualquer endereço que não seja local, salvo `PB_REMOTO=1`
+(`ambiente.mjs`): sem `PB_URL`, o `.env.local` mandava-os para a casa a sério.
 
 ## A casa de simulação
 

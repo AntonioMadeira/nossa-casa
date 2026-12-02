@@ -1,81 +1,95 @@
-# Nossa Casa — React Native
+# Nossa Casa
 
-App familiar: agenda, tarefas, compras, dinheiro, equipamentos e saúde. Uma base de código, iOS e Android.
+App familiar: agenda, tarefas, compras, dinheiro, equipamentos e saúde. Uma base de código em
+Expo / React Native, publicada como app web em **https://anossacasa.app**.
 
-Português europeu, euro, datas `dd/mm/aaaa`.
+Português europeu, registo formal, euro com vírgula decimal, datas `dd/mm/aaaa`.
 
-## Correr
+> Actualizado a 02/12/2026 (versão 1.14.0). O que a app faz, versão a versão, está dentro dela:
+> Perfil → Documentação → «Novidades» e «Como funciona» (`src/registo-app.js`).
+
+## Como está montada
+
+```
+telemóvel / navegador ──► anossacasa.app ─────────── nginx na VPS (a app web, ficheiros estáticos)
+                     └──► casa.anossacasa.app ─────── túnel Cloudflare ──► PocketBase 127.0.0.1:8095
+```
+
+- **A app** é a construção web do Expo, servida pelo nginx de `/var/www/anossacasa`.
+- **O servidor da casa** é o PocketBase (`/opt/nossa-casa`, serviço `nossa-casa`), só em
+  `127.0.0.1`. Chega-se a ele pelo túnel da Cloudflare (serviço `cloudflared`), que tapa o painel
+  `/_/` e o login de superutilizador.
+- **A VPS** é da TransIP (Países Baixos), alugada pela Amen. O DNS de `anossacasa.app` está na
+  Cloudflare — é a delegação que segura o túnel. Ver `docs/mudar-de-maquina.md`.
+- **A configuração do nginx** está copiada em `servidor/nginx/` (mude nos dois sítios).
+
+As regras de quem vê o quê vivem **no servidor**, nunca no ecrã (INVARIANTE #3 do `CLAUDE.md`).
+
+## Correr em desenvolvimento
 
 ```bash
 npm install
-npx expo start
+npx expo start          # i = iOS, a = Android, w = navegador
 ```
 
-Os ficheiros estão na raiz do projeto — não há pasta `nossa-casa-rn`.
+O `.env.local` (fora do git) tem `EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app`: a app de
+desenvolvimento fala com a casa a sério. Sem essa variável, corre local, com a família de
+demonstração.
 
-Depois: `i` para o simulador iOS, `a` para Android, ou ler o código QR com a app **Expo Go** no telefone.
+## Provar
 
-Precisa de Node 18+ e, para os simuladores, Xcode (iOS) ou Android Studio.
+```bash
+npx jest                # as provas da app — 2607 a 02/12/2026
+```
+
+As provas do **servidor** (`npm run db:provar`, ~670) e as histórias de aceitação
+(`npm run aceitacao`, 10) criam e apagam casas. **Nunca contra a casa a sério**: correm contra um
+PocketBase descartável — na VPS, noutra porta e noutra pasta, levantado com os hooks da casa e o
+esquema do `criar-colecoes.mjs`, e alcançado por um túnel SSH. O `db/README.md` tem a receita.
+
+⚠ Os scripts de base de dados só falam com `127.0.0.1`/`localhost` (onde também chega o túnel SSH
+para a casa). Um endereço da internet é recusado, salvo `PB_REMOTO=1` — sem esta trava, o
+`.env.local` mandava-os para a casa a sério.
+
+## Publicar a app
+
+```bash
+# o app.json tem baseUrl "/nossa-casa" (a página do GitHub); para a VPS é a raiz
+sed -i 's#"baseUrl": "/nossa-casa"#"baseUrl": ""#' app.json
+EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app npx expo export -p web --output-dir <pasta>
+git checkout app.json
+```
+
+Depois copia-se a pasta para `/var/www/anossacasa.novo` na VPS e troca-se com a actual. As páginas
+`/privacidade` e `/termos` vêm de `public/` e entram em cada construção.
+
+## Mudar o servidor da casa
+
+- **Um campo, uma coleção ou uma regra nova nascem em TRÊS sítios:** o `criar-colecoes.mjs` (uma base
+  do zero), o `acrescentar-campos.mjs` (uma casa a andar) e uma migração em `pb_migrations/` (o que a
+  VPS aplica ao arrancar). Ver `CLAUDE.md`.
+- **Antes de aplicar à casa:** a bateria inteira no descartável, e a migração ensaiada numa cópia
+  da base da casa (`sqlite3` backup), com o esquema comparado regra a regra com o provado.
+- **Aplicar:** cópia da base para `/root/antes-de-…`, os ficheiros para `/opt/nossa-casa/db/pocketbase`,
+  e `systemctl restart nossa-casa` — as migrações só correm no arranque.
+- **Administrar:** `ssh -N -L 8095:127.0.0.1:8095 root@<vps>` e o painel em `http://127.0.0.1:8095/_/`.
 
 ## Como está organizado
 
 ```
-App.jsx              casca de navegação — cabeçalho, scroll, rodapé
-src/theme.js         cores, escala, tipo, sombra, esquemas, claro/escuro
-src/format.js        euro PT-PT, datas, prazos
-src/data.js          dados de demonstração
-src/store.jsx        estado + persistência + todas as derivações
-src/ui.jsx           componentes base (cartão, linha, segmentado, alternador…)
-src/Icon.jsx         conjunto de ícones e a marca
-src/Sheet.jsx        folha inferior
-src/screens/         Login, Inicio, Dinheiro, Tarefas, Compras, Agenda, Perfil
+App.jsx                 casca de navegação — cabeçalho, scroll, rodapé
+src/store.jsx           estado, persistência e todas as derivações — o ficheiro a ler primeiro
+src/sync.js             a tradução entre a loja e o servidor
+src/pocketbase.js       a ligação ao servidor (corre também no Node, nas provas)
+src/agenda-google.js    o que vai para a Google Calendar, e o que fica cá
+src/registo-app.js      a documentação da app: «Novidades» e «Como funciona»
+src/theme.js            cores, escala, esquemas — nunca invente valores
+src/screens/, sheets/   os ecrãs e as folhas
+db/pocketbase/          esquema, hooks, migrações e provas do servidor
+servidor/nginx/         a configuração do nginx da VPS
+design/*.dc.html        os protótipos — o que se decidiu, antes de se construir
 ```
 
-**`store.jsx` é o ficheiro a ler primeiro.** Contém a separação entre dados (gravados) e interface (transitória), a máquina de estados das tarefas, as regras de papéis e a validação de PIN. A interface lê tudo através dele.
+## O que está por fazer
 
-## ⚠ Invariantes que não se podem quebrar
-
-**1. Cabeçalho e rodapé em todas as janelas.** Estão em `App.jsx` e a raiz é uma coluna flex com exatamente três filhos:
-
-```
-header   flex: 0                    ← não encolhe
-scroll   flex: 1, minHeight: 0      ← o conteúdo vive aqui
-footer   flex: 0                    ← último filho, sempre
-```
-
-Se um ecrã precisar de mais espaço, encolhe o conteúdo, nunca o rodapé. Os dois ecrãs de ecrã inteiro (modo de loja, equipamentos) trazem cabeçalho e rodapé próprios — não os escondem. Esta regra quebrou-se três vezes no protótipo; sempre por o rodapé ter saído da coluna da raiz.
-
-**2. Saldos nunca são campos escritos.** Cofres, envelopes e pontos são somas de movimentos aditivos. É o que impede dois telefones de se anularem quando a sincronização entrar.
-
-**3. Alvos de toque nunca abaixo de 44 px.** O componente `Tap` garante-o; use-o em vez de `Pressable` cru para ações só com ícone. No modo de loja as linhas têm 64 px, porque se usa com uma mão e o carrinho na outra.
-
-**4. A cor nunca é a única informação.** Urgência tem cor *e* forma (cheia, tracejada, contorno). Membro tem cor *e* inicial no avatar. Estado tem cor *e* ícone.
-
-**5. O símbolo do euro leva espaço inquebrável.** `EUR()` em `format.js` trata disso — nunca formate valores à mão.
-
-## O que está portado
-
-Os cinco separadores, o ecrã de entrada com as quatro etapas (Google, contas, crianças, PIN), o modo de loja, o calendário expansível com navegação de meses e anos, a folha de perfil com aspeto e esquema de cor, a Gestão da Casa e a ficha de membro com PIN.
-
-A lógica está **completa** — é a mesma do protótipo, e é a parte que vale.
-
-## O que falta, e como se acrescenta
-
-As folhas de criar e gerir (novo evento, nova tarefa, novo artigo, registar equipamento, marcar consulta) e os ecrãs de equipamentos, saúde e documentação. Todas seguem dois padrões que já estão escritos:
-
-- **Folha** — `<Sheet>` com `title`, `sub`, `action`, e os campos dentro. Ver `Dinheiro.jsx`, que tem duas (mover dinheiro, registar despesa).
-- **Ecrã de ecrã inteiro** — `<Modal>` com cabeçalho e rodapé próprios. Ver o modo de loja em `Compras.jsx`.
-
-O desenho de cada uma está medido ao pixel no `README.md` do pacote de entrega, na pasta `design_handoff_nossa_casa`.
-
-## Antes de publicar
-
-**A persistência é local.** `AsyncStorage` guarda no dispositivo; os dados não passam para o telefone do outro adulto. Sincronizar implica servidor — ver `Sincronizacao entre Membros` no pacote de entrega.
-
-**As permissões são uma sugestão até haver servidor.** Quem edite o armazenamento do dispositivo escala o próprio papel. O PIN é verificado no cliente. Ambas as falhas estão documentadas em `Seguranca em Producao`, com o que o servidor tem de fazer: PIN como hash com sal, papéis devolvidos pelo servidor a cada sessão, e visibilidade imposta na consulta — nunca na interface.
-
-**Tipos de letra.** O código pede Roboto e Inter. Instale-os com `expo-font` ou substitua por `System` em `theme.js`; sem isso, o Android cai no tipo padrão.
-
-**Licença da fotografia de entrada.** `assets/login-bg.jpg` vem do sistema de design e pode não estar liberta para publicação.
-
-**Google Calendar** exige verificação da Google, e o processo leva semanas. Comece por aí.
+Ver o topo do `TAREFAS.md`.

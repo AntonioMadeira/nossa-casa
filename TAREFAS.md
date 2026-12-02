@@ -1,5 +1,37 @@
 # Checklist de Implementação vs Especificação
 
+## ★ Estado a 02/12/2026 — versão 1.14.0
+
+A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
+O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
+`src/registo-app.js`); esta lista é o histórico de como se chegou até aqui, e o que está por fazer.
+
+### Feito de 30/11 a 02/12/2026
+- Compras: os artigos guardam-se (a ida abre-se sozinha), o corredor «-», o «Só eu».
+- Dinheiro: envelope a zero; os envelopes de origem passam a existir no servidor.
+- Agenda: os próximos cinco eventos num dia vazio; a importação da Google sem duplicados.
+- Saúde: alterar o dia e a hora de uma consulta (com o evento); partilhar a ficha com outro
+  adulto, só leitura; a caixa das notas já não perde o foco.
+- Tarefas: «Só eu»; «Concluir até» com dia e hora; conclusão automática à hora marcada; o
+  Arquivo; os avisos pela Google Calendar, configuráveis no Perfil.
+- A App: aviso de data que já passou; Política de Privacidade e Termos.
+- Segurança (exame de 30/11): documentos protegidos; bloqueio do PIN por conta; «Começar de Zero»
+  com todos os administradores no servidor; os scripts só falam com servidores locais; CSP em
+  modo de relatório; VPS actualizada.
+
+### Por fazer
+- [ ] **Avisos B — notificações da própria app** (push): serviço de envio na VPS, chaves VAPID,
+      registo de cada telemóvel, app instalável. Decidido usar primeiro os avisos pela Google.
+- [ ] **Cópias no Google Drive**: confirmar a primeira subida e o teste de recuperação; guardar a
+      chave de cifra (`/root/chave-das-copias-nossa-casa.txt`) fora da VPS.
+- [ ] **Correio**: a TransIP bloqueia o SMTP de saída — pedir à Amen que o levante. O resto está
+      configurado (Gmail, remetente geral@anossacasa.app, SPF).
+- [ ] **CSP**: passar de «só relatório» a obrigatória, depois de uns dias sem avisos.
+- [ ] **«Começar de Zero»**: cada administrador confirmar no próprio telemóvel, em vez de escrever
+      a palavra-passe dos outros (que entram pela Google e podem não a saber).
+- [ ] **Provas do servidor todas verdes**: uma credencial Google de teste para as 3 da agenda.
+- [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
+
 ## 1. NAVEGAÇÃO & LAYOUT ✅
 - [x] Navbar Storm Blue com linhas de largura total
 - [x] Menu inferior de cinco entradas (Início, Dinheiro, Tarefas, Compras, Agenda)
@@ -727,15 +759,15 @@ uma consulta a sério, porque não há onde escrever o nome.
 1. **Crítica (INVARIANTE #1):** ✅ Já feito — Navbar, separadores, header/footer
 2. **Alta (Funcionalidade Core):**
    - [ ] Popup evento Google ao entrar
-   - [ ] Papéis & Membros (admin pode mudar)
-   - [ ] Lojas
-   - [ ] Limite de envelope
+   - [x] Papéis & Membros (admin pode mudar)
+   - [x] Lojas
+   - [x] Limite de envelope
 3. **Média (Funcionalidade Secundária):**
-   - [ ] Recorrência de tarefas
-   - [ ] Prazo com cores de urgência
-   - [ ] Saúde completa
+   - [x] Recorrência de tarefas
+   - [x] Prazo com cores de urgência
+   - [x] Saúde completa
 4. **Baixa (UI/UX Polish):**
-   - [ ] Paginação
-   - [ ] Confirmações de delete
-   - [ ] Resumo diário
+   - [x] Paginação
+   - [x] Confirmações de delete
+   - [ ] Resumo diário — a preferência existe, o envio não (ver «Por fazer», no topo)
 

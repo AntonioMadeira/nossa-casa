@@ -405,3 +405,50 @@ gestão e documentação → Supabase → lojas.
 
 Um ecrã está feito quando a captura em `referencia/` e o simulador coincidem, e quando o
 comportamento descrito aqui se verifica.
+
+---
+
+# 8. Acrescentos de 30/11 a 02/12/2026 (versão 1.14.0)
+
+O comportamento das peças novas. As decisões de quem vê o quê vivem no servidor — a app só não
+oferece o que ele recusaria.
+
+## 8.1 «Só eu» — tarefas e artigos
+- Uma tarefa «Só eu» é de quem a criou (`autor`): atribuída a si (ou a ninguém) e com 0 pontos. Não é
+  devolvida a mais ninguém, nem o seu registo de feitas. Ninguém a cria em nome de outro, esconde a
+  de outro, nem lhe muda o autor; numa tarefa antiga, sem autor, quem a torna «Só eu» fica com ela.
+- Um artigo «Só eu» só o vê quem o pediu (`pedido_por`).
+- O registo da casa não leva o título de uma tarefa privada.
+
+## 8.2 A tarefa de uma vez conclui-se e vai para o arquivo
+- **Calculado, não escrito** (`estadoDaTarefa`): do prazo e do registo de feitas de todos os dias.
+- À hora marcada, sem ninguém lhe mexer: concluída — salvo se for de uma criança com pontos, que fica
+  «a aguardar confirmação» até um adulto a confirmar (tocando na linha).
+- Concluída, vai para o Arquivo 24 h depois **da conclusão**; o ícone arquiva já. Tirar do Arquivo
+  marca-a `fora_do_arquivo`, para as 24 h não a levarem de volta.
+- As recorrentes ficam como sempre. O servidor guarda só `arquivada_em` e `fora_do_arquivo`.
+
+## 8.3 Os avisos das tarefas (Google Calendar)
+- Cada um escolhe no Perfil quanto tempo antes (`preferencias.avisos_tarefas`, em minutos, até cinco).
+- Uma tarefa de uma vez com prazo entra na agenda Google de quem a criou, à hora marcada (15 min),
+  com esses avisos e a marca privada «tarefa». Um adulto a quem foi atribuída é convidado; uma
+  criança não (avisa quem a criou).
+- Reconcilia-se (`sincronizarTarefasNaGoogle`) quando as tarefas, os prazos ou os avisos mudam — só no
+  aparelho de quem a criou. A importação ignora os eventos com a marca.
+- As notificações da própria app (push) estão por fazer.
+
+## 8.4 A ficha de saúde partilhada
+- Só o próprio adulto partilha a sua ficha, com outros adultos da mesma casa (`partilhas_saude`).
+- A partilha abre a LEITURA das sete coleções de saúde; a escrita não muda. Desligar corta o acesso
+  no pedido seguinte. As crianças não recebem partilhas.
+
+## 8.5 Outros
+- **Consulta**: o dia e a hora mudam-se; o servidor primeiro, depois o evento (pelo `editarEvento`,
+  servidor e Google).
+- **Compras**: acrescentar um artigo sem ida aberta abre-a; sem corredor, o artigo fica no «-».
+- **Envelopes**: zero é um limite; editar ou criar sobe para o servidor os envelopes que lá faltam.
+- **Agenda**: um dia vazio mostra os próximos cinco; a importação não traz o que já cá está (mesmo
+  dia, hora e título, sem maiúsculas nem acentos).
+- **Datas**: consultas, eventos e prazos avisam quando a data já passou — aviso, não bloqueio.
+- **Entrada**: dez PINs errados seguidos bloqueiam essa conta quinze minutos.
+- **«Começar de Zero»**: o servidor só apaga com a confirmação de todos os administradores.

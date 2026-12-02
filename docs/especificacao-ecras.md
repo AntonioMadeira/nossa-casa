@@ -544,3 +544,53 @@ In `design/`:
 - `_ds/cliente-design-system-…/` — the design system's tokens (`colors_and_type.css`) and kit (`kit.css`). **Treat these as the source of truth for every value.**
 
 To run the prototype: open `design/Nossa Casa App.dc.html` in a browser. No build step, no server.
+
+---
+
+## Acrescentos de 30/11 a 02/12/2026 (versão 1.14.0)
+
+Em português, como a app. Cada peça segue o protótipo indicado em `design/`, e as medidas são as
+dos componentes que já existiam — nenhum valor novo no `theme.js`.
+
+### Tarefas
+- **«Quem Vê»** (Nova Tarefa e folha de uma tarefa): `SectionTitle` antes de «Quem Faz»; duas
+  `Choice` («A casa toda», «Só eu») e uma linha de 11,5 px em `text3`. Com «Só eu», o «Quem Faz»
+  e os pontos ficam a 0,45 de opacidade e sem toque. Na folha de uma tarefa só aparece a quem a
+  criou. Protótipo: `design/so-eu-ve.dc.html`.
+- **«Concluir até»**: o «Com prazo» continua ao lado dos pontos; com prazo, aparece por baixo, à
+  largura toda, o `CampoData` com hora (o do «Marcar consulta»). Com `avisoSePassou`.
+- **A linha concluída**: faixa e tinta `ok`, legenda em `okTexto` («concluída às 18:00 · vai para o
+  arquivo amanhã às 18:00»), e um `Tap` de 44 com o ícone `arquivo` à esquerda do lápis.
+  À espera de confirmação: legenda em `warnTexto`, «a hora passou · a aguardar confirmação».
+- **O Arquivo**: no fim da lista, uma linha de 48 com o ícone `arquivo` em `titulo`, «Arquivo (n)» em
+  `actFg` e `caretDown`/`caretUp`. Aberto, as linhas planas com tinta `subtle` e um `Tap` de 44 com
+  `tirarDoArquivo`. Protótipo: `design/tarefa-conclui-e-arquiva.dc.html`.
+- **Pastilha «Só eu»** na linha: a mesma do evento privado (`text3` sobre `subtle`).
+
+### Compras
+- **Corredor «-»**: o primeiro dos corredores e o escolhido por omissão; no Modo Compras só é aba
+  quando tem artigos.
+- **«Só eu»** no Novo Artigo e no Gerir Artigo, a terceira `Choice` de «Quem Vê»; pastilha «Só eu»
+  na linha.
+
+### Agenda
+- **Os próximos cinco**: num dia vazio, por baixo do vazio, um `SectionTitle` «Próximos 5 eventos» e
+  as linhas da agenda com o DIA por cima da hora (coluna de 64 px em vez de 42).
+
+### Saúde
+- **«Dia e hora»** no cartão aberto da consulta: a data por extenso e um `BotaoCompacto` «Alterar»,
+  que abre o `CampoData` com hora, «Cancelar» e «Guardar».
+- **«Partilhar a Minha Ficha»** (na própria ficha de um adulto, por baixo das consultas): uma linha
+  de 56 por cada outro adulto — avatar de 36, nome, «Pode ler a sua ficha / Não vê a sua ficha» e um
+  `Toggle`. Protótipo: `design/partilhar-a-ficha.dc.html`, opção A.
+- **«Partilhadas Comigo»**: um grupo próprio na lista de fichas, com a pastilha «Só leitura»; a ficha
+  e o cartão da consulta abrem com o `Tile` info «Ficha partilhada por X. Pode lê-la; não a altera.»
+  e sem nenhum controlo de escrita.
+
+### Perfil
+- **«Avisos das tarefas»** no cartão dos Avisos, por baixo de uma divisória: seis `Choice` de escolha
+  múltipla — 1 h, 2 h, 3 h, 6 h, 12 h, 1 dia — e a frase do que acontece.
+
+### A App
+- **Data que já passou**: a legenda do `CampoData` passa a `warnTexto` e acrescenta «— esta data já
+  passou. Confirme se é mesmo esta.» (nas tarefas, a frase do que acontece à tarefa).
