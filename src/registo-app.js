@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.13.0';
+export const APP_VERSION = '1.14.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -51,13 +51,17 @@ export const AREAS = [
       'As metas da família, em euros: um objetivo, quanto já está junto, e de onde veio',
       'Os cofres das crianças, com a semanada e os bónus',
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
-      'O retrato de cada mês — gasto por envelope, tarefas e pontos por criança, compras, acertos — somado das linhas do mês e exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
+      'O extracto de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
+      'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
     ] },
 
   { area: 'Tarefas', icon: 'checkSquare',
     o: 'O que há para fazer na casa, e quem o faz.',
     faz: [
-      'Tarefas com responsável, prazo, recorrência e pontos',
+      'Tarefas com responsável, prazo (dia e hora, num calendário), recorrência e pontos',
+      'Uma tarefa pode ser «Só eu»: fica sua, sem pontos, e não chega ao telemóvel de mais ninguém — nem ao do outro adulto',
+      'Uma tarefa de uma vez conclui-se sozinha à hora marcada; a de uma criança com pontos fica à espera de um adulto. Concluída, vai para o Arquivo 24 h depois, ou já, pelo ícone',
+      'As tarefas com prazo entram na agenda Google de quem as criou, com os avisos que cada um escolhe no Perfil (1 h, 2 h, 3 h… antes)',
       'A urgência manda na ordem; dentro de cada grupo, arrastar muda o lugar',
       'Uma criança marca a tarefa como feita e um adulto confirma — os pontos só contam depois disso',
       'Os irmãos trocam tarefas entre si, só para o dia: um propõe, o outro aceita ou recusa, um adulto pode anular',
@@ -70,7 +74,8 @@ export const AREAS = [
       'A lista é de todos: as crianças também pedem artigos',
       'Partilha-se com quem não tem a app por um endereço só de leitura, válido uma hora — rótulos e corredores, sem prendas, sem preços, sem nomes',
       'Os corredores da loja são da casa — renomeiam-se, ordenam-se e apagam-se —, e o modo de loja anda por eles nessa ordem',
-      'Cada artigo altera-se e arrasta-se para o lugar certo dentro do corredor',
+      'Cada artigo altera-se e arrasta-se para o lugar certo dentro do corredor; sem corredor, fica no «-»',
+      'Um artigo pode ser «Só os adultos» (uma prenda) ou «Só eu» — esse só o vê quem o pediu',
       'Cada artigo marca-se como apanhado ou sem stock, e os dois telemóveis veem o mesmo',
       'Fechar a conta regista a despesa e guarda a ida no histórico',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato',
@@ -81,19 +86,21 @@ export const AREAS = [
     faz: [
       'Um evento é «Só eu», «Os adultos» ou «A casa toda» — e o que é privado não chega sequer ao telemóvel dos outros',
       'As consultas de saúde aparecem aqui como eventos, sem se escreverem duas vezes',
-      'A agenda da Google pode ser importada, evento a evento',
+      'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
+      'Um dia sem nada mostra os próximos cinco eventos',
+      'Uma data que já passou avisa, ao marcar',
     ] },
 
   { area: 'Saúde', icon: 'heartPulse',
     o: 'As fichas de saúde da família — a área mais fechada da app.',
     faz: [
-      'Uma consulta por membro, com especialidade, médico e notas',
+      'Uma consulta por membro, com especialidade, médico e notas; o dia e a hora mudam-se depois, e o evento da agenda vai com eles',
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
       'Documentos e exames anexam-se à consulta que os originou',
-      'A ficha de um adulto é dele: nem o outro adulto a vê. Uma criança não vê a sua própria ficha',
+      'A ficha de um adulto é dele: nem o outro adulto a vê, a menos que ele a partilhe — na própria ficha, um interruptor por adulto da casa, só para leitura. Uma criança não vê a sua própria ficha',
       'A ficha de emergência da criança — alergias, medicação em curso, médico, contactos — exporta-se em PDF para a escola',
-      'Só sincroniza para um servidor dentro de casa — são dados de saúde de menores',
+      'Sobe para o servidor da casa, e quem vê o quê decide-se lá: o que não é seu não chega ao seu telemóvel. Os documentos só abrem a quem tem sessão',
     ] },
 
   { area: 'Equipamentos', icon: 'fileDone',
@@ -120,8 +127,9 @@ export const AREAS = [
     faz: [
       'O avatar: dezasseis figuras, a cor do perfil, ou a fotografia da conta Google',
       'O aspeto claro ou escuro e o esquema de cor — cada membro escolhe o seu',
-      'Os avisos: o resumo diário e quantos dias antes de um prazo avisar',
-      'Repor os dados de demonstração ou começar de zero',
+      'Os avisos das tarefas: 1 h, 2 h, 3 h, 6 h, 12 h ou 1 dia antes — chegam pela app do Google Calendar',
+      'A preferência do resumo diário guarda-se, mas a app ainda não o envia',
+      'Repor os dados de demonstração ou começar de zero — com a confirmação de todos os administradores, que o servidor exige',
     ] },
 
   { area: 'Entrada', icon: 'idcard',
@@ -129,6 +137,7 @@ export const AREAS = [
     faz: [
       'Os adultos entram com a Conta Google',
       'As crianças entram com um PIN, e vão para um modo próprio — sem orçamento nenhum à vista',
+      'Dez PINs errados seguidos bloqueiam essa entrada quinze minutos',
     ] },
 
   { area: 'A App', icon: 'sliders',
@@ -149,6 +158,28 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.14.0 ────────────────────────────────────────────────
+  // De 30/11 a 02/12/2026, a primeira ronda com a casa na VPS. Escrita de uma vez
+  // a 02/12, porque a documentação tinha ficado parada na 1.13.0 — desde então,
+  // cada mudança traz a sua linha no mesmo commit.
+  { v: '1.14.0', d: '30/11/2026', k: 'corrigido', a: 'Compras', t: 'A lista de compras não guardava artigos: sem uma ida às compras aberta, o artigo ficava só no telemóvel e desaparecia na leitura seguinte. Acrescentar um artigo passou a abrir a ida' },
+  { v: '1.14.0', d: '30/11/2026', k: 'novo', a: 'Compras', t: 'O corredor «-»: é o que vem escolhido num artigo novo, e é onde ficam os artigos sem corredor. Guardavam-se sem corredor e não apareciam em lado nenhum' },
+  { v: '1.14.0', d: '30/11/2026', k: 'corrigido', a: 'Dinheiro', t: 'Um envelope pode ficar a zero — o «Guardar» recusava 0,00 € sem dizer nada. E os envelopes de origem passaram a existir no servidor: editá-los ficava só num telemóvel, e criar um novo fazia desaparecer os outros' },
+  { v: '1.14.0', d: '30/11/2026', k: 'novo', a: 'Agenda', t: 'Um dia sem nada mostra os próximos cinco eventos, com o dia em cada linha — no «Hoje» e no dia que se toca no calendário' },
+  { v: '1.14.0', d: '30/11/2026', k: 'novo', a: 'Saúde', t: 'O dia e a hora de uma consulta mudam-se depois de marcada, e o evento da agenda — e da Google Calendar — vai com eles. Uma consulta no dia errado só se corrigia apagando-a, e com ela as notas e as receitas' },
+  { v: '1.14.0', d: '30/11/2026', k: 'novo', a: 'Saúde', t: 'Partilhar a minha ficha: na própria ficha, um interruptor por cada outro adulto da casa. Quem a recebe lê-a — consultas, notas, receitas, tomas, alergias, anexos — e não altera nada; desligar corta o acesso no servidor' },
+  { v: '1.14.0', d: '30/11/2026', k: 'corrigido', a: 'Saúde', t: 'A caixa das notas de uma consulta perdia o foco a cada letra' },
+  { v: '1.14.0', d: '30/11/2026', k: 'corrigido', a: 'Saúde', t: 'Os documentos — exames, contratos, faturas — só abrem a quem tem sessão. Descarregavam-se só com o endereço' },
+  { v: '1.14.0', d: '30/11/2026', k: 'corrigido', a: 'Entrada', t: 'Dez PINs errados seguidos bloqueiam essa entrada quinze minutos, venham de onde vierem. O PIN de seis dígitos só tinha o limite por endereço' },
+  { v: '1.14.0', d: '30/11/2026', k: 'corrigido', a: 'Perfil', t: '«Começar de Zero» passou a exigir no servidor a confirmação de todos os administradores. O ecrã pedia-a, mas o servidor apagava a casa com o pedido de um só' },
+  { v: '1.14.0', d: '30/11/2026', k: 'novo', a: 'A App', t: 'A Política de Privacidade e os Termos de Serviço, em anossacasa.app/privacidade e /termos' },
+  { v: '1.14.0', d: '02/12/2026', k: 'novo', a: 'Tarefas', t: '«Só eu» nas tarefas: fica sua, sem pontos, e não chega ao telemóvel de mais ninguém. Escolhe-se ao criar, e muda-se depois na folha da tarefa' },
+  { v: '1.14.0', d: '02/12/2026', k: 'novo', a: 'Compras', t: '«Só eu» nos artigos, ao lado de «A casa toda» e «Só os adultos»: só o vê quem o pediu' },
+  { v: '1.14.0', d: '02/12/2026', k: 'novo', a: 'Tarefas', t: '«Concluir até»: o dia e a hora num calendário — era só «hoje». À hora marcada, uma tarefa de uma vez em que ninguém mexeu conclui-se; a de uma criança com pontos fica à espera de um adulto. Concluída, vai para o Arquivo 24 h depois, ou já, pelo ícone. O Arquivo está no fim da lista' },
+  { v: '1.14.0', d: '02/12/2026', k: 'novo', a: 'Tarefas', t: 'Os avisos das tarefas: uma tarefa com prazo entra na agenda Google de quem a criou, com os avisos escolhidos no Perfil — 1 h, 2 h, 3 h, 6 h, 12 h ou 1 dia antes. É a app do Google Calendar que avisa' },
+  { v: '1.14.0', d: '02/12/2026', k: 'novo', a: 'A App', t: 'Uma data que já passou avisa, ao marcar uma consulta, um evento ou o prazo de uma tarefa' },
+  { v: '1.14.0', d: '02/12/2026', k: 'corrigido', a: 'Agenda', t: 'A importação da Google deixa de trazer duas vezes o mesmo evento: o que já está na agenda da casa, com o mesmo dia, hora e título, não é oferecido' },
+
   // ── 1.13.0 ────────────────────────────────────────────────
   // O extracto do mês (17/09/2026, desenho 1 com o cabeçalho do 4 de
   // design/cinco-extractos-do-mes.dc.html), a pré-visualização antes de exportar,

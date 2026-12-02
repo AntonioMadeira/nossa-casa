@@ -294,6 +294,17 @@ pelo **nome** e não por um índice, que era a classe 41 por resolver.
 
 ---
 
+## A documentação da app vai no mesmo commit
+
+**Toda a mudança que se vê na app leva a sua linha em «Novidades»** —
+`REGISTO_APP` em `src/registo-app.js` (`{ v, d: 'dd/mm/aaaa', k: novo | alterado | corrigido, a: <área>, t }`)
+— no MESMO commit. Se a área passou a fazer outra coisa, acerta-se também o «Como funciona»
+(`AREAS`), incluindo as frases que deixaram de ser verdade. Uma versão nova sobe o `APP_VERSION`.
+
+Ficou parada na 1.13.0 de 17/09/2026 até 02/12/2026: duas semanas de mudanças sem uma linha, e o
+«Como funciona» a afirmar coisas falsas (a saúde «só dentro de casa», um resumo diário que nada
+envia). Decisão do dono da casa: passa a ser regra.
+
 ## Como verificar
 
 O protótipo foi construído com medição, não com impressão. Mantenha isso:
