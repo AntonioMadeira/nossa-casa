@@ -25,14 +25,20 @@ export default function NovaTarefa({ t, user, onClose }) {
     urg: 1,
     dueKey: null,
     dueTime: '18:00',
+    // Quem vê (02/12/2026): «familia» ou «so-eu». Desenho em
+    // `design/so-eu-ve.dc.html`.
+    vis: 'familia',
   });
+  // Uma tarefa «Só eu» é de quem a cria: atribuída a si e sem pontos. Uma
+  // tarefa privada atribuída a uma criança seria uma tarefa que ela não vê.
+  const soEu = form.vis === 'so-eu';
 
   // ⚠ A escrita saiu daqui para o `criarTarefa` da loja. Esta folha escrevia
   // direto no `set`, e enquanto nada subia dava no mesmo — a partir do momento
   // em que uma tarefa vai para o servidor, uma escrita numa folha é uma escrita
   // sem sítio onde a sincronização possa viver.
   const handleSave = () => {
-    if (!criarTarefa(form)) return;
+    if (!criarTarefa({ ...form, by: user, ...(soEu ? { who: user, pts: 0 } : {}) })) return;
     onClose();
   };
 
@@ -65,11 +71,12 @@ export default function NovaTarefa({ t, user, onClose }) {
           ligados, o prazo fica com a linha toda. */}
       <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
         {pontosNasTarefas ? (
-          <View style={{ flex: 1, minWidth: 0, gap: S.sm }}>
+          <View style={{ flex: 1, minWidth: 0, gap: S.sm, opacity: soEu ? 0.45 : 1 }}
+            pointerEvents={soEu ? 'none' : 'auto'}>
             <Label t={t}>Pontos</Label>
             {/* `compacto`: em meia linha não há largura para o «−» e o «+» sem
                 descer dos 44 px (INVARIANTE #5). */}
-            <NumField t={t} compacto value={form.pts} onChange={(v) => setForm(f => ({ ...f, pts: v }))}
+            <NumField t={t} compacto value={soEu ? 0 : form.pts} onChange={(v) => setForm(f => ({ ...f, pts: v }))}
               step={1} min={0} max={99} suffix={false} rotulo="Pontos de bónus" />
           </View>
         ) : null}
@@ -123,12 +130,33 @@ export default function NovaTarefa({ t, user, onClose }) {
         </View>
       </View>
 
+      {/* ── Quem vê (02/12/2026) ──────────────────────────────────────────
+          «Tarefas/compras/eventos devem ter opção de só o próprio ver.» As
+          mesmas palavras da folha do artigo. O servidor não devolve uma tarefa
+          «Só eu» a mais ninguém — nem ao outro adulto (INVARIANTE #3). */}
+      <SectionTitle t={t}>Quem Vê</SectionTitle>
+      <View style={{ gap: S.sm }}>
+        <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
+          <Choice t={t} label="A casa toda" selected={!soEu}
+            onPress={() => setForm(f => ({ ...f, vis: 'familia' }))} />
+          <Choice t={t} label="Só eu" selected={soEu}
+            onPress={() => setForm(f => ({ ...f, vis: 'so-eu', who: user, pts: 0 }))} />
+        </View>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+          {soEu
+            ? 'Só a vê quem a cria: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
+            : 'Todos os membros da casa veem esta tarefa.'}
+        </Text>
+      </View>
+
       {/* ── Quem faz, e com que frequência ───────────────────────────────── */}
       <SectionTitle t={t}>Quem Faz</SectionTitle>
       {/* A bola de cada pessoa, como nos filtros (15/09/2026) — o título da
           secção é o rótulo, e por isso não há «Atribuir a» a dizer o mesmo. */}
-      <EscolherPessoa t={t} membros={membrosDaCasa} MEMBERS={MEMBROS}
-        valor={form.who} onEscolher={(name) => setForm(f => ({ ...f, who: name }))} />
+      <View style={{ opacity: soEu ? 0.45 : 1 }} pointerEvents={soEu ? 'none' : 'auto'}>
+        <EscolherPessoa t={t} membros={membrosDaCasa} MEMBERS={MEMBROS}
+          valor={soEu ? user : form.who} onEscolher={(name) => setForm(f => ({ ...f, who: name }))} />
+      </View>
 
       <View style={{ gap: S.sm }}>
         <Label t={t}>Recorrência</Label>

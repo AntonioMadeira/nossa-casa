@@ -76,7 +76,10 @@ const CAMPOS = [
   ['membros', 'pin_definido', { type: 'bool' }],
   // Quem vê o artigo: `familia` (todos) ou `adultos` (a prenda que a criança
   // não pode ver). A quinta vez. (11/09/2026)
-  ['artigos', 'visibilidade', { type: 'select', values: ['familia', 'adultos'], maxSelect: 1 }],
+  ['artigos', 'visibilidade', { type: 'select', values: ['familia', 'adultos', 'so-eu'], maxSelect: 1 }],
+  // «Só eu» nas tarefas (02/12/2026): quem a criou, e quem a vê.
+  ['tarefas', 'autor', { type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false }],
+  ['tarefas', 'visibilidade', { type: 'select', values: ['familia', 'so-eu'], maxSelect: 1 }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as
   // coleções ANTES de acrescentar os campos, senão isto não resolvia o id.
@@ -403,18 +406,23 @@ const REGRAS = [
   ['users', {
     listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
   }],
+  // As `tarefas_feitas` (o `deleteRule` de 10/09, as âncoras de 12/09) e, desde
+  // 02/12/2026, o «Só eu»: o registo de uma tarefa privada é tão privado como
+  // ela. O texto é o do `criar-colecoes.mjs`.
   ['tarefas_feitas', {
-    deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa`
-      + ` && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = ""))`,
-    // E o `confirmada_por` e o `marcada_por` ancorados (12/09/2026) — o guarda
-    // das relações passou a ver as relações para `membros`.
-    createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa`
-      + ' && marcada_por = @request.auth.id'
-      + ' && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa)'
-      + ` && (tarefa.atribuido_a = @request.auth.id || ${ADULTO})`,
-    updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO}`
-      + ' && marcada_por.casa = @request.auth.casa'
-      + ' && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa)',
+    deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = "")) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+    createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && marcada_por = @request.auth.id && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.atribuido_a = @request.auth.id || ${ADULTO}) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+    updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO} && marcada_por.casa = @request.auth.casa && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+    listRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+    viewRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+  }],
+  // «Só eu» nas tarefas (02/12/2026).
+  ['tarefas', {
+    listRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
+    viewRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
+    createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (autor = "" || autor = @request.auth.id) && (visibilidade != "so-eu" || (autor = @request.auth.id && (atribuido_a = "" || atribuido_a = @request.auth.id) && pontos = 0))`,
+    updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (visibilidade != "so-eu" || autor = @request.auth.id) && (@request.body.autor:isset = false || @request.body.autor = autor || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.visibilidade:isset = false || @request.body.visibilidade != "so-eu" || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id))`,
+    deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
   }],
   // Os dois buracos a sério que o guarda alargado apanhou (12/09/2026): uma
   // adulta de outra casa escrevia no cofre de uma criança desta, e lançava um
@@ -427,9 +435,14 @@ const REGRAS = [
     createRule: `${DA_CASA} && ${ADULTO} && de_membro.papel != "crianca" && para_membro.papel != "crianca"`
       + ' && de_membro.casa = @request.auth.casa && para_membro.casa = @request.auth.casa',
   }],
+  // Os artigos: a prenda «só adultos» (11/09) e, desde 02/12/2026, o «Só eu»
+  // de quem o pediu.
   ['artigos', {
-    listRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO})`,
-    viewRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO})`,
+    listRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO}) && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+    viewRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO}) && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+    createRule: `${DA_CASA} && (lista = "" || lista.casa = @request.auth.casa) && (pedido_por = "" || pedido_por.casa = @request.auth.casa) && (corredor = "" || corredor.casa = @request.auth.casa) && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+    updateRule: `${DA_CASA} && (lista = "" || lista.casa = @request.auth.casa) && (pedido_por = "" || pedido_por.casa = @request.auth.casa) && (corredor = "" || corredor.casa = @request.auth.casa) && (visibilidade != "so-eu" || pedido_por = @request.auth.id) && (@request.body.visibilidade:isset = false || @request.body.visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+    deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
   }],
   // A terceira (12/09/2026): a despesa ganhou o `conta_fixa`, e uma relação
   // para dentro da casa leva a âncora — senão uma adulta de outra casa pagava
@@ -522,7 +535,24 @@ for (const [nome, lista] of porColecao) {
   const c = await pb.collections.getOne(nome);
   const novos = [];
   for (const [campo, def] of lista) {
-    if (c.fields.some(f => f.name === campo)) { jaLa++; continue; }
+    const existente = c.fields.find(f => f.name === campo);
+    if (existente) {
+      // ⚠ Uma ESCOLHA que ganhou valores (02/12/2026: `artigos.visibilidade`
+      // ganhou «so-eu»). Só se ACRESCENTA: tirar um valor deixava linhas a
+      // apontar para nada, e isso decide-se à mão, não aqui.
+      if (def.type === 'select' && existente.type === 'select') {
+        const faltaVal = (def.values || []).filter(v => !(existente.values || []).includes(v));
+        if (faltaVal.length) {
+          await pb.collections.update(c.id, {
+            fields: c.fields.map(f => (f.name === campo ? { ...f, values: [...(f.values || []), ...faltaVal] } : f)),
+          });
+          console.log(`${nome}.${campo}: a escolha ganhou ${faltaVal.join(', ')}.`);
+          criados++;
+          continue;
+        }
+      }
+      jaLa++; continue;
+    }
     const { alvo, ...resto } = def;
     novos.push({
       name: campo, ...resto,
@@ -589,6 +619,10 @@ for (const [nome, lista] of porColecao) {
     const f = c.fields.find(x => x.name === campo);
     if (!f) { faltam.push(`${nome}.${campo} não ficou lá`); continue; }
     if (f.type !== def.type) faltam.push(`${nome}.${campo} é ${f.type} e devia ser ${def.type}`);
+    else if (def.type === 'select') {
+      const semValor = (def.values || []).filter(v => !(f.values || []).includes(v));
+      if (semValor.length) faltam.push(`${nome}.${campo} não tem ${semValor.join(', ')}`);
+    }
   }
 }
 for (const c of COLECOES) {

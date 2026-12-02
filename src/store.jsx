@@ -3256,7 +3256,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const rotulo = String(label || '').trim();
     if (!rotulo) return null;
     const id = 'art-' + Date.now();
-    const visibilidade = vis === 'adultos' ? 'adultos' : 'familia';
+    // «so-eu» desde 02/12/2026: só o vê quem o pediu (`by`).
+    const visibilidade = vis === 'adultos' || vis === 'so-eu' ? vis : 'familia';
     set(x => ({
       // ⚠ O NOME do corredor, e não o índice. Quem chama pode mandar as duas
       // coisas — a folha do artigo ainda escolhe por posição —, e a tradução
@@ -4300,15 +4301,23 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // Enquanto nada subia, dava no mesmo; a partir do momento em que sobe, uma
   // escrita na folha é uma escrita sem sítio onde a sincronização possa viver —
   // e a folha seguinte que alguém acrescentasse esquecia-se dela.
-  const criarTarefa = ({ title, who, recur, pts, urg: urgencia, dueKey, dueTime }) => {
+  // `vis` e `by` (02/12/2026): quem vê, e quem a criou. Uma tarefa «Só eu» é
+  // de quem a criou — atribuída a si e sem pontos, como o servidor exige.
+  const criarTarefa = ({ title, who, recur, pts, urg: urgencia, dueKey, dueTime, vis, by }) => {
     const t = String(title || '').trim();
     if (!t) return null;
     const id = 'tsk-' + Date.now();
+    const soEu = vis === 'so-eu';
+    if (soEu) { who = by || who; pts = 0; }
     set(x => ({
-      newTasks: [...(x.newTasks || []), { id, title: t, who, recur, pts: Number(pts) || 0 }],
+      newTasks: [...(x.newTasks || []), { id, title: t, who, recur, pts: Number(pts) || 0,
+        vis: soEu ? 'so-eu' : 'familia', autor: by || null }],
       urg: { ...x.urg, [id]: Number.isFinite(Number(urgencia)) ? Number(urgencia) : 1 },
       due: dueKey ? { ...x.due, [id]: { key: dueKey, time: dueTime || '18:00' } } : x.due,
-      registo: maisRegisto(x, `Tarefa «${t}» criada${who ? ` para ${who}` : ''}`, 'Tarefas'),
+      // ⚠ Uma tarefa «Só eu» não vai para o registo da casa com o título: o
+      // registo é lido por todos os adultos, e o título é o que se quis guardar.
+      registo: maisRegisto(x, soEu ? 'Uma tarefa privada foi criada'
+        : `Tarefa «${t}» criada${who ? ` para ${who}` : ''}`, 'Tarefas'),
     }));
 
     if (sync) {
@@ -4318,6 +4327,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         casa: ses.casa, titulo: t, atribuidoA,
         recorrencia: recur, pontos: Number(pts) || 0,
         urgencia, prazo: dueKey || null, prazoHora: dueTime || null,
+        autor: ses.membro, visibilidade: soEu ? 'so-eu' : 'familia',
       })
         // O id do servidor guarda-se para que marcar, alterar e apagar tenham
         // para onde ir. Sem ele, a tarefa fica partilhada e imutável.
@@ -4348,6 +4358,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(campos.who !== undefined ? { atribuidoA: idDoMembro(campos.who) } : {}),
       ...(campos.pts !== undefined ? { pontos: campos.pts } : {}),
       ...(campos.recur !== undefined ? { recorrencia: campos.recur } : {}),
+      // Tornar uma tarefa «Só eu»: quem a torna fica autor dela, se ela ainda
+      // não tinha (as de antes de 02/12/2026). O servidor recusa o resto.
+      ...(campos.vis !== undefined ? { visibilidade: campos.vis,
+        ...(campos.vis === 'so-eu' && sync.sessao() ? { autor: sync.sessao().membro } : {}) } : {}),
     }).catch(() => {});
   };
 

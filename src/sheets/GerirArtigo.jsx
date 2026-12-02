@@ -37,13 +37,13 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
     s: artigo.s,
     est: artigo.est || 0,
     staple: !!artigo.staple,
-    vis: artigo.vis === 'adultos' ? 'adultos' : 'familia',
+    vis: artigo.vis === 'adultos' || artigo.vis === 'so-eu' ? artigo.vis : 'familia',
   });
   const [erro, setErro] = useState(null);
 
   const rotulo = form.label.trim();
   const mudouCorredor = form.s !== artigo.s;
-  const visAntes = artigo.vis === 'adultos' ? 'adultos' : 'familia';
+  const visAntes = artigo.vis === 'adultos' || artigo.vis === 'so-eu' ? artigo.vis : 'familia';
   const mudou = rotulo !== (artigo.label || '')
     || mudouCorredor
     || Number(form.est) !== Number(artigo.est || 0)
@@ -130,13 +130,17 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
       <SectionTitle t={t}>Quem Vê</SectionTitle>
       <View style={{ gap: S.sm }}>
         <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
-          <Choice t={t} label="A casa toda" selected={form.vis !== 'adultos'}
+          <Choice t={t} label="A casa toda" selected={form.vis !== 'adultos' && form.vis !== 'so-eu'}
             onPress={() => setForm(f => ({ ...f, vis: 'familia' }))} />
           <Choice t={t} label="Só os adultos" selected={form.vis === 'adultos'}
             onPress={() => setForm(f => ({ ...f, vis: 'adultos' }))} />
+          <Choice t={t} label="Só eu" selected={form.vis === 'so-eu'}
+            onPress={() => setForm(f => ({ ...f, vis: 'so-eu' }))} />
         </View>
         <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-          {form.vis === 'adultos'
+          {form.vis === 'so-eu'
+            ? 'Só o vê quem o pediu. Se for outro adulto às compras, não o vê — e não o compra.'
+            : form.vis === 'adultos'
             ? 'Uma prenda: as crianças não veem esta linha, nem no telemóvel delas.'
             : 'Todos os membros da casa veem este artigo.'}
         </Text>

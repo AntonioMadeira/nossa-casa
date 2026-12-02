@@ -164,7 +164,9 @@ describe('a loja guarda o id do servidor, senão fica imutável', () => {
     // possa viver — e a folha seguinte que alguém acrescente esquece-se dela.
     const folha = fs.readFileSync(path.join(raiz, 'src/sheets/NovaTarefa.jsx'), 'utf8');
     expect(semComentarios(folha)).not.toMatch(/newTasks:\s*\[/);
-    expect(folha).toContain('criarTarefa(form)');
+    // Desde 02/12/2026 leva também quem a cria e, num «Só eu», a pessoa e os
+    // pontos fixos — mas continua a ser a loja a escrever.
+    expect(folha).toMatch(/criarTarefa\(\{ \.\.\.form, by: user/);
   });
 });
 

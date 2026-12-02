@@ -335,6 +335,10 @@ export default function Compras({ t, user, onModoCompras, onIda }) {
                             {i.vis === 'adultos' ? (
                               <Pill label="Só adultos" fg={t.state.infoTexto} bg={t.tileInfo} border={t.state.info} />
                             ) : null}
+                            {/* «Só eu» (02/12/2026): a pastilha do evento privado. */}
+                            {i.vis === 'so-eu' ? (
+                              <Pill label="Só eu" fg={t.text3} bg={t.subtle} border={t.border} />
+                            ) : null}
                             <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{i.by}</Text>
                           </View>
                         </View>

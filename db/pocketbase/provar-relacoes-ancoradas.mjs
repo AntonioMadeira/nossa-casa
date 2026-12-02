@@ -317,6 +317,9 @@ const ATAQUES = [
   // em nome da Rita (`dono = @request.auth.id`).
   ['partilhas_saude', 'com', { dono: '@eu', com: () => rita.id }],
   ['partilhas_saude', 'dono', { dono: () => rita.id, com: '@eu' }],
+  // O autor de uma tarefa (02/12/2026): a vizinha não cria uma tarefa em nome
+  // da Rita — que seria uma tarefa «Só eu» da Rita, escrita por outra pessoa.
+  ['tarefas', 'autor', { titulo: 'X', recorrencia: 'uma_vez', autor: () => rita.id }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {

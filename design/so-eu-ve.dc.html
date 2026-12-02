@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Só eu vejo</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#FAFAFA;
+  --border:#D9D9D9; --divider:#F0F2F5;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB; --chrome:#0B5E63;
+  --warnBg:#FEFFD0; --warn:#FAAD14; --warnTexto:#8F5600;
+  --errBg:#FFF1F0; --errTexto:#A32621;
+  --rc:8px; --rr:6px; --rp:100px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;color:var(--t1);padding:26px;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:27px;letter-spacing:-.02em;margin:0 0 8px}
+p.intro{color:var(--t2);max-width:92ch;margin:0 0 6px;line-height:1.6}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin:30px 0 14px;padding-bottom:7px;border-bottom:1px solid #DADDE2}
+.diz{color:var(--t3);font-size:12.5px;line-height:1.55;margin:8px 0 0;max-width:46ch}
+.aviso{background:var(--warnBg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:0 var(--rc) var(--rc) 0;max-width:92ch;margin:14px 0 6px}
+.aviso b{color:var(--warnTexto)}
+.comando{position:sticky;top:0;z-index:9;background:#EEF0F3;padding:14px 0 12px;margin:18px 0 6px;border-bottom:1px solid #DADDE2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-right:4px}
+.comando button{min-height:36px;padding:0 15px;border-radius:var(--rp);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13.5px/1 inherit}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.lado{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.tel{width:402px;background:var(--page);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(16,18,29,.13),0 0 0 1px rgba(16,18,29,.07)}
+.cab{background:var(--chrome);color:#fff;padding:14px 16px;font-size:17px;font-weight:600}
+.cab small{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.78)}
+.folha{background:var(--surface);margin:10px;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.folha h4{margin:0;font-size:17px}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:var(--rr);padding:11px 12px;color:var(--t2);font-size:14px}
+.rot{font-size:12px;font-weight:600;color:var(--slate)}
+.titulo{font-size:13px;font-weight:600;color:var(--acFg);padding-bottom:6px;border-bottom:1px solid var(--border)}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{min-height:44px;padding:0 14px;border-radius:var(--rp);border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13.5px/1 inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.choice[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.opcao{min-height:56px;border:1px solid var(--border);border-radius:var(--rr);padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:var(--surface)}
+.opcao[aria-pressed="true"]{border-color:var(--acBrd);background:var(--acBg)}
+.opcao .bola{width:18px;height:18px;border-radius:50%;border:2px solid var(--t3);margin-top:2px;flex:none}
+.opcao[aria-pressed="true"] .bola{border-color:var(--ac);box-shadow:inset 0 0 0 4px var(--surface);background:var(--ac)}
+.opcao .t{font-size:14px;font-weight:600;color:var(--t1)}
+.opcao .d{font-size:12px;color:var(--t3)}
+.peq{font-size:11.5px;line-height:1.55;color:var(--t3)}
+.peq.aviso2{color:var(--warnTexto)}
+.btn{min-height:44px;border-radius:var(--rr);border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:600 14px/1 inherit;display:grid;place-items:center}
+.lista{margin:10px;display:flex;flex-direction:column}
+.linha{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--divider);padding:0 6px;background:var(--surface)}
+.linha .n{flex:1;font-size:14.5px}
+.linha .s{display:block;font-size:11.5px;color:var(--t3)}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--rp);border:1px solid #C9CED6;color:var(--t2);background:var(--subtle);display:inline-flex;gap:4px;align-items:center}
+.cad{font-size:12px}
+.desativado{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<h1>«Só eu» nas tarefas, nas compras e nos eventos</h1>
+<p class="intro">Três folhas de criação, cada uma com «Quem Vê». Os <b>eventos</b> já têm «Só eu» desde o início — ficam como
+estão, para referência. As <b>tarefas</b> e as <b>compras</b> ganham-no. Por baixo de cada folha está a lista tal como a vê
+quem escolher em cima — o próprio ou o outro adulto.</p>
+<div class="aviso"><b>Imposto no servidor, como a ficha de saúde.</b> Um «Só eu» não é escondido no ecrã: o servidor
+não o devolve a mais ninguém (INVARIANTE #3). O cadeado <span class="pill">🔒 Só eu</span> marca a linha no ecrã de
+quem a criou.</div>
+
+<div class="comando">
+  <b>A lista vista por</b>
+  <button data-quem="eu" aria-pressed="true">António (quem criou)</button>
+  <button data-quem="outro" aria-pressed="false">Bruna (outro adulto)</button>
+  <button data-quem="crianca" aria-pressed="false">Léo (criança)</button>
+</div>
+
+<div class="lado">
+  <!-- TAREFA -->
+  <div>
+    <h2>Tarefas · nova</h2>
+    <div class="tel">
+      <div class="cab">Nova Tarefa<small>Uma tarefa para alguém da casa</small></div>
+      <div class="folha">
+        <div class="campo">Marcar consulta psiq adições</div>
+        <div class="titulo">Quem Vê</div>
+        <div class="choices" id="visTarefa">
+          <button class="choice" data-v="familia" aria-pressed="true">A casa toda</button>
+          <button class="choice" data-v="so-eu" aria-pressed="false">🔒 Só eu</button>
+        </div>
+        <p class="peq" id="dizTarefa"></p>
+        <div class="rot">Para quem</div>
+        <div class="choices" id="paraQuem">
+          <button class="choice" aria-pressed="true">António</button>
+          <button class="choice" aria-pressed="false">Bruna</button>
+          <button class="choice" aria-pressed="false">Léo</button>
+        </div>
+        <div class="rot">Pontos</div>
+        <div class="campo" id="pontos">2 pontos</div>
+        <div class="btn">Guardar tarefa</div>
+      </div>
+      <div class="lista" id="listaTarefas"></div>
+    </div>
+    <p class="diz">«Só eu» é uma tarefa SUA: fica atribuída a si e sem pontos — uma tarefa privada atribuída a uma
+    criança seria uma tarefa que ela não vê. Quem a escolhe vê o «Para quem» e os pontos ficarem parados.</p>
+  </div>
+
+  <!-- ARTIGO -->
+  <div>
+    <h2>Compras · novo artigo</h2>
+    <div class="tel">
+      <div class="cab">Novo Artigo<small>Acrescentar à lista de compras</small></div>
+      <div class="folha">
+        <div class="campo">Creme de barbear</div>
+        <div class="titulo">Quem Vê</div>
+        <div class="choices" id="visArtigo">
+          <button class="choice" data-v="familia" aria-pressed="false">A casa toda</button>
+          <button class="choice" data-v="adultos" aria-pressed="false">Só os adultos</button>
+          <button class="choice" data-v="so-eu" aria-pressed="true">🔒 Só eu</button>
+        </div>
+        <p class="peq" id="dizArtigo"></p>
+        <div class="btn">Guardar artigo</div>
+      </div>
+      <div class="lista" id="listaArtigos"></div>
+    </div>
+    <p class="diz">«Só eu» acrescenta-se aos dois que já existem. A frase por baixo avisa o que custa: se for
+    outro adulto às compras, não o vê — e não o compra.</p>
+  </div>
+
+  <!-- EVENTO -->
+  <div>
+    <h2>Agenda · novo evento (já existe)</h2>
+    <div class="tel">
+      <div class="cab">Novo Evento<small>Criar um evento na agenda</small></div>
+      <div class="folha">
+        <div class="campo">Entrevista · IT Engineer</div>
+        <div class="rot">Quem vê</div>
+        <div class="opcao" aria-pressed="false"><span class="bola"></span><div><div class="t">Toda a família</div><div class="d">Aparece na agenda de todos, incluindo as crianças.</div></div></div>
+        <div class="opcao" aria-pressed="false"><span class="bola"></span><div><div class="t">Só os adultos</div><div class="d">Os adultos da casa veem; as crianças não.</div></div></div>
+        <div class="opcao" aria-pressed="true"><span class="bola"></span><div><div class="t">Só eu</div><div class="d">Mais ninguém o vê, nem o outro adulto.</div></div></div>
+        <div class="btn">Guardar evento</div>
+      </div>
+      <div class="lista" id="listaEventos"></div>
+    </div>
+    <p class="diz">Sem mudanças: é o modelo que as outras duas seguem. Fica aqui para se ver que as três dizem o
+    mesmo com as mesmas palavras.</p>
+  </div>
+</div>
+
+<script>
+let quem = 'eu';
+let visT = 'familia', visA = 'so-eu';
+const pill = '<span class="pill">🔒 Só eu</span>';
+const pillAd = '<span class="pill">Só adultos</span>';
+
+function vê(vis) {
+  if (vis === 'so-eu') return quem === 'eu';
+  if (vis === 'adultos') return quem !== 'crianca';
+  return true;
+}
+function desenhar() {
+  // Tarefa
+  document.querySelectorAll('#visTarefa .choice').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === visT));
+  const so = visT === 'so-eu';
+  document.getElementById('paraQuem').classList.toggle('desativado', so);
+  document.getElementById('pontos').classList.toggle('desativado', so);
+  document.getElementById('pontos').textContent = so ? 'Sem pontos' : '2 pontos';
+  document.getElementById('dizTarefa').textContent = so
+    ? 'Só a vê quem a criou: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
+    : 'Todos os membros da casa veem esta tarefa.';
+  const tarefas = [
+    { n: 'Tirar o lixo', s: 'Léo · 2 pontos', vis: 'familia' },
+    { n: 'Marcar consulta psiq adições', s: so ? 'António · sem pontos' : 'António · 2 pontos', vis: visT },
+  ].filter(x => vê(x.vis));
+  document.getElementById('listaTarefas').innerHTML = tarefas.map(x =>
+    `<div class="linha"><span class="n">${x.n}<span class="s">${x.s}</span></span>${x.vis === 'so-eu' ? pill : ''}</div>`).join('')
+    + (tarefas.length < 2 ? '<p class="peq" style="padding:6px">A tarefa «Só eu» não chega a este telemóvel.</p>' : '');
+
+  // Artigo
+  document.querySelectorAll('#visArtigo .choice').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === visA));
+  document.getElementById('dizArtigo').textContent = visA === 'so-eu'
+    ? 'Só o vê quem o pediu. Se for outro adulto às compras, não o vê — e não o compra.'
+    : visA === 'adultos' ? 'Uma prenda: as crianças não veem esta linha, nem no telemóvel delas.'
+    : 'Todos os membros da casa veem este artigo.';
+  document.getElementById('dizArtigo').className = 'peq' + (visA === 'so-eu' ? ' aviso2' : '');
+  const artigos = [
+    { n: 'Leite', s: 'Frescos', vis: 'familia' },
+    { n: 'Creme de barbear', s: '- · Adicionado por António', vis: visA },
+  ].filter(x => vê(x.vis));
+  document.getElementById('listaArtigos').innerHTML = artigos.map(x =>
+    `<div class="linha"><span class="n">${x.n}<span class="s">${x.s}</span></span>${x.vis === 'so-eu' ? pill : x.vis === 'adultos' ? pillAd : ''}</div>`).join('');
+
+  // Evento (fixo em «Só eu»)
+  const eventos = [{ n: 'Jantar de família', s: 'Sábado · 20:00', vis: 'familia' },
+                   { n: 'Entrevista · IT Engineer', s: 'Quinta · 10:30', vis: 'so-eu' }].filter(x => vê(x.vis));
+  document.getElementById('listaEventos').innerHTML = eventos.map(x =>
+    `<div class="linha"><span class="n">${x.n}<span class="s">${x.s}</span></span>${x.vis === 'so-eu' ? pill : ''}</div>`).join('');
+}
+document.querySelectorAll('#visTarefa .choice').forEach(b => b.onclick = () => { visT = b.dataset.v; desenhar(); });
+document.querySelectorAll('#visArtigo .choice').forEach(b => b.onclick = () => { visA = b.dataset.v; desenhar(); });
+document.querySelectorAll('[data-quem]').forEach(b => b.onclick = () => {
+  quem = b.dataset.quem;
+  document.querySelectorAll('[data-quem]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>

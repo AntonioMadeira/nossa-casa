@@ -215,6 +215,9 @@ export default function Tarefas({ t, user, abrir }) {
                       </View>
                       {/* Pastilha contornada, como na referência: o amarelo
                           cheio competia com o distintivo da urgência. */}
+                      {/* «Só eu» (02/12/2026): a mesma pastilha do evento privado. Só
+                          aparece a quem a criou — a mais ninguém a tarefa chega. */}
+                      {x.vis === 'so-eu' ? <Pill label="Só eu" fg={t.text3} bg={t.subtle} border={t.border} /> : null}
                       {pontosNasTarefas && x.pts > 0 && !done ? <Pill label={`${x.pts} pt`} fg={t.text2} bg={t.card} border={t.border} /> : null}
                     </Pressable>
                     <Tap onPress={() => setManage(x.id)} label={`Gerir ${x.title}`} size={44}>

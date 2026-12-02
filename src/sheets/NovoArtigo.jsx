@@ -116,13 +116,17 @@ export default function NovoArtigo({ t, user, onClose }) {
       <SectionTitle t={t}>Quem Vê</SectionTitle>
       <View style={{ gap: S.sm }}>
         <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
-          <Choice t={t} label="A casa toda" selected={form.vis !== 'adultos'}
+          <Choice t={t} label="A casa toda" selected={form.vis !== 'adultos' && form.vis !== 'so-eu'}
             onPress={() => setForm(f => ({ ...f, vis: 'familia' }))} />
           <Choice t={t} label="Só os adultos" selected={form.vis === 'adultos'}
             onPress={() => setForm(f => ({ ...f, vis: 'adultos' }))} />
+          <Choice t={t} label="Só eu" selected={form.vis === 'so-eu'}
+            onPress={() => setForm(f => ({ ...f, vis: 'so-eu' }))} />
         </View>
         <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-          {form.vis === 'adultos'
+          {form.vis === 'so-eu'
+            ? 'Só o vê quem o pediu. Se for outro adulto às compras, não o vê — e não o compra.'
+            : form.vis === 'adultos'
             ? 'Uma prenda: as crianças não veem esta linha, nem no telemóvel delas.'
             : 'Todos os membros da casa veem este artigo.'}
         </Text>

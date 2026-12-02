@@ -72,16 +72,18 @@ describe('⚠ as prendas: só os adultos as veem', () => {
   it('o campo nasce nos DOIS sítios, e a regra de leitura filtra-o no servidor', () => {
     const cria = ler('db/pocketbase/criar-colecoes.mjs');
     const acresc = ler('db/pocketbase/acrescentar-campos.mjs');
-    expect(cria).toMatch(/sel\('visibilidade', \['familia', 'adultos'\]\)/);
-    expect(acresc).toMatch(/\['artigos', 'visibilidade', \{ type: 'select', values: \['familia', 'adultos'\], maxSelect: 1 \}\]/);
+    // Desde 02/12/2026 a escolha tem também «so-eu» (quem pediu o artigo). A
+    // prenda continua a ser o «adultos», e continua nos dois sítios.
+    expect(cria).toMatch(/sel\('visibilidade', \['familia', 'adultos', 'so-eu'\]\)/);
+    expect(acresc).toMatch(/\['artigos', 'visibilidade', \{ type: 'select', values: \['familia', 'adultos', 'so-eu'\], maxSelect: 1 \}\]/);
     // A regra, nos dois: a do criar-colecoes com as constantes, a da tabela também.
-    expect(cria).toMatch(/listRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\)`/);
-    expect(cria).toMatch(/viewRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\)`/);
+    expect(cria).toMatch(/listRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\) && \(visibilidade != "so-eu" \|\| pedido_por = @request\.auth\.id\)`/);
+    expect(cria).toMatch(/viewRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\) && \(visibilidade != "so-eu" \|\| pedido_por = @request\.auth\.id\)`/);
     const i = acresc.indexOf("['artigos', {");
     expect(i).toBeGreaterThan(0);
     const bloco = acresc.slice(i, acresc.indexOf('}],', i));
-    expect(bloco).toMatch(/listRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\)`/);
-    expect(bloco).toMatch(/viewRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\)`/);
+    expect(bloco).toMatch(/listRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\) && \(visibilidade != "so-eu" \|\| pedido_por = @request\.auth\.id\)`/);
+    expect(bloco).toMatch(/viewRule: `\$\{DA_CASA\} && \(visibilidade != "adultos" \|\| \$\{ADULTO\}\) && \(visibilidade != "so-eu" \|\| pedido_por = @request\.auth\.id\)`/);
     // E as constantes da tabela são as do criar-colecoes — senão «letra a letra» é conversa.
     expect(acresc).toMatch(/const DA_CASA = 'casa = @request\.auth\.casa';/);
     expect(acresc).toMatch(/const ADULTO = '@request\.auth\.papel != "crianca"';/);
@@ -101,8 +103,12 @@ describe('⚠ as prendas: só os adultos as veem', () => {
 
   it('a tradução do servidor traz `vis`, e a escrita manda `visibilidade` — a criar e a alterar', () => {
     const sync = semComentarios(ler('src/sync.js'));
-    expect(sync).toMatch(/vis: a\.visibilidade === 'adultos' \? 'adultos' : 'familia',/);
-    expect(sync).toMatch(/visibilidade: visibilidade === 'adultos' \? 'adultos' : 'familia',/);
+    // Desde 02/12/2026 a tradução vive numa função (`visibilidadeDoArtigo`), que
+    // também conhece o «so-eu» — e é ela que a leitura e as duas escritas usam.
+    expect(sync).toMatch(/export const visibilidadeDoArtigo = \(v\) => \(v === 'so-eu' \|\| v === 'adultos' \? v : 'familia'\);/);
+    expect(sync).toMatch(/vis: visibilidadeDoArtigo\(a\.visibilidade\),/);
+    expect(sync).toMatch(/visibilidade: visibilidadeDoArtigo\(visibilidade\),/);
+    expect(sync).toMatch(/visibilidade: visibilidadeDoArtigo\(campos\.visibilidade\)/);
     expect(sync).toMatch(/campos\.visibilidade !== undefined/);
     const store = semComentarios(ler('src/store.jsx'));
     expect(store).toMatch(/const criarArtigo = \(\{ label, section, est, staple, by, vis \}\)/);

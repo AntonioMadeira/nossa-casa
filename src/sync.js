@@ -516,6 +516,10 @@ export async function puxarCasa() {
     recur: RECORRENCIA_NA_LOJA[t.recorrencia] || 'Uma vez',
     pts: Number(t.pontos) || 0,
     today: eDeHoje(t),
+    // Quem vê e quem criou (02/12/2026). O servidor já não devolve a mais
+    // ninguém uma tarefa «Só eu»; aqui é só o cadeado na linha.
+    vis: visibilidadeDaTarefa(t.visibilidade),
+    autor: nomeDoMembro[t.autor] || null,
   }));
 
   const urg = {};
@@ -760,7 +764,8 @@ export async function puxarCasa() {
       : nomeDoMembro[a.pedido_por] ? `Adicionado por ${nomeDoMembro[a.pedido_por]}` : '',
     // Quem vê: `adultos` é a prenda que a criança não pode ver. O servidor já
     // não a devolve a uma criança; aqui é só a pastilha «só adultos» na linha.
-    vis: a.visibilidade === 'adultos' ? 'adultos' : 'familia',
+    // E o «so-eu» de quem o pediu (02/12/2026) — esse só chega a quem o pediu.
+    vis: visibilidadeDoArtigo(a.visibilidade),
   }));
 
   // A ordem que a mão deu aos artigos dentro do corredor. ⚠ Só entra quem tem
@@ -1303,16 +1308,28 @@ export async function apagarEvento(idNoServidor) {
   return servidor.pb.collection('eventos').delete(idNoServidor);
 }
 
-export async function tarefaDaCasa({ casa, titulo, atribuidoA, recorrencia, pontos, urgencia, prazo, prazoHora }) {
+// «Quem vê», para o servidor (02/12/2026). Um valor que não se conhece é o
+// mais ABERTO? Não: é «familia», que é o que a linha era antes de haver
+// escolha — o «so-eu» só se escreve quando se pede.
+export const visibilidadeDaTarefa = (v) => (v === 'so-eu' ? 'so-eu' : 'familia');
+export const visibilidadeDoArtigo = (v) => (v === 'so-eu' || v === 'adultos' ? v : 'familia');
+
+// ⚠ `autor` é quem tem a sessão (02/12/2026): é ele que uma tarefa «Só eu»
+// pertence, e o servidor recusa outro.
+export async function tarefaDaCasa({ casa, titulo, atribuidoA, recorrencia, pontos, urgencia, prazo, prazoHora, autor, visibilidade }) {
+  const soEu = visibilidadeDaTarefa(visibilidade) === 'so-eu';
   return criarOuEnfileirarCasa('tarefas', {
     casa,
     titulo,
-    atribuido_a: atribuidoA || null,
+    autor: autor || null,
+    visibilidade: visibilidadeDaTarefa(visibilidade),
+    // Uma tarefa «Só eu» é de quem a criou, e sem pontos — o servidor exige-o.
+    atribuido_a: soEu ? (autor || null) : (atribuidoA || null),
     recorrencia: RECORRENCIA_NO_SERVIDOR[recorrencia] || 'uma_vez',
     // ⚠ Os pontos podem ser 0 — são opcionais desde 04/09/2026 — e o servidor
     // aceita 0 a 20. Um `|| 0` aqui é correto; um `|| 1` seria pôr pontos onde
     // ninguém os pediu.
-    pontos: Number(pontos) || 0,
+    pontos: soEu ? 0 : (Number(pontos) || 0),
     urgencia: Number.isFinite(Number(urgencia)) ? Number(urgencia) : 1,
     prazo: prazo ? isoComHora(prazo, prazoHora) : null,
   });
@@ -1326,6 +1343,10 @@ export async function alterarTarefa(idNoServidor, campos) {
   if ('pontos' in campos) linha.pontos = Number(campos.pontos) || 0;
   if ('urgencia' in campos) linha.urgencia = Number(campos.urgencia) || 0;
   if ('recorrencia' in campos) linha.recorrencia = RECORRENCIA_NO_SERVIDOR[campos.recorrencia] || 'uma_vez';
+  if ('visibilidade' in campos) linha.visibilidade = visibilidadeDaTarefa(campos.visibilidade);
+  // Só quando a tarefa ainda não tinha autor (as de antes de 02/12/2026): o
+  // servidor deixa quem a torna «Só eu» ficar com ela, e mais ninguém.
+  if ('autor' in campos) linha.autor = campos.autor || null;
   // ⚠ COM a hora (15/09/2026). O ecrã tem um campo «Hora do prazo» e só a data
   // subia: a leitura seguinte trazia «00:00» e punha TODAS as tarefas com prazo
   // a dizer «atrasada» desde a meia-noite. O  já existia e era usado
@@ -1777,7 +1798,7 @@ export async function artigoDeCompras({ casa, lista, rotulo, corredor, pedidoPor
     estado: 'por_comprar',
     habitual: !!habitual,
     estimativa: Number(estimativa) || 0,
-    visibilidade: visibilidade === 'adultos' ? 'adultos' : 'familia',
+    visibilidade: visibilidadeDoArtigo(visibilidade),
   });
 }
 
@@ -1817,7 +1838,7 @@ export async function alterarArtigo(idNoServidor, campos = {}) {
     ...(campos.habitual !== undefined ? { habitual: !!campos.habitual } : {}),
     ...(campos.estimativa !== undefined ? { estimativa: Number(campos.estimativa) || 0 } : {}),
     ...(campos.posto !== undefined ? { posto: Number(campos.posto) || 0 } : {}),
-    ...(campos.visibilidade !== undefined ? { visibilidade: campos.visibilidade === 'adultos' ? 'adultos' : 'familia' } : {}),
+    ...(campos.visibilidade !== undefined ? { visibilidade: visibilidadeDoArtigo(campos.visibilidade) } : {}),
   };
   if (!Object.keys(linha).length) return { pendente: true };
   return servidor.pb.collection('artigos').update(idNoServidor, linha);

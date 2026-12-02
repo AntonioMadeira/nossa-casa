@@ -655,15 +655,25 @@ await criar({
     //
     // Sem posto, a tarefa não entra no mapa da loja e ordena-se pelo prazo.
     num('posto', { min: 0, onlyInt: true }),
+    // Quem criou a tarefa, e quem a vê (02/12/2026). Uma tarefa «Só eu» é de
+    // quem a criou: atribuída a si (ou a ninguém) e sem pontos — uma tarefa
+    // privada atribuída a uma criança seria uma tarefa que ela não vê.
+    rel('autor', ids.membros),
+    sel('visibilidade', ['familia', 'so-eu']),
   ],
-  listRule: DA_CASA, viewRule: DA_CASA,
   // ⚠ `atribuido_a` tem de ser da casa, não só a linha. Sem isto, uma adulta de
   // outra casa atribuía uma tarefa a uma criança desta — a mesma forma de
   // defeito dos anexos e dos eventos, na terceira coleção. Provado em
   // provar-agenda-e-tarefas.mjs.
-  createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa)`,
-  updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa)`,
-  deleteRule: `${DA_CASA} && ${ADULTO}`,
+  // ⚠ «Só eu» (02/12/2026): «tarefas/compras/eventos devem ter opção de só
+  // o próprio ver». Imposto AQUI e não no ecrã (INVARIANTE #3): uma linha
+  // «so-eu» não é devolvida a mais ninguém. Desenho em `design/so-eu-ve.dc.html`.
+  // O texto é o mesmo no `acrescentar-campos.mjs` e na migração 1792600000.
+  listRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
+  viewRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
+  createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (autor = "" || autor = @request.auth.id) && (visibilidade != "so-eu" || (autor = @request.auth.id && (atribuido_a = "" || atribuido_a = @request.auth.id) && pontos = 0))`,
+  updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (visibilidade != "so-eu" || autor = @request.auth.id) && (@request.body.autor:isset = false || @request.body.autor = autor || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.visibilidade:isset = false || @request.body.visibilidade != "so-eu" || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id))`,
+  deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
 });
 
 // ADITIVA: uma linha por (tarefa, dia). Os pontos só contam com confirmada_em.
@@ -678,7 +688,6 @@ await criar({
     data('confirmada_em'),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_tarefa_dia ON tarefas_feitas (tarefa, data)'],
-  listRule: DA_CASA, viewRule: DA_CASA,
   // §4: qualquer membro conclui, mas só a si atribuída — E um adulto conclui
   // qualquer uma.
   //
@@ -703,21 +712,18 @@ await criar({
   // ⚠ E o `confirmada_por` ancorado (12/09/2026): o guarda das relações
   // passou a ver as relações para `membros` e apanhou-o solto, ao criar e ao
   // alterar — e o `marcada_por` solto ao alterar. Nos dois sítios.
-  createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa`
-    + ` && marcada_por = @request.auth.id`
-    + ` && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa)`
-    + ` && (tarefa.atribuido_a = @request.auth.id || ${ADULTO})`,
   // a confirmação que valida os pontos exige adulto
-  updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO}`
-    + ` && marcada_por.casa = @request.auth.casa`
-    + ` && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa)`,
   // Desmarcar APAGA a linha (INVARIANTE #2). Um adulto apaga qualquer uma; a
   // criança apaga só a que ELA marcou e ninguém confirmou ainda — foi ela que
   // a pôs, e enquanto está «a confirmar» é dela. Uma linha confirmada é
   // pontos contados: desfazê-la é de adulto. (10/09/2026, ao ligar a marcação
   // da criança ao servidor.)
-  deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa`
-    + ` && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = ""))`,
+  // ⚠ O registo de uma tarefa «Só eu» é tão privado como ela (02/12/2026).
+  listRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+  viewRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+  createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && marcada_por = @request.auth.id && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.atribuido_a = @request.auth.id || ${ADULTO}) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+  updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO} && marcada_por.casa = @request.auth.casa && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+  deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = "")) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
 });
 
 // ── Dinheiro ─────────────────────────────────────────────────────────────────
@@ -1032,7 +1038,8 @@ await criar({
     // não pode sequer CHEGAR ao telemóvel dele. É a regra de leitura que a
     // impõe, não o ecrã. (11/09/2026, a pedido do dono da casa: «prendas com
     // visibilidade».) O quinto campo a nascer nos dois sítios.
-    sel('visibilidade', ['familia', 'adultos']),
+    // «so-eu» desde 02/12/2026: só o vê quem o pediu (`pedido_por`).
+    sel('visibilidade', ['familia', 'adultos', 'so-eu']),
   ],
   // O estado vive na linha do artigo. Se fosse uma lista de identificadores
   // confirmados, dois telefones na mesma loja anulavam-se; assim, fundem-se.
@@ -1040,11 +1047,15 @@ await criar({
   // ⚠ A leitura filtra a visibilidade no SERVIDOR: uma criança que peça a
   // lista não recebe as linhas «adultos». Vazio lê-se como «familia», que é o
   // que todas as linhas anteriores a este campo são.
-  listRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO})`,
-  viewRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO})`,
-  createRule: `${DA_CASA} && ${daCasaTambem('lista', 'pedido_por', 'corredor')}`,
-  updateRule: `${DA_CASA} && ${daCasaTambem('lista', 'pedido_por', 'corredor')}`,
-  deleteRule: `${DA_CASA} && ${ADULTO}`,
+  // ⚠ «Só eu» (02/12/2026): «tarefas/compras/eventos devem ter opção de só
+  // o próprio ver». Imposto AQUI e não no ecrã (INVARIANTE #3): uma linha
+  // «so-eu» não é devolvida a mais ninguém. Desenho em `design/so-eu-ve.dc.html`.
+  // O texto é o mesmo no `acrescentar-campos.mjs` e na migração 1792600000.
+  listRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO}) && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+  viewRule: `${DA_CASA} && (visibilidade != "adultos" || ${ADULTO}) && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+  createRule: `${DA_CASA} && (lista = "" || lista.casa = @request.auth.casa) && (pedido_por = "" || pedido_por.casa = @request.auth.casa) && (corredor = "" || corredor.casa = @request.auth.casa) && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+  updateRule: `${DA_CASA} && (lista = "" || lista.casa = @request.auth.casa) && (pedido_por = "" || pedido_por.casa = @request.auth.casa) && (corredor = "" || corredor.casa = @request.auth.casa) && (visibilidade != "so-eu" || pedido_por = @request.auth.id) && (@request.body.visibilidade:isset = false || @request.body.visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
+  deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || pedido_por = @request.auth.id)`,
 });
 
 // ── O registo de alterações da casa ──────────────────────────────────────────
