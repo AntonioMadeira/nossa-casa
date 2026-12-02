@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY } from '../format';
 
-import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
+import { SectionTitle, Linha, Label, Pill, Choice, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
@@ -88,7 +88,8 @@ export default function Tarefas({ t, user, abrir }) {
         // ⚠ E os pontos NUNCA sobem se a tarefa já rendeu, mesmo que o
         // rascunho traga um valor — o campo está escondido, mas a guarda vive
         // aqui, que é onde a escrita acontece.
-        ...(pontosDoRascunho !== (task.pts || 0) && !jaRendeu(task.id) ? { pts: pontosDoRascunho } : {}),
+        // E uma tarefa «Só eu» não dá pontos (02/12/2026).
+        ...(pontosDoRascunho !== (task.pts || 0) && !jaRendeu(task.id) && task.vis !== 'so-eu' ? { pts: pontosDoRascunho } : {}),
       });
     }
     fecharTarefa();
@@ -384,11 +385,49 @@ export default function Tarefas({ t, user, abrir }) {
             </Text>
           </View>
 
+          {/* ── Quem vê (02/12/2026) ─────────────────────────────────────────
+              A mesma escolha da Nova Tarefa, numa tarefa que já existe. Grava-se
+              ao tocar, como o «Quem Faz». Só a muda quem a criou — e uma tarefa
+              de antes, sem autor, fica de quem a tornar «Só eu»; o servidor
+              recusa o resto (`provar-so-eu.mjs`).
+
+              ⚠ E só passa a «Só eu» uma tarefa SUA que ainda não rendeu pontos:
+              tornar privada a tarefa do Léo era tirar-lha, e zerar os pontos de
+              uma que já rendeu era mexer no que ele ganhou. */}
+          {(() => {
+            const minha = !task.autor || task.autor === user;
+            if (!minha || (MEMBERS[user] && MEMBERS[user].kid)) return null;
+            const soEu = task.vis === 'so-eu';
+            const podePrivar = (!task.who || task.who === user) && !jaRendeu(task.id);
+            return (
+              <>
+                <SectionTitle t={t}>Quem Vê</SectionTitle>
+                <View style={{ gap: S.sm }}>
+                  <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
+                    <Choice t={t} label="A casa toda" selected={!soEu}
+                      onPress={() => { if (soEu) editarTarefa(task.id, { vis: 'familia' }); }} />
+                    <Choice t={t} label="Só eu" selected={soEu}
+                      onPress={() => { if (!soEu && podePrivar) editarTarefa(task.id, { vis: 'so-eu', who: user, pts: 0, autor: user }); }} />
+                  </View>
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+                    {soEu
+                      ? 'Só a vê quem a criou: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
+                      : podePrivar
+                        ? 'Todos os membros da casa veem esta tarefa.'
+                        : 'Todos os membros da casa veem esta tarefa. Só uma tarefa sua, que ainda não rendeu pontos, pode passar a «Só eu».'}
+                  </Text>
+                </View>
+              </>
+            );
+          })()}
+
           {/* ── Quem faz ─────────────────────────────────────────────────────
               O título da secção é o rótulo: as bolas por baixo não precisam de
               um «Atribuir a» a dizer o mesmo duas vezes. */}
           <SectionTitle t={t}>Quem Faz</SectionTitle>
-          <View style={{ gap: S.md }}>
+          {/* Uma tarefa «Só eu» é de quem a criou: a pessoa fica parada. */}
+          <View style={{ gap: S.md, opacity: task.vis === 'so-eu' ? 0.45 : 1 }}
+            pointerEvents={task.vis === 'so-eu' ? 'none' : 'auto'}>
             {/* A bola de cada pessoa, como no filtro lá em cima (15/09/2026):
                 era um `Segmented` com os nomes. */}
             <EscolherPessoa t={t} membros={membrosDaCasa} valor={task.who} MEMBERS={MEMBERS}
