@@ -50,7 +50,8 @@ export default function ImportarGoogle({ t, user, onClose }) {
         const vindos = await servidor.google.eventos({ dias: 30, max: 50 });
         const jaVistos = s.googleCalendarImported || {};
         const nossos = idsGoogleDaCasa();
-        const porId = vindos.filter(e => !jaVistos[e.id] && !nossos.has(e.id));
+        // As tarefas que a própria app pôs na agenda não voltam como eventos.
+        const porId = vindos.filter(e => !e.daNossaCasa && !jaVistos[e.id] && !nossos.has(e.id));
         // ⚠ E os que já cá estão por outro caminho (02/12/2026): o id da Google
         // muda de agenda para agenda, e vive só no telemóvel que importou.
         const novos = porId.filter(e => !eventoJaNaCasa({ dia: e.dia, hora: e.hora, titulo: e.titulo }));
@@ -83,7 +84,8 @@ export default function ImportarGoogle({ t, user, onClose }) {
         // senão o evento agendado aqui voltava como novidade e ficava a dobrar.
         const jaVistos = s.googleCalendarImported || {};
         const nossos = idsGoogleDaCasa();
-        const porId = vindos.filter(e => !jaVistos[e.id] && !nossos.has(e.id));
+        // As tarefas que a própria app pôs na agenda não voltam como eventos.
+        const porId = vindos.filter(e => !e.daNossaCasa && !jaVistos[e.id] && !nossos.has(e.id));
         // ⚠ E os que já cá estão por outro caminho (02/12/2026): o id da Google
         // muda de agenda para agenda, e vive só no telemóvel que importou.
         const novos = porId.filter(e => !eventoJaNaCasa({ dia: e.dia, hora: e.hora, titulo: e.titulo }));

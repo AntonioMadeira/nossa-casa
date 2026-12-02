@@ -918,6 +918,8 @@ export async function puxarCasa() {
       digest: minhaPref.resumo_ativo !== false,
       hour: minhaPref.resumo_hora || '20:00',
       lead: Number(minhaPref.aviso_prazo_dias ?? 1),
+      // Os avisos das tarefas, em minutos (02/12/2026). Sem escolha, 1 h antes.
+      avisos: Array.isArray(minhaPref.avisos_tarefas) ? minhaPref.avisos_tarefas : [60],
     },
   } : null;
 
@@ -1619,7 +1621,7 @@ export async function alterarMes(idNoServidor, campos) {
 // Os valores do `aspeto` são os MESMOS dos dois lados — `claro`, `escuro`,
 // `sistema` — e por isso não há tabela de tradução. Se um dia divergirem, é
 // aqui que a tradução entra, e não em dois sítios.
-export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoAtivo, resumoHora, avisoPrazoDias }) {
+export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoAtivo, resumoHora, avisoPrazoDias, avisosTarefas }) {
   if (!ligado() || !membro) return { pendente: true };
   const linha = { membro };
   if (esquemaCor !== undefined) linha.esquema_cor = Number(esquemaCor) || 0;
@@ -1627,6 +1629,7 @@ export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoA
   if (resumoAtivo !== undefined) linha.resumo_ativo = !!resumoAtivo;
   if (resumoHora !== undefined) linha.resumo_hora = resumoHora || '';
   if (avisoPrazoDias !== undefined) linha.aviso_prazo_dias = Number(avisoPrazoDias) || 0;
+  if (avisosTarefas !== undefined) linha.avisos_tarefas = Array.isArray(avisosTarefas) ? avisosTarefas : [];
 
   // ⚠ Direto, sem fila. Uma preferência é um ESTADO, não um movimento: duas
   // escritas fora de ordem deixavam a antiga a ganhar, e a fila só sabe criar.

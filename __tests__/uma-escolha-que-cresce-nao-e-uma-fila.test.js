@@ -144,6 +144,8 @@ const FICAM = {
     : 'A urgência — três valores, e são o INVARIANTE #6. Nunca vai ter um quarto.',
   'src/sheets/FichaEmergencia.jsx · GRAVIDADES'
     : 'A gravidade de uma alergia — escala clínica fechada, não é lista da casa.',
+  'src/screens/Perfil.jsx · AVISOS'
+    : 'Os avisos das tarefas (02/12/2026) — seis antecedências fixas, de 1 h a 1 dia, e escolhem-se várias de uma vez. Não cresce com a casa.',
 
 };
 

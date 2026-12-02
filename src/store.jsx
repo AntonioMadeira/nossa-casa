@@ -10,7 +10,7 @@ import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
 import { observacao, precosDe, estimativaDe, compararLojas } from './precos';
 // As decisões sobre o que vai para a agenda da Google — puras, e num ficheiro
 // à parte porque o `pocketbase.js` traz um SDK que o Jest não importa.
-import { paraGoogle, enfileirar, naoVaiPassar } from './agenda-google';
+import { paraGoogle, enfileirar, naoVaiPassar, tarefaParaGoogle } from './agenda-google';
 // A camada do servidor entra por importação dinâmica, não estática. Duas
 // razões: o SDK do PocketBase é ESM e uma importação estática arrastava-o
 // para dentro dos testes — a suite de regressões deixou de carregar inteira,
@@ -690,7 +690,8 @@ export const DEMO = () => ({
   // Sem servidor, a secção não aparece.
   extractos: [],
   schemeByUser: {}, themeByUser: {},
-  notif: { digest: true, hour: '20:00', lead: 1 },
+  // `avisos`: os das tarefas, em minutos antes do prazo (02/12/2026).
+  notif: { digest: true, hour: '20:00', lead: 1, avisos: [60] },
   rotate: {},
   urg: TASKS.reduce((a, t) => (a[t.id] = t.urg ?? 1, a), {}),
   due: TASKS.reduce((a, t) => (t.due && (a[t.id] = { key: t.due, time: t.dueTime }), a), {}),
@@ -1500,6 +1501,15 @@ export function StoreProvider({ children }) {
     aEscoarGoogle.current = true;
     api.escoarFilaGoogle().finally(() => { aEscoarGoogle.current = false; });
   }, [state.filaGoogle]);
+
+  // As tarefas com prazo, na agenda Google de quem as criou (02/12/2026) —
+  // quando as tarefas, os prazos ou os avisos mudam. A reconciliação é
+  // idempotente: o que já lá está com o mesmo dia, hora e avisos não sobe outra
+  // vez. A fila não está nas dependências — é ela que isto enche.
+  useEffect(() => {
+    if (!ready.current) return;
+    api.sincronizarTarefasNaGoogle();
+  }, [state.newTasks, state.due, state.taskGone, state.notif]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
@@ -3081,17 +3091,93 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         if (entrada.idGoogle) await sync.agendaGoogle.apagar(entrada.idGoogle);
         return true;
       }
-      const alvo = entrada.idGoogle || idGoogleDe(entrada.id);
+      const alvo = entrada.idGoogle
+        || (entrada.tipo === 'tarefa' ? idGoogleDaTarefa(entrada.tarefa) : idGoogleDe(entrada.id));
       if (entrada.acao === 'alterar' && alvo) {
         await sync.agendaGoogle.alterar(alvo, entrada.corpo);
         return true;
       }
       // Sem `idGoogle`, uma alteração é uma criação: o evento nunca lá chegou.
       const idGoogle = await sync.agendaGoogle.criar(entrada.corpo);
-      guardarIdGoogle(entrada.id, idGoogle);
+      if (entrada.tipo === 'tarefa') guardarIdGoogleDaTarefa(entrada.tarefa, idGoogle);
+      else guardarIdGoogle(entrada.id, idGoogle);
       return true;
     } catch (e) {
       return naoVaiPassar(e);
+    }
+  };
+
+  // ── As tarefas com prazo, na agenda Google — com os avisos (02/12/2026) ──
+  //
+  // «O 7 implementa, mas tem de ser possível configurar os avisos (1 h antes,
+  // 2, 3…).» A app não manda notificações; quem avisa é a app do Google
+  // Calendar, que já está nos telemóveis. Uma tarefa de uma vez com prazo entra
+  // na agenda de QUEM A CRIOU, à hora marcada, com os avisos que essa pessoa
+  // escolheu no Perfil (`notif.avisos`, em minutos). Se é de outro adulto, ele
+  // é convidado; se é de uma criança, avisa quem a criou.
+  //
+  // ⚠ RECONCILIAÇÃO, e não um envio a cada toque: compara cada tarefa com o
+  // que já foi posto na Google (`googleEm` = dia, hora e avisos) e cria, altera
+  // ou apaga. Só o aparelho de quem a criou o faz — a tarefa vive numa agenda
+  // só. E apanha o que mudou noutro aparelho: o prazo que o outro adulto
+  // adiou acerta-se aqui da próxima vez que se abre a app.
+  const idGoogleDaTarefa = (id) => {
+    const t = allTasks().find(x => x.id === id);
+    const e = s.taskEdits || {};
+    return (e[id] || {}).idGoogle || (t && t.idServidor ? (e[t.idServidor] || {}).idGoogle : null) || null;
+  };
+  const guardarIdGoogleDaTarefa = (id, idGoogle) => set(x => {
+    const t = (x.newTasks || []).find(n => n.id === id || n.idServidor === id);
+    const edits = { ...x.taskEdits, [id]: { ...(x.taskEdits[id] || {}), idGoogle } };
+    if (t && t.idServidor && t.idServidor !== id) {
+      edits[t.idServidor] = { ...(x.taskEdits[t.idServidor] || {}), idGoogle };
+    }
+    return { taskEdits: edits };
+  });
+  const avisosDasTarefas = () => {
+    const a = (s.notif && s.notif.avisos);
+    return Array.isArray(a) ? a : [60];
+  };
+  // O corpo vem do `agenda-google.js`, como o dos eventos — a loja não o monta
+  // à mão (`consulta-na-google-e-neutra`).
+  const corpoDaTarefa = (t, eu) => tarefaParaGoogle(t, { eu, quadro, avisos: avisosDasTarefas() });
+  const sincronizarTarefasNaGoogle = () => {
+    if (!sync || !sync.agendaGoogle || !sync.agendaGoogle.disponivel()) return;
+    const ses = sync.sessao();
+    if (!ses || !ses.nome) return;
+    const eu = ses.nome;
+    const avisos = avisosDasTarefas().join(',');
+    const marcar = {};
+    for (const t of allTasks()) {
+      if (t.autor !== eu) continue;                       // só as que EU criei
+      const idGoogle = idGoogleDaTarefa(t.id);
+      const e = estadoDaTarefa(t);
+      const deveEstar = !!t.dueKey && !isRecurring(t) && !e.concluida && !e.arquivada;
+      const assinatura = `${t.dueKey} ${t.dueTime || '18:00'}|${avisos}|${t.title}`;
+      const ja = ((s.taskEdits || {})[t.id] || {}).googleEm || null;
+      if (deveEstar && !idGoogle && !ja) {
+        empurrarParaGoogle({ id: `tarefa:${t.id}`, tipo: 'tarefa', tarefa: t.id, acao: 'criar',
+          corpo: corpoDaTarefa(t, eu) });
+        marcar[t.id] = assinatura;
+      } else if (deveEstar && idGoogle && ja !== assinatura) {
+        empurrarParaGoogle({ id: `tarefa:${t.id}`, tipo: 'tarefa', tarefa: t.id, acao: 'alterar',
+          idGoogle, corpo: corpoDaTarefa(t, eu) });
+        marcar[t.id] = assinatura;
+      } else if (!deveEstar && idGoogle && !t.dueKey) {
+        // Tirou-se o prazo: sai da agenda. Uma concluída fica lá — já passou.
+        empurrarParaGoogle({ id: `tarefa:${t.id}`, tipo: 'tarefa', tarefa: t.id, acao: 'apagar', idGoogle });
+        marcar[t.id] = null;
+      }
+    }
+    if (Object.keys(marcar).length) {
+      set(x => {
+        const edits = { ...x.taskEdits };
+        for (const [id, assinatura] of Object.entries(marcar)) {
+          edits[id] = { ...(edits[id] || {}), googleEm: assinatura,
+            ...(assinatura === null ? { idGoogle: null } : {}) };
+        }
+        return { taskEdits: edits };
+      });
     }
   };
 
@@ -4260,6 +4346,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(campos.aspeto !== undefined ? { aspeto: campos.aspeto } : {}),
       ...(campos.notif !== undefined ? {
         resumoAtivo: n.digest, resumoHora: n.hour, avisoPrazoDias: n.lead,
+        avisosTarefas: Array.isArray(n.avisos) ? n.avisos : [60],
       } : {}),
     }).catch(() => {});
   };
@@ -6456,7 +6543,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, estadoDaTarefa, arquivarTarefa, allItems, allEvents, allEquip, editEquip, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, removeEquip, removerArtigo,
     budget, spent, remaining: budget - spent, envelopes, kidPts,
     mesAberto, mesAbertoDesde,
     vaultOf, vaultMoves, vaultAdd,

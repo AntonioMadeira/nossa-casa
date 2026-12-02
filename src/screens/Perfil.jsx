@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { SCHEMES, S, R, FONT, buildTheme } from '../theme';
 import { plural } from '../format';
 import { FEM } from '../data';
-import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia } from '../ui';
+import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice } from '../ui';
 import Icon from '../Icon';
 import { nomeDaFigura } from '../Avatares';
 import Sheet from '../Sheet';
@@ -48,6 +48,9 @@ const ROLE_LABEL = (r, name) => {
 
 // As bolas do esquema de cor vivem em `EsquemaDeCor.jsx` desde 10/09/2026 —
 // são as mesmas na folha «O meu perfil» da criança.
+// Os avisos das tarefas que se podem escolher, em minutos (02/12/2026).
+const AVISOS = [[60, '1 h'], [120, '2 h'], [180, '3 h'], [360, '6 h'], [720, '12 h'], [1440, '1 dia']];
+
 export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, onGestao }) {
   const st = useStore();
   const { s, set, isAdmin, resetDemo, startBlank, canSeeHealth, healthOf, receitasAExpirar, membros: MEMBERS, deDemonstracao, nomeDaCasa, mudarPreferencia } = st;
@@ -276,6 +279,38 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
             </Text>
             <Toggle t={t} on={s.notif.digest} label="Resumo diário"
               onPress={() => mudarPreferencia(user, { notif: { digest: !s.notif.digest } })} />
+          </View>
+
+          {/* ── Avisos das tarefas (02/12/2026) ────────────────────────────
+              «Tem de ser possível configurar os avisos (1 h antes, 2, 3…).»
+              Um ou mais, até cinco — o máximo que a Google aceita por evento.
+              Valem para as tarefas com prazo que ESTE membro cria: entram na
+              agenda Google dele, e é a app do Google Calendar que avisa. */}
+          <View style={{ gap: S.sm, borderTopWidth: 1, borderTopColor: t.divider, paddingTop: S.md }}>
+            <Label t={t}>Avisos das tarefas</Label>
+            <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
+              {AVISOS.map(([min, rotulo]) => {
+                const escolhidos = Array.isArray(s.notif.avisos) ? s.notif.avisos : [60];
+                const ligado = escolhidos.includes(min);
+                return (
+                  <Choice key={min} t={t} label={rotulo} selected={ligado}
+                    onPress={() => {
+                      const novos = ligado ? escolhidos.filter(m => m !== min)
+                        : [...escolhidos, min].sort((a, b) => a - b).slice(-5);
+                      mudarPreferencia(user, { notif: { avisos: novos } });
+                    }} />
+                );
+              })}
+            </View>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
+              {(() => {
+                const escolhidos = Array.isArray(s.notif.avisos) ? s.notif.avisos : [60];
+                if (!escolhidos.length) return 'Sem avisos: as tarefas com prazo entram na sua agenda Google, mas sem aviso.';
+                const nomes = AVISOS.filter(([m]) => escolhidos.includes(m)).map(([, r]) => r);
+                return `Avisa ${nomes.join(', ')} antes do prazo das tarefas que criar. Chegam pela app do Google Calendar — `
+                  + 'precisa da agenda Google ligada. Numa tarefa de outro adulto, ele é convidado; numa de uma criança, avisa-o a si.';
+              })()}
+            </Text>
           </View>
         </Card>
       </View>

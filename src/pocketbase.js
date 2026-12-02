@@ -24,6 +24,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PocketBase, { AsyncAuthStore } from 'pocketbase';
+import { lembretes } from './lembretes.js';
 // A decisão de quando uma sessão acaba vive à parte, para poder ser posta à
 // prova: este ficheiro importa o SDK do PocketBase, que é ESM, e uma prova em
 // Jest que o carregue rebenta. Ver `src/sessao.js`.
@@ -1199,13 +1200,19 @@ export const google = {
   // Isso quer dizer que criar um evento partilhado MANDA E-MAIL a quem for
   // convidado. Não é um pormenor técnico — é correio que sai em nome de quem
   // carrega no botão, e o ecrã tem de o dizer antes de acontecer.
-  async criarEvento({ titulo, dia, hora, duracaoMin = 60, convidados = [], descricao }) {
+  // `avisos` (02/12/2026): minutos antes, que a app do Google Calendar avisa
+  // no telemóvel — é por aqui que chegam os avisos das tarefas. `marca`: uma
+  // propriedade privada («tarefa»), para a importação não trazer de volta como
+  // evento uma tarefa que a própria app lá pôs.
+  async criarEvento({ titulo, dia, hora, duracaoMin = 60, convidados = [], descricao, avisos, marca }) {
     const bearer = await tokenDaAgenda();
     const corpo = {
       summary: titulo,
       description: descricao || undefined,
       ...intervalo(dia, hora, duracaoMin),
       ...(convidados.length ? { attendees: convidados.map(email => ({ email })) } : {}),
+      ...lembretes(avisos),
+      ...(marca ? { extendedProperties: { private: { nossaCasa: marca } } } : {}),
     };
     // `sendUpdates=all` é o que faz os convites chegarem. Sem isto o evento
     // aparece na agenda dos convidados sem eles saberem porquê.
@@ -1219,7 +1226,7 @@ export const google = {
     return id;
   },
 
-  async atualizarEvento(idGoogle, { titulo, dia, hora, duracaoMin = 60, convidados = [] }) {
+  async atualizarEvento(idGoogle, { titulo, dia, hora, duracaoMin = 60, convidados = [], avisos }) {
     const bearer = await tokenDaAgenda();
     const r = await fetch(`${CAL}/${encodeURIComponent(idGoogle)}?sendUpdates=${convidados.length ? 'all' : 'none'}`, {
       method: 'PATCH',
@@ -1228,6 +1235,7 @@ export const google = {
         summary: titulo,
         ...intervalo(dia, hora, duracaoMin),
         ...(convidados.length ? { attendees: convidados.map(email => ({ email })) } : {}),
+        ...lembretes(avisos),
       }),
     });
     if (!r.ok) throw new Error(await erroDaGoogle(r));
@@ -1243,6 +1251,7 @@ export const google = {
     if (!r.ok && r.status !== 404 && r.status !== 410) throw new Error(await erroDaGoogle(r));
   },
 };
+
 
 // A chave da app é `d2026-08-21`; a Google quer ISO com fuso. Sem hora, é um
 // evento de dia inteiro — que é o que faz sentido para uma garantia ou um
@@ -1291,6 +1300,9 @@ const traduzirEvento = (e) => {
     local: e.location || '',
     // recurringEventId aparece nas ocorrências de uma série
     recorrente: Boolean(e.recurringEventId),
+    // Posto lá pela própria app (uma tarefa com prazo, 02/12/2026).
+    daNossaCasa: (e.extendedProperties && e.extendedProperties.private
+      && e.extendedProperties.private.nossaCasa) || null,
   };
 };
 

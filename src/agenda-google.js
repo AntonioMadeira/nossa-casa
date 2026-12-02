@@ -75,6 +75,32 @@ export const paraGoogle = (ev, { autor, emails } = {}) => ({
   descricao: descricaoParaGoogle(ev, autor),
 });
 
+// ── Os avisos e as tarefas (02/12/2026) ──────────────────────────────────────
+//
+// A tradução dos avisos vive em `lembretes.js`, sem dependências, para o
+// `pocketbase.js` a poder importar a correr no Node (as provas do servidor).
+export { lembretes } from './lembretes';
+
+// Uma tarefa de uma vez com prazo, na agenda Google de quem a criou: à hora
+// marcada, 15 min, com os avisos dessa pessoa. Um adulto a quem foi atribuída
+// é convidado; uma criança não (avisa quem a criou). Uma «Só eu» não convida
+// ninguém. A `marca` faz a importação não a trazer de volta como evento.
+export const tarefaParaGoogle = (tarefa, { eu, quadro = {}, avisos } = {}) => {
+  const quem = quadro[tarefa.who];
+  const convidado = tarefa.who && tarefa.who !== eu && quem && !quem.kid && quem.email
+    ? [quem.email] : [];
+  return {
+    titulo: `Tarefa · ${tarefa.title}`,
+    dia: tarefa.dueKey,
+    hora: tarefa.dueTime || '18:00',
+    duracaoMin: 15,
+    convidados: tarefa.vis === 'so-eu' ? [] : convidado,
+    descricao: 'Tarefa da Nossa Casa — o prazo para a concluir.',
+    avisos: Array.isArray(avisos) ? avisos : [60],
+    marca: 'tarefa',
+  };
+};
+
 // ── A fila ───────────────────────────────────────────────────────────────────
 //
 // ⚠ Uma escrita na Google que falha NÃO se pode engolir com um `.catch(() => {})`.

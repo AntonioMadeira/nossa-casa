@@ -934,6 +934,10 @@ await criar({
     bool('resumo_ativo'),
     txt('resumo_hora'),
     num('aviso_prazo_dias', { min: 0, max: 7, onlyInt: true }),
+    // Os avisos das tarefas (02/12/2026): quantos minutos antes do prazo, uma
+    // lista — «1 h antes, e 1 dia antes». Vão para a agenda Google de quem cria
+    // a tarefa. Nasce também na tabela `CAMPOS` e na migração 1792800000.
+    json('avisos_tarefas', { maxSize: 2000 }),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_pref_membro ON preferencias (membro)'],
   // As preferências são de cada um e de mais ninguém.

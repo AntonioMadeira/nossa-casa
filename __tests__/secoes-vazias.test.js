@@ -60,6 +60,10 @@ const NUNCA_VAZIAS = {
   // a partir de uma linha — um dia sem linhas não existe para ter título.
   'src/screens/Documentacao.jsx :: {g.rotulo}':
     'o `agruparPorDia` de `src/registo-da-casa.js` só devolve dias com linhas',
+  // Os Avisos (02/12/2026): o resumo diário vem sempre, e a lista é a
+  // constante `AVISOS`, com seis.
+  'src/screens/Perfil.jsx :: Avisos':
+    'o resumo diário está sempre lá, e a fila dos avisos das tarefas é a constante `AVISOS`',
 };
 
 // `].map(` é um array escrito na própria linha — as opções de um Segmented, os

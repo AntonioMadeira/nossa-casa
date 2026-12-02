@@ -185,10 +185,19 @@ describe('⚠ e a decisão está ligada, não só escrita', () => {
     // inteiro — e falhou, com razão: o `sync.eventoDaCasa` logo acima escreve
     // `titulo: title`, e ESSE tem de levar o título completo. O servidor é de
     // casa; a Google não é. A prova é sobre o que sai para a Google.
-    const empurra = loja.slice(loja.indexOf('empurrarParaGoogle({'),
-      loja.indexOf('return idLocal'));
+    //
+    // ⚠ A partir do `criarEvento` (02/12/2026): a primeira chamada do ficheiro
+    // passou a ser a das TAREFAS, e a janela apanhava o `titulo:` do servidor.
+    const doCriar = loja.indexOf('const criarEvento');
+    const empurra = loja.slice(loja.indexOf('empurrarParaGoogle({', doCriar),
+      loja.indexOf('return idLocal', doCriar));
     expect(empurra).toMatch(/paraGoogle\(/);
     expect(empurra).not.toMatch(/titulo:/);
+    // E as tarefas também não o montam à mão: vem do `tarefaParaGoogle`.
+    const tarefas = loja.slice(loja.indexOf('const sincronizarTarefasNaGoogle'),
+      loja.indexOf('const empurrarParaGoogle'));
+    expect(tarefas).toMatch(/corpoDaTarefa\(t, eu\)/);
+    expect(tarefas).not.toMatch(/titulo:/);
   });
 
   it('a Saúde marca pelo `criarEvento` da loja, que é quem empurra', () => {

@@ -83,6 +83,8 @@ const CAMPOS = [
   // O arquivo das tarefas (02/12/2026). `fora_do_arquivo` pela NEGATIVA: nasce
   // a `false` nas tarefas que já existem, e `false` é o normal.
   ['tarefas', 'arquivada_em', { type: 'date' }],
+  // Os avisos das tarefas de cada um (02/12/2026): minutos antes do prazo.
+  ['preferencias', 'avisos_tarefas', { type: 'json', maxSize: 2000 }],
   ['tarefas', 'fora_do_arquivo', { type: 'bool' }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as
