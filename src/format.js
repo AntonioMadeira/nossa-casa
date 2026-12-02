@@ -200,13 +200,20 @@ export const mesSeguinte = (nome) => {
   return i < 0 ? MONTHS[TODAY.m] : MONTHS[(i + 1) % 12];
 };
 
+// «17/08», de uma data. A Agenda e o Arquivo das tarefas escreviam-no à mão,
+// cada um com o seu `padStart` (02/12/2026).
+export const ddmm = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+
 // E o curto, para «pago a 17/08».
-export const ddmmRelativo = (dias) => {
-  const d = diaRelativo(dias);
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
-};
+export const ddmmRelativo = (dias) => ddmm(diaRelativo(dias));
 
 const wdIndex = (o) => (new Date(o.y, o.m, o.d).getDay() + 6) % 7;
+
+// «Qua 03/12», de uma chave de dia — os próximos eventos da Agenda.
+export const diaCurtoDaSemana = (k) => {
+  const o = parseKey(k);
+  return o ? `${WD_SHORT[wdIndex(o)]} ${ddmm(new Date(o.y, o.m, o.d))}` : '';
+};
 
 // O subtítulo de uma tarefa: quem, e a seguir o que houver.
 //

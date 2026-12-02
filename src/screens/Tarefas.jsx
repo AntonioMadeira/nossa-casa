@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY } from '../format';
+import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY, ddmm } from '../format';
 
 import { SectionTitle, Linha, Label, Pill, Choice, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
@@ -274,9 +274,7 @@ export default function Tarefas({ t, user, abrir }) {
           </Pressable>
           {arquivoAberto ? arquivadas.map((x, i) => {
             const e = estadoDaTarefa(x);
-            const quando = e.concluidaEm
-              ? `${String(e.concluidaEm.getDate()).padStart(2, '0')}/${String(e.concluidaEm.getMonth() + 1).padStart(2, '0')}`
-              : null;
+            const quando = e.concluidaEm ? ddmm(e.concluidaEm) : null;
             return (
               <Linha key={x.id} t={t} last={i === arquivadas.length - 1} tinta={t.subtle}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>

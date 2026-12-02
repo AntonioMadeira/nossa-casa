@@ -2,19 +2,12 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { dayLabel, plural, TODAY_KEY, parseKey } from '../format';
+import { dayLabel, plural, TODAY_KEY, daysUntil } from '../format';
 
 import { Card, SectionTitle, Linha, Empty, Pill, Row, Toggle, Tile, Avatar, avatarDe } from '../ui';
 import Icon from '../Icon';
 import ExportarSaude from '../sheets/ExportarSaude';
 import FichaEmergencia from '../sheets/FichaEmergencia';
-
-// Dias que faltam até uma data, contra o TODAY da app.
-const daysUntil = (day) => {
-  const a = parseKey(day), b = parseKey(TODAY_KEY);
-  if (!a || !b) return null;
-  return Math.round((Date.UTC(a.y, a.m, a.d) - Date.UTC(b.y, b.m, b.d)) / 86400000);
-};
 
 const whenLabel = (h) => {
   const d = dayLabel(h.day).replace('Hoje · ', 'Hoje, ');

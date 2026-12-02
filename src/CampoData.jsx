@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { S, R, FONT } from './theme';
-import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel } from './format';
+import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel, pad2 } from './format';
 import { Tap } from './ui';
 import Icon from './Icon';
 
@@ -71,7 +71,7 @@ const grelhaDoMes = (y, m) => {
 // sejam uma coisa, e que a hora não seja texto livre. É isso que está feito.
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTOS = [0, 15, 30, 45];
-const doisDigitos = (n) => String(n).padStart(2, '0');
+const doisDigitos = pad2;
 const partesDaHora = (hhmm) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
   if (!m) return null;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
-import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, dayLabel, evTime, plural, parseKey } from '../format';
+import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, dayLabel, evTime, plural, diaCurtoDaSemana } from '../format';
 
 import { Card, SectionTitle, Linha, Avatar, Empty, AddButton, Tap, usePaged, Pager, PastilhaVisibilidade, avatarDe } from '../ui';
 import Icon from '../Icon';
@@ -58,12 +58,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
   const PROXIMOS = 5;
   const porDiaEHora = (a, b) => (a.day + (a.time || '')).localeCompare(b.day + (b.time || ''));
   const proximosDepoisDe = (k) => mine.filter(e => e.day > k).sort(porDiaEHora).slice(0, PROXIMOS);
-  const diaCurto = (k) => {
-    const o = parseKey(k);
-    if (!o) return '';
-    const wd = WD_SHORT[(new Date(o.y, o.m, o.d).getDay() + 6) % 7];
-    return `${wd} ${String(o.d).padStart(2, '0')}/${String(o.m + 1).padStart(2, '0')}`;
-  };
+  const diaCurto = diaCurtoDaSemana;
 
   // Hoje vazio: os próximos cinco entram por baixo do «Hoje», e por isso SAEM
   // da lista por dias — o mesmo evento duas vezes, um por cima do outro, lia-se
