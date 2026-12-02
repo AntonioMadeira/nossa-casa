@@ -46,7 +46,12 @@ const loja = (casa = CASA()) => {
   const Envolve = () => {
     const st = useStore();
     cofre.st = st;
-    React.useMemo(() => st.set(casa), []);
+    // A casa entra num efeito e o ecrã só se desenha depois: mudar o estado da
+    // loja A MEIO de um desenho (era um `useMemo`) dava o aviso do React
+    // «Cannot update a component while rendering a different component».
+    const [pronto, setPronto] = React.useState(false);
+    React.useLayoutEffect(() => { st.set(casa); setPronto(true); }, []);
+    if (!pronto) return null;
     return null;
   };
   let a = null;

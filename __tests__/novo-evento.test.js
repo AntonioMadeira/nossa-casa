@@ -36,13 +36,18 @@ const abrir = (quem = 'Rita') => {
   const Envolve = () => {
     const st = useStore();
     // A casa a sério, posta antes de a folha correr.
-    React.useMemo(() => st.set({
+    // A casa entra num efeito e o ecrã só se desenha depois: mudar o estado da
+    // loja A MEIO de um desenho (era um `useMemo`) dava o aviso do React
+    // «Cannot update a component while rendering a different component».
+    const [pronto, setPronto] = React.useState(false);
+    React.useLayoutEffect(() => { st.set({
       membros: {
         Rita:  { initial: 'R', email: 'rita@exemplo.pt' },
         Tomás: { initial: 'T', email: 'tomas@exemplo.pt' },
         Léo:   { initial: 'L', kid: true },
       },
-    }), []);
+    }); setPronto(true); }, []);
+    if (!pronto) return null;
     return React.createElement(NovoEvento,
       { t, user: quem, onClose: () => {} });
   };

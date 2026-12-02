@@ -97,7 +97,9 @@ describe('Uma casa diferente da de demonstração', () => {
       r = TestRenderer.create(React.createElement(StoreProvider, null, React.createElement(Sonda)));
     });
     TestRenderer.act(() => { api.set({ membros: CASA_NOVA, nomeDaCasa: 'Ferreira' }); });
-    r.update(React.createElement(StoreProvider, null, React.createElement(Sonda)));
+    // Também dentro do `act`: um `update` solto desenhava fora dele, e o React
+    // avisava «An update to Root inside a test was not wrapped in act».
+    TestRenderer.act(() => { r.update(React.createElement(StoreProvider, null, React.createElement(Sonda))); });
     return api;
   };
 

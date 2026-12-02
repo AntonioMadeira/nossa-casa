@@ -360,40 +360,44 @@ describe('o dia do plano de compras é o próximo domingo', () => {
   const React = require('react');
   const { chaveRelativa, TODAY, parseKey } = require('../src/format');
 
-  const comPlano = (day) => {
+  const comPlano = async (day) => {
     let api = null;
     const Sonda = () => { api = useStore(); return null; };
-    TestRenderer.act(() => {
+    // ⚠ Montar com um `act` ASSÍNCRONO: a loja lê o disco ao arrancar, e com um
+    // `act` síncrono essa leitura acabava DEPOIS da prova — um `set` fora do
+    // `act` (o aviso «An update to StoreProvider … was not wrapped in act»),
+    // por cima do que a prova acabara de pôr.
+    await TestRenderer.act(async () => {
       TestRenderer.create(React.createElement(StoreProvider, null, React.createElement(Sonda)));
     });
     TestRenderer.act(() => { api.set({ shopPlan: { who: 'Rita', day, time: '10:30', store: 0 } }); });
     return () => api;
   };
 
-  it('um dia que já passou mostra o próximo domingo', () => {
-    const d = comPlano(chaveRelativa(-14))().diaDoPlano();
+  it('um dia que já passou mostra o próximo domingo', async () => {
+    const d = (await comPlano(chaveRelativa(-14)))().diaDoPlano();
     const p = parseKey(d);
     expect(new Date(p.y, p.m, p.d).getDay()).toBe(0);
     expect(new Date(p.y, p.m, p.d).getTime())
       .toBeGreaterThanOrEqual(new Date(TODAY.y, TODAY.m, TODAY.d).getTime());
   });
 
-  it('um dia escolhido para o futuro MANDA — é uma escolha', () => {
+  it('um dia escolhido para o futuro MANDA — é uma escolha', async () => {
     const escolhido = chaveRelativa(4);
-    expect(comPlano(escolhido)().diaDoPlano()).toBe(escolhido);
+    expect((await comPlano(escolhido))().diaDoPlano()).toBe(escolhido);
   });
 
-  it('hoje conta como ainda por vir', () => {
-    expect(comPlano(chaveRelativa(0))().diaDoPlano()).toBe(chaveRelativa(0));
+  it('hoje conta como ainda por vir', async () => {
+    expect((await comPlano(chaveRelativa(0)))().diaDoPlano()).toBe(chaveRelativa(0));
   });
 
-  it('sem dia gravado dá o próximo domingo', () => {
-    const p = parseKey(comPlano(null)().diaDoPlano());
+  it('sem dia gravado dá o próximo domingo', async () => {
+    const p = parseKey((await comPlano(null))().diaDoPlano());
     expect(new Date(p.y, p.m, p.d).getDay()).toBe(0);
   });
 
-  it('um dia ilegível dá o próximo domingo, em vez de o mostrar', () => {
-    const p = parseKey(comPlano('2026-09-06')().diaDoPlano());
+  it('um dia ilegível dá o próximo domingo, em vez de o mostrar', async () => {
+    const p = parseKey((await comPlano('2026-09-06'))().diaDoPlano());
     expect(p).not.toBeNull();
     expect(new Date(p.y, p.m, p.d).getDay()).toBe(0);
   });
@@ -402,10 +406,14 @@ describe('o dia do plano de compras é o próximo domingo', () => {
 describe('sem loja escolhida a app não escreve «undefined»', () => {
   const React = require('react');
 
-  const comLojas = (stores, indice) => {
+  const comLojas = async (stores, indice) => {
     let api = null;
     const Sonda = () => { api = useStore(); return null; };
-    TestRenderer.act(() => {
+    // ⚠ Montar com um `act` ASSÍNCRONO: a loja lê o disco ao arrancar, e com um
+    // `act` síncrono essa leitura acabava DEPOIS da prova — um `set` fora do
+    // `act` (o aviso «An update to StoreProvider … was not wrapped in act»),
+    // por cima do que a prova acabara de pôr.
+    await TestRenderer.act(async () => {
       TestRenderer.create(React.createElement(StoreProvider, null, React.createElement(Sonda)));
     });
     TestRenderer.act(() => {
@@ -414,16 +422,16 @@ describe('sem loja escolhida a app não escreve «undefined»', () => {
     return () => api;
   };
 
-  it('sem lojas, a resposta é nada', () => {
-    expect(comLojas([], 0)().lojaDoPlano()).toBeNull();
+  it('sem lojas, a resposta é nada', async () => {
+    expect((await comLojas([], 0))().lojaDoPlano()).toBeNull();
   });
 
-  it('com um índice fora da lista, a resposta é nada', () => {
-    expect(comLojas(['Lidl'], 7)().lojaDoPlano()).toBeNull();
+  it('com um índice fora da lista, a resposta é nada', async () => {
+    expect((await comLojas(['Lidl'], 7))().lojaDoPlano()).toBeNull();
   });
 
-  it('com lojas, devolve a escolhida', () => {
-    expect(comLojas(['Lidl', 'Continente'], 1)().lojaDoPlano()).toBe('Continente');
+  it('com lojas, devolve a escolhida', async () => {
+    expect((await comLojas(['Lidl', 'Continente'], 1))().lojaDoPlano()).toBe('Continente');
   });
 
   it('nenhum ecrã lê `stores[...]` à mão', () => {

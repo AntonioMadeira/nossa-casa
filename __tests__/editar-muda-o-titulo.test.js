@@ -44,7 +44,12 @@ const loja = (casa) => {
   const Envolve = () => {
     const st = useStore();
     cofre.st = st;
-    React.useMemo(() => st.set(casa), []);
+    // A casa entra num efeito e o ecrã só se desenha depois: mudar o estado da
+    // loja A MEIO de um desenho (era um `useMemo`) dava o aviso do React
+    // «Cannot update a component while rendering a different component».
+    const [pronto, setPronto] = React.useState(false);
+    React.useLayoutEffect(() => { st.set(casa); setPronto(true); }, []);
+    if (!pronto) return null;
     return null;
   };
   let a = null;
@@ -316,7 +321,7 @@ describe('⚠ o NumField sobe o valor a cada tecla, não só ao perder o foco', 
     expect(visto).toEqual([2, 2]);
     TestRenderer.act(() => { campoDe(r).props.onChangeText(''); });     // vazio é vazio
     expect(visto).toEqual([2, 2, null]);
-    r.unmount();
+    TestRenderer.act(() => { r.unmount(); });   // solto, o React avisava «not wrapped in act»
   });
 
   it('e os três lado a lado não saem da linha: o campo não tem largura própria', () => {
