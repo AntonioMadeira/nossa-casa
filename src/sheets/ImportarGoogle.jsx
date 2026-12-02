@@ -27,8 +27,10 @@ import * as servidor from '../pocketbase';
 // Sem autorização da agenda não mostra uma lista vazia a fingir que procurou:
 // diz que falta autorizar e como se autoriza.
 export default function ImportarGoogle({ t, user, onClose }) {
-  const { set, s, importGoogleEvents, idsGoogleDaCasa } = useStore();
+  const { set, s, importGoogleEvents, idsGoogleDaCasa, eventoJaNaCasa } = useStore();
   const [eventos, setEventos] = useState([]);
+  // Os que já estão na agenda da casa — mesmo dia, hora e título (02/12/2026).
+  const [jaNaCasa, setJaNaCasa] = useState(0);
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState(null);
   const [semAutorizacao, setSemAutorizacao] = useState(false);
@@ -48,7 +50,11 @@ export default function ImportarGoogle({ t, user, onClose }) {
         const vindos = await servidor.google.eventos({ dias: 30, max: 50 });
         const jaVistos = s.googleCalendarImported || {};
         const nossos = idsGoogleDaCasa();
-        const novos = vindos.filter(e => !jaVistos[e.id] && !nossos.has(e.id));
+        const porId = vindos.filter(e => !jaVistos[e.id] && !nossos.has(e.id));
+        // ⚠ E os que já cá estão por outro caminho (02/12/2026): o id da Google
+        // muda de agenda para agenda, e vive só no telemóvel que importou.
+        const novos = porId.filter(e => !eventoJaNaCasa({ dia: e.dia, hora: e.hora, titulo: e.titulo }));
+        setJaNaCasa(porId.length - novos.length);
         setEventos(novos);
         setEscolhidos(Object.fromEntries(novos.map(e => [e.id, !e.recorrente])));
         setACarregar(false);
@@ -77,7 +83,11 @@ export default function ImportarGoogle({ t, user, onClose }) {
         // senão o evento agendado aqui voltava como novidade e ficava a dobrar.
         const jaVistos = s.googleCalendarImported || {};
         const nossos = idsGoogleDaCasa();
-        const novos = vindos.filter(e => !jaVistos[e.id] && !nossos.has(e.id));
+        const porId = vindos.filter(e => !jaVistos[e.id] && !nossos.has(e.id));
+        // ⚠ E os que já cá estão por outro caminho (02/12/2026): o id da Google
+        // muda de agenda para agenda, e vive só no telemóvel que importou.
+        const novos = porId.filter(e => !eventoJaNaCasa({ dia: e.dia, hora: e.hora, titulo: e.titulo }));
+        setJaNaCasa(porId.length - novos.length);
         setEventos(novos);
         // As séries vêm desligadas: importar uma reunião semanal como trinta
         // eventos soltos enche a agenda da casa e não se desfaz com um toque.
@@ -162,7 +172,9 @@ export default function ImportarGoogle({ t, user, onClose }) {
     return (
       <View style={{ gap: S.lg }}>
         <Empty t={t} icon="calendar" title="Sem eventos novos."
-          hint="Os próximos trinta dias da sua agenda já estão todos nesta casa, ou foram dispensados." />
+          hint={jaNaCasa
+            ? `Os próximos trinta dias da sua agenda já estão todos nesta casa — ${jaNaCasa === 1 ? 'um já lá estava' : `${jaNaCasa} já lá estavam`}, com o mesmo dia, hora e título.`
+            : 'Os próximos trinta dias da sua agenda já estão todos nesta casa, ou foram dispensados.'} />
         <Primary t={t} comum label="Fechar" onPress={onClose} />
       </View>
     );
@@ -174,6 +186,13 @@ export default function ImportarGoogle({ t, user, onClose }) {
         {eventos.length === 1 ? 'Um evento novo na sua agenda.'
           : `${eventos.length} eventos novos na sua agenda.`}
       </Text>
+      {jaNaCasa ? (
+        <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
+          {jaNaCasa === 1
+            ? 'Um outro já está na agenda da casa, com o mesmo dia, hora e título — não aparece aqui.'
+            : `${jaNaCasa} outros já estão na agenda da casa, com o mesmo dia, hora e título — não aparecem aqui.`}
+        </Text>
+      ) : null}
 
       <ScrollView style={{ maxHeight: 300 }}>
         <View style={{ gap: S.md }}>

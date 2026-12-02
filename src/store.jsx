@@ -4791,6 +4791,27 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // para editar e apagar do lado de lá. Só faltava alguém o LER na direcção
   // contrária. É aqui, e não nas folhas, para a Agenda e o aviso automático
   // usarem a mesma resposta.
+  // ── Já está na agenda da casa? (02/12/2026) ──────────────────────────────
+  //
+  // A «Quick call» de 03/11 entrou DUAS vezes. A importação só reconhecia um
+  // evento pelo id da Google — e esse id vive no telemóvel que o trouxe (o
+  // servidor não o guarda) e muda de agenda para agenda: a mesma reunião na
+  // agenda da Rita e na do Tomás são dois ids. Importada de outro aparelho, ou
+  // por outro adulto convidado, entrava outra vez.
+  //
+  // Reconhece-se pelo que o evento É: o mesmo dia, a mesma hora e o mesmo
+  // título, sem maiúsculas nem acentos a contar. Só entre os eventos que este
+  // membro vê — os que não vê não pode ele duplicar à vista de ninguém.
+  const tituloComparavel = (x) => String(x || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+  const eventoJaNaCasa = ({ dia, hora, titulo }) => {
+    const chave = /^d/.test(String(dia)) ? String(dia) : `d${dia}`;
+    const tt = tituloComparavel(titulo);
+    return allEvents().some(e => e.day === chave
+      && String(e.time || '') === String(hora || '')
+      && tituloComparavel(e.title) === tt);
+  };
+
   const idsGoogleDaCasa = () => {
     const ids = new Set();
     for (const e of s.added || []) if (e && e.idGoogle) ids.add(e.idGoogle);
@@ -6386,6 +6407,16 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // Ganha com isso o servidor da casa, e ganha a garantia de não voltar à
   // Google: o `idGoogle` diz ao `criarEvento` que este já lá está.
   const importGoogleEvents = (events, user, visibilidade = 'familia') => {
+    // ⚠ A segunda defesa contra o duplicado (02/12/2026): mesmo que a folha
+    // ofereça um evento que já cá está, ou o mesmo venha duas vezes no lote,
+    // não entra duas vezes.
+    const vistos = new Set();
+    events = events.filter((ev) => {
+      const k = `${ev.date}|${ev.time || ''}|${tituloComparavel(ev.title)}`;
+      if (vistos.has(k) || eventoJaNaCasa({ dia: ev.date, hora: ev.time, titulo: ev.title })) return false;
+      vistos.add(k);
+      return true;
+    });
     for (const ev of events) {
       criarEvento({
         // O mesmo defeito que o «Guardar evento» tinha: a app lê chaves
@@ -6447,7 +6478,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     compararLojas: (artigos) => compararLojas(s.precos || [], artigos, s.stores || []),
     podeVerEvento: (e, viewer) => podeVerEvento(e, viewer, quadro),
     podeEditarEvento: (e, viewer) => podeEditarEvento(e, viewer, quadro),
-    editarEvento, removerEvento, idsGoogleDaCasa, eventosQueSairamDaGoogle,
+    editarEvento, removerEvento, idsGoogleDaCasa, eventoJaNaCasa, eventosQueSairamDaGoogle,
     lojaDoPlano, diaDoPlano,
     artigo, oNome, aoNome, deNome,
     nomeDaCasa: s.nomeDaCasa || 'Bengui',
