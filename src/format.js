@@ -240,8 +240,26 @@ export const subtituloDaTarefa = (t = {}, prazo = null) => {
 // Vive aqui, e não nos ecrãs, porque a mesma expressão estava escrita à mão nas
 // Tarefas E no Início: a mesma tarefa, vista de dois sítios, com duas legendas
 // à espera de divergirem.
+// ⚠ E a tarefa de uma vez concluída à hora marcada, ou à espera de um adulto
+// (02/12/2026): `concluida` é o `estadoDaTarefa` da loja. Diz quando foi, e
+// quando vai para o arquivo — a frase vive aqui, como as outras.
+const hhmm = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const quandoDoArquivo = (d, agora = new Date()) => {
+  const amanha = new Date(agora); amanha.setDate(agora.getDate() + 1);
+  if (d.toDateString() === agora.toDateString()) return `hoje às ${hhmm(d)}`;
+  if (d.toDateString() === amanha.toDateString()) return `amanhã às ${hhmm(d)}`;
+  return `a ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} às ${hhmm(d)}`;
+};
 export const legendaDaTarefa = (t = {}, prazo = null, estado = {}) => {
-  const { feita, pendente, recorrente } = estado;
+  const { feita, pendente, recorrente, concluida } = estado;
+  if (!recorrente && concluida && concluida.concluida) {
+    const quem = t.who ? `${t.who} · ` : '';
+    return `${quem}concluída${concluida.auto ? ` às ${hhmm(concluida.concluidaEm)}` : ''}`
+      + (concluida.arquivoEm ? ` · vai para o arquivo ${quandoDoArquivo(concluida.arquivoEm)}` : '');
+  }
+  if (!recorrente && concluida && concluida.aguarda && concluida.auto) {
+    return `${t.who ? `${t.who} · ` : ''}a hora passou · a aguardar confirmação`;
+  }
   if (feita) {
     if (recorrente) return 'feita hoje · volta amanhã';
     return t.who ? `${t.who} · feita` : 'feita';

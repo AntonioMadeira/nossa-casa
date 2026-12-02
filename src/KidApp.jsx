@@ -158,13 +158,15 @@ const dayShort = (k) => {
 
 // Linha de tarefa da criança
 function KidTaskRow({ t, task, kid, onPress }) {
-  const { s } = useStore();
+  const { s, estadoDaTarefa } = useStore();
+  // Concluída à hora marcada, ou à espera de um adulto (02/12/2026).
+  const estado = estadoDaTarefa(task);
   // Três estados: por fazer, «a confirmar» (a criança marcou, um adulto ainda
   // não deu por feita) e feita (confirmada). A criança marca e desmarca a sua;
   // o que um adulto já confirmou não se desfaz daqui — e o servidor também
   // não deixaria.
-  const isDone = !!s.done[task.id];
-  const isPending = !isDone && !!s.pending[task.id];
+  const isDone = !!s.done[task.id] || estado.concluida;
+  const isPending = !isDone && (!!s.pending[task.id] || estado.aguarda);
 
   // ⚠ Na web é o `aria-pressed` que diz o estado, e não o `aria-checked`: o
   // papel aqui é `button`, e num botão que alterna o atributo é o `pressed` —
@@ -798,7 +800,8 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
   const dark = mode === 'escuro' || (mode === 'sistema' && sysDark);
   const t = buildTheme(s.schemeByUser[kid] ?? 0, dark);
   const onC = onChrome(t.chrome);
-  const tasks = allTasks();
+  // As arquivadas não voltam à app da criança (02/12/2026).
+  const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
   const [perfil, setPerfil] = useState(false);
   // A pesquisa global da criança (13/09/2026): a mesma lupa dos adultos, sobre
   // o que ELA vê — as tarefas dela, a lista sem preços, as pessoas.

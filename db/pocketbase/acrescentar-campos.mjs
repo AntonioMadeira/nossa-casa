@@ -80,6 +80,10 @@ const CAMPOS = [
   // «Só eu» nas tarefas (02/12/2026): quem a criou, e quem a vê.
   ['tarefas', 'autor', { type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false }],
   ['tarefas', 'visibilidade', { type: 'select', values: ['familia', 'so-eu'], maxSelect: 1 }],
+  // O arquivo das tarefas (02/12/2026). `fora_do_arquivo` pela NEGATIVA: nasce
+  // a `false` nas tarefas que já existem, e `false` é o normal.
+  ['tarefas', 'arquivada_em', { type: 'date' }],
+  ['tarefas', 'fora_do_arquivo', { type: 'bool' }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as
   // coleções ANTES de acrescentar os campos, senão isto não resolvia o id.

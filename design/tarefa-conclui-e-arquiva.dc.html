@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concluir e arquivar</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#FAFAFA;
+  --border:#D9D9D9; --divider:#F0F2F5;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB; --chrome:#0B5E63;
+  --ok:#52C41A; --okBg:#F6FFED; --okTexto:#237804; --okBrd:#B7EB8F;
+  --warnBg:#FEFFD0; --warn:#FAAD14; --warnTexto:#8F5600;
+  --infoBg:#E6F4FF; --info:#1890FF; --infoTexto:#0B4F8A;
+  --rc:8px; --rr:6px; --rp:100px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;color:var(--t1);padding:26px;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:27px;letter-spacing:-.02em;margin:0 0 8px}
+p.intro{color:var(--t2);max-width:92ch;margin:0 0 6px;line-height:1.6}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin:30px 0 14px;padding-bottom:7px;border-bottom:1px solid #DADDE2}
+.diz{color:var(--t3);font-size:12.5px;line-height:1.55;margin:8px 0 0;max-width:46ch}
+.aviso{background:var(--warnBg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:0 var(--rc) var(--rc) 0;max-width:92ch;margin:14px 0 6px}
+.aviso b{color:var(--warnTexto)}
+.comando{position:sticky;top:0;z-index:9;background:#EEF0F3;padding:14px 0 12px;margin:18px 0 6px;border-bottom:1px solid #DADDE2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-right:4px}
+.comando button{min-height:36px;padding:0 15px;border-radius:var(--rp);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13.5px/1 inherit}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.lado{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.tel{width:402px;background:var(--page);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(16,18,29,.13),0 0 0 1px rgba(16,18,29,.07)}
+.cab{background:var(--chrome);color:#fff;padding:14px 16px;font-size:17px;font-weight:600}
+.cab small{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.78)}
+.corpo{padding:16px;display:flex;flex-direction:column;gap:14px}
+.titulo{font-size:13px;font-weight:600;color:var(--acFg);padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.titulo span{color:var(--t3);font-weight:400;font-size:12px}
+.linha{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--divider);background:var(--surface);padding:6px 8px;position:relative}
+.linha.feita{background:var(--okBg)}
+.linha .faixa{position:absolute;left:0;top:0;bottom:0;width:3px}
+.marca{width:24px;height:24px;border-radius:6px;border:2px solid var(--t3);flex:none;display:grid;place-items:center;font-size:14px;color:#fff}
+.marca.feita{background:var(--ok);border-color:var(--ok)}
+.marca.espera{border-style:dashed;border-color:var(--warn)}
+.n{flex:1;min-width:0}
+.n b{display:block;font-weight:500;font-size:14.5px}
+.n small{display:block;font-size:11.5px;color:var(--t3)}
+.n small.ok{color:var(--okTexto)} .n small.warn{color:var(--warnTexto)}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--rp);border:1px solid #C9CED6;color:var(--t2);background:var(--subtle)}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--rr);cursor:pointer;border:0;background:none;color:var(--t3);flex:none}
+.ic:hover{background:var(--subtle)}
+.btnp{min-height:36px;padding:0 12px;border-radius:var(--rr);border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:600 12.5px/1 inherit;cursor:pointer}
+.arq{border:1px solid var(--border);border-radius:var(--rc);background:var(--surface)}
+.arq summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--t2);list-style:none}
+.arq .linha{background:var(--subtle)}
+.folha{background:var(--surface);margin:10px;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.rot{font-size:12px;font-weight:600;color:var(--slate)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:var(--rr);padding:11px 12px;color:var(--t2);font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.cal{border:1px solid var(--border);border-radius:var(--rr);padding:10px}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px}
+.cal .g span{min-height:36px;display:grid;place-items:center;border-radius:var(--rr);color:var(--t2)}
+.cal .g span.h{color:var(--t3);font-size:11px;min-height:22px}
+.cal .g span.sel{background:var(--ac);color:#fff;font-weight:600}
+.cal .g span.past{color:#C3C7CE}
+.peq{font-size:11.5px;line-height:1.55;color:var(--t3)}
+</style>
+</head>
+<body>
+<h1>A tarefa conclui-se à hora marcada, e vai para o arquivo</h1>
+<p class="intro">Só nas tarefas <b>de uma vez</b>. À esquerda, a lista das Tarefas ao longo do tempo — mude a hora em cima e veja
+cada tarefa a concluir-se e, 24 h depois, a ir para o arquivo. À direita, a Nova Tarefa com o dia e a hora escolhidos num calendário
+(hoje só se marcava «hoje»).</p>
+<div class="aviso"><b>Pontos só com um adulto.</b> Uma tarefa de uma criança com pontos, concluída à hora marcada, fica
+«a aguardar confirmação» — e um adulto confirma (e dá os pontos) ou desfaz. As outras concluem-se e pronto. O ícone
+<b>⤓</b> arquiva já, sem esperar as 24 h; uma tarefa sem hora marca-se como concluída à mão e arquiva-se pelo mesmo ícone.</div>
+
+<div class="comando">
+  <b>Agora é</b>
+  <button data-h="0" aria-pressed="true">Sex 05/12 · 17:00</button>
+  <button data-h="1" aria-pressed="false">Sex 05/12 · 18:05</button>
+  <button data-h="2" aria-pressed="false">Sáb 06/12 · 18:10</button>
+</div>
+
+<div class="lado">
+  <div>
+    <h2>Tarefas</h2>
+    <div class="tel">
+      <div class="cab">Tarefas<small id="agora"></small></div>
+      <div class="corpo" id="lista"></div>
+    </div>
+    <p class="diz">«Concluída» substitui o «atrasada» de hoje. Fica 24 h na lista, verde, a dizer quando vai para o
+    arquivo; o ícone ⤓ arquiva já. O Arquivo, no fundo, abre-se e mostra o que lá está — e tirar de lá é um toque.</p>
+  </div>
+  <div>
+    <h2>Nova Tarefa · o prazo</h2>
+    <div class="tel">
+      <div class="cab">Nova Tarefa<small>Uma tarefa para alguém da casa</small></div>
+      <div class="folha">
+        <div class="campo">Comprar a prenda da Mia</div>
+        <div class="rot">Concluir até</div>
+        <div class="campo"><span>Sexta, 05/12 às 18:00</span><span style="color:var(--t3)">▾</span></div>
+        <div class="cal">
+          <div style="display:flex;justify-content:space-between;font-weight:600;font-size:13.5px;padding:2px 4px 8px">‹ <span>Dezembro de 2026</span> ›</div>
+          <div class="g">
+            <span class="h">Seg</span><span class="h">Ter</span><span class="h">Qua</span><span class="h">Qui</span><span class="h">Sex</span><span class="h">Sáb</span><span class="h">Dom</span>
+            <span class="past">30</span><span class="past">1</span><span>2</span><span>3</span><span>4</span><span class="sel">5</span><span>6</span>
+            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span class="rot">Hora</span><div class="campo" style="flex:1">18:00</div></div>
+        </div>
+        <p class="peq">À hora marcada, se ninguém lhe mexer, dá-se como concluída — e 24 h depois vai para o arquivo.
+        Sem prazo, marca-se como concluída à mão.</p>
+      </div>
+    </div>
+    <p class="diz">O mesmo calendário com hora da Agenda e da Saúde («Marcar consulta»). Tirar o prazo é um toque no campo.</p>
+  </div>
+</div>
+
+<script>
+const HORAS = ['Sexta, 05/12 · 17:00', 'Sexta, 05/12 · 18:05', 'Sábado, 06/12 · 18:10'];
+let h = 0;
+const arquivadas = new Set();
+const T = [
+  { id: 'a', n: 'Comprar a prenda da Mia', who: 'António', prazo: 'Sex 05/12 18:00', pts: 0 },
+  { id: 'b', n: 'Arrumar o quarto', who: 'Léo', prazo: 'Sex 05/12 18:00', pts: 2 },
+  { id: 'c', n: 'Ligar ao canalizador', who: 'Bruna', prazo: null, pts: 0 },
+];
+const estado = { c: 'aberta', bConf: false };
+function desenhar() {
+  document.getElementById('agora').textContent = 'Agora: ' + HORAS[h];
+  const linhas = [];
+  const arq = [];
+  for (const x of T) {
+    let st;
+    if (x.prazo) {
+      if (h === 0) st = { k: 'aberta', d: `${x.who}${x.pts ? ` · ${x.pts} pt` : ''} · até ${x.prazo}` };
+      else if (x.pts && !estado.bConf) st = { k: 'espera', d: `${x.who} · concluída às 18:00 · a aguardar confirmação` };
+      else st = { k: 'feita', d: h === 1 ? `${x.who} · concluída às 18:00 · vai para o arquivo amanhã às 18:00` : 'arquivada' };
+      if (h === 2 && st.k === 'feita') { arq.push(x); continue; }
+    } else {
+      if (estado.c === 'feita') st = { k: 'feita', d: `${x.who} · concluída · vai para o arquivo daqui a 24 h` };
+      else st = { k: 'aberta', d: `${x.who} · sem prazo` };
+    }
+    if (arquivadas.has(x.id)) { arq.push(x); continue; }
+    linhas.push({ x, st });
+  }
+  const linhaHtml = ({ x, st }) => `
+    <div class="linha ${st.k === 'feita' ? 'feita' : ''}">
+      <span class="faixa" style="background:${st.k === 'feita' ? 'var(--ok)' : st.k === 'espera' ? 'var(--warn)' : 'transparent'}"></span>
+      <button class="ic" data-marca="${x.id}" title="Marcar"><span class="marca ${st.k}">${st.k === 'feita' ? '✓' : ''}</span></button>
+      <div class="n"><b>${x.n}</b><small class="${st.k === 'feita' ? 'ok' : st.k === 'espera' ? 'warn' : ''}">${st.d}</small></div>
+      ${st.k === 'espera' ? `<button class="btnp" data-conf="${x.id}">Confirmar</button>` : ''}
+      ${st.k === 'feita' ? `<button class="ic" data-arq="${x.id}" title="Arquivar já">⤓</button>` : ''}
+    </div>`;
+  document.getElementById('lista').innerHTML = `
+    <div class="titulo">Hoje <span>${linhas.length} tarefas</span></div>
+    <div>${linhas.map(linhaHtml).join('')}</div>
+    <details class="arq" ${arq.length ? '' : ''}>
+      <summary>Arquivo (${arq.length}) <span style="color:var(--t3)">▾</span></summary>
+      ${arq.length ? arq.map(x => `<div class="linha"><span class="marca feita">✓</span>
+        <div class="n"><b>${x.n}</b><small>${x.who} · concluída</small></div>
+        <button class="ic" data-tira="${x.id}" title="Tirar do arquivo">↺</button></div>`).join('')
+        : '<p class="peq" style="padding:0 12px 12px">Ainda nada no arquivo.</p>'}
+    </details>`;
+  document.querySelectorAll('[data-arq]').forEach(b => b.onclick = () => { arquivadas.add(b.dataset.arq); desenhar(); });
+  document.querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { arquivadas.delete(b.dataset.tira); desenhar(); });
+  document.querySelectorAll('[data-conf]').forEach(b => b.onclick = () => { estado.bConf = true; desenhar(); });
+  document.querySelectorAll('[data-marca="c"]').forEach(b => b.onclick = () => { estado.c = estado.c === 'feita' ? 'aberta' : 'feita'; desenhar(); });
+}
+document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+  h = Number(b.dataset.h);
+  document.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>

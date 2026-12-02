@@ -1685,6 +1685,78 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   //
   // Devolve null quando corre bem e uma frase em português quando não, como o
   // `renomearMembro`.
+  // ── Concluída e arquivada (02/12/2026) ───────────────────────────────────
+  //
+  // «Uma tarefa pode ter agendamento data e hora para conclusão. Se não for
+  // alterada é dada como concluída. Vai para arquivo clicando num ícone ou
+  // passado 24 h.» Desenho em `design/tarefa-conclui-e-arquiva.dc.html`.
+  //
+  // ⚠ CALCULADO, não escrito. A conclusão à hora marcada e as 24 h saem do
+  // prazo e do registo de feitas, que o servidor já tem — nenhum telefone
+  // precisa de estar aberto à hora para a tarefa se concluir, e dois telefones
+  // não discordam. O servidor guarda só as decisões de alguém: arquivar já
+  // (`arquivadaEm`) e tirar do arquivo (`foraDoArquivo`).
+  //
+  // Só as tarefas DE UMA VEZ (decisão do dono da casa): as recorrentes voltam
+  // no dia seguinte, como sempre. E uma tarefa de uma criança COM PONTOS que
+  // chega à hora sem ninguém lhe mexer fica «a aguardar confirmação» — os
+  // pontos continuam a precisar de um adulto (INVARIANTE #2 e o fluxo de
+  // sempre). As 24 h contam da CONCLUSÃO.
+  const UM_DIA = 24 * 60 * 60 * 1000;
+  const instanteDe = (chave, hora) => {
+    const o = parseKey(chave);
+    if (!o) return null;
+    const [h, m] = String(hora || '00:00').split(':').map(Number);
+    return new Date(o.y, o.m, o.d, Number.isFinite(h) ? h : 0, Number.isFinite(m) ? m : 0);
+  };
+  const estadoDaTarefa = (t, agora = new Date()) => {
+    const nada = { concluida: false, aguarda: false, auto: false, concluidaEm: null,
+      arquivoEm: null, arquivada: false };
+    if (!t || isRecurring(t)) return nada;
+
+    // O registo de feitas desta tarefa, de TODOS os dias — o `done` da loja é
+    // só o de hoje, e uma tarefa de uma vez feita ontem continua feita.
+    // A chave é «tarefa|dia»: corta-se pelo PREFIXO, e não por um `split` — o
+    // inventário dos cortes (`um-nome-da-casa-nao-se-corta`) não aceita mais.
+    const prefixo = `${t.idServidor || t.id}|`;
+    const regs = Object.entries(s.feitas || {})
+      .filter(([k]) => k.startsWith(prefixo))
+      .map(([k, v]) => ({ dia: k.slice(prefixo.length), ...v }));
+    const confirmadas = regs.filter(r => r.confirmada)
+      .map(r => (r.confirmadaEm ? new Date(r.confirmadaEm) : instanteDe(`d${r.dia}`, '23:59')))
+      .filter(Boolean).sort((a, b) => b - a);
+
+    let concluidaEm = null, aguarda = false, auto = false;
+    if (confirmadas.length) concluidaEm = confirmadas[0];
+    else if (s.done[t.id]) concluidaEm = instanteDe(TODAY_KEY, '23:59');   // feita aqui, sem servidor
+    else if (s.pending[t.id] || regs.some(r => !r.confirmada)) aguarda = true;
+    else {
+      const prazo = t.dueKey ? instanteDe(t.dueKey, t.dueTime || '18:00') : null;
+      if (prazo && prazo <= agora) {
+        auto = true;
+        if ((Number(t.pts) || 0) > 0 && quadro[t.who] && quadro[t.who].kid) aguarda = true;
+        else concluidaEm = prazo;
+      }
+    }
+    const concluida = !!concluidaEm;
+    const arquivoEm = concluida && !t.foraDoArquivo ? new Date(concluidaEm.getTime() + UM_DIA) : null;
+    const arquivada = !t.foraDoArquivo && (!!t.arquivadaEm || !!(arquivoEm && arquivoEm <= agora));
+    return { concluida, aguarda, auto, concluidaEm, arquivoEm, arquivada };
+  };
+
+  // Arquivar já (o ícone), ou tirar do arquivo. Tirar de lá marca a tarefa
+  // como `foraDoArquivo`, senão as 24 h levavam-na de volta no render seguinte.
+  const arquivarTarefa = (id, arquivar = true) => {
+    const campos = arquivar
+      ? { arquivadaEm: new Date().toISOString(), foraDoArquivo: false }
+      : { arquivadaEm: null, foraDoArquivo: true };
+    set(x => ({
+      taskEdits: { ...x.taskEdits, [id]: { ...(x.taskEdits[id] || {}), ...campos } },
+    }));
+    const noServidor = tarefaNoServidor(id);
+    if (sync && noServidor) sync.alterarTarefa(noServidor, campos).catch(() => {});
+  };
+
   const reordenarTarefas = (ids) => {
     const lista = (Array.isArray(ids) ? ids : []).filter(Boolean);
     if (lista.length < 2) return null;                  // nada a reordenar
@@ -6353,7 +6425,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, allItems, allEvents, allEquip, editEquip, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, allItems, allEvents, allEquip, editEquip, removeEquip, removerArtigo,
     budget, spent, remaining: budget - spent, envelopes, kidPts,
     mesAberto, mesAbertoDesde,
     vaultOf, vaultMoves, vaultAdd,

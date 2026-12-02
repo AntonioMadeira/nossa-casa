@@ -19,9 +19,13 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
   const hora = agoraNaApp().getHours();
   const greet = hora < 13 ? 'Bom dia' : hora < 20 ? 'Boa tarde' : 'Boa noite';
 
-  const tasks = allTasks();
-  const toConfirm = tasks.filter(x => s.pending[x.id]);
-  const overdue = tasks.filter(x => x.today && !s.done[x.id] && !s.pending[x.id]);
+  // ⚠ As arquivadas saem, e uma tarefa de uma vez concluída à hora marcada
+  // conta como feita — ou «a confirmar», se for de uma criança com pontos
+  // (02/12/2026, `estadoDaTarefa` na loja).
+  const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
+  const toConfirm = tasks.filter(x => s.pending[x.id] || st.estadoDaTarefa(x).aguarda);
+  const overdue = tasks.filter(x => x.today && !s.done[x.id] && !s.pending[x.id]
+    && !st.estadoDaTarefa(x).concluida && !st.estadoDaTarefa(x).aguarda);
   const tight = envelopes.filter(e => e.limit > 0 && e.used / e.limit >= 0.94);
   const settleBase = acerto ? acerto.valor : 0;
 
@@ -264,7 +268,8 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
         ) : (
         <View>
           {todayTasks.map((x, i) => {
-            const done = !!s.done[x.id], pend = !!s.pending[x.id];
+            const e = st.estadoDaTarefa(x);
+            const done = !!s.done[x.id] || e.concluida, pend = !!s.pending[x.id] || e.aguarda;
             const d = dueOf(x);
             const rec = isRecurring(x);
             // O estado que era a borda do cartão passa a ser a faixa e a
@@ -280,7 +285,7 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
                   title={x.title}
                   // A mesma legenda das Tarefas, do mesmo sítio — era a mesma
                   // expressão escrita à mão nos dois ecrãs.
-                  sub={legendaDaTarefa(x, d, { feita: done, pendente: pend, recorrente: rec })}
+                  sub={legendaDaTarefa(x, d, { feita: done, pendente: pend, recorrente: rec, concluida: e })}
                   right={<>
                     {/* A pastilha dos pontos como o protótipo a desenha no
                         Início: contorno e fundo âmbar, texto âmbar-escuro.

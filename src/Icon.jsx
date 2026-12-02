@@ -135,6 +135,12 @@ const P = {
   // ⚠ A REDE: o corredor que ainda não tem ícone. Uma caixa fechada, que é o
   // que um corredor é antes de alguém dizer o que lá está dentro.
   caixa: 'M4 7.5l8-3.5 8 3.5v9L12 20l-8-3.5z|M4 7.5l8 3.5 8-3.5M12 11v9',
+  // ⚠ `arquivo` quer dizer «isto vai para o arquivo das tarefas», e só isso
+  // (02/12/2026): a tampa, a caixa e uma seta a ENTRAR. O `tirarDoArquivo` é a
+  // mesma caixa com a seta a SAIR. Não é a `caixa` (o corredor sem ícone), nem o
+  // `fileDone` (as Compras).
+  arquivo: 'M3.5 4.5h17v4h-17z|M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5|M12 11v5.5M9.5 14l2.5 2.5 2.5-2.5',
+  tirarDoArquivo: 'M3.5 4.5h17v4h-17z|M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5|M12 16.5V11M9.5 13.5L12 11l2.5 2.5',
 
   // ⚠ `grip` quer dizer «isto arrasta-se», e só isso — os ícones desta app têm
   // um sentido exclusivo cada um (CLAUDE.md). Seis pontos em duas colunas, que

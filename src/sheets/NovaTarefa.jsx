@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { Label, Choice, Segmented, Primary, NumField, SectionTitle } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
+import CampoData from '../CampoData';
 import { useAcaoDaFolha } from '../Sheet';
 import { TODAY_KEY } from '../format';
 import Icon from '../Icon';
@@ -95,25 +96,29 @@ export default function NovaTarefa({ t, user, onClose }) {
                 {form.dueKey ? '✓ Com prazo' : 'Sem prazo'}
               </Text>
             </Pressable>
-            {/* Ternário, e não `&&`: um campo de texto que venha vazio fica
-                como filho string do View (ver a dose da receita, na Saúde). */}
-            {form.dueKey ? (
-              <TextInput accessibilityLabel="Hora do prazo"
-                value={form.dueTime}
-                onChangeText={(v) => setForm(f => ({ ...f, dueTime: v }))}
-                placeholder="18:00"
-                placeholderTextColor={t.text3}
-                maxLength={5}
-                style={{
-                  width: 62, minHeight: 44, paddingHorizontal: S.sm, fontFamily: FONT.ui,
-                  fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
-                  borderColor: t.border, backgroundColor: t.card, textAlign: 'center',
-                }}
-              />
-            ) : null}
           </View>
         </View>
       </View>
+
+      {/* ── Concluir até (02/12/2026) ────────────────────────────────────────
+          O dia e a hora, num calendário — era só «hoje» e uma caixa de hora.
+          O mesmo controlo do «Marcar consulta». À hora marcada, se ninguém lhe
+          mexer, a tarefa de uma vez dá-se como concluída, e 24 h depois vai
+          para o arquivo (`design/tarefa-conclui-e-arquiva.dc.html`). */}
+      {form.dueKey ? (
+        <View style={{ gap: S.sm }}>
+          <Label t={t}>Concluir até</Label>
+          <CampoData t={t} valor={form.dueKey} minimo={TODAY_KEY}
+            onChange={(k) => setForm(f => ({ ...f, dueKey: k || f.dueKey }))}
+            hora={form.dueTime}
+            onHora={(v) => setForm(f => ({ ...f, dueTime: v }))} />
+          <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+            {form.recur === 'Uma vez'
+              ? 'À hora marcada, se ninguém lhe mexer, dá-se como concluída — e 24 h depois vai para o arquivo.'
+              : 'Uma tarefa que se repete volta no dia seguinte; o prazo é só o deste dia.'}
+          </Text>
+        </View>
+      ) : null}
 
       <View style={{ gap: S.sm }}>
         <Label t={t}>Urgência</Label>

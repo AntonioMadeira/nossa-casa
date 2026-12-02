@@ -660,6 +660,15 @@ await criar({
     // privada atribuída a uma criança seria uma tarefa que ela não vê.
     rel('autor', ids.membros),
     sel('visibilidade', ['familia', 'so-eu']),
+    // O ARQUIVO das tarefas de uma vez (02/12/2026, `design/tarefa-conclui-e-
+    // arquiva.dc.html`). Uma tarefa concluída vai para o arquivo 24 h depois —
+    // isso calcula-se, não se escreve. Escreve-se só o que é uma decisão de
+    // alguém: arquivá-la já (`arquivada_em`) ou tirá-la de lá
+    // (`fora_do_arquivo`), que a impede de voltar sozinha.
+    // ⚠ Pela NEGATIVA, como o `ementa_desligada`: um `bool` acrescentado a uma
+    // coleção com linhas nasce a `false`, e `false` tem de ser o normal.
+    data('arquivada_em'),
+    bool('fora_do_arquivo'),
   ],
   // ⚠ `atribuido_a` tem de ser da casa, não só a linha. Sem isto, uma adulta de
   // outra casa atribuía uma tarefa a uma criança desta — a mesma forma de

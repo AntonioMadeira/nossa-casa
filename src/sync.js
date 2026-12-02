@@ -520,6 +520,10 @@ export async function puxarCasa() {
     // ninguém uma tarefa «Só eu»; aqui é só o cadeado na linha.
     vis: visibilidadeDaTarefa(t.visibilidade),
     autor: nomeDoMembro[t.autor] || null,
+    // O arquivo (02/12/2026): as duas decisões de alguém. As 24 h depois de
+    // concluída calculam-se na loja (`estadoDaTarefa`), não se escrevem.
+    arquivadaEm: t.arquivada_em || null,
+    foraDoArquivo: !!t.fora_do_arquivo,
   }));
 
   const urg = {};
@@ -567,6 +571,9 @@ export async function puxarCasa() {
     feitas[`${f.tarefa}|${dia}`] = {
       id: f.id, confirmada: !!f.confirmada_em,
       por: nomeDoMembro[f.marcada_por] || '',
+      // Quando foi confirmada — é daí que contam as 24 h para o arquivo
+      // (02/12/2026). Sem ela, a tarefa conta do fim do dia em que foi feita.
+      confirmadaEm: f.confirmada_em || null,
     };
     // ⚠ Uma linha SEM `confirmada_em` é uma marcação de criança à espera de um
     // adulto: é `pending`, não `done`. Entrava em `done` — a criança marcava
@@ -1344,6 +1351,9 @@ export async function alterarTarefa(idNoServidor, campos) {
   if ('urgencia' in campos) linha.urgencia = Number(campos.urgencia) || 0;
   if ('recorrencia' in campos) linha.recorrencia = RECORRENCIA_NO_SERVIDOR[campos.recorrencia] || 'uma_vez';
   if ('visibilidade' in campos) linha.visibilidade = visibilidadeDaTarefa(campos.visibilidade);
+  // O arquivo (02/12/2026): arquivar já, ou tirar de lá. `null` apaga a data.
+  if ('arquivadaEm' in campos) linha.arquivada_em = campos.arquivadaEm || null;
+  if ('foraDoArquivo' in campos) linha.fora_do_arquivo = !!campos.foraDoArquivo;
   // Só quando a tarefa ainda não tinha autor (as de antes de 02/12/2026): o
   // servidor deixa quem a torna «Só eu» ficar com ela, e mais ninguém.
   if ('autor' in campos) linha.autor = campos.autor || null;

@@ -6,6 +6,7 @@ import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY } from '../format
 
 import { SectionTitle, Linha, Label, Pill, Choice, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
+import CampoData from '../CampoData';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
 import ListaArrastavel, { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
@@ -39,7 +40,7 @@ export default function Tarefas({ t, user, abrir }) {
   const st = useStore();
   const { s, set, allTasks, dueOf, isRecurring, removerTarefa, membros: MEMBERS,
           membrosDaCasa, criancas, pontosNasTarefas, editarTarefa, mudarUrgencia, mudarPrazo,
-          trocasDeHoje, desfazerTroca, deNome } = st;
+          trocasDeHoje, desfazerTroca, deNome, estadoDaTarefa, arquivarTarefa } = st;
   // As trocas de tarefas entre as crianças, de hoje — um adulto vê e anula.
   const trocas = trocasDeHoje();
   const [filter, setFilter] = useState('Todos');
@@ -54,10 +55,17 @@ export default function Tarefas({ t, user, abrir }) {
   // cada tecla era uma escrita no servidor por cada letra do nome.
   const [rascunho, setRascunho] = useState({ title: null, pts: null });
 
-  const all = allTasks();
+  // ⚠ As arquivadas saem da lista e vão para o Arquivo, no fim (02/12/2026,
+  // `design/tarefa-conclui-e-arquiva.dc.html`). A folha de gestão procura em
+  // TODAS, para se poder abrir uma tarefa a partir do Arquivo.
+  const todas = allTasks();
+  const all = todas.filter(x => !estadoDaTarefa(x).arquivada);
+  const arquivadas = todas.filter(x => estadoDaTarefa(x).arquivada);
+  const [arquivoAberto, setArquivoAberto] = useState(false);
+
   const shown = filter === 'Todos' ? all : all.filter(x => x.who === filter);
   const pg = usePaged(shown);
-  const task = all.find(x => x.id === manage);
+  const task = todas.find(x => x.id === manage);
 
   // ⚠ INVARIANTE #2: os pontos de uma tarefa que JÁ RENDEU não se mudam.
   //
@@ -148,7 +156,10 @@ export default function Tarefas({ t, user, abrir }) {
               aoLargar={(ids) => st.reordenarTarefas(ids)}
               render={(x, { arrastando, armar }) => {
               const idx = shown.indexOf(x) + 1;
-              const done = !!s.done[x.id], pend = !!s.pending[x.id];
+              // `done`/`pend` são os de HOJE; uma tarefa de uma vez também se
+              // conclui à hora marcada, ou já foi feita noutro dia (02/12/2026).
+              const e = estadoDaTarefa(x);
+              const done = !!s.done[x.id] || e.concluida, pend = !!s.pending[x.id] || e.aguarda;
               const u = URG[x.urgency] || URG[1];
               const d = dueOf(x);
               const rec = isRecurring(x);
@@ -209,9 +220,11 @@ export default function Tarefas({ t, user, abrir }) {
                             e uma tarefa de uma vez só marcada não dizia nada de
                             estar feita em nenhum dos dois. */}
                         <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5,
-                          color: done ? t.text3
+                          color: !rec && e.concluida ? t.state.okTexto
+                            : !rec && e.aguarda ? t.state.warnTexto
+                            : done ? t.text3
                             : d && d.late ? t.state.errTexto : d && d.soon ? t.state.warnTexto : t.text3 }}>
-                          {legendaDaTarefa(x, d, { feita: done, pendente: pend, recorrente: rec })}
+                          {legendaDaTarefa(x, d, { feita: done, pendente: pend, recorrente: rec, concluida: e })}
                         </Text>
                       </View>
                       {/* Pastilha contornada, como na referência: o amarelo
@@ -221,6 +234,12 @@ export default function Tarefas({ t, user, abrir }) {
                       {x.vis === 'so-eu' ? <Pill label="Só eu" fg={t.text3} bg={t.subtle} border={t.border} /> : null}
                       {pontosNasTarefas && x.pts > 0 && !done ? <Pill label={`${x.pts} pt`} fg={t.text2} bg={t.card} border={t.border} /> : null}
                     </Pressable>
+                    {/* Arquivar já, sem esperar as 24 h — só numa concluída. */}
+                    {!rec && e.concluida ? (
+                      <Tap onPress={() => arquivarTarefa(x.id, true)} label={`Arquivar ${x.title}`} size={44}>
+                        <Icon name="arquivo" size={20} color={t.text3} />
+                      </Tap>
+                    ) : null}
                     <Tap onPress={() => setManage(x.id)} label={`Gerir ${x.title}`} size={44}>
                       <Icon name="edit" size={20} color={t.text3} />
                     </Tap>
@@ -235,6 +254,48 @@ export default function Tarefas({ t, user, abrir }) {
           </View>
         )}
       </View>
+
+      {/* ── O Arquivo (02/12/2026) ───────────────────────────────────────────
+          As tarefas de uma vez concluídas há mais de 24 h, e as que se
+          arquivaram à mão. Fechado por omissão: é o que já não se faz. Tirar
+          de lá é um toque, e a tarefa fica na lista até alguém a voltar a
+          arquivar. */}
+      {arquivadas.length > 0 ? (
+        <View>
+          <Pressable onPress={() => setArquivoAberto(a => !a)} accessibilityRole="button"
+            accessibilityState={{ expanded: arquivoAberto }} aria-expanded={arquivoAberto}
+            accessibilityLabel={`Arquivo, ${plural(arquivadas.length, 'tarefa', 'tarefas')}`}
+            style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+            <Icon name="arquivo" size={20} color={t.titulo} />
+            <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
+              {`Arquivo (${arquivadas.length})`}
+            </Text>
+            <Icon name={arquivoAberto ? 'caretUp' : 'caretDown'} size={20} color={t.text3} />
+          </Pressable>
+          {arquivoAberto ? arquivadas.map((x, i) => {
+            const e = estadoDaTarefa(x);
+            const quando = e.concluidaEm
+              ? `${String(e.concluidaEm.getDate()).padStart(2, '0')}/${String(e.concluidaEm.getMonth() + 1).padStart(2, '0')}`
+              : null;
+            return (
+              <Linha key={x.id} t={t} last={i === arquivadas.length - 1} tinta={t.subtle}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+                  <MarcaDeEstado t={t} size={MARCA} estado={e.concluida ? 'marcado' : 'por-marcar'} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text3 }}>{x.title}</Text>
+                    <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+                      {`${x.who ? `${x.who} · ` : ''}${quando ? `concluída a ${quando}` : 'arquivada'}`}
+                    </Text>
+                  </View>
+                  <Tap onPress={() => arquivarTarefa(x.id, false)} label={`Tirar ${x.title} do arquivo`} size={44}>
+                    <Icon name="tirarDoArquivo" size={20} color={t.text3} />
+                  </Tap>
+                </View>
+              </Linha>
+            );
+          }) : null}
+        </View>
+      ) : null}
 
       {/* ── As trocas de hoje ──────────────────────────────────────────────
           «O lixo pelas plantas, só hoje»: o Léo propôs, a Mia aceitou, e a
@@ -340,25 +401,22 @@ export default function Tarefas({ t, user, abrir }) {
                   {task.dueKey ? '✓ Com prazo' : 'Sem prazo'}
                 </Text>
               </Pressable>
-              {/* Ternário, e não `&&`: um campo de texto que venha vazio fica
-                  como filho string do View (ver a dose da receita, na Saúde). */}
-                {task.dueKey ? (
-                  <TextInput accessibilityLabel="Hora do prazo"
-                    value={task.dueTime || '18:00'}
-                    onChangeText={(v) => mudarPrazo(task.id, { key: task.dueKey, time: v })}
-                    placeholder="18:00"
-                    placeholderTextColor={t.text3}
-                    maxLength={5}
-                    style={{
-                      width: 62, minHeight: 44, paddingHorizontal: S.sm, fontFamily: FONT.ui,
-                      fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
-                      borderColor: t.border, backgroundColor: t.card, textAlign: 'center',
-                    }}
-                  />
-                ) : null}
               </View>
             </View>
           </View>
+          {/* ── Concluir até (02/12/2026) ──────────────────────────────────
+              O dia e a hora num calendário — era «hoje» e uma caixa de hora, e
+              o dia só mudava apagando e voltando a pôr. Grava ao mudar, pelo
+              `mudarPrazo`, que leva sempre o dia e a hora juntos. */}
+          {task.dueKey ? (
+            <View style={{ gap: S.sm }}>
+              <Label t={t}>Concluir até</Label>
+              <CampoData t={t} valor={task.dueKey}
+                onChange={(k) => { if (k) mudarPrazo(task.id, { key: k, time: task.dueTime || '18:00' }); }}
+                hora={task.dueTime || '18:00'}
+                onHora={(v) => mudarPrazo(task.id, { key: task.dueKey, time: v })} />
+            </View>
+          ) : null}
           {dueOf(task) ? (
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, marginTop: -S.md, color: dueOf(task).late ? t.state.errTexto : dueOf(task).soon ? t.state.warnTexto : t.text3 }}>
               Prazo: {dueOf(task).text}
