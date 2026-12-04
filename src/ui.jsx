@@ -4,6 +4,16 @@ import { S, R, elev, FONT, corDoMembro, comAlfa, corSobre } from './theme';
 import { EUR } from './format';
 import Icon, { Marca } from './Icon';
 import Figura from './Avatares';
+import { RAIO, RAIO_LINHA } from './visual-novo';
+
+// ── O visual novo (04/12/2026) ───────────────────────────────────────────────
+// Quem o liga no Perfil recebe um tema com `t.novo`, e os componentes daqui
+// desenham-se no idioma de `design/nova-casa.dc.html`: cartões de cantos
+// largos, títulos de secção sem régua, cada linha uma peça própria, botões e
+// escolhas de cantos redondos (16 — nunca pílula: um retângulo tocável não a
+// leva, regra de `o-canto-de-tudo-o-que-se-toca`). Assim a app TODA muda de uma vez, e cada ecrã continua a
+// ser o mesmo código. Sem `t.novo` nada disto se aplica.
+const novo = (t) => !!(t && t.novo);
 
 // ── A marca de água ──────────────────────────────────────────────────────────
 //
@@ -132,8 +142,9 @@ export function NumField({ t, value, onChange, aoTerminar, step = 5, min = 0, ma
 // Cartão: um enchimento só, 14/16, herdado do protótipo
 export const Card = ({ t, children, style, pad = true }) => (
   <View style={[{
-    backgroundColor: t.card, borderRadius: R.card,
-    paddingVertical: pad ? 14 : 0, paddingHorizontal: pad ? 16 : 0,
+    backgroundColor: novo(t) ? t.surface : t.card, borderRadius: novo(t) ? RAIO : R.card,
+    paddingVertical: pad ? (novo(t) ? S.lg : 14) : 0, paddingHorizontal: pad ? 16 : 0,
+    ...(novo(t) ? { borderWidth: 1, borderColor: t.border } : {}),
     ...elev(1),
   }, style]}>{children}</View>
 );
@@ -159,14 +170,14 @@ export const Card = ({ t, children, style, pad = true }) => (
 // píxel acima, e nota-se numa lista com cinco corredores seguidos.
 export const SectionTitle = ({ t, children, right, icone }) => (
   <View style={{ flexDirection: 'row', alignItems: icone ? 'center' : 'baseline', gap: S.md,
-    paddingBottom: S.md, paddingHorizontal: S.xs,
-    borderBottomWidth: 1, borderBottomColor: t.border }}>
+    paddingBottom: S.md, paddingHorizontal: novo(t) ? S.sm : S.xs,
+    borderBottomWidth: novo(t) ? 0 : 1, borderBottomColor: t.border }}>
     {/* ⚠ `t.titulo` e não `t.actFg`: um ícone é um objeto gráfico e pede 3:1,
         e é o `titulo` que os doze temas garantem nessa medida (CLAUDE.md). O
         texto ao lado fica no `actFg`, que é o que 13 px pedem. */}
     {icone ? <Icon name={icone} size={17} color={t.titulo} /> : null}
-    <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600',
-      color: t.actFg, letterSpacing: 0.2 }}>{children}</Text>
+    <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 13, fontWeight: novo(t) ? '700' : '600',
+      color: novo(t) ? t.text3 : t.actFg, letterSpacing: 0.2 }}>{children}</Text>
     {right}
   </View>
 );
@@ -196,7 +207,12 @@ export const SectionTitle = ({ t, children, right, icone }) => (
 // o corredor dos 10 px existe em TODAS as linhas, com faixa ou sem ela. O
 // conteúdo fica no mesmo sítio, e a faixa aparece e desaparece ao lado dele.
 export const Linha = ({ t, children, faixa, faixaCurta, tinta, last, style }) => (
-  <View style={[{
+  <View style={[novo(t) ? {
+    minHeight: 52, justifyContent: 'center',
+    paddingVertical: S.sm, paddingLeft: S.lg, paddingRight: S.md,
+    marginBottom: S.md, borderRadius: RAIO_LINHA, overflow: 'hidden',
+    backgroundColor: tinta || t.surface, borderWidth: 1, borderColor: t.border,
+  } : {
     minHeight: 52, justifyContent: 'center',
     paddingVertical: S.sm, paddingLeft: S.md + S.xs, paddingRight: S.xs,
     borderBottomWidth: last ? 0 : 1, borderBottomColor: t.divider,
@@ -244,7 +260,7 @@ export const Opcao = ({ t, titulo, detalhe, selected, onPress, disabled }) => (
     accessibilityRole="button" accessibilityLabel={titulo}
     accessibilityState={{ selected: !!selected, disabled: !!disabled }} aria-pressed={!!selected}
     style={({ pressed }) => ({
-      minHeight: 48, borderRadius: R.row, paddingHorizontal: 14, paddingVertical: S.md,
+      minHeight: 48, borderRadius: novo(t) ? RAIO_LINHA : R.row, paddingHorizontal: 14, paddingVertical: S.md,
       borderWidth: 1, borderColor: selected ? t.accent : t.border,
       backgroundColor: pressed ? t.subtle : t.card,
       flexDirection: 'row', alignItems: 'center', gap: S.md,
@@ -274,7 +290,7 @@ export const Choice = ({ t, label, selected, onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="button"
     accessibilityLabel={label} accessibilityState={{ selected: !!selected }} aria-pressed={!!selected}
     style={({ pressed }) => ({
-      minHeight: 44, paddingHorizontal: S.lg, borderRadius: R.row, borderWidth: 1,
+      minHeight: 44, paddingHorizontal: S.lg, borderRadius: novo(t) ? RAIO_LINHA : R.row, borderWidth: 1,
       alignItems: 'center', justifyContent: 'center',
       backgroundColor: selected ? t.accent : t.card,
       borderColor: selected ? t.accent : t.border,
@@ -419,7 +435,8 @@ export const Row = ({ t, icon, iconColor, leading, title, sub, value, onPress, l
 // três segmentos em branco, todos «selecionados» por undefined === undefined.
 export const Segmented = ({ t, options, value, onChange, small }) => (
   <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.border,
-    borderRadius: R.row, overflow: 'hidden' }}>
+    borderRadius: novo(t) ? RAIO_LINHA : R.row, overflow: 'hidden',
+    ...(novo(t) ? { backgroundColor: t.surface } : {}) }}>
     {options.map((raw, i) => {
       const o = typeof raw === 'string' ? { value: raw, label: raw } : raw;
       const on = value === o.value;
@@ -538,7 +555,7 @@ export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => (
     accessibilityLabel={sub ? `${label} — ${sub}` : label}
     accessibilityState={{ disabled: !!disabled }}
     style={({ pressed }) => ({
-      minHeight: sub ? 56 : 48, borderRadius: R.row, flexDirection: 'row',
+      minHeight: sub ? 56 : 48, borderRadius: novo(t) ? RAIO_LINHA : R.row, flexDirection: 'row',
       alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: disabled || comum ? t.actBg : t.accent,
       // A borda é o que separa o botão em tinta da folha onde está: a tinta a
@@ -688,13 +705,20 @@ export const PastilhaTocavel = ({ t, label, fg, bg, border, icon = 'check', onPr
 // O `text2` dá 8,82.
 export const AddButton = ({ t, label, onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-    style={({ pressed }) => ({
+    style={({ pressed }) => (novo(t) ? {
+      minHeight: 52, borderRadius: RAIO_LINHA, borderWidth: 1, borderColor: t.actBrd,
+      backgroundColor: t.actBg, flexDirection: 'row', alignItems: 'center',
+      justifyContent: 'center', gap: 8, opacity: pressed ? 0.8 : 1,
+    } : {
       minHeight: 44, borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed',
       borderColor: t.titulo, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'center', gap: 8, opacity: pressed ? 0.7 : 1,
     })}>
+    {/* ⚠ O «+» no `titulo` e o rótulo no `text2`, também no visual novo: são
+        os tokens medidos em `a-cor-do-perfil-onde-e-segura` nos doze temas. */}
     <Icon name="plus" size={18} color={t.titulo} />
-    <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text2 }}>{label}</Text>
+    <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: novo(t) ? '700' : '400',
+      color: t.text2 }}>{label}</Text>
   </Pressable>
 );
 

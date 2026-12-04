@@ -6,6 +6,10 @@ import Svg, { Path, Circle, Rect, G } from 'react-native-svg';
 // foram desenhados para este produto — ver documentação de ícones.
 const P = {
   home: 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+  // O VISUAL NOVO, e só isso (04/12/2026): o mosaico de quatro caixas de
+  // tamanhos diferentes, que é a forma do Início nesse visual. Vive na linha do
+  // Perfil que o liga; não serve para «grelha», «painel» nem «categorias».
+  visual: 'M4 4h7v9H4z|M13 4h7v5h-7z|M13 11h7v9h-7z|M4 15h7v5H4z',
   wallet: 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z|M16 12.5h2',
   checkSquare: 'M4 5h16v14H4z|M8 12l2.6 2.6L16 9',
   calendar: 'M4 6h16v14H4z|M4 10h16M8 3v4M16 3v4',

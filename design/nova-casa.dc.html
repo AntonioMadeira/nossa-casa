@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova casa</title>
+<style>
+:root{
+  --page:#F4F5F7; --surface:#FFFFFF; --subtle:#ECEEF1; --border:#E1E3E8; --divider:#EEF0F3; --fundo:#E6E8EC;
+  --t1:#1D1F24; --t2:#3F434C; --t3:#656C7C;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB; --chrome:#0A5B60;
+  --ok:#3A9E1A; --okBg:#EEF8E6; --okTexto:#237804; --warn:#FAAD14; --warnBg:#FFF7DB; --warnTexto:#8F5600;
+  --vidro:rgba(255,255,255,.78); --sombra:0 8px 28px rgba(20,24,40,.10),0 1px 3px rgba(20,24,40,.06);
+}
+:root[data-aspeto="escuro"]{
+  --page:#121419; --surface:#1C1F26; --subtle:#252932; --border:#323743; --divider:#262A33; --fundo:#0B0C10;
+  --t1:#EEF0F4; --t2:#C9CDD5; --t3:#A3A9B6; --okBg:#17251A; --okTexto:#95DE64; --warnBg:#2B2614; --warnTexto:#FFD666;
+  --vidro:rgba(34,37,45,.80); --sombra:0 8px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.5 -apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.pagina{max-width:1160px;margin:0 auto;padding:40px 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:56px;align-items:start}
+@media (max-width:900px){.pagina{grid-template-columns:1fr}}
+.lado{position:sticky;top:24px}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+.lado > p{color:var(--t2);font-size:16.5px;margin:0 0 22px;max-width:52ch}
+.lado h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin:26px 0 10px}
+.licoes{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.licoes li{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:14.5px;color:var(--t2);display:grid;grid-template-columns:120px 1fr;gap:12px}
+.licoes li b{color:var(--t1);font-size:13.5px}
+.fontes{font-size:12.5px;color:var(--t3);line-height:1.7}
+.fontes a{color:var(--t3)}
+.comando{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.comando button{min-height:44px;min-width:44px;padding:0 12px;border-radius:100px;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.comando button[aria-pressed="true"]{border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+.bola{width:14px;height:14px;border-radius:50%}
+
+/* ── Telefone ─────────────────────────── */
+.tel{width:402px;max-width:100%;height:840px;background:var(--page);border-radius:44px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 30px 70px rgba(16,18,29,.22),0 0 0 10px #15171C,0 0 0 11px #2A2D35}
+.cab{flex:0 0 auto;padding:52px 20px 14px;background:var(--page);display:flex;align-items:flex-end;gap:12px;position:relative;z-index:5}
+.cab .tt{flex:1;min-width:0}
+.cab small{display:block;font-size:13px;font-weight:600;color:var(--acFg)}
+.cab b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.av{border-radius:50%;display:inline-grid;place-items:center;font-weight:700;color:#fff;flex:0 0 auto}
+.corpo{flex:1 1 auto;position:relative;overflow:hidden}
+.ecra{position:absolute;inset:0;overflow-y:auto;padding:4px 16px 24px;opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s;pointer-events:none}
+.ecra.on{opacity:1;transform:none;pointer-events:auto}
+.ecra::-webkit-scrollbar{display:none}
+/* rodapé: uma pílula flutuante, mas é o último filho da raiz e não sai de lá */
+.rod{flex:0 0 auto;padding:8px 14px 22px;display:flex;gap:10px;align-items:center;position:relative;z-index:40;background:linear-gradient(transparent,var(--page) 30%)}
+.pilula{flex:1;display:flex;background:var(--vidro);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-radius:100px;box-shadow:var(--sombra);padding:4px;border:1px solid var(--border)}
+.pilula button{flex:1;min-height:52px;border:0;background:none;border-radius:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:600 10.5px/1 inherit;color:var(--t3);cursor:pointer;transition:background .2s,color .2s}
+.pilula button.on{background:var(--acBg);color:var(--acFg)}
+.mais{width:60px;height:60px;border-radius:50%;border:0;background:var(--ac);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);flex:0 0 auto;transition:transform .2s}
+.mais:active{transform:scale(.94)}
+
+/* ── Peças ────────────────────────────── */
+.cartao{background:var(--surface);border-radius:24px;padding:16px;box-shadow:var(--sombra)}
+.rot{font-size:13px;font-weight:700;color:var(--t3);margin:24px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.rot span{font-weight:500}
+.btn{min-height:44px;padding:0 16px;border-radius:100px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 14px/1 inherit;cursor:pointer;white-space:nowrap}
+.btn.cheio{background:var(--ac);border-color:var(--ac);color:#fff}
+
+/* Agora (como uma atividade ao vivo) */
+.agora{background:var(--chrome);color:#fff;border-radius:24px;padding:16px 18px;position:relative;overflow:hidden}
+.agora .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:6px}
+.agora .k i{width:8px;height:8px;border-radius:50%;background:#7CFFB2;animation:pulso 1.6s infinite}
+@keyframes pulso{50%{opacity:.3}}
+.agora b{display:block;font-size:22px;margin:6px 0 2px;letter-spacing:-.01em}
+.agora .s{font-size:14px;opacity:.9;display:flex;align-items:center;gap:8px}
+.barra{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin:14px 0 8px;overflow:hidden}
+.barra i{display:block;height:100%;background:#fff;border-radius:3px}
+.agora .h{display:flex;justify-content:space-between;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
+
+/* Precisa de si */
+.pede{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;background:var(--surface);border-radius:20px;box-shadow:var(--sombra);margin-bottom:8px;transition:opacity .3s,transform .3s,max-height .35s,margin .35s,padding .35s;max-height:120px;overflow:hidden}
+.pede.vai{opacity:0;transform:translateX(30px);max-height:0;margin:0;padding-top:0;padding-bottom:0}
+.pede .n{flex:1;min-width:0;font-size:15px;font-weight:600}
+.pede .n small{display:block;font-weight:400;font-size:13px;color:var(--t3)}
+.tratado{display:none;align-items:center;gap:10px;padding:14px 16px;border-radius:20px;background:var(--okBg);color:var(--okTexto);font-weight:600}
+
+/* Hoje */
+.dia{background:var(--surface);border-radius:24px;box-shadow:var(--sombra);padding:4px 0}
+.parte{font-size:12px;font-weight:700;color:var(--t3);padding:12px 16px 2px;text-transform:uppercase;letter-spacing:.06em}
+.item{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 16px 6px 8px}
+.item + .item{border-top:1px solid var(--divider)}
+.item .hora{width:44px;text-align:right;font-size:13px;font-weight:600;color:var(--t3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.item .cor{width:4px;align-self:stretch;border-radius:2px;flex:0 0 auto;margin:6px 0}
+.item .n{flex:1;min-width:0;font-size:15px}
+.item .n small{display:block;font-size:12.5px;color:var(--t3)}
+.marca{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;margin-right:-8px}
+.marca i{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;color:transparent;transition:all .2s}
+.marca.f i{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.08)}
+.item.f .n{color:var(--t3);text-decoration:line-through}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border-radius:24px;padding:16px;box-shadow:var(--sombra);border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:120px;display:flex;flex-direction:column}
+.tile small{font-size:13px;color:var(--t3);font-weight:600}
+.tile b{font-size:34px;letter-spacing:-.03em;margin-top:auto;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--t3)}
+.tile.cor{background:var(--acBg);box-shadow:none}
+.tile.cor b{color:var(--acFg)}
+
+/* Agenda */
+.semana{display:flex;gap:6px;margin:0 -2px 14px}
+.semana button{flex:1;min-height:64px;border:0;border-radius:18px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit;color:var(--t2);box-shadow:var(--sombra)}
+.semana button small{font-size:11px;font-weight:600;color:var(--t3)}
+.semana button b{font-size:17px}
+.semana button i{display:flex;gap:2px;height:5px}
+.semana button i em{width:5px;height:5px;border-radius:50%}
+.semana button.on{background:var(--ac);color:#fff}
+.semana button.on small{color:rgba(255,255,255,.85)}
+.linha{position:relative;padding-left:4px}
+.ev{display:flex;gap:12px;align-items:stretch;position:relative}
+.ev .hh{width:44px;text-align:right;font-size:13px;font-weight:600;color:var(--t3);padding-top:14px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.ev .eixo{width:44px;display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+.ev .eixo span{width:44px;border-radius:22px;display:grid;place-items:center;color:#fff;min-height:44px}
+.ev .eixo:after{content:"";flex:1;width:2px;background:var(--border);margin:4px 0;min-height:14px}
+.ev:last-child .eixo:after{display:none}
+.ev .txt{flex:1;padding:10px 0 16px}
+.ev .txt b{display:block;font-size:15.5px}
+.ev .txt small{font-size:13px;color:var(--t3)}
+.livre{font-size:13px;color:var(--t3);padding:2px 0 14px 112px;font-style:italic}
+
+/* Compras */
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.prog .barra2{flex:1;height:8px;border-radius:4px;background:var(--subtle);overflow:hidden}
+.prog .barra2 i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .3s}
+.prog b{font-size:14px;font-variant-numeric:tabular-nums}
+.compra{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 8px 4px 16px;cursor:pointer;border:0;background:none;width:100%;font:inherit;color:inherit;text-align:left}
+.compra + .compra{border-top:1px solid var(--divider)}
+.compra .n{flex:1;font-size:16px}
+.compra .q{font-size:13px;color:var(--t3)}
+.compra.f .n{color:var(--t3);text-decoration:line-through}
+.compra .marca{pointer-events:none}
+.compra.f .marca i{background:var(--ok);border-color:var(--ok);color:#fff}
+
+/* Dinheiro */
+.grande{padding:22px 20px}
+.grande small{font-size:14px;color:var(--t3);font-weight:600}
+.grande b{display:block;font-size:64px;letter-spacing:-.04em;line-height:1;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.grande span{font-size:14px;color:var(--t2)}
+.env{display:flex;flex-direction:column;gap:6px;min-height:108px}
+.env b{font-size:22px}
+.env .bb{height:6px;border-radius:3px;background:var(--subtle);overflow:hidden;margin-top:6px}
+.env .bb i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.env.baixo .bb i{background:var(--warn)}
+
+/* Folha e aviso — dentro da raiz, com o rodapé por cima */
+.vela{position:absolute;inset:0;background:rgba(10,12,18,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.vela.on{opacity:1;pointer-events:auto}
+.folha{position:absolute;left:8px;right:8px;bottom:8px;background:var(--surface);border-radius:28px;padding:10px 18px 18px;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.9,.25,1);z-index:30;box-shadow:var(--sombra)}
+.folha.on{transform:none}
+.folha .pega{width:40px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 14px}
+.folha h3{margin:0 0 12px;font-size:20px;letter-spacing:-.01em}
+.tipos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tipos button{min-height:72px;border-radius:18px;border:1px solid var(--border);background:var(--page);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 12.5px/1 inherit;color:var(--t2);cursor:pointer}
+.tipos button[aria-pressed="true"]{border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+.campo{display:flex;gap:8px}
+.campo input{flex:1;min-height:52px;border-radius:16px;border:1px solid var(--border);background:var(--page);color:var(--t1);font:16px inherit;padding:0 16px}
+.campo input:focus{outline:2px solid var(--acBrd);border-color:var(--ac)}
+.aviso{position:absolute;left:50%;bottom:12px;transform:translate(-50%,20px);opacity:0;background:var(--t1);color:var(--page);padding:12px 18px;border-radius:100px;font-weight:600;font-size:14px;transition:all .3s;z-index:35;white-space:nowrap;pointer-events:none}
+.aviso.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="pagina">
+<div class="lado">
+  <h1>Uma casa que se usa com o polegar</h1>
+  <p>Juntei numa só proposta o que as apps mais premiadas fazem bem. Os quatro separadores no fundo do telefone funcionam.</p>
+
+  <div class="comando" id="esquemas"></div>
+  <div class="comando" style="margin-top:8px"><button data-aspeto="claro">Claro</button><button data-aspeto="escuro">Escuro</button></div>
+
+  <h2>O que fui buscar e onde</h2>
+  <ul class="licoes">
+    <li><b>«Agora», ao vivo</b><span>O cartão escuro do topo mostra o que está a acontecer e quanto falta, como o Flighty mostra um voo em curso.</span></li>
+    <li><b>Pílula flutuante</b><span>O rodapé passa a uma barra curta que flutua sobre o conteúdo, como no Liquid Glass da Apple e no Material 3 Expressive da Google. O botão de acrescentar fica sempre ao alcance do polegar.</span></li>
+    <li><b>Contenção</b><span>Cada ecrã faz uma coisa e nada se repete, que é o que os críticos elogiam no Things 3. Os pedidos à espera desaparecem quando se resolvem.</span></li>
+    <li><b>Mosaico</b><span>Dois números grandes que se leem num relance, como o painel do Copilot Money.</span></li>
+    <li><b>Dia sobre um fio</b><span>A agenda é uma linha com bolhas da cor de cada pessoa, e o tempo livre aparece escrito, como no Structured.</span></li>
+    <li><b>Simples como o Cozi</b><span>Calendário, compras e tarefas para toda a família. É o que as análises de 2026 dizem que as famílias querem: «nada de sofisticado».</span></li>
+  </ul>
+
+  <h2>Fontes</h2>
+  <p class="fontes">
+    <a href="https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/">Apple Design Awards 2026</a> ·
+    <a href="https://9to5google.com/2025/05/18/material-3-expressive-toolbars/">Material 3 Expressive — barras</a> ·
+    <a href="https://9to5google.com/2026/09/26/material-3-liquid-glass/">Material 3 e Liquid Glass</a> ·
+    <a href="https://muz.li/blog/whats-changing-in-mobile-app-design-ui-patterns-that-matter-in-2026/">Muzli — padrões de 2026</a> ·
+    <a href="https://uxpilot.ai/blogs/mobile-app-design-trends">UX Pilot — tendências 2026</a> ·
+    <a href="https://thesweetsetup.com/apps/best-personal-gtd-app-suite">The Sweet Setup — Things 3</a> ·
+    <a href="https://apps.apple.com/us/story/id1781341672">App Store — Copilot Money</a> ·
+    <a href="https://www.usecarly.com/blog/best-family-organizer-apps/">Melhores organizadores familiares 2026</a> ·
+    <a href="https://blog.mailfence.com/best-family-calendar-app/">Calendários familiares 2026</a>
+  </p>
+</div>
+
+<div class="tel" id="tel">
+  <header class="cab"><div class="tt"><small id="cab-s"></small><b id="cab-t"></b></div><span class="av" style="width:40px;height:40px;background:#8B4EE0">R</span></header>
+  <main class="corpo">
+    <section class="ecra on" id="e-inicio"></section>
+    <section class="ecra" id="e-agenda"></section>
+    <section class="ecra" id="e-compras"></section>
+    <section class="ecra" id="e-dinheiro"></section>
+    <div class="vela"></div>
+    <div class="folha" role="dialog" aria-label="Acrescentar"></div>
+    <div class="aviso" role="status"></div>
+  </main>
+  <nav class="rod">
+    <div class="pilula">
+      <button data-e="inicio" class="on"></button><button data-e="agenda"></button><button data-e="compras"></button><button data-e="dinheiro"></button>
+    </div>
+    <button class="mais" aria-label="Acrescentar"></button>
+  </nav>
+</div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const EUR = (n, dec = true) => { const [i, d] = Math.abs(n).toFixed(dec ? 2 : 0).split('.'); return (n < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (dec ? ',' + d : '') + ' €'; };
+const P = { Rita: '#8B4EE0', 'Tomás': '#2679C9', 'Léo': '#1E9B75', Mia: '#CC4285', Casa: 'var(--t3)' };
+const I = {
+  inicio: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  agenda: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  compras: '<path d="M3 4h2l2.2 11h11L20 8H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  dinheiro: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 14.5h2"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  visto: '<path d="m6 12.5 4 4L18 8"/>',
+  tarefa: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  nadar: '<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17"/><path d="M8 12l3-4 4 2"/><circle cx="16.5" cy="6.5" r="1.6"/>',
+  carro: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M4 16h16v2H4z"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
+  remedio: '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-45 12 12.5)"/><path d="m9.5 10 5 5"/>',
+  prato: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.5"/>',
+  escola: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v4c3 2 7 2 10 0v-4"/>',
+  bola: '<circle cx="12" cy="12" r="8"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/>',
+  bolo: '<path d="M5 20v-7h14v7z"/><path d="M5 16c2 1 3-1 4.5 0s3 1 4.5 0 3 1 5 0"/><path d="M12 13V9"/>',
+  evento: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17"/>',
+  despesa: '<path d="M7 4h10v16l-2.5-1.5L12 20l-2.5-1.5L7 20z"/><path d="M10 9h4M10 13h4"/>',
+};
+const ic = (n, s = 22, w = 1.9) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const av = (n, t = 26) => `<span class="av" style="width:${t}px;height:${t}px;font-size:${Math.round(t * .44)}px;background:${P[n]}">${n[0]}</span>`;
+
+// ── Esquemas ──
+const ESQ = [['Violeta', '#722ED1', '#8B4EE0', '#2E1752'], ['Cião', '#078286', '#13ADB3', '#0A5B60'], ['Céu', '#1B5FA8', '#2679C9', '#123B66'], ['Rosa', '#B5306E', '#CC4285', '#7A2A4D'], ['Menta', '#177D5E', '#1E9B75', '#1F5446'], ['Cinza', '#4B5563', '#5E6A7C', '#3A4250']];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, p) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * p).toString(16).padStart(2, '0')).join('');
+let esq = 1, escuro = false;
+const aplicar = () => {
+  const [, ac, hv, ch] = ESQ[esq], r = document.documentElement.style;
+  r.setProperty('--ac', escuro ? hv : ac);
+  r.setProperty('--chrome', escuro ? mix(ch, '#000000', .2) : ch);
+  r.setProperty('--acBg', escuro ? mix(ac, '#1C1F26', .72) : mix(ac, '#FFFFFF', .88));
+  r.setProperty('--acBrd', escuro ? mix(hv, '#1C1F26', .35) : mix(ac, '#FFFFFF', .45));
+  r.setProperty('--acFg', escuro ? mix(hv, '#FFFFFF', .4) : mix(ac, '#000000', .2));
+  document.documentElement.dataset.aspeto = escuro ? 'escuro' : 'claro';
+  document.querySelectorAll('#esquemas button').forEach((b, i) => b.setAttribute('aria-pressed', i === esq));
+  document.querySelectorAll('button[data-aspeto]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.aspeto === 'escuro') === escuro));
+};
+$('#esquemas').innerHTML = ESQ.map(e => `<button aria-label="${e[0]}" title="${e[0]}"><span class="bola" style="background:${e[1]}"></span></button>`).join('');
+document.querySelectorAll('#esquemas button').forEach((b, i) => b.onclick = () => { esq = i; aplicar(); });
+document.querySelectorAll('button[data-aspeto]').forEach(b => b.onclick = () => { escuro = b.dataset.aspeto === 'escuro'; aplicar(); });
+aplicar();
+
+// ── Estado da casa ──
+const S = {
+  compras: [['Leite', 'Frescos', '2 L'], ['Iogurtes', 'Frescos', '8'], ['Bananas', 'Frescos', '1 kg'], ['Pão', 'Padaria', ''], ['Arroz', 'Mercearia', '1 kg'], ['Café', 'Mercearia', ''], ['Detergente da loiça', 'Limpeza', '']].map(([n, g, q]) => ({ n, g, q, f: false })),
+  feitos: new Set(),
+  resolvidos: new Set(),
+  livre: 481.4, dias: 28, gastoHoje: 0,
+};
+const TITULOS = { inicio: ['Sexta, 4 de dezembro', 'Boa tarde, Rita'], agenda: ['Dezembro', 'Agenda'], compras: ['Continente · hoje às 19:30', 'Compras'], dinheiro: ['Dezembro', 'Dinheiro'] };
+const NOMES = { inicio: 'Início', agenda: 'Agenda', compras: 'Compras', dinheiro: 'Dinheiro' };
+const aviso = t => { const a = $('.aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('on'), 1800); };
+
+// ── Início ──
+const porComprar = () => S.compras.filter(c => !c.f).length;
+const porDia = () => Math.max(0, S.livre / S.dias - S.gastoHoje);
+function inicio() {
+  const it = (id, hora, cor, t, s, marca) => `<div class="item${S.feitos.has(id) ? ' f' : ''}"><span class="hora">${hora}</span><span class="cor" style="background:${P[cor]}"></span><div class="n">${t}<small>${s}</small></div>${marca ? `<button class="marca${S.feitos.has(id) ? ' f' : ''}" data-id="${id}" aria-label="Marcar ${t}" aria-pressed="${S.feitos.has(id)}"><i>${ic('visto', 16, 3)}</i></button>` : ''}</div>`;
+  $('#e-inicio').innerHTML = `
+    <div class="agora"><div class="k"><i></i>Agora</div><b>Natação da Mia</b><div class="s">${av('Tomás', 22)} O Tomás vai buscá-la às 18:00</div>
+      <div class="barra"><i style="width:67%"></i></div><div class="h"><span>17:00</span><span>termina daqui a 20 min</span><span>18:00</span></div></div>
+    <div class="rot">Precisa de si <span id="n-ped">${2 - S.resolvidos.size || ''}</span></div>
+    ${S.resolvidos.has('1') ? '' : `<div class="pede" data-p="1">${av('Léo', 36)}<div class="n">O Léo arrumou o quarto<small>3 pontos · há 10 minutos</small></div><button class="btn cheio" data-ok="Confirmado — o Léo ganhou 3 pontos">Confirmar</button></div>`}
+    ${S.resolvidos.has('2') ? '' : `<div class="pede" data-p="2"><span class="av" style="width:36px;height:36px;background:var(--warn);color:#262626">${ic('despesa', 18)}</span><div class="n">Água · ${EUR(38.4)}<small>vence segunda, 07/12</small></div><button class="btn" data-ok="Água marcada como paga">Já paguei</button></div>`}
+    <div class="tratado" id="tratado" style="${S.resolvidos.size === 2 ? 'display:flex' : ''}">${ic('visto', 20, 2.5)} Tudo tratado.</div>
+    <div class="rot">Hoje</div>
+    <div class="dia">
+      <div class="parte">Tarde</div>
+      ${it('lixo', '18:00', 'Léo', 'Pôr o lixo', 'Léo · 2 pt', true)}
+      ${it('nat', '18:30', 'Léo', 'Natação do Léo', 'Piscina municipal · a Rita leva')}
+      <div class="parte">Noite</div>
+      ${it('comp', '19:30', 'Tomás', 'Compras no Continente', `Tomás · ${porComprar()} coisas na lista`)}
+      ${it('xar', '20:00', 'Mia', 'Xarope da Mia', '5 ml · dia 3 de 7', true)}
+      ${it('jan', '20:15', 'Casa', 'Jantar: bacalhau à Brás', 'Todos')}
+    </div>
+    <div class="rot">Num relance</div>
+    <div class="bento">
+      <button class="tile cor" data-ir="dinheiro"><small>Pode gastar hoje</small><b>${EUR(porDia(), false)}</b><span>até ao fim do mês</span></button>
+      <button class="tile" data-ir="compras"><small>Lista de compras</small><b>${porComprar()}</b><span>${porComprar() === 1 ? 'coisa' : 'coisas'} por comprar</span></button>
+    </div>`;
+  const e = $('#e-inicio');
+  e.querySelectorAll('.marca').forEach(b => b.onclick = () => { const id = b.dataset.id; S.feitos.has(id) ? S.feitos.delete(id) : S.feitos.add(id); b.classList.toggle('f'); b.setAttribute('aria-pressed', b.classList.contains('f')); b.closest('.item').classList.toggle('f'); });
+  e.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
+    const c = b.closest('.pede'); c.classList.add('vai'); aviso(b.dataset.ok); S.resolvidos.add(c.dataset.p);
+    $('#n-ped').textContent = 2 - S.resolvidos.size || '';
+    if (S.resolvidos.size === 2) setTimeout(() => $('#tratado').style.display = 'flex', 300);
+  });
+  e.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+}
+
+// ── Agenda ──
+const DIAS = [['Seg', 30, 11], ['Ter', 1, 12], ['Qua', 2, 12], ['Qui', 3, 12], ['Sex', 4, 12], ['Sáb', 5, 12], ['Dom', 6, 12]];
+const EVS = {
+  4: [['08:30', 'Léo', 'escola', 'Escola', 'Léo e Mia · até às 16:00'], ['16:30', 'Léo', 'bola', 'Futebol', 'Léo · volta com o pai do Rui'], ['17:00', 'Mia', 'nadar', 'Natação', 'Mia · o Tomás vai buscar às 18:00'], ['', '', '', 'livre', '18:00 – 19:30 livre'], ['19:30', 'Tomás', 'compras', 'Compras no Continente', 'Tomás'], ['20:00', 'Mia', 'remedio', 'Xarope', 'Mia · 5 ml'], ['20:15', 'Rita', 'prato', 'Jantar em casa', 'Todos']],
+  5: [['10:00', 'Mia', 'remedio', 'Consulta de pediatria', 'Mia · a Rita leva'], ['13:00', 'Rita', 'bolo', 'Anos da avó', 'Todos · em casa da avó']],
+  6: [['10:30', 'Tomás', 'compras', 'Compras da semana', 'Tomás e Léo']],
+  1: [['18:30', 'Léo', 'nadar', 'Natação', 'Léo']], 3: [['18:30', 'Léo', 'nadar', 'Natação', 'Léo'], ['21:00', 'Rita', 'carro', 'Levar o carro à revisão', 'Rita · amanhã cedo']],
+};
+let diaSel = 4;
+function agenda() {
+  const evs = EVS[diaSel] || [];
+  $('#e-agenda').innerHTML = `<div class="semana">${DIAS.map(([w, d]) => `<button class="${d === diaSel ? 'on' : ''}" data-d="${d}" aria-pressed="${d === diaSel}"><small>${w}</small><b>${d}</b><i>${(EVS[d] || []).filter(x => x[1]).slice(0, 3).map(x => `<em style="background:${d === diaSel ? '#fff' : P[x[1]]}"></em>`).join('')}</i></button>`).join('')}</div>
+    <div class="linha">${evs.length ? evs.map(([h, p, i, t, s]) => p ? `<div class="ev"><span class="hh">${h}</span><div class="eixo"><span style="background:${P[p]}">${ic(i, 20)}</span></div><div class="txt"><b>${t}</b><small>${s}</small></div></div>` : `<div class="livre">${s}</div>`).join('') : '<p style="color:var(--t3);text-align:center;padding:40px 0">Nada marcado. Um dia livre.</p>'}</div>`;
+  $('#e-agenda').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diaSel = +b.dataset.d; agenda(); });
+}
+
+// ── Compras ──
+function compras() {
+  const tot = S.compras.length, f = S.compras.filter(c => c.f).length;
+  const grupos = [...new Set(S.compras.map(c => c.g))];
+  $('#e-compras').innerHTML = `<div class="prog"><div class="barra2"><i style="width:${tot ? f / tot * 100 : 0}%"></i></div><b>${f} de ${tot}</b></div>
+    ${grupos.map(g => `<div class="rot">${g}</div><div class="dia">${S.compras.map((c, i) => c.g === g ? `<button class="compra${c.f ? ' f' : ''}" data-i="${i}" aria-pressed="${c.f}"><span class="n">${c.n}</span><span class="q">${c.q}</span><span class="marca${c.f ? ' f' : ''}"><i>${ic('visto', 16, 3)}</i></span></button>` : '').join('')}</div>`).join('')}
+    ${f === tot && tot ? `<div style="margin-top:16px"><button class="btn cheio" style="width:100%;min-height:52px" id="fechar">Fechar a compra</button></div>` : ''}`;
+  $('#e-compras').querySelectorAll('.compra').forEach(b => b.onclick = () => { const c = S.compras[+b.dataset.i]; c.f = !c.f; compras(); });
+  const fb = $('#fechar'); if (fb) fb.onclick = () => { S.compras = []; aviso('Compra fechada. Falta só o valor do talão'); compras(); };
+}
+
+// ── Dinheiro ──
+const ENV = [['Supermercado', 212.4, 450], ['Casa', 80, 150], ['Transportes', 65, 120], ['Lazer', 64, 100], ['Escola', 30, 60], ['Imprevistos', 200, 200]];
+function dinheiro() {
+  $('#e-dinheiro').innerHTML = `<div class="cartao grande"><small>Pode gastar hoje</small><b>${EUR(porDia(), false)}</b><span>${S.gastoHoje ? `Já gastou ${EUR(S.gastoHoje)} hoje.` : 'E o mesmo em cada um dos 28 dias que faltam.'}</span></div>
+    <div class="rot">Envelopes <span>o que resta</span></div>
+    <div class="bento">${ENV.map(([n, r, o]) => `<div class="tile env${r / o < .3 ? ' baixo' : ''}" style="cursor:default"><small>${n}</small><b>${EUR(r)}</b><span>de ${EUR(o)}</span><div class="bb"><i style="width:${Math.min(100, r / o * 100)}%"></i></div></div>`).join('')}</div>`;
+}
+
+// ── Navegação ──
+const desenhar = { inicio, agenda, compras, dinheiro };
+function ir(e) {
+  document.querySelectorAll('.ecra').forEach(s => s.classList.toggle('on', s.id === 'e-' + e));
+  document.querySelectorAll('.pilula button').forEach(b => { b.classList.toggle('on', b.dataset.e === e); b.setAttribute('aria-current', b.dataset.e === e ? 'page' : 'false'); });
+  [$('#cab-s').textContent, $('#cab-t').textContent] = TITULOS[e];
+  desenhar[e](); $('#e-' + e).scrollTop = 0;
+}
+document.querySelectorAll('.pilula button').forEach(b => { b.innerHTML = `${ic(b.dataset.e)}<span>${NOMES[b.dataset.e]}</span>`; b.onclick = () => ir(b.dataset.e); });
+$('.mais').innerHTML = ic('mais', 28, 2.4);
+
+// ── Acrescentar: um só botão para tudo ──
+let tipo = 'compra';
+const TIPOS = [['compra', 'compras', 'Compra', 'Ex.: azeite'], ['tarefa', 'tarefa', 'Tarefa', 'Ex.: Léo, pôr a mesa'], ['evento', 'evento', 'Evento', 'Ex.: dentista sábado 10:00'], ['despesa', 'despesa', 'Despesa', 'Ex.: 12,50']];
+const fecharFolha = () => { $('.folha').classList.remove('on'); $('.vela').classList.remove('on'); };
+$('.vela').onclick = fecharFolha;
+$('.mais').onclick = () => {
+  const f = $('.folha');
+  const pintar = () => {
+    const t = TIPOS.find(x => x[0] === tipo);
+    f.innerHTML = `<div class="pega"></div><h3>Acrescentar</h3><div class="tipos">${TIPOS.map(([k, i, n]) => `<button data-t="${k}" aria-pressed="${k === tipo}">${ic(i)}${n}</button>`).join('')}</div>
+      <div class="campo"><input placeholder="${t[3]}" aria-label="${t[2]}" ${tipo === 'despesa' ? 'inputmode="decimal"' : ''}><button class="btn cheio" style="min-height:52px">Guardar</button></div>`;
+    f.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tipo = b.dataset.t; pintar(); f.querySelector('input').focus(); });
+    const inp = f.querySelector('input');
+    const guardar = () => {
+      const v = inp.value.trim(); if (!v) return;
+      if (tipo === 'compra') { S.compras.push({ n: v[0].toUpperCase() + v.slice(1), g: 'Outros', q: '', f: false }); aviso(`«${v}» está na lista`); }
+      else if (tipo === 'despesa') { const n = parseFloat(v.replace(',', '.')); if (!(n > 0)) return; S.gastoHoje += n; aviso(`Despesa de ${EUR(n)} guardada`); }
+      else aviso(tipo === 'tarefa' ? 'Tarefa criada' : 'Evento marcado');
+      fecharFolha(); const atual = $('.pilula button.on').dataset.e; desenhar[atual]();
+    };
+    f.querySelector('.campo .btn').onclick = guardar;
+    inp.onkeydown = e => { if (e.key === 'Enter') guardar(); if (e.key === 'Escape') fecharFolha(); };
+  };
+  pintar();
+  $('.vela').classList.add('on'); requestAnimationFrame(() => f.classList.add('on'));
+  setTimeout(() => f.querySelector('input').focus(), 350);
+};
+ir('inicio');
+</script>
+</body>
+</html>

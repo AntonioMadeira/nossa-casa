@@ -319,7 +319,10 @@ describe('⚠ nenhum RETÂNGULO TOCÁVEL leva pílula', () => {
       // O raio do PRÓPRIO tocável: a linha que também tem o `minHeight`.
       const linha = bloco.split('\n').find(l => /minHeight/.test(l) && /borderRadius/.test(l));
       expect(linha).toBeTruthy();
-      expect(linha).toMatch(/borderRadius: R\.row/);
+      // ⚠ O visual novo (04/12/2026), ligado no Perfil, leva-os ao `RAIO_LINHA`
+      // (16) — e é a ÚNICA outra forma aceite. O de sempre continua a ser o
+      // `R.row`, e nunca uma pílula.
+      expect(linha).toMatch(/borderRadius: (novo\(t\) \? RAIO_LINHA : )?R\.row/);
     }
   });
 });

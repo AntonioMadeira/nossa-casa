@@ -176,7 +176,23 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               <Avatar {...avatarDe(user, MEMBERS[user], t.text3)} size={28} />
               <Icon name="caretRight" size={18} color={t.text3} />
             </View>}
-            onPress={() => setAEscolherAvatar(true)} last />
+            onPress={() => setAEscolherAvatar(true)} />
+          {/* ── O visual novo (04/12/2026) ─────────────────────────────────
+              «implementa, mas para activar cria um ícone dentro do perfil».
+              O desenho é o de `design/nova-casa.dc.html`: cabeçalho claro com
+              o título grande, rodapé em pílula com o «+» ao lado, e o Início a
+              abrir com o «Agora» e dois números num relance.
+
+              ⚠ A linha NÃO é tocável — o toque é o do interruptor. Uma linha
+              tocável com um interruptor dentro obrigava a adivinhar onde se
+              tocou (erro #6 da lista do CLAUDE.md). */}
+          <Row t={t} icon="visual" title="Visual novo"
+            sub={s.visualByUser?.[user]
+              ? 'Ligado neste aparelho · desligue para voltar ao de sempre'
+              : 'Experimental · rodapé em pílula e um Início com o «Agora»'}
+            right={<Toggle t={t} on={!!s.visualByUser?.[user]} label="Visual novo"
+              onPress={() => mudarPreferencia(user, { visual: !s.visualByUser?.[user] })} />}
+            last />
         </View>
       </View>
 

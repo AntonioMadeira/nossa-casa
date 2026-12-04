@@ -182,7 +182,7 @@ export const resumoPin = (nome, pin) => {
 
 // Mapas cuja CHAVE é o nome do membro.
 export const MAPAS_POR_MEMBRO = [
-  'membros', 'roles', 'pins', 'paidPts', 'schemeByUser', 'themeByUser',
+  'membros', 'roles', 'pins', 'paidPts', 'schemeByUser', 'themeByUser', 'visualByUser',
 ];
 
 // Campos cujo VALOR é o nome de um membro. `lista` percorre um array, `mapa`
@@ -300,7 +300,7 @@ const DATA_KEYS = [
   'newItems', 'itemGone', 'itemEdits', 'itemOrder', 'feitas', 'listasIds', 'envelopesDaCasa', 'seccoesDaCasa', 'iconesDeSeccao', 'mes',
   'metasDaCasa', 'metaMovs', 'metasProprias', 'objetivosCofre', 'pratos', 'ementa',
   'contasFixas', 'contasPagas', 'contratos', 'trocas', 'extractos',
-  'newEquip', 'equipGone', 'equipEdits', 'schemeByUser', 'themeByUser', 'notif',
+  'newEquip', 'equipGone', 'equipEdits', 'schemeByUser', 'themeByUser', 'visualByUser', 'notif',
   'rotate', 'urg', 'due', 'monthName', 'monthLimits', 'monthZero', 'clearedSeeds',
   'eventGone', 'eventEdits', 'roles', 'pins', 'pontosLigados', 'ementaDesligada', 'iconesDesligados', 'pointValue', 'payDay', 'splitHalf',
   'rendimento', 'stores', 'shopPlan', 'shopHistory', 'precos', 'precoPago', 'health', 'specialities', 'equipCats', 'registo',
@@ -690,6 +690,8 @@ export const DEMO = () => ({
   // Sem servidor, a secção não aparece.
   extractos: [],
   schemeByUser: {}, themeByUser: {},
+  // O visual novo, ligado no Perfil por cada um (04/12/2026). `true` liga.
+  visualByUser: {},
   // `avisos`: os das tarefas, em minutos antes do prazo (02/12/2026).
   notif: { digest: true, hour: '20:00', lead: 1, avisos: [60] },
   rotate: {},
@@ -952,7 +954,7 @@ export function StoreProvider({ children }) {
       // Mudou a casa: o estado volta a `BLANK()` ANTES de ler, e só ficam as
       // preferências de aspeto, que são de quem olha e não da casa.
       set(x => (x.casaDoServidor && casa.casaId && x.casaDoServidor !== casa.casaId
-        ? { ...BLANK(), schemeByUser: x.schemeByUser, themeByUser: x.themeByUser, notif: x.notif,
+        ? { ...BLANK(), schemeByUser: x.schemeByUser, themeByUser: x.themeByUser, visualByUser: x.visualByUser, notif: x.notif,
             casaDoServidor: casa.casaId }
         : { casaDoServidor: casa.casaId || x.casaDoServidor }));
       mapaServidor.current = {
@@ -4331,7 +4333,13 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         ? { themeByUser: { ...x.themeByUser, [quem]: campos.aspeto } } : {}),
       ...(campos.notif !== undefined
         ? { notif: { ...x.notif, ...campos.notif } } : {}),
+      ...(campos.visual !== undefined
+        ? { visualByUser: { ...(x.visualByUser || {}), [quem]: !!campos.visual } } : {}),
     }));
+    // ⚠ O visual novo fica NESTE aparelho (04/12/2026): a coleção
+    // `preferencias` não tem campo para ele, e o PocketBase ignora em silêncio
+    // o que não conhece — mandá-lo seria fingir que subiu. Ver `o-que-sobe.js`.
+    if (campos.visual !== undefined && Object.keys(campos).length === 1) return;
 
     if (!sync) return;
     const ses = sync.sessao();

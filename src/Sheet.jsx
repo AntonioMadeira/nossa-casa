@@ -12,6 +12,7 @@ export const ANIMACAO_DA_FOLHA = Platform.OS === 'web' ? 'none' : 'slide';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { S, R, FONT, elev, LARGURA_APP } from './theme';
 import Icon from './Icon';
+import { RAIO } from './visual-novo';
 
 // ── O botão principal, fixo em baixo, vindo de DENTRO da folha ──────────────
 //
@@ -58,7 +59,8 @@ export default function Sheet({ t, title, sub, onClose, children, action, header
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' }} />
         <View style={{
           marginBottom: 86 - Math.max(insets.bottom, 10) > 0 ? 86 : 0,
-          backgroundColor: t.surface, borderTopLeftRadius: R.card, borderTopRightRadius: R.card,
+          // O visual novo (04/12/2026): cantos largos, como os cartões dele.
+          backgroundColor: t.surface, borderTopLeftRadius: t.novo ? RAIO : R.card, borderTopRightRadius: t.novo ? RAIO : R.card,
           maxHeight: '82%', paddingHorizontal: 16, paddingTop: 20, ...elev(2),
         }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: S.lg }}>

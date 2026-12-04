@@ -7,11 +7,12 @@ import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { StoreProvider, useStore } from './src/store';
 import { buildTheme, onChrome, chromeLine, S, R, FONT, elev, LARGURA_APP } from './src/theme';
 import Icon, { Marca } from './src/Icon';
-import { AvatarDeCabecalho, Tap, MarcaDeAgua } from './src/ui';
+import { AvatarDeCabecalho, Tap, MarcaDeAgua, Avatar, avatarDe } from './src/ui';
 import { AcaoDoEcra } from './src/AcaoDoEcra';
 import { FEM, DE } from './src/data';
 import { EUR, dayLabel, TODAY, TODAY_KEY, atualizarHoje, semanaDeHoje, plural,
-         chaveRelativa } from './src/format';
+         chaveRelativa, agoraNaApp } from './src/format';
+import { RAIO } from './src/visual-novo';
 import Login from './src/screens/Login';
 import Inicio from './src/screens/Inicio';
 import Dinheiro from './src/screens/Dinheiro';
@@ -417,7 +418,12 @@ function Shell() {
 
   const mode = (user && s.themeByUser[user]) || 'claro';
   const dark = mode === 'escuro' || (mode === 'sistema' && sysDark);
-  const t = buildTheme(user ? (s.schemeByUser[user] ?? 0) : 0, dark);
+  // O visual novo, ligado no Perfil por cada um (04/12/2026). Vai DENTRO do
+  // tema (`t.novo`), porque é o tema que chega a todos os ecrãs e componentes:
+  // é assim que a app toda muda, e não só o cabeçalho e o rodapé.
+  const novo = !!(user && (s.visualByUser || {})[user]);
+  const temaBase = buildTheme(user ? (s.schemeByUser[user] ?? 0) : 0, dark);
+  const t = novo ? { ...temaBase, novo: true } : temaBase;
 
   // O que fica ao lado da coluna, no monitor.
   //
@@ -535,6 +541,9 @@ function Shell() {
   // «Quinta, 20/08» duas linhas abaixo — contradizia-se sobre que dia era.
   const isHome = tab === 'inicio';
   const greet = 'Bom dia';
+  // O visual novo cumprimenta pela hora, como o Início já fazia por dentro.
+  const horaAgora = agoraNaApp().getHours();
+  const saudacao = horaAgora < 13 ? 'Bom dia' : horaAgora < 20 ? 'Boa tarde' : 'Boa noite';
   const today = dayLabel(TODAY_KEY).replace('Hoje · ', '');
   const eventosHoje = allEvents()
     .filter(e => e.day === TODAY_KEY && (e.shared || e.owner === user)).length;
@@ -740,7 +749,7 @@ function Shell() {
   return (
     <View style={{ flex: 1, backgroundColor: t.page,
       width: '100%', maxWidth: LARGURA_MAX, marginHorizontal: 'auto' }}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={novo && !dark ? 'dark-content' : 'light-content'} />
 
       {/* cabeçalho — minHeight garante que nunca colapsa (INVARIANTE #1)
           `flex: 0` NÃO serve aqui: o react-native-web traduz isso para
@@ -748,6 +757,56 @@ function Shell() {
           do minHeight seja qual for o conteúdo. Com os três números do Início
           isso cortava 44 px em silêncio, porque há `overflow: hidden`.
           flexGrow 0 + flexShrink 0 + basis auto é o que se quer dizer. */}
+      {novo ? (
+        // ── O cabeçalho do visual novo (04/12/2026) ─────────────────────────
+        // Claro, da cor da página, com o título grande (design/nova-casa.dc.html).
+        // Continua a ser o PRIMEIRO filho da raiz e existe em todas as janelas
+        // (INVARIANTE #1): muda a tinta, não o lugar. As vistas de ecrã inteiro
+        // ganham a seta de voltar, como no de sempre.
+        <View style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', backgroundColor: t.page,
+          paddingTop: insets.top + S.lg, paddingBottom: S.md, paddingHorizontal: S.lg,
+          flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+          {V ? (
+            <Tap onPress={V.fechar} label="Voltar">
+              <Icon name="arrowLeft" size={24} color={t.text1} />
+            </Tap>
+          ) : null}
+          {isHome && !V && pesquisa !== null ? (
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 44,
+              borderBottomWidth: 2, borderBottomColor: pesquisaFocada ? t.actFg : t.border }}>
+              <Icon name="search" size={18} color={t.text3} />
+              <TextInput autoFocus value={pesquisa} onChangeText={setPesquisa}
+                onFocus={() => setPesquisaFocada(true)} onBlur={() => setPesquisaFocada(false)}
+                placeholder="Procurar na casa" placeholderTextColor={t.text3}
+                accessibilityLabel="Procurar na casa" returnKeyType="search" autoCorrect={false}
+                style={{ flex: 1, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: t.text1, outlineStyle: 'none' }} />
+              <Tap onPress={() => setPesquisa(null)} label="Fechar a pesquisa">
+                <Icon name="close" size={22} color={t.text2} />
+              </Tap>
+            </View>
+          ) : (
+            <View style={{ flex: 1, gap: S.xs }}>
+              <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
+                {V ? V.sub() : isHome ? today : meta.sub(ctxSub)}
+              </Text>
+              <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: V ? 22 : 28,
+                fontWeight: '700', color: t.text1, letterSpacing: -0.3 }}>
+                {V ? V.titulo : isHome ? `${saudacao}, ${user}` : meta.title}
+              </Text>
+            </View>
+          )}
+          {isHome && !V && pesquisa === null ? (
+            <Tap onPress={() => setPesquisa('')} label="Procurar na casa">
+              <Icon name="search" size={24} color={t.text2} />
+            </Tap>
+          ) : null}
+          {/* O avatar da pessoa, na cor DELA — o `AvatarDeCabecalho` é uma bola
+              branca pensada para o chrome escuro, e na página clara sumia. */}
+          <Tap onPress={() => setPerfil(true)} label="Perfil e ajustes" size={44}>
+            <Avatar {...avatarDe(user, euNaCasa, t.text3)} size={44} />
+          </Tap>
+        </View>
+      ) : (
       <View style={{
         flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
         minHeight: 80, backgroundColor: t.chrome, overflow: 'hidden',
@@ -980,6 +1039,7 @@ function Shell() {
           </Tap>
         )}
       </View>
+      )}
 
       {/* área de scroll — o mesmo sítio para os separadores e para as vistas
           de ecrã inteiro. Antes as vistas eram um cartão centrado com véu por
@@ -1010,7 +1070,8 @@ function Shell() {
                   // outra vez — a app já sabia qual era.
                   onAbrir={(tabAlvo, id) => { setAbrirNoTab({ tab: tabAlvo, id }); setTab(tabAlvo); }}
                   agendaPorLigar={servidor.google.porLigar()}
-                  onLigarAgenda={ligarAgenda} />
+                  onLigarAgenda={ligarAgenda}
+                  visualNovo={novo} />
               : <Screen t={t} user={user} go={setTab} onEquip={() => setEquip(true)}
                   onModoCompras={() => setLoja(true)}
                   onIda={() => setIda(true)}
@@ -1029,7 +1090,7 @@ function Shell() {
           da raiz (INVARIANTE #1). Numa lista longa deixa de ser preciso rolar
           até ao fim para acrescentar; numa curta deixa de ficar a meio de um
           ecrã vazio. */}
-      {acaoDoEcra ? (
+      {acaoDoEcra && !novo ? (
         <View style={{
           flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
           paddingHorizontal: 16, paddingTop: S.md, paddingBottom: S.md,
@@ -1040,6 +1101,49 @@ function Shell() {
       ) : null}
 
       {/* rodapé — último filho da raiz, sempre (INVARIANTE #1) */}
+      {novo ? (
+        // ── O rodapé do visual novo (04/12/2026) ────────────────────────────
+        // Uma pílula com os separadores e, ao lado, o «+» da ação do ecrã — o
+        // mesmo `acaoDoEcra` que no de sempre é a barra por cima do rodapé.
+        // ⚠ Continua a ser o ÚLTIMO filho da raiz e a ocupar o seu lugar na
+        // coluna flex (INVARIANTE #1): a pílula «flutua» só no desenho, com a
+        // página à volta, e nada passa por baixo dela.
+        <View style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', backgroundColor: t.page,
+          flexDirection: 'row', alignItems: 'center', gap: S.md, zIndex: 100,
+          paddingTop: S.md, paddingBottom: Math.max(insets.bottom, S.lg), paddingHorizontal: S.lg }}>
+          <View style={{ flex: 1, flexDirection: 'row', backgroundColor: t.surface, borderRadius: RAIO,
+            borderWidth: 1, borderColor: t.border, padding: S.sm, ...elev(3) }}>
+            {TABS.map(x => {
+              const on = !vistaAberta && tab === x.key;
+              return (
+                <Pressable key={x.key} onPress={() => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(x.key); }}
+                  accessibilityRole="tab" accessibilityLabel={x.label}
+                  accessibilityState={{ selected: on }} aria-selected={on}
+                  style={{ flex: 1, minHeight: 52, borderRadius: RAIO, alignItems: 'center', justifyContent: 'center',
+                    gap: S.xs, backgroundColor: on ? t.actBg : 'transparent' }}>
+                  <Icon name={x.icon} size={22} color={on ? t.actFg : t.text3} />
+                  <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '600',
+                    color: on ? t.actFg : t.text3 }}>{x.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {/* O «+» só existe quando o ecrã tem uma ação — é a dele, com o rótulo
+              dele. Sem ação, a pílula fica com a largura toda. */}
+          {acaoDoEcra && acaoDoEcra.props && acaoDoEcra.props.onPress ? (
+            <Pressable onPress={acaoDoEcra.props.onPress} accessibilityRole="button"
+              accessibilityLabel={acaoDoEcra.props.label
+                ? acaoDoEcra.props.label[0].toUpperCase() + acaoDoEcra.props.label.slice(1) : 'Acrescentar'}
+              // Um quadrado de cantos largos, como o FAB do Material 3 — e o
+              // mesmo `RAIO` da pílula ao lado, para os dois serem uma família.
+              style={({ pressed }) => ({ width: 60, height: 60, borderRadius: RAIO, backgroundColor: t.actBg,
+                borderWidth: 1, borderColor: t.actBrd, alignItems: 'center', justifyContent: 'center',
+                opacity: pressed ? 0.85 : 1, ...elev(3) })}>
+              <Icon name="plus" size={28} color={t.actFg} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : (
       <View style={{
         flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
         minHeight: 60, backgroundColor: t.chrome, flexDirection: 'row',
@@ -1073,6 +1177,7 @@ function Shell() {
           );
         })}
       </View>
+      )}
 
       {/* Perfil sheet */}
       {/* Terminar sessão pede confirmação — é uma ação que não se desfaz

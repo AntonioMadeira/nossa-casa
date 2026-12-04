@@ -1,14 +1,16 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { S, FONT } from '../theme';
-import { EUR, plural, evTime, TODAY_KEY, dayLabel, agoraNaApp, legendaDaTarefa } from '../format';
+import { S, R, FONT, onChrome } from '../theme';
+const R_PILULA = R.pill;
+import { EUR, plural, evTime, TODAY, TODAY_KEY, dayLabel, agoraNaApp, legendaDaTarefa } from '../format';
+import { RAIO, agoraOuASeguir, daquiA, podeGastarHoje } from '../visual-novo';
 
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Tile, Avatar, Empty, usePaged, Pager, PastilhaVisibilidade, avatarDe, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
 
 export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir,
-                                 agendaPorLigar, onLigarAgenda }) {
+                                 agendaPorLigar, onLigarAgenda, visualNovo }) {
   const st = useStore();
   const { s, allTasks, allEvents, envelopes, budget, spent, remaining, dueOf, isRecurring,
           garantiasAExpirar, receitasAExpirar, consultasProximas, membros: MEMBERS,
@@ -174,8 +176,75 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
   // não rebenta — escreve «NaN %» no ecrã, que é pior do que rebentar.
   const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
 
+  // ── O visual novo (04/12/2026) ─────────────────────────────────────────
+  // O cabeçalho dele não tem os três números: no lugar deles, o Início abre
+  // com o «Agora» e dois números grandes. Só se calcula quando está ligado.
+  const agoraCartao = visualNovo ? agoraOuASeguir(today.filter(e => !e.contaFixa), agoraNaApp()) : null;
+  const gastar = visualNovo ? podeGastarHoje(remaining, TODAY) : null;
+
   return (
     <>
+      {visualNovo ? (
+        <View style={{ gap: S.md }}>
+          {/* O «Agora»: o que está a decorrer, ou o próximo de hoje — como uma
+              atividade ao vivo. Toca-se e abre o evento na Agenda. */}
+          {agoraCartao ? (
+            <Pressable onPress={() => (onAbrir ? onAbrir('agenda', agoraCartao.evento.id) : go('agenda'))}
+              accessibilityRole="button"
+              accessibilityLabel={`${agoraCartao.tipo === 'agora' ? 'Agora' : 'A seguir'}: ${agoraCartao.evento.title}, ${evTime(agoraCartao.evento.time)}`}
+              style={({ pressed }) => ({ backgroundColor: t.chrome, borderRadius: RAIO, padding: S.lg,
+                gap: S.sm, opacity: pressed ? 0.9 : 1 })}>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '700', letterSpacing: 1,
+                color: onChrome(t.chrome) }}>{agoraCartao.tipo === 'agora' ? 'AGORA' : 'A SEGUIR'}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '600',
+                color: '#FFFFFF' }}>{agoraCartao.evento.title}</Text>
+              <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: onChrome(t.chrome) }}>
+                {evTime(agoraCartao.evento.time)}{agoraCartao.evento.who ? ` · ${agoraCartao.evento.who}` : ''}
+              </Text>
+              {agoraCartao.tipo === 'agora' ? (
+                <View style={{ height: 6, borderRadius: R_PILULA, backgroundColor: 'rgba(255,255,255,0.25)',
+                  overflow: 'hidden', marginTop: S.sm }}>
+                  <View style={{ width: `${Math.round(agoraCartao.fracao * 100)}%`, height: '100%',
+                    backgroundColor: '#FFFFFF' }} />
+                </View>
+              ) : null}
+              <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, color: onChrome(t.chrome) }}>
+                {agoraCartao.tipo === 'agora' ? `Termina ${daquiA(agoraCartao.faltam)}` : `Começa ${daquiA(agoraCartao.faltam)}`}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={{ backgroundColor: t.surface, borderRadius: RAIO, padding: S.lg,
+              borderWidth: 1, borderColor: t.border }}>
+              <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>
+                Nada mais marcado para hoje.
+              </Text>
+            </View>
+          )}
+
+          {/* Dois números num relance. Cada um leva ao ecrã de onde vem. */}
+          <View style={{ flexDirection: 'row', gap: S.md }}>
+            {[{ rot: 'Pode gastar hoje', val: EUR(gastar.valor),
+                sub: `para chegar ao fim do mês · ${plural(gastar.dias, 'dia', 'dias')}`, destino: 'dinheiro', cor: true },
+              { rot: 'Tarefas hoje', val: String(overdue.length),
+                sub: 'por fazer', destino: 'tarefas' }].map(x => (
+              <Pressable key={x.destino} onPress={() => go(x.destino)}
+                accessibilityRole="button" accessibilityLabel={`${x.rot}: ${x.val}`}
+                style={({ pressed }) => ({ flex: 1, minHeight: 112, borderRadius: RAIO, padding: S.lg,
+                  gap: S.xs, justifyContent: 'space-between', opacity: pressed ? 0.85 : 1,
+                  backgroundColor: x.cor ? t.actBg : t.surface,
+                  borderWidth: 1, borderColor: x.cor ? t.actBrd : t.border })}>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600',
+                  color: x.cor ? t.actFg : t.text3 }}>{x.rot}</Text>
+                <View style={{ gap: S.xs }}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: FONT.display, fontSize: 28,
+                    fontWeight: '600', color: x.cor ? t.actFg : t.text1 }}>{x.val}</Text>
+                  <Text numberOfLines={2} style={{ fontFamily: FONT.ui, fontSize: 12, color: x.cor ? t.actFg : t.text3 }}>{x.sub}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
       {/* A saudação, a data e os três números vivem no cabeçalho — ver
           docs/referencia/04-inicio.png. Estavam aqui também, e a app
           cumprimentava duas vezes.

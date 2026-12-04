@@ -75,7 +75,38 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
   // Uma linha de evento — a mesma na lista por dias e nos próximos. Nos
   // próximos leva o DIA na coluna da esquerda, por cima da hora: sem ele, cinco
   // linhas de dias diferentes liam-se como cinco coisas de hoje.
-  const linhaDeEvento = (e, i, n, comDia = false) => (
+  // ⚠ O visual novo (04/12/2026) desenha o dia como um FIO: a bolha da pessoa,
+  // e um traço até à bolha seguinte — como em design/nova-casa.dc.html. Um
+  // destino por linha, como no de sempre; o que muda é só o desenho.
+  const linhaDeEvento = (e, i, n, comDia = false) => (t.novo ? (
+    <Pressable key={e.id}
+      onPress={() => editavel(e) && setEditar(e)}
+      accessibilityRole={editavel(e) ? 'button' : undefined}
+      accessibilityLabel={editavel(e) ? `Editar ${e.title}` : undefined}
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, minHeight: 64, opacity: pressed ? 0.7 : 1 })}>
+      <View style={{ width: comDia ? 64 : 44, paddingTop: S.md, alignItems: 'flex-end' }}>
+        {comDia ? (
+          <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>{diaCurto(e.day)}</Text>
+        ) : null}
+        {evTime(e.time) ? (
+          <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
+        ) : null}
+      </View>
+      <View style={{ width: 44, alignItems: 'center' }}>
+        <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} size={44} />
+        {i < n - 1 ? (
+          <View style={{ flex: 1, width: 2, minHeight: S.lg, marginVertical: S.xs, backgroundColor: t.border }} />
+        ) : null}
+      </View>
+      <View style={{ flex: 1, gap: 2, paddingTop: S.md, paddingBottom: S.lg }}>
+        <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 16, fontWeight: '600', color: t.text1 }}>{e.title}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{e.who}</Text>
+      </View>
+      <View style={{ paddingTop: S.md }}>
+        <PastilhaVisibilidade t={t} evento={e} />
+      </View>
+    </Pressable>
+  ) : (
     <Linha key={e.id} t={t} last={i === n - 1}>
       <Pressable
         onPress={() => editavel(e) && setEditar(e)}
@@ -103,7 +134,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
           : null}
       </Pressable>
     </Linha>
-  );
+  ));
 
   // Os próximos, com o seu título. Nada a seguir = nada a mostrar: o vazio do
   // dia já diz o resto.

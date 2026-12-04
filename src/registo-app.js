@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.14.0';
+export const APP_VERSION = '1.15.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -127,6 +127,7 @@ export const AREAS = [
     faz: [
       'O avatar: dezasseis figuras, a cor do perfil, ou a fotografia da conta Google',
       'O aspeto claro ou escuro e o esquema de cor — cada membro escolhe o seu',
+      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões e linhas de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil, e fica neste aparelho',
       'Os avisos das tarefas: 1 h, 2 h, 3 h, 6 h, 12 h ou 1 dia antes — chegam pela app do Google Calendar',
       'A preferência do resumo diário guarda-se, mas a app ainda não o envia',
       'Repor os dados de demonstração ou começar de zero — com a confirmação de todos os administradores, que o servidor exige',
@@ -158,6 +159,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.15.0 ────────────────────────────────────────────────
+  { v: '1.15.0', d: '04/12/2026', k: 'novo', a: 'Perfil', t: 'O visual novo, experimental, ligado no Perfil, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» da ação do ecrã, cartões, linhas, botões e folhas de cantos largos, a agenda como um fio de bolhas, os envelopes em mosaico com o que resta, e o Início a abrir com o «Agora» — o evento a decorrer ou o próximo de hoje — e o que pode gastar hoje para chegar ao fim do mês' },
   // ── 1.14.0 ────────────────────────────────────────────────
   // De 30/11 a 02/12/2026, a primeira ronda com a casa na VPS. Escrita de uma vez
   // a 02/12, porque a documentação tinha ficado parada na 1.13.0 — desde então,

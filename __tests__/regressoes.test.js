@@ -179,16 +179,19 @@ describe('INVARIANTE #1 — o cabeçalho e o rodapé cabem no que mostram', () =
     // ecrã»): o «acrescentar» de cada ecrã, entre o que rola e o rodapé. É
     // irmã das outras duas e obedece à mesma regra — não encolhe, e o que
     // encolhe é a área do meio.
+    // Em 04/12/2026 o visual novo trouxe o SEU cabeçalho e o SEU rodapé, nos
+    // ramos de um `novo ? … : …`: são cinco caixas escritas, e três de cada vez
+    // na coluna (a barra da ação não se desenha no visual novo — o «+» é ela).
     const fixas = app.match(/flexGrow:\s*0,\s*flexShrink:\s*0,\s*flexBasis:\s*'auto'/g) || [];
-    expect(fixas.length).toBe(3);   // cabeçalho, ação do ecrã, rodapé
+    expect(fixas.length).toBe(5);   // cabeçalho ×2, ação do ecrã, rodapé ×2
   });
 
   it('⚠ e a barra da ação vem ANTES do rodapé, nunca por cima dele', () => {
     // Um elemento a flutuar por cima do rodapé tapa a primeira linha dele em
     // metade dos telemóveis. A barra é irmã, e é a ordem que o garante.
     const raiz = app.slice(app.indexOf('backgroundColor: t.page'));
-    expect(raiz.indexOf('{acaoDoEcra ? (')).toBeGreaterThan(raiz.indexOf('<ScrollView'));
-    expect(raiz.indexOf('minHeight: 60')).toBeGreaterThan(raiz.indexOf('{acaoDoEcra ? ('));
+    expect(raiz.indexOf('{acaoDoEcra && !novo ? (')).toBeGreaterThan(raiz.indexOf('<ScrollView'));
+    expect(raiz.indexOf('minHeight: 60')).toBeGreaterThan(raiz.indexOf('{acaoDoEcra && !novo ? ('));
     expect(app).not.toMatch(/position: 'absolute'[^}]*acaoDoEcra/);
   });
 

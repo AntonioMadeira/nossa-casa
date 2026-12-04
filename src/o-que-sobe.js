@@ -127,6 +127,7 @@ export const O_QUE_SOBE = {
   schemeByUser: ['campo', 'O `esquema_cor` da linha de `preferencias` de cada um. É a única coleção que NÃO é da casa: a regra é `membro = @request.auth.id`, e nem quem administra vê as dos outros.', 'preferenciasDoMembro'],
   themeByUser: ['campo', 'O `aspeto` da mesma linha — claro, escuro ou sistema. Os valores são os mesmos dos dois lados, e por isso não há tabela de tradução.', 'preferenciasDoMembro'],
   notif: ['campo', 'Os avisos, na mesma linha: `resumo_ativo`, `resumo_hora` e `aviso_prazo_dias`. Cada um escolhe os seus, e ninguém escolhe pelos outros.', 'preferenciasDoMembro'],
+  visualByUser: ['local', 'Se cada um tem o visual novo ligado — o cabeçalho claro, o rodapé em pílula e o Início com o «Agora». É uma experiência que se liga no Perfil, e fica neste aparelho: a coleção `preferencias` não tem campo para ela, e o servidor ignoraria em silêncio um que não conhece.'],
   clearedSeeds: ['local', 'Se as sementes de demonstração já saíram deste dispositivo. É um facto sobre este telefone, não sobre a casa.'],
   deDemonstracao: ['local', 'Se a app está a correr com a família de demonstração. É o oposto de ter servidor — por definição não sobe.'],
   casaDoServidor: ['local', 'O `id` da casa do servidor que a cópia local deste aparelho reflete. Serve para quem entrar de OUTRA casa no mesmo telemóvel não ver a anterior: se o id mudar, o estado volta a vazio antes da leitura. É o aparelho a saber de quem é a cópia, não dado da casa.'],

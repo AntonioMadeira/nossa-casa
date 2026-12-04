@@ -193,16 +193,24 @@ describe('⚠ 3. a lupa no cabeçalho — adultos e criança', () => {
   // (opção C): sem caixa, linha de 2 px por baixo, a 60 % e a 100 % com o
   // foco; e o `outlineStyle: 'none'` tira o do navegador. Nos dois cabeçalhos.
   it('⚠ o campo é a app que o desenha: sem anel do navegador, uma linha por baixo que acende com o foco', () => {
+    // ⚠ TODOS os campos de cada ficheiro: o App tem dois desde 04/12/2026 — o
+    // do cabeçalho de sempre, branco sobre o chrome, e o do visual novo, na
+    // tinta do esquema sobre a página clara.
+    let vistos = 0;
     for (const f of ['App.jsx', 'src/KidApp.jsx']) {
       const txt = semComentarios(ler(f));
-      const i = txt.indexOf('accessibilityLabel="Procurar na casa" returnKeyType');
-      const campo = txt.slice(txt.lastIndexOf('<View', i), txt.indexOf('/>', i));
-      expect(campo).toMatch(/outlineStyle: 'none'/);
-      expect(campo).toMatch(/borderBottomWidth: 2/);
-      expect(campo).toMatch(/borderBottomColor: pesquisaFocada \? '#FFFFFF' : 'rgba\(255,255,255,0\.6\)'/);
-      expect(campo).toMatch(/onFocus=\{\(\) => setPesquisaFocada\(true\)\} onBlur=\{\(\) => setPesquisaFocada\(false\)\}/);
-      expect(campo).not.toMatch(/backgroundColor: 'rgba\(255,255,255,0\.16\)'/);
+      for (let i = txt.indexOf('accessibilityLabel="Procurar na casa" returnKeyType'); i >= 0;
+        i = txt.indexOf('accessibilityLabel="Procurar na casa" returnKeyType', i + 1)) {
+        vistos++;
+        const campo = txt.slice(txt.lastIndexOf('<View', i), txt.indexOf('/>', i));
+        expect(campo).toMatch(/outlineStyle: 'none'/);
+        expect(campo).toMatch(/borderBottomWidth: 2/);
+        expect(campo).toMatch(/borderBottomColor: pesquisaFocada \? ('#FFFFFF' : 'rgba\(255,255,255,0\.6\)'|t\.actFg : t\.border)/);
+        expect(campo).toMatch(/onFocus=\{\(\) => setPesquisaFocada\(true\)\} onBlur=\{\(\) => setPesquisaFocada\(false\)\}/);
+        expect(campo).not.toMatch(/backgroundColor: 'rgba\(255,255,255,0\.16\)'/);
+      }
     }
+    expect(vistos).toBe(3);
   });
 
   it('⚠ a criança tem a mesma lupa, e o índice dela não leva dinheiro da casa', () => {

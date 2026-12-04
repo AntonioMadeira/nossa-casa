@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
+import { RAIO } from '../visual-novo';
 import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY } from '../format';
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
@@ -101,6 +102,17 @@ export default function Dinheiro({ t, user, onEquip }) {
 
   const freeOf = (i) => Math.max(0, envelopes[i].limit - envelopes[i].used);
   const envPg = usePaged(envelopes);
+  // Reforçar um envelope no limite: ele é o destino, e a origem é o que tem
+  // mais livre (13/09/2026). Vive aqui desde 04/12/2026 porque são dois os
+  // sítios que o chamam — a linha do visual de sempre e o mosaico do novo.
+  const reforcar = (e) => {
+    let de = null;
+    envelopes.forEach((x, j) => {
+      if (x.name !== e.name && (de === null || freeOf(j) > freeOf(envelopes.findIndex(y => y.name === de)))) de = x.name;
+    });
+    setMv(m => ({ ...m, para: e.name, de: de || e.name }));
+    setSheet('mover');
+  };
 
   // ── As contas fixas deste mês ─────────────────────────────────────────────
   //
@@ -327,6 +339,38 @@ export default function Dinheiro({ t, user, onEquip }) {
         {envelopes.length === 0 ? (
           <Empty t={t} icon="wallet" title="Sem envelopes."
             hint="Crie-os na Gestão da Casa e abra o mês para os alimentar." />
+        ) : t.novo ? (
+        // ── O visual novo (04/12/2026): os envelopes em MOSAICO, dois a dois,
+        // com o que RESTA em grande e o limite por baixo — como os frascos de
+        // design/nova-casa.dc.html. O que se pode fazer é o mesmo.
+        <View style={{ gap: S.md }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md }}>
+            {envPg.slice.map((e) => {
+              const tight = e.limit > 0 && e.used / e.limit >= 0.94;
+              return (
+                <View key={e.name} style={{ flexGrow: 1, flexBasis: '45%', backgroundColor: t.surface,
+                  borderRadius: RAIO, borderWidth: 1, borderColor: t.border, padding: S.lg, gap: S.xs }}>
+                  <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{e.name}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '700',
+                    color: tight ? t.state.errTexto : t.text1 }}>{EUR(Math.max(0, e.limit - e.used))}</Text>
+                  <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>restam de {EUR(e.limit)}</Text>
+                  <View style={{ marginTop: S.sm }}>
+                    <Bar t={t} pct={e.limit > 0 ? (e.used / e.limit) * 100 : 0} color={e.color || t.titulo} height={6} />
+                  </View>
+                  {tight ? (
+                    <Pressable onPress={() => reforcar(e)} accessibilityRole="button"
+                      accessibilityLabel={`Reforçar o envelope ${e.name}`}
+                      style={{ minHeight: 44, justifyContent: 'center' }}>
+                      <Text style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '700', color: t.actFg }}>Reforçar</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+          <Pager t={t} pg={envPg} />
+          <AddButton t={t} label="mover dinheiro entre envelopes" onPress={() => setSheet('mover')} />
+        </View>
         ) : (
         <View>
           {/* Um envelope por linha plana, sem cartão — desenho C (09/09/2026). */}
@@ -361,14 +405,7 @@ export default function Dinheiro({ t, user, onEquip }) {
                         envelope apertado é o destino e a origem é o que tem
                         mais livre (13/09/2026). `i` é o índice NA PÁGINA — o
                         índice da lista inteira procura-se pelo nome. */}
-                    <Pressable onPress={() => {
-                        let de = null;
-                        envelopes.forEach((x, j) => {
-                          if (x.name !== e.name && (de === null || freeOf(j) > freeOf(envelopes.findIndex(y => y.name === de)))) de = x.name;
-                        });
-                        setMv(m => ({ ...m, para: e.name, de: de || e.name }));
-                        setSheet('mover');
-                      }} accessibilityRole="button"
+                    <Pressable onPress={() => reforcar(e)} accessibilityRole="button"
                       accessibilityLabel={`Reforçar o envelope ${e.name}`}
                       style={{ minHeight: 44, justifyContent: 'center' }}>
                       <Text style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '700', color: t.actFg }}>

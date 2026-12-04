@@ -31,6 +31,17 @@ const traverse = require('@babel/traverse').default;
 const raiz = path.join(__dirname, '..');
 const ler = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
 
+// Cada `TABS.map` do App — o rodapé de sempre e o do visual novo (04/12/2026)
+// —, do mapa até ao fim do separador que ele desenha.
+const blocosDosSeparadores = () => {
+  const app = ler('App.jsx');
+  const blocos = [];
+  for (let i = app.indexOf('TABS.map'); i >= 0; i = app.indexOf('TABS.map', i + 1)) {
+    blocos.push(app.slice(i, app.indexOf('</Pressable>', i)));
+  }
+  return blocos;
+};
+
 const ficheiros = [];
 for (const d of ['src/screens', 'src/sheets']) {
   for (const f of fs.readdirSync(path.join(raiz, d))) if (f.endsWith('.jsx')) ficheiros.push(`${d}/${f}`);
@@ -124,10 +135,12 @@ describe('⚠ o rodapé leva sempre onde diz que leva', () => {
     // ⚠ A janela era de 600 caracteres a partir do `TABS.map`, e um comentário
     // acrescentado lá dentro empurrava o `fecharVistas()` para fora dela — a
     // prova falhava sem nada ter partido. Agora lê até ao fim do bloco.
-    const i = app.indexOf('TABS.map');
-    const bloco = app.slice(i, app.indexOf('</View>', i));
-    expect(bloco).toMatch(/fecharVistas\(\)/);
-    expect(bloco).toMatch(/setTab\(x\.key\)/);
+    // ⚠ TODOS os rodapés — o de sempre e o do visual novo (04/12/2026). Ler só
+    // o primeiro `TABS.map` deixava o segundo por conferir.
+    for (const bloco of blocosDosSeparadores()) {
+      expect(bloco).toMatch(/fecharVistas\(\)/);
+      expect(bloco).toMatch(/setTab\(x\.key\)/);
+    }
   });
 
   // ⚠ A OUTRA METADE DO MESMO DEFEITO, que ficou de fora da primeira correção.
@@ -140,13 +153,15 @@ describe('⚠ o rodapé leva sempre onde diz que leva', () => {
   // `aria-selected` ia a `true`, portanto um leitor de ecrã anunciava o sítio
   // errado — que é pior do que a tinta, porque não há como desconfiar.
   it('⚠ e com uma vista de ecrã inteiro aberta, NENHUM separador está aceso', () => {
-    const i = app.indexOf('TABS.map');
-    const bloco = app.slice(i, app.indexOf('</View>', i));
-    // O «aceso» tem de depender de NÃO haver vista aberta, e não só do `tab`.
-    expect(bloco).toMatch(/const on = !vistaAberta && tab === x\.key/);
-    // E é o mesmo `on` que pinta e que anuncia — não dois cálculos.
-    expect(bloco).toMatch(/accessibilityState=\{\{ selected: on \}\} aria-selected=\{on\}/);
-    expect(bloco).toMatch(/color=\{on \? '#FFFFFF'/);
+    const blocos = blocosDosSeparadores();
+    expect(blocos.length).toBe(2);   // o rodapé de sempre e o do visual novo
+    for (const bloco of blocos) {
+      // O «aceso» tem de depender de NÃO haver vista aberta, e não só do `tab`.
+      expect(bloco).toMatch(/const on = !vistaAberta && tab === x\.key/);
+      // E é o mesmo `on` que pinta e que anuncia — não dois cálculos.
+      expect(bloco).toMatch(/accessibilityState=\{\{ selected: on \}\} aria-selected=\{on\}/);
+      expect(bloco).toMatch(/color=\{on \? ('#FFFFFF'|t\.actFg)/);
+    }
   });
 
   it('e o `fecharVistas` fecha TODAS as que correm por cima', () => {
