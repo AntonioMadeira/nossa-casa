@@ -1720,6 +1720,14 @@ export async function fotografiaDoEquipamento(idNoServidor, campo, { uri, blob, 
 // todos outra vez —, e tirar é o `fotos-` com o nome do ficheiro. As duas
 // devolvem a lista inteira como o servidor a deixou, para a loja a pôr no
 // lugar da sua.
+// TIRAR a fatura ou a chapa (06/12/2026: «cada foto deve ter um ícone do lixo»).
+// Um campo de ficheiro limpa-se a `null`; até aqui só se substituíam.
+export async function limparFotografiaDoEquipamento(idNoServidor, campo) {
+  if (campo !== 'fatura' && campo !== 'foto') throw new Error(`O equipamento não tem a fotografia «${campo}».`);
+  if (!ligado() || !idNoServidor) return { pendente: true };
+  return servidor.pb.collection('equipamentos').update(idNoServidor, { [campo]: null });
+}
+
 export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, mime }) {
   if (!idNoServidor) throw new Error('Uma fotografia sem equipamento não se grava.');
   const r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,

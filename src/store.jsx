@@ -1972,6 +1972,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const noServidor = equipNoServidor(id);
     if (sync && noServidor) {
       for (const c of fotos) {
+        // ⚠ `null` é TIRAR a fotografia (06/12/2026), e limpa-se também lá.
+        if (campos[c] === null) {
+          sync.limparFotografiaDoEquipamento(noServidor, c).catch(() => {});
+          continue;
+        }
         if (!campos[c]) continue;
         sync.fotografiaDoEquipamento(noServidor, c, { uri: campos[c], nome: `${c}.jpg`, mime: 'image/jpeg' })
           .then((r) => { if (r && r.url) remendarEquip(id, { [c]: r.url, [`${c}PorSubir`]: false }); })

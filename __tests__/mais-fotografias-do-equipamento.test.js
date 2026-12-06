@@ -135,6 +135,39 @@ describe('⚠ a ficha: a miniatura MOSTRA, o botão da direita ESCOLHE', () => {
     expect(g).toContain('Acrescentar fotografias');
   });
 
+  // 06/12/2026: «cada foto deve ter um ícone do lixo para a poder eliminar».
+  // Um alvo PRÓPRIO — ao lado da fatura, por baixo de cada casa da galeria —,
+  // nunca por cima da fotografia, que já abre em grande.
+  it('⚠ cada fotografia tem o seu lixo, num alvo à parte', () => {
+    const comChapa = { ...EQUIP, foto: 'file:///chapa.jpg' };
+    const r = montar(React.createElement(FichaEquipamento, { t: T, equip: comChapa, onClose: () => {} }));
+    expect(rotulos(r)).toContain('Tirar — Fatura de compra');
+    const abrir = r.root.find(n => n.props && n.props.accessibilityLabel === 'Ver todas as fotografias do equipamento' && typeof n.props.onPress === 'function');
+    TestRenderer.act(() => { abrir.props.onPress(); });
+    const g = rotulos(r);
+    expect(g).toContain('Tirar — N.º de série');
+    expect(g).toContain('Tirar a fotografia 1 de 1');
+    // o lixo não vive dentro do tocável da fotografia
+    const lixos = r.root.findAll(n => n.props && /^Tirar/.test(n.props.accessibilityLabel || '') && typeof n.props.onPress === 'function');
+    for (const l of lixos) {
+      let pai = l.parent, dentro = false;
+      while (pai) { if (pai !== l && pai.props && typeof pai.props.onPress === 'function' && /^Ver/.test(pai.props.accessibilityLabel || '')) dentro = true; pai = pai.parent; }
+      expect(dentro).toBe(false);
+    }
+  });
+
+  it('tirar a fatura limpa-a na loja, e o servidor tem a escrita que a limpa', () => {
+    let api = null;
+    const Sonda = () => { api = useStore(); return null; };
+    montar(React.createElement(Sonda));
+    TestRenderer.act(() => { api.editEquip('maq', { fatura: 'blob:f' }); });
+    expect(api.allEquip().find(e => e.id === 'maq').fatura).toBe('blob:f');
+    TestRenderer.act(() => { api.editEquip('maq', { fatura: null }); });
+    expect(api.allEquip().find(e => e.id === 'maq').fatura).toBeNull();
+    expect(ler('src/sync.js')).toMatch(/update\(idNoServidor, \{ \[campo\]: null \}\)/);
+    expect(ler('src/store.jsx')).toMatch(/sync\.limparFotografiaDoEquipamento\(noServidor, c\)/);
+  });
+
   it('sem nenhuma fotografia do equipamento, a linha diz «Adicionar»', () => {
     const vazio = { ...EQUIP, fotos: [] };
     const l = rotulos(montar(React.createElement(FichaEquipamento, { t: T, equip: vazio, onClose: () => {} })));

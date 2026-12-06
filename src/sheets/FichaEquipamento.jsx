@@ -140,6 +140,11 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
     backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
     alignItems: 'center', justifyContent: 'center' };
   const acaoDaLinha = { minHeight: 44, minWidth: 44, paddingHorizontal: S.md, justifyContent: 'center' };
+  // O caixote do lixo de cada fotografia (06/12/2026): um alvo PRÓPRIO de 44,
+  // ao lado ou por baixo da fotografia — nunca por cima dela, que já é tocável
+  // e abre-a em grande (erro #6 do CLAUDE.md). O ícone é um objeto gráfico, e
+  // leva a cor-base do perigo, como o «Remover equipamento».
+  const lixo = { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' };
   // Uma casa da galeria: 100 de lado, três por linha na folha.
   const CASA = 100;
   const casaVaga = { width: CASA, height: CASA, borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed',
@@ -271,6 +276,13 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                       {uri ? 'Substituir' : 'Adicionar'}
                     </Text>
                   </Pressable>
+                  {uri ? (
+                    <Pressable onPress={() => setATirar({ campo: a.campo, titulo: a.titulo })}
+                      accessibilityRole="button" accessibilityLabel={`Tirar — ${a.titulo}`}
+                      style={({ pressed }) => ({ ...lixo, opacity: pressed ? 0.6 : 1 })}>
+                      <Icon name="trash" size={20} color={t.state.err} />
+                    </Pressable>
+                  ) : null}
                 </View>
               );
             })}
@@ -412,6 +424,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md }}>
             {equip.foto ? (
+              <View style={{ width: CASA }}>
               <Pressable onPress={() => setAVerFoto({ uri: equip.foto, titulo: 'N.º de série', sub: equip.name, campo: 'foto' })}
                 accessibilityRole="button" accessibilityLabel="Ver — N.º de série"
                 style={({ pressed }) => ({ width: CASA, height: CASA, borderRadius: R.row, overflow: 'hidden',
@@ -423,6 +436,12 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                   <Text style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '700', color: t.text1 }}>N.º de série</Text>
                 </View>
               </Pressable>
+              <Pressable onPress={() => setATirar({ campo: 'foto', titulo: 'chapa do n.º de série' })}
+                accessibilityRole="button" accessibilityLabel="Tirar — N.º de série"
+                style={({ pressed }) => ({ ...lixo, width: CASA, opacity: pressed ? 0.6 : 1 })}>
+                <Icon name="trash" size={20} color={t.state.err} />
+              </Pressable>
+              </View>
             ) : (
               <Pressable onPress={() => escolherImagem('foto')} accessibilityRole="button"
                 accessibilityLabel="Adicionar — N.º de série"
@@ -434,7 +453,8 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
               </Pressable>
             )}
             {fotos.map((f, i) => (
-              <Pressable key={f.nome || f.chave}
+              <View key={f.nome || f.chave} style={{ width: CASA }}>
+              <Pressable
                 onPress={() => setAVerFoto({ uri: f.uri, foto: f,
                   titulo: `Fotografia ${i + 1} de ${fotos.length}`,
                   sub: f.porSubir ? 'Só neste aparelho · por subir' : equip.name })}
@@ -444,6 +464,12 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                   backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
                 <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
               </Pressable>
+              <Pressable onPress={() => setATirar(f)}
+                accessibilityRole="button" accessibilityLabel={`Tirar a fotografia ${i + 1} de ${fotos.length}`}
+                style={({ pressed }) => ({ ...lixo, width: CASA, opacity: pressed ? 0.6 : 1 })}>
+                <Icon name="trash" size={20} color={t.state.err} />
+              </Pressable>
+              </View>
             ))}
             {fotos.length < MAX_FOTOS ? (
               <Pressable onPress={acrescentarFotos} accessibilityRole="button"
@@ -476,13 +502,18 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
 
       {aTirar ? (
         <Confirm t={t} destructive icon="trash"
-          title="Tirar esta fotografia?"
+          title={aTirar.campo ? `Tirar a ${aTirar.titulo.toLowerCase()}?` : 'Tirar esta fotografia?'}
           message={aTirar.porSubir
             ? 'Ainda só estava neste aparelho, e sai daqui.'
             : `Sai da ficha de ${equip.name} em todos os aparelhos da casa.`}
           confirmLabel="Tirar"
           onCancel={() => setATirar(null)}
-          onConfirm={() => { tirarFotoEquip(equip.id, aTirar); setATirar(null); setAVerFoto(null); }} />
+          onConfirm={() => {
+            // A fatura e a chapa limpam-se no seu campo; as outras saem da lista.
+            if (aTirar.campo) editEquip(equip.id, { [aTirar.campo]: null });
+            else tirarFotoEquip(equip.id, aTirar);
+            setATirar(null); setAVerFoto(null);
+          }} />
       ) : null}
 
       {/* A fatura, antes de sair: vê-se a página e só depois se exporta. */}

@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 06/12/2026 — versão 1.17.2
+## ★ Estado a 06/12/2026 — versão 1.17.3
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -18,6 +18,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.17.1** — o campo de data a meia largura já não esconde o botão do calendário.
 - **1.17.2** — as fotografias do equipamento em duas linhas e uma galeria (opção D de
   `design/fotografias-do-equipamento.dc.html`).
+- **1.17.3** — o caixote do lixo em cada fotografia do equipamento.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

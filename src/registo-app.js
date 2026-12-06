@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.17.2';
+export const APP_VERSION = '1.17.3';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -109,7 +109,7 @@ export const AREAS = [
       'Data de compra, loja, preço e fim da garantia',
       'Avisa quando uma garantia está a acabar',
       'Guarda a próxima manutenção de cada equipamento',
-      'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Tocar numa fotografia abre-a em grande',
+      'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Tocar numa fotografia abre-a em grande; o caixote do lixo de cada uma tira-a, com confirmação',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
     ] },
 
@@ -160,6 +160,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.17.3 ────────────────────────────────────────────────
+  { v: '1.17.3', d: '06/12/2026', k: 'novo', a: 'Equipamentos', t: 'Cada fotografia tem o seu caixote do lixo — a fatura ao lado de «Substituir», as da galeria por baixo de cada uma. Tirar pede confirmação, e a fotografia sai em todos os aparelhos. A fatura e a chapa só se podiam substituir' },
   // ── 1.17.2 ────────────────────────────────────────────────
   { v: '1.17.2', d: '06/12/2026', k: 'alterado', a: 'Equipamentos', t: 'As fotografias ficam em duas linhas: a fatura, e o equipamento. A do equipamento junta a chapa do n.º de série e as outras, empilhadas, e abre uma galeria onde se veem, se acrescentam e se tiram — sai a secção «Mais fotografias», e a fotografia do aparelho deixa de ter dois sítios' },
   // ── 1.17.1 ────────────────────────────────────────────────
