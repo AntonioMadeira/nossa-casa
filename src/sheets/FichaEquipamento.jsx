@@ -493,9 +493,10 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
       {aVerFoto ? (
         <VerFotografia t={t} uri={aVerFoto.uri} titulo={aVerFoto.titulo} sub={aVerFoto.sub}
           onFechar={() => setAVerFoto(null)}
-          acao={aVerFoto.foto
-            ? <Acao perigo label="Tirar esta fotografia" icone="trash"
-                onPress={() => setATirar(aVerFoto.foto)} />
+          // O lixo fica sobre a fotografia, em todas (06/12/2026).
+          onTirar={() => setATirar(aVerFoto.foto ? aVerFoto.foto
+            : { campo: aVerFoto.campo, titulo: aVerFoto.campo === 'fatura' ? 'Fatura de compra' : 'chapa do n.º de série' })}
+          acao={aVerFoto.foto ? null
             : <Acao preenchido label="Substituir" icone="camera"
                 onPress={() => { const c = aVerFoto.campo; setAVerFoto(null); escolherImagem(c); }} />} />
       ) : null}

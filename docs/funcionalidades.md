@@ -475,7 +475,8 @@ oferece o que ele recusaria.
   fotografia em grande; «Adicionar»/«Substituir» é um toque à parte.
 - Desde a 1.17.2 a ficha tem DUAS linhas: a fatura, e o equipamento — que junta a chapa e as
   outras, empilhadas, e abre uma galeria onde se veem, se acrescentam e se tiram.
-- Desde a 1.17.3 cada fotografia tem o seu caixote do lixo. Tirar confirma-se e sai em todos os
+- Desde a 1.17.3 cada fotografia tem o seu caixote do lixo — e, desde a 1.17.4, também sobre a
+  fotografia aberta em grande. Tirar confirma-se e sai em todos os
   aparelhos: a fatura e a chapa limpam o seu campo no servidor (`null`); as outras saem com `fotos-`.
 - **Mais fotografias**: até seis (eram doze na 1.16.0), escolhidas várias de uma vez. Ficam no aparelho primeiro («por
   subir») e sobem com `fotos+`; tiram-se, com confirmação, com `fotos-` — em todos os aparelhos.

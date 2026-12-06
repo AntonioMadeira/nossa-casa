@@ -182,6 +182,11 @@ describe('⚠ a ficha: a miniatura MOSTRA, o botão da direita ESCOLHE', () => {
     const grande = r.root.findAll(n => n.props && n.props.resizeMode === 'contain');
     expect(grande.length).toBeGreaterThan(0);
     expect(grande[0].props.source).toEqual({ uri: 'file:///fatura.jpg' });
+    // ⚠ e o lixo está SOBRE a fotografia aberta (06/12/2026), e pede confirmação
+    const tirar = r.root.find(n => n.props && n.props.accessibilityLabel === 'Tirar esta fotografia' && typeof n.props.onPress === 'function');
+    TestRenderer.act(() => { tirar.props.onPress(); });
+    const titulos = r.root.findAll(n => n.props && n.props.title === 'Tirar a fatura de compra?');
+    expect(titulos.length).toBeGreaterThan(0);
   });
 
   it('e a linha em si já não é um toque — nada tocável dentro de uma linha tocável', () => {
