@@ -8,6 +8,7 @@ import { chaveDaReceita, planoDaReceita } from './medicacao';
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas } from './precos';
+import { categoriasDaCasa } from './categorias-de-equipamento';
 // As decisões sobre o que vai para a agenda da Google — puras, e num ficheiro
 // à parte porque o `pocketbase.js` traz um SDK que o Jest não importa.
 import { paraGoogle, enfileirar, naoVaiPassar, tarefaParaGoogle } from './agenda-google';
@@ -1993,10 +1994,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   // ── As outras fotografias de um equipamento (06/12/2026) ────────────────
   //
-  // Até doze, além da fatura e da chapa do n.º de série. Ficam no aparelho
+  // Até SEIS, além da fatura e da chapa do n.º de série. Ficam no aparelho
   // PRIMEIRO («por subir») e sobem à parte, como a fatura; quando o servidor
   // responde, a lista dele passa para a linha e a local sai.
-  const MAX_FOTOS_DO_EQUIPAMENTO = 12;
+  const MAX_FOTOS_DO_EQUIPAMENTO = 6;
   const mexerNoRemendo = (x, id, f) => {
     const ed = (x.equipEdits || {})[id] || {};
     return { ...(x.equipEdits || {}), [id]: { ...ed, ...f(ed) } };
@@ -2037,6 +2038,42 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         })); })
         .catch(() => {});
     }
+  };
+
+  // ── As categorias de equipamento (06/12/2026) ───────────────────────────
+  //
+  // «Onde se faz a gestão das categorias?» — em lado nenhum: a lista vivia no
+  // servidor e na loja, e nenhum ecrã a mexia. Agora a Gestão da Casa, pelas
+  // três portas daqui. ⚠ O equipamento guarda a categoria pelo NOME
+  // (`equipamentos.categoria` é texto), e por isso:
+  //   · renomear leva os equipamentos dessa categoria para o nome novo;
+  //   · apagar só se deixa com a categoria vazia, e nunca a última —
+  //     um equipamento numa categoria que já não existe era um órfão.
+  // A lista de partida é a da casa, ou as sementes enquanto o servidor não tem
+  // nenhuma (`categoriasDaCasa`): mexer nela escreve-a inteira lá.
+  const categoriasDeEquipamento = () => categoriasDaCasa(s.equipCats);
+  const equipamentosNaCategoria = (nome) => allEquip().filter(e => e.cat === nome);
+  const jaHaCategoria = (nome, excepto) => categoriasDeEquipamento()
+    .some(c => c !== excepto && c.toLocaleLowerCase('pt-PT') === nome.toLocaleLowerCase('pt-PT'));
+  const acrescentarCategoriaDeEquipamento = (nome) => {
+    const n = String(nome || '').trim().slice(0, 40);
+    if (!n || jaHaCategoria(n)) return false;
+    mudarListaDaCasa('equipCats', [...categoriasDeEquipamento(), n]);
+    return true;
+  };
+  const renomearCategoriaDeEquipamento = (antigo, novo) => {
+    const n = String(novo || '').trim().slice(0, 40);
+    if (!n || n === antigo || jaHaCategoria(n, antigo)) return false;
+    const levar = equipamentosNaCategoria(antigo);
+    mudarListaDaCasa('equipCats', categoriasDeEquipamento().map(c => (c === antigo ? n : c)));
+    levar.forEach(e => editEquip(e.id, { cat: n }));
+    return true;
+  };
+  const apagarCategoriaDeEquipamento = (nome) => {
+    const lista = categoriasDeEquipamento();
+    if (lista.length <= 1 || equipamentosNaCategoria(nome).length) return false;
+    mudarListaDaCasa('equipCats', lista.filter(c => c !== nome));
+    return true;
   };
 
   // ⚠ O `id` do servidor lê-se ANTES do `set`, como no `removerTarefa` e no
@@ -6613,6 +6650,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   return {
     s, set,
     allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, removeEquip, removerArtigo,
+    categoriasDeEquipamento, equipamentosNaCategoria, acrescentarCategoriaDeEquipamento,
+    renomearCategoriaDeEquipamento, apagarCategoriaDeEquipamento,
     budget, spent, remaining: budget - spent, envelopes, kidPts,
     mesAberto, mesAbertoDesde,
     vaultOf, vaultMoves, vaultAdd,

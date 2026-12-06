@@ -597,7 +597,7 @@ dos componentes que já existiam — nenhum valor novo no `theme.js`.
 
 ---
 
-## Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 e 1.16.0)
+## Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 a 1.17.0)
 
 ### O visual novo (1.15.0) — `design/nova-casa.dc.html`
 Liga-se no Perfil, linha «Visual novo» (ícone `visual`, um mosaico de quatro caixas; `Toggle` à
@@ -627,9 +627,21 @@ direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
   com a miniatura de 48×48 — tocável: com imagem abre-a em grande, sem imagem escolhe — e, à
   direita, «Adicionar»/«Substituir» num alvo de 44 em `actFg`. A legenda diz «Toque para ver»,
   «Só neste aparelho · por subir» (`warnTexto`) ou «Por adicionar».
-- **Mais fotografias**: `Label` com «n de 12» à direita; miniaturas de 72×72, raio 6, borda de 2 em
-  `warn` enquanto estão por subir; `AddButton` «acrescentar fotografias» até às doze, e depois a
-  frase «Chegou às 12. Para pôr outra, tire uma primeiro.».
+- **Mais fotografias** (seis desde a 1.16.1): `Label` com «n de 6» à direita; miniaturas de 72×72, raio 6, borda de 2 em
+  `warn` enquanto estão por subir; `AddButton` «acrescentar fotografias» até às seis, e depois a
+  frase «Chegou às 6. Para pôr outra, tire uma primeiro.».
 - **A fotografia em grande** (`src/VerFotografia.jsx`): uma folha com a imagem inteira
   (`contain`) numa caixa de 440 de altura; a ação é «Substituir» (fatura e chapa) ou «Tirar esta
   fotografia» (as outras), com `Confirm`.
+
+### Gestão da Casa — categorias de equipamento (1.17.0)
+- A aba «Lojas» passa a **«Listas»** (são quatro abas, e uma quinta não cabe). Por baixo das lojas,
+  um `SectionTitle` «Categorias de Equipamento» e uma `Linha` por categoria — `Row` sem ícone, com
+  «n equipamentos» / «Sem equipamentos» por baixo e `caretRight` — e o `AddButton` «adicionar
+  categoria».
+- **Adicionar Categoria**: folha com o campo «Nome da categoria» (até 40), «Esta categoria já existe.»
+  em `warnTexto` quando se repete; `Primary comum` «Adicionar».
+- **Editar Categoria**: o mesmo campo, com a frase do que acontece («Renomear leva os n equipamentos
+  desta categoria para o nome novo.»); `Primary comum` «Renomear»; por baixo, «Apagar categoria»
+  em `errTexto` (alvo de 44) só quando está vazia e não é a única — senão uma frase em `text3` a
+  dizer porquê. Apagar confirma-se com `Confirm`.

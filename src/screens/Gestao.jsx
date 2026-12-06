@@ -64,7 +64,11 @@ export default function Gestao({ t, user, onClose }) {
           kidPts, pontosNasTarefas, mudarRegraDaCasa, mudarListaDaCasa,
           criarEnvelope, alterarEnvelope, apagarEnvelope, membros: MEMBERS, nomeDaCasa, podeGerirCasa,
           renomearCasa, acrescentarMembro, editarMembro, renomearMembro, removerMembro,
-          abrirMes, fecharMes } = useStore();
+          abrirMes, fecharMes, categoriasDeEquipamento, equipamentosNaCategoria,
+          acrescentarCategoriaDeEquipamento, renomearCategoriaDeEquipamento,
+          apagarCategoriaDeEquipamento } = useStore();
+  // A categoria de equipamento aberta na folha de editar (06/12/2026).
+  const [catSel, setCatSel] = useState(null);
   const [tab, setTab] = useState('orcamento');
   const [sheetOpen, setSheetOpen] = useState(null);
   const [modal, setModal] = useState(null);
@@ -349,6 +353,29 @@ export default function Gestao({ t, user, onClose }) {
         setInput('');
         setSheetOpen('newShop');
       }} />
+
+      {/* ── As categorias de equipamento (06/12/2026) ────────────────────
+          «Onde se faz a gestão das categorias?» — não havia sítio nenhum. É a
+          lista do campo «Categoria» do registar e da ficha de um equipamento.
+          Cada linha diz quantos equipamentos tem, porque é isso que decide se
+          se pode apagar. */}
+      <View style={{ height: S.md }} />
+      <SectionTitle t={t}>Categorias de Equipamento</SectionTitle>
+      {categoriasDeEquipamento().map((cat, i, lista) => {
+        const n = equipamentosNaCategoria(cat).length;
+        return (
+          <Linha key={cat} t={t} last={i === lista.length - 1}>
+            <Row t={t} title={cat} last
+              sub={n ? `${n} ${n === 1 ? 'equipamento' : 'equipamentos'}` : 'Sem equipamentos'}
+              onPress={() => { setCatSel(cat); setInput(cat); setSheetOpen('editCat'); }}
+              right={<Icon name="caretRight" size={18} color={t.text3} />} />
+          </Linha>
+        );
+      })}
+      <AddButton t={t} label="adicionar categoria" onPress={() => {
+        setInput('');
+        setSheetOpen('newCat');
+      }} />
     </View>
   );
 
@@ -544,7 +571,10 @@ export default function Gestao({ t, user, onClose }) {
             { key: 'orcamento', label: 'Orçamento' },
             { key: 'membros', label: 'Membros' },
             { key: 'envelopes', label: 'Envelopes' },
-            { key: 'lojas', label: 'Lojas' },
+            // «Listas» e não «Lojas» desde 06/12/2026: a aba passou a ter as
+            // lojas E as categorias de equipamento. Uma quinta aba não cabe
+            // (ver o comentário acima), e as duas são listas da casa.
+            { key: 'lojas', label: 'Listas' },
           ].map(({ key, label }) => (
             <Pressable key={key} onPress={() => setTab(key)}
               accessibilityRole="tab" accessibilityLabel={label}
@@ -1040,6 +1070,86 @@ export default function Gestao({ t, user, onClose }) {
             </View>
           </View>
         </Sheet>
+      )}
+
+      {sheetOpen === 'newCat' && (
+        <Sheet t={t} title="Adicionar Categoria" sub="Para agrupar os equipamentos da casa"
+          onClose={() => { setSheetOpen(null); setInput(''); }}
+          action={
+            <Primary t={t} comum label="Adicionar"
+              disabled={!input.trim() || categoriasDeEquipamento().some(c => c.toLocaleLowerCase('pt-PT') === input.trim().toLocaleLowerCase('pt-PT'))}
+              onPress={() => {
+                if (acrescentarCategoriaDeEquipamento(input)) { setSheetOpen(null); setInput(''); }
+              }} />
+          }>
+          <View>
+            <Label t={t}>Nome da categoria</Label>
+            <TextInput placeholder="Ex: Jardim" accessibilityLabel="Nome da categoria"
+              value={input} onChangeText={setInput} maxLength={40} style={campo(t)} />
+            {input.trim() && categoriasDeEquipamento().some(c => c.toLocaleLowerCase('pt-PT') === input.trim().toLocaleLowerCase('pt-PT')) ? (
+              <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.state.warnTexto, marginTop: S.sm }}>
+                Esta categoria já existe.
+              </Text>
+            ) : null}
+          </View>
+        </Sheet>
+      )}
+
+      {sheetOpen === 'editCat' && catSel ? (() => {
+        const n = equipamentosNaCategoria(catSel).length;
+        const ultima = categoriasDeEquipamento().length <= 1;
+        const repetida = input.trim() !== catSel && categoriasDeEquipamento()
+          .some(c => c !== catSel && c.toLocaleLowerCase('pt-PT') === input.trim().toLocaleLowerCase('pt-PT'));
+        const fechar = () => { setSheetOpen(null); setCatSel(null); setInput(''); };
+        return (
+          <Sheet t={t} title="Editar Categoria" sub={catSel} onClose={fechar}
+            action={
+              <View style={{ gap: S.md }}>
+                <Primary t={t} comum label="Renomear"
+                  disabled={!input.trim() || input.trim() === catSel || repetida}
+                  onPress={() => { if (renomearCategoriaDeEquipamento(catSel, input)) fechar(); }} />
+                {/* Apagar só uma categoria VAZIA, e nunca a última: o
+                    equipamento guarda a categoria pelo nome, e ficava órfão. */}
+                {n || ultima ? (
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3, textAlign: 'center' }}>
+                    {n
+                      ? `Para a apagar, mude primeiro ${n === 1 ? 'o equipamento que tem' : `os ${n} equipamentos que tem`} para outra categoria.`
+                      : 'É a única categoria da casa, e não se apaga.'}
+                  </Text>
+                ) : (
+                  <Pressable accessibilityRole="button" onPress={() => setModal('confirmDeleteCat')}
+                    accessibilityLabel={`Apagar a categoria ${catSel}`}
+                    style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.state.errTexto }}>Apagar categoria</Text>
+                  </Pressable>
+                )}
+              </View>
+            }>
+            <View>
+              <Label t={t}>Nome da categoria</Label>
+              <TextInput placeholder="Nome da categoria" accessibilityLabel="Nome da categoria"
+                value={input} onChangeText={setInput} maxLength={40} style={campo(t)} />
+              <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, marginTop: S.sm,
+                color: repetida ? t.state.warnTexto : t.text3 }}>
+                {repetida ? 'Já há uma categoria com este nome.'
+                  : n ? `Renomear leva ${n === 1 ? 'o equipamento' : `os ${n} equipamentos`} desta categoria para o nome novo.`
+                    : 'Ainda não há equipamentos nesta categoria.'}
+              </Text>
+            </View>
+          </Sheet>
+        );
+      })() : null}
+
+      {modal === 'confirmDeleteCat' && catSel && (
+        <Confirm t={t} destructive icon="trash"
+          title={`Apagar «${catSel}»?`}
+          message="A categoria sai da lista da casa, em todos os aparelhos. Não tem equipamentos."
+          confirmLabel="Apagar"
+          onConfirm={() => {
+            apagarCategoriaDeEquipamento(catSel);
+            setModal(null); setSheetOpen(null); setCatSel(null); setInput('');
+          }}
+          onCancel={() => setModal(null)} />
       )}
 
       {modal === 'confirmDeleteShop' && (

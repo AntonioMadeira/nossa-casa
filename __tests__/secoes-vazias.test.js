@@ -25,6 +25,10 @@ const NUNCA_VAZIAS = {
   // passou a um cartão por área, com o que ela faz escrito à mão. O título já
   // não existe, e a excepção passou a justificar coisa nenhuma — que é
   // exactamente o que a prova de baixo apanha.
+  // A lista nunca fica vazia: `categoriasDaCasa` cai nas quatro de origem quando
+  // a casa não tem nenhuma, e a última não se apaga (06/12/2026).
+  'src/screens/Gestao.jsx :: Categorias de Equipamento':
+    'a lista da casa, ou as quatro de origem; a última categoria não se apaga',
   'src/screens/Gestao.jsx :: Membros e PIN':
     'quem abre a Gestão é membro da casa, logo a lista tem-no sempre',
   // Chamava-se «O Meu Perfil» e passou a «Aparência» quando o ecrã foi

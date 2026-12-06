@@ -45,19 +45,22 @@ const montar = (filho) => {
 };
 
 describe('⚠ o campo nasce nos TRÊS sítios do servidor', () => {
-  it('no `criar-colecoes.mjs`, protegido e até doze', () => {
-    expect(ler('db/pocketbase/criar-colecoes.mjs')).toMatch(/fich\('fotos', \{ maxSelect: 12 \}\)/);
+  it('no `criar-colecoes.mjs`, protegido e até seis', () => {
+    expect(ler('db/pocketbase/criar-colecoes.mjs')).toMatch(/fich\('fotos', \{ maxSelect: 6 \}\)/);
     // e o `fich` é protegido por omissão — a mesma regra da fatura
     expect(ler('db/pocketbase/criar-colecoes.mjs')).toMatch(/const fich = \(name, o = \{\}\) => \(\{[^}]*protected: true/);
   });
   it('no `acrescentar-campos.mjs`, com o mesmo `protected`', () => {
     expect(ler('db/pocketbase/acrescentar-campos.mjs'))
-      .toMatch(/\['equipamentos', 'fotos', \{ type: 'file', maxSelect: 12, maxSize: 8388608, protected: true \}\]/);
+      .toMatch(/\['equipamentos', 'fotos', \{ type: 'file', maxSelect: 6, maxSize: 8388608, protected: true \}\]/);
   });
   it('e na migração que a VPS aplica ao arrancar', () => {
     const m = ler('db/pocketbase/pb_migrations/1792900000_equipamentos_fotos.js');
     expect(m).toMatch(/new FileField\(\{ name: 'fotos', maxSelect: 12, maxSize: 8388608, protected: true \}\)/);
     expect(m).toMatch(/if \(c\.fields\.getByName\('fotos'\)\) return;/);
+    // e a que o baixa a seis numa casa que já o tem com doze
+    const seis = ler('db/pocketbase/pb_migrations/1793000000_fotos_ate_seis.js');
+    expect(seis).toMatch(/f\.maxSelect = 6;/);
   });
   it('a leitura traz a lista, com o nome de cada ficheiro para o poder tirar', () => {
     expect(ler('src/sync.js')).toMatch(/fotos: servidor\.ler\.ficheiros\(e, 'fotos'\)/);
@@ -75,7 +78,7 @@ describe('a loja', () => {
   };
   const fotosDe = (api, id) => api().allEquip().find(e => e.id === id).fotos;
 
-  it('acrescenta «por subir», tira, e não passa das doze', () => {
+  it('acrescenta «por subir», tira, e não passa das seis', () => {
     const api = loja();
     expect(fotosDe(api, 'maq')).toEqual([]);
     TestRenderer.act(() => { api().maisUmaFotoEquip('maq', 'blob:um'); });
@@ -83,11 +86,11 @@ describe('a loja', () => {
     expect(uma).toEqual(expect.objectContaining({ uri: 'blob:um', porSubir: true }));
     TestRenderer.act(() => { api().tirarFotoEquip('maq', uma); });
     expect(fotosDe(api, 'maq')).toEqual([]);
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 9; i++) {
       // eslint-disable-next-line no-loop-func
       TestRenderer.act(() => { api().maisUmaFotoEquip('maq', `blob:${i}`); });
     }
-    expect(fotosDe(api, 'maq')).toHaveLength(12);
+    expect(fotosDe(api, 'maq')).toHaveLength(6);
   });
 
   it('as do servidor ficam, menos as que se tiraram aqui', () => {

@@ -1715,7 +1715,7 @@ export async function fotografiaDoEquipamento(idNoServidor, campo, { uri, blob, 
   return { id: r.id, url: servidor.ler.ficheiro(r, campo) };
 }
 
-// As OUTRAS fotografias de um equipamento (06/12/2026), até doze. Acrescentar é
+// As OUTRAS fotografias de um equipamento (06/12/2026), até seis. Acrescentar é
 // o `fotos+` do PocketBase — junta o ficheiro aos que lá estão, sem os mandar
 // todos outra vez —, e tirar é o `fotos-` com o nome do ficheiro. As duas
 // devolvem a lista inteira como o servidor a deixou, para a loja a pôr no

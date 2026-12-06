@@ -38,7 +38,7 @@ const ANEXOS = [
 
 // Quantas fotografias além da fatura e da chapa — o `maxSelect` do campo
 // `equipamentos.fotos` no servidor.
-const MAX_FOTOS = 12;
+const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, removeEquip, nomeDaCasa } = useStore();
@@ -265,7 +265,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
 
         {/* ── Mais fotografias (06/12/2026) ────────────────────────────────
             «Deve poder-se adicionar mais fotos.» O aparelho por todos os
-            lados, a etiqueta da assistência, o manual — até doze, além da
+            lados, a etiqueta da assistência, o manual — até seis, além da
             fatura e da chapa. Cada miniatura abre a fotografia em grande, e é
             lá que se tira. */}
         <View style={{ gap: S.sm }}>

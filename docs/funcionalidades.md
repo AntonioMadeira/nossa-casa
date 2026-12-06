@@ -455,7 +455,7 @@ oferece o que ele recusaria.
 
 ---
 
-# 9. Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 e 1.16.0)
+# 9. Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 a 1.17.0)
 
 ## 9.1 O visual novo (1.15.0)
 - Liga-se no Perfil, por cada um («Aparência» → «Visual novo»), e fica **neste aparelho**
@@ -473,8 +473,18 @@ oferece o que ele recusaria.
 ## 9.2 As fotografias de um equipamento (1.16.0)
 - A **fatura** e a **chapa do n.º de série** continuam nos seus campos. Tocar na miniatura abre a
   fotografia em grande; «Adicionar»/«Substituir» é um toque à parte.
-- **Mais fotografias**: até doze, escolhidas várias de uma vez. Ficam no aparelho primeiro («por
+- **Mais fotografias**: até seis (eram doze na 1.16.0), escolhidas várias de uma vez. Ficam no aparelho primeiro («por
   subir») e sobem com `fotos+`; tiram-se, com confirmação, com `fotos-` — em todos os aparelhos.
 - A loja mostra as do servidor, menos as que se tiraram aqui, mais as que ainda só cá estão. Não
   reescreve a lista inteira: as que o outro telemóvel acrescentou não se perdem.
 - Os ficheiros são protegidos, como a fatura: abrem só com o token de quem tem sessão.
+
+## 9.3 As categorias de equipamento (1.17.0)
+- Gerem-se na Gestão da Casa, aba «Listas» (que era «Lojas»), por baixo das lojas. Até aqui não
+  havia sítio nenhum: a lista vivia no servidor (`categorias_equip`) e nada a mexia.
+- O equipamento guarda a categoria pelo **nome**. Por isso renomear leva os equipamentos dessa
+  categoria para o nome novo, e apagar só se deixa com a categoria vazia e nunca a última.
+- Não há nomes repetidos, nem com outras maiúsculas. Enquanto a casa não tem lista no servidor,
+  parte-se das quatro de origem, e a primeira mudança escreve-as lá.
+- Regras na loja (`acrescentarCategoriaDeEquipamento`, `renomearCategoriaDeEquipamento`,
+  `apagarCategoriaDeEquipamento`); prova em `__tests__/gerir-as-categorias-de-equipamento.test.js`.

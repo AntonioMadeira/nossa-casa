@@ -85,8 +85,10 @@ const CAMPOS = [
   ['tarefas', 'arquivada_em', { type: 'date' }],
   // Os avisos das tarefas de cada um (02/12/2026): minutos antes do prazo.
   ['preferencias', 'avisos_tarefas', { type: 'json', maxSize: 2000 }],
-  // Mais fotografias num equipamento (06/12/2026), PROTEGIDAS como a fatura.
-  ['equipamentos', 'fotos', { type: 'file', maxSelect: 12, maxSize: 8388608, protected: true }],
+  // Mais fotografias num equipamento (06/12/2026), PROTEGIDAS como a fatura, até
+  // seis. ⚠ Esta tabela só CRIA o campo que falta; numa casa que já o tem com
+  // doze, quem o baixa a seis é a migração 1793000000.
+  ['equipamentos', 'fotos', { type: 'file', maxSelect: 6, maxSize: 8388608, protected: true }],
   ['tarefas', 'fora_do_arquivo', { type: 'bool' }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as

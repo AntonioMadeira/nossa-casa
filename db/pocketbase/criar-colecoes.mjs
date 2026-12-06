@@ -884,9 +884,9 @@ await criar({
     data('manutencao_ate'),
     fich('fatura'),
     fich('foto'),
-    // Mais fotografias (06/12/2026): o resto do aparelho, até doze. Também em
-    // `acrescentar-campos.mjs` e na migração `1792900000_equipamentos_fotos`.
-    fich('fotos', { maxSelect: 12 }),
+    // Mais fotografias (06/12/2026): o resto do aparelho, até SEIS. Também em
+    // `acrescentar-campos.mjs` e nas migrações `1792900000` (criar) e `1793000000` (baixar a seis).
+    fich('fotos', { maxSelect: 6 }),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,

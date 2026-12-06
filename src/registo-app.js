@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.16.0';
+export const APP_VERSION = '1.17.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -109,7 +109,7 @@ export const AREAS = [
       'Data de compra, loja, preço e fim da garantia',
       'Avisa quando uma garantia está a acabar',
       'Guarda a próxima manutenção de cada equipamento',
-      'A fatura, a chapa do n.º de série e até doze fotografias mais; tocar numa miniatura abre a fotografia em grande',
+      'A fatura, a chapa do n.º de série e até seis fotografias mais; tocar numa miniatura abre a fotografia em grande',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
     ] },
 
@@ -120,7 +120,7 @@ export const AREAS = [
       'O PIN de entrada das crianças',
       'O rendimento mensal, os envelopes e os limites de cada um',
       'O valor do ponto, o dia de pagamento da semanada e se as despesas se dividem a meias',
-      'As listas da casa: especialidades médicas, categorias de equipamento e lojas',
+      'As listas da casa, na aba «Listas»: as lojas e as categorias de equipamento (renomear uma categoria leva os equipamentos com ela; só se apaga vazia). As especialidades médicas gerem-se em «Marcar consulta»',
     ] },
 
   { area: 'Perfil', icon: 'user',
@@ -160,8 +160,12 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.17.0 ────────────────────────────────────────────────
+  { v: '1.17.0', d: '06/12/2026', k: 'novo', a: 'Gestão da Casa', t: 'As categorias de equipamento gerem-se na Gestão da Casa, na aba «Listas» (que era «Lojas»): acrescentar, renomear — os equipamentos vão com o nome novo — e apagar uma categoria sem equipamentos. Não havia sítio nenhum para as gerir' },
+  // ── 1.16.1 ────────────────────────────────────────────────
+  { v: '1.16.1', d: '06/12/2026', k: 'alterado', a: 'Equipamentos', t: 'As fotografias a mais de um equipamento passam de doze a seis' },
   // ── 1.16.0 ────────────────────────────────────────────────
-  { v: '1.16.0', d: '06/12/2026', k: 'novo', a: 'Equipamentos', t: 'Até doze fotografias mais em cada equipamento, além da fatura e da chapa do n.º de série — o aparelho por todos os lados, a etiqueta, o manual. Escolhem-se várias de uma vez, e tiram-se uma a uma' },
+  { v: '1.16.0', d: '06/12/2026', k: 'novo', a: 'Equipamentos', t: 'Até doze fotografias mais em cada equipamento (seis desde a 1.16.1), além da fatura e da chapa do n.º de série — o aparelho por todos os lados, a etiqueta, o manual. Escolhem-se várias de uma vez, e tiram-se uma a uma' },
   { v: '1.16.0', d: '06/12/2026', k: 'novo', a: 'Equipamentos', t: 'Tocar na miniatura de uma fotografia abre-a em grande. O «Adicionar» e o «Substituir» passaram a ser um toque à parte, à direita' },
   // ── 1.15.0 ────────────────────────────────────────────────
   { v: '1.15.0', d: '04/12/2026', k: 'novo', a: 'Perfil', t: 'O visual novo, experimental, ligado no Perfil, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» da ação do ecrã, cartões, linhas, botões e folhas de cantos largos, a agenda como um fio de bolhas, os envelopes em mosaico com o que resta, e o Início a abrir com o «Agora» — o evento a decorrer ou o próximo de hoje — e o que pode gastar hoje para chegar ao fim do mês' },

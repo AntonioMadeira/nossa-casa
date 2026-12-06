@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 06/12/2026 — versão 1.16.0
+## ★ Estado a 06/12/2026 — versão 1.17.0
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -12,7 +12,9 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   largos, agenda em fio, envelopes em mosaico, e o Início com o «Agora» e o «pode gastar hoje».
   Desenho: `design/nova-casa.dc.html`.
 - **1.16.0 — fotografias dos equipamentos**: a miniatura abre a fotografia em grande, e há até
-  doze fotografias mais além da fatura e da chapa (campo `equipamentos.fotos` no servidor).
+  seis fotografias mais além da fatura e da chapa (campo `equipamentos.fotos` no servidor;
+  eram doze na 1.16.0, baixadas a seis na 1.16.1).
+- **1.17.0 — categorias de equipamento** geridas na Gestão da Casa, aba «Listas» (não havia sítio).
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026
