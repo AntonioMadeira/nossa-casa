@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.17.0';
+export const APP_VERSION = '1.17.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -160,6 +160,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.17.1 ────────────────────────────────────────────────
+  { v: '1.17.1', d: '06/12/2026', k: 'corrigido', a: 'A App', t: 'Um campo de data a meia largura — o «Comprado a» da ficha de um equipamento — escondia o botão do calendário: a caixa do texto não encolhia e empurrava-o para fora. O mesmo foi corrigido em todas as caixas de texto que partilham a linha com outra coisa' },
   // ── 1.17.0 ────────────────────────────────────────────────
   { v: '1.17.0', d: '06/12/2026', k: 'novo', a: 'Gestão da Casa', t: 'As categorias de equipamento gerem-se na Gestão da Casa, na aba «Listas» (que era «Lojas»): acrescentar, renomear — os equipamentos vão com o nome novo — e apagar uma categoria sem equipamentos. Não havia sítio nenhum para as gerir' },
   // ── 1.16.1 ────────────────────────────────────────────────

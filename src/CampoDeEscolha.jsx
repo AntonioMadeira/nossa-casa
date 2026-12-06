@@ -233,7 +233,7 @@ export function ListaDeEscolha({
             placeholder="Procurar" placeholderTextColor={t.text3}
             accessibilityLabel={`Procurar ${String(nomeDaLista || '').toLowerCase()}`.trim()}
             autoCorrect={false}
-            style={{ flex: 1, minHeight: 44, fontFamily: FONT.body,
+            style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body,
               fontSize: grande ? 16 : 15, color: t.text2, outlineStyle: 'none' }} />
           {termo ? (
             <Pressable onPress={() => setTermo('')} accessibilityRole="button"

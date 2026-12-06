@@ -705,7 +705,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     placeholder="Acrescentar uma nota…"
                     placeholderTextColor={t.text3}
                     multiline
-                    style={{ flex: 1, minHeight: 44, paddingHorizontal: S.md, paddingVertical: S.md,
+                    style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, paddingVertical: S.md,
                       fontFamily: FONT.body, fontSize: 13, color: t.text2,
                       borderRadius: R.row, borderWidth: 1, borderColor: t.border,
                       backgroundColor: t.card, textAlignVertical: 'top' }}
@@ -1447,7 +1447,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
                   placeholder="Dr.ª Neves, Centro de Saúde…"
                   placeholderTextColor={t.text3}
                   accessibilityLabel="Médico ou clínica"
-                  style={{ flex: 1, minHeight: 44, fontFamily: FONT.body,
+                  style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body,
                     fontSize: 15, color: t.text2 }}
                 />
               </View>
@@ -1469,7 +1469,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
                   placeholder="Jejum, levar exames anteriores…"
                   placeholderTextColor={t.text3}
                   accessibilityLabel="Nota da consulta"
-                  style={{ flex: 1, minHeight: 44, fontFamily: FONT.body,
+                  style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body,
                     fontSize: 15, color: t.text2 }}
                 />
               </View>
@@ -1629,7 +1629,7 @@ function GerirEspecialidades({ t, user, form, setForm, onClose }) {
               placeholder="Ex.: Fisioterapia"
               placeholderTextColor={t.text3}
               style={{
-                flex: 1, minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
+                flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
                 fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
                 borderColor: erro ? t.state.err : t.border, backgroundColor: t.card,
               }}

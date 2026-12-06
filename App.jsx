@@ -779,7 +779,7 @@ function Shell() {
                 onFocus={() => setPesquisaFocada(true)} onBlur={() => setPesquisaFocada(false)}
                 placeholder="Procurar na casa" placeholderTextColor={t.text3}
                 accessibilityLabel="Procurar na casa" returnKeyType="search" autoCorrect={false}
-                style={{ flex: 1, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: t.text1, outlineStyle: 'none' }} />
+                style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: t.text1, outlineStyle: 'none' }} />
               <Tap onPress={() => setPesquisa(null)} label="Fechar a pesquisa">
                 <Icon name="close" size={22} color={t.text2} />
               </Tap>
@@ -899,7 +899,7 @@ function Shell() {
                     placeholder="Procurar na casa" placeholderTextColor={onC}
                     accessibilityLabel="Procurar na casa" returnKeyType="search"
                     autoCorrect={false}
-                    style={{ flex: 1, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: '#FFFFFF', outlineStyle: 'none' }} />
+                    style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: '#FFFFFF', outlineStyle: 'none' }} />
                 </View>
                 <Tap onPress={() => setPesquisa(null)} label="Fechar a pesquisa">
                   <Icon name="close" size={24} color="#FFFFFF" />

@@ -881,7 +881,7 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
                 onFocus={() => setPesquisaFocada(true)} onBlur={() => setPesquisaFocada(false)}
                 placeholder="Procurar" placeholderTextColor={onC}
                 accessibilityLabel="Procurar na casa" returnKeyType="search" autoCorrect={false}
-                style={{ flex: 1, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: '#FFFFFF', outlineStyle: 'none' }} />
+                style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: '#FFFFFF', outlineStyle: 'none' }} />
             </View>
             <Pressable onPress={() => setPesquisa(null)} accessibilityRole="button"
               accessibilityLabel="Fechar a pesquisa"

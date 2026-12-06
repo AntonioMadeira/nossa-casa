@@ -184,8 +184,14 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
           keyboardType="numeric"
           maxLength={10}
           accessibilityLabel="Data, em dia, mês e ano"
+          // ⚠ `minWidth: 0` (06/12/2026). No navegador uma caixa de texto tem
+          // uma largura mínima PRÓPRIA — a de uns vinte caracteres — e o
+          // `flex: 1` não a encolhe abaixo disso. A meia largura («Comprado a»,
+          // ao lado do Preço, na ficha do equipamento) a caixa empurrava o
+          // botão do calendário para fora, e o `overflow: hidden` cortava-o:
+          // via-se a divisória e mais nada. A largura toda escondia o defeito.
           style={{
-            flex: 1, minHeight: 44, paddingHorizontal: S.md,
+            flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md,
             fontFamily: FONT.body, fontSize: 15.5, color: t.text1,
           }}
         />
@@ -195,7 +201,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
           accessibilityLabel={aberto ? 'Fechar o calendário' : 'Escolher no calendário'}
           accessibilityState={{ expanded: aberto }} aria-expanded={aberto}
           style={({ pressed }) => ({
-            width: 46, alignItems: 'center', justifyContent: 'center',
+            width: 46, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
             backgroundColor: aberto ? t.subtle : pressed ? t.subtle : 'transparent',
           })}>
           <Icon name="calendar" size={19} color={aberto ? t.titulo : t.text3} />

@@ -645,3 +645,9 @@ direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
   desta categoria para o nome novo.»); `Primary comum` «Renomear»; por baixo, «Apagar categoria»
   em `errTexto` (alvo de 44) só quando está vazia e não é a única — senão uma frase em `text3` a
   dizer porquê. Apagar confirma-se com `Confirm`.
+
+### A App — caixas de texto que partilham a linha (1.17.1)
+- Toda a `TextInput` com `flex: 1` leva `minWidth: 0`: no navegador uma caixa de texto não encolhe
+  abaixo de uns vinte caracteres, e a meia largura empurrava para fora o que estava ao lado (o
+  botão do calendário do `CampoData`, que tem também `flexShrink: 0`). Guarda:
+  `__tests__/uma-caixa-de-texto-encolhe.test.js`.
