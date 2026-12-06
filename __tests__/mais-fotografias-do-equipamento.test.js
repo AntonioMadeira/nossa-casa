@@ -1,0 +1,134 @@
+/**
+ * Mais fotografias num equipamento, e cada uma abre-se em grande (06/12/2026).
+ *
+ * «Deve poder-se adicionar mais fotos, e quando se clica em cima do ícone de
+ * uma foto deve aparecer um preview da mesma.» A ficha tinha dois anexos fixos —
+ * a fatura e a chapa do n.º de série — e a linha inteira era UM toque, que
+ * escolhia outra imagem: a miniatura não se abria.
+ *
+ * Isto prova as três metades:
+ *   · o servidor: o campo `equipamentos.fotos` nos TRÊS sítios (criar do zero,
+ *     acrescentar a uma casa a andar, e a migração que a VPS aplica);
+ *   · a loja: as fotografias do servidor, menos as tiradas, mais as que só
+ *     estão neste aparelho — e o limite de doze;
+ *   · a ficha: a miniatura MOSTRA e o botão da direita ESCOLHE, dois alvos.
+ */
+const fs = require('fs');
+const path = require('path');
+const React = require('react');
+const TestRenderer = require('react-test-renderer');
+const { SafeAreaProvider } = require('react-native-safe-area-context');
+
+jest.mock('../src/pocketbase', () => ({
+  estaLigado: () => false,
+  auth: { valida: () => false, membro: () => null },
+  ler: {},
+  google: { disponivel: () => false, porLigar: () => false, verificar: async () => false },
+}));
+
+const { StoreProvider, useStore } = require('../src/store');
+const { buildTheme } = require('../src/theme');
+const FichaEquipamento = require('../src/sheets/FichaEquipamento').default;
+
+const RAIZ = path.join(__dirname, '..');
+const ler = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
+const T = buildTheme(1, false);
+
+const montar = (filho) => {
+  let r = null;
+  TestRenderer.act(() => {
+    r = TestRenderer.create(React.createElement(SafeAreaProvider,
+      { initialMetrics: { frame: { x: 0, y: 0, width: 402, height: 874 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } } },
+      React.createElement(StoreProvider, null, filho)));
+  });
+  return r;
+};
+
+describe('⚠ o campo nasce nos TRÊS sítios do servidor', () => {
+  it('no `criar-colecoes.mjs`, protegido e até doze', () => {
+    expect(ler('db/pocketbase/criar-colecoes.mjs')).toMatch(/fich\('fotos', \{ maxSelect: 12 \}\)/);
+    // e o `fich` é protegido por omissão — a mesma regra da fatura
+    expect(ler('db/pocketbase/criar-colecoes.mjs')).toMatch(/const fich = \(name, o = \{\}\) => \(\{[^}]*protected: true/);
+  });
+  it('no `acrescentar-campos.mjs`, com o mesmo `protected`', () => {
+    expect(ler('db/pocketbase/acrescentar-campos.mjs'))
+      .toMatch(/\['equipamentos', 'fotos', \{ type: 'file', maxSelect: 12, maxSize: 8388608, protected: true \}\]/);
+  });
+  it('e na migração que a VPS aplica ao arrancar', () => {
+    const m = ler('db/pocketbase/pb_migrations/1792900000_equipamentos_fotos.js');
+    expect(m).toMatch(/new FileField\(\{ name: 'fotos', maxSelect: 12, maxSize: 8388608, protected: true \}\)/);
+    expect(m).toMatch(/if \(c\.fields\.getByName\('fotos'\)\) return;/);
+  });
+  it('a leitura traz a lista, com o nome de cada ficheiro para o poder tirar', () => {
+    expect(ler('src/sync.js')).toMatch(/fotos: servidor\.ler\.ficheiros\(e, 'fotos'\)/);
+    expect(ler('src/sync.js')).toMatch(/campo: 'fotos\+'/);
+    expect(ler('src/sync.js')).toMatch(/\{ 'fotos-': \[nomeDoFicheiro\] \}/);
+  });
+});
+
+describe('a loja', () => {
+  const loja = () => {
+    let api = null;
+    const Sonda = () => { api = useStore(); return null; };
+    montar(React.createElement(Sonda));
+    return () => api;
+  };
+  const fotosDe = (api, id) => api().allEquip().find(e => e.id === id).fotos;
+
+  it('acrescenta «por subir», tira, e não passa das doze', () => {
+    const api = loja();
+    expect(fotosDe(api, 'maq')).toEqual([]);
+    TestRenderer.act(() => { api().maisUmaFotoEquip('maq', 'blob:um'); });
+    const [uma] = fotosDe(api, 'maq');
+    expect(uma).toEqual(expect.objectContaining({ uri: 'blob:um', porSubir: true }));
+    TestRenderer.act(() => { api().tirarFotoEquip('maq', uma); });
+    expect(fotosDe(api, 'maq')).toEqual([]);
+    for (let i = 0; i < 14; i++) {
+      // eslint-disable-next-line no-loop-func
+      TestRenderer.act(() => { api().maisUmaFotoEquip('maq', `blob:${i}`); });
+    }
+    expect(fotosDe(api, 'maq')).toHaveLength(12);
+  });
+
+  it('as do servidor ficam, menos as que se tiraram aqui', () => {
+    const api = loja();
+    TestRenderer.act(() => {
+      api().set(x => ({ newEquip: [...(x.newEquip || []), { id: 'eq-s', name: 'Forno', fotos: [
+        { nome: 'a.jpg', uri: 'https://casa/a.jpg' }, { nome: 'b.jpg', uri: 'https://casa/b.jpg' }] }] }));
+    });
+    expect(fotosDe(api, 'eq-s').map(f => f.nome)).toEqual(['a.jpg', 'b.jpg']);
+    TestRenderer.act(() => { api().tirarFotoEquip('eq-s', { nome: 'a.jpg', uri: 'https://casa/a.jpg' }); });
+    expect(fotosDe(api, 'eq-s').map(f => f.nome)).toEqual(['b.jpg']);
+  });
+});
+
+describe('⚠ a ficha: a miniatura MOSTRA, o botão da direita ESCOLHE', () => {
+  const EQUIP = { id: 'q1', name: 'Frigorífico', cat: 'Eletrodomésticos', price: 899,
+    bought: '02/10/2024', warrantyEnd: '02/10/2027', fatura: 'file:///fatura.jpg',
+    fotos: [{ nome: 'x.jpg', uri: 'file:///x.jpg' }] };
+  const rotulos = (r) => r.root.findAll(n => n.props && typeof n.props.onPress === 'function' && n.props.accessibilityLabel)
+    .map(n => n.props.accessibilityLabel);
+
+  it('com fatura: «Ver» na miniatura e «Substituir» à parte; sem chapa: «Adicionar» nos dois', () => {
+    const l = rotulos(montar(React.createElement(FichaEquipamento, { t: T, equip: EQUIP, onClose: () => {} })));
+    expect(l).toContain('Ver — Fatura de compra');
+    expect(l).toContain('Substituir — Fatura de compra');
+    expect(l.filter(x => x === 'Adicionar — Equipamento e n.º de série')).toHaveLength(2);
+    expect(l).toContain('Ver a fotografia 1 de 1');
+    expect(l).toContain('acrescentar fotografias');
+  });
+
+  it('tocar na miniatura abre a fotografia em grande', () => {
+    const r = montar(React.createElement(FichaEquipamento, { t: T, equip: EQUIP, onClose: () => {} }));
+    const ver = r.root.find(n => n.props && n.props.accessibilityLabel === 'Ver — Fatura de compra' && typeof n.props.onPress === 'function');
+    TestRenderer.act(() => { ver.props.onPress(); });
+    const grande = r.root.findAll(n => n.props && n.props.resizeMode === 'contain');
+    expect(grande.length).toBeGreaterThan(0);
+    expect(grande[0].props.source).toEqual({ uri: 'file:///fatura.jpg' });
+  });
+
+  it('e a linha em si já não é um toque — nada tocável dentro de uma linha tocável', () => {
+    const fonte = ler('src/sheets/FichaEquipamento.jsx');
+    expect(fonte).not.toMatch(/<Pressable key=\{a\.campo\}/);
+  });
+});

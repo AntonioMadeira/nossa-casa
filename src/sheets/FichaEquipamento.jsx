@@ -5,7 +5,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Label, Primary, NumField } from '../ui';
+import { Label, Primary, NumField, AddButton } from '../ui';
+import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
@@ -35,8 +36,18 @@ const ANEXOS = [
   { campo: 'foto',   icone: 'camera',   titulo: 'Equipamento e n.º de série' },
 ];
 
+// Quantas fotografias além da fatura e da chapa — o `maxSelect` do campo
+// `equipamentos.fotos` no servidor.
+const MAX_FOTOS = 12;
+
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
-  const { s: daCasa, editEquip, removeEquip, nomeDaCasa } = useStore();
+  const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, removeEquip, nomeDaCasa } = useStore();
+  // A fotografia a ver em grande (06/12/2026): `{ uri, titulo, sub, campo }`
+  // para a fatura e a chapa, ou `{ …, foto }` para uma das outras.
+  const [aVerFoto, setAVerFoto] = useState(null);
+  // A fotografia a tirar, à espera da confirmação.
+  const [aTirar, setATirar] = useState(null);
+  const fotos = equip.fotos || [];
   // A lista da CASA, com recuo para as sementes — ver `categoriasDaCasa`.
   const categorias = categoriasDaCasa(daCasa.equipCats);
   const [remover, setRemover] = useState(false);
@@ -99,6 +110,16 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const escolherImagem = async (campo) => {
     const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7 });
     if (!r.canceled && r.assets && r.assets[0]) editEquip(equip.id, { [campo]: r.assets[0].uri });
+  };
+
+  // Mais fotografias, várias de uma vez, até ao limite.
+  const acrescentarFotos = async () => {
+    const cabem = MAX_FOTOS - fotos.length;
+    if (cabem <= 0) return;
+    const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7,
+      allowsMultipleSelection: true, selectionLimit: cabem });
+    if (r.canceled || !r.assets) return;
+    r.assets.slice(0, cabem).forEach(a => maisUmaFotoEquip(equip.id, a.uri));
   };
 
   // Botão de ação: preenchido para a ação principal, contorno para as outras.
@@ -192,25 +213,32 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           <View style={{ gap: S.md, marginTop: S.sm }}>
             {ANEXOS.map(a => {
               const uri = equip[a.campo];
+              const porSubir = uri && equip[`${a.campo}PorSubir`];
               return (
-                <Pressable key={a.campo} onPress={() => escolherImagem(a.campo)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${uri ? 'Substituir' : 'Adicionar'} — ${a.titulo}`}
-                  style={({ pressed }) => ({
+                // ⚠ DOIS toques e não um (06/12/2026: «quando se clica em cima
+                // do ícone de uma foto deve aparecer um preview»). A linha
+                // inteira era um só alvo, que escolhia outra imagem — e uma
+                // miniatura que não se abre era o gesto que ele tentou. Agora a
+                // miniatura MOSTRA e o «Adicionar»/«Substituir» ESCOLHE: dois
+                // destinos, dois alvos, e a linha em si já não se toca (erro #6
+                // do CLAUDE.md — nada tocável dentro de uma linha tocável).
+                <View key={a.campo}
+                  style={{
                     flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60,
-                    // ⚠ `R.row`: é um tocável, e o canto de tudo o que se toca
-                    // é 6. Estava a `R.card` e escapou ao guarda dos cantos
-                    // porque o `=>` deste estilo em função tem um `>` que o
-                    // guarda tomava pelo fim da etiqueta.
-                    padding: 12, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
-                    backgroundColor: pressed ? t.subtle : t.card,
-                  })}>
-                  <View style={{ width: 40, height: 40, borderRadius: R.row, overflow: 'hidden',
-                    backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
-                    alignItems: 'center', justifyContent: 'center' }}>
+                    paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs,
+                    borderRadius: R.card, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
+                  }}>
+                  <Pressable onPress={() => (uri
+                      ? setAVerFoto({ uri, titulo: a.titulo, sub: equip.name, campo: a.campo })
+                      : escolherImagem(a.campo))}
+                    accessibilityRole="button"
+                    accessibilityLabel={uri ? `Ver — ${a.titulo}` : `Adicionar — ${a.titulo}`}
+                    style={({ pressed }) => ({ width: 48, height: 48, borderRadius: R.row, overflow: 'hidden',
+                      backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
+                      alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
                     {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} />
                          : <Icon name={a.icone} size={20} color={t.text3} />}
-                  </View>
+                  </Pressable>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{a.titulo}</Text>
                     {/* «Só neste aparelho» enquanto não subiu ao servidor — a
@@ -218,16 +246,59 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                         do documento do contrato. */}
                     <Text style={{ fontFamily: FONT.ui, fontSize: 12,
                       color: uri && equip[`${a.campo}PorSubir`] ? t.state.warnTexto : t.text3 }}>
-                      {uri ? (equip[`${a.campo}PorSubir`] ? 'Só neste aparelho · por subir' : 'Guardada') : 'Por adicionar'}
+                      {uri ? (porSubir ? 'Só neste aparelho · por subir' : 'Toque para ver') : 'Por adicionar'}
                     </Text>
                   </View>
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
-                    {uri ? 'Substituir' : 'Adicionar'}
-                  </Text>
-                </Pressable>
+                  <Pressable onPress={() => escolherImagem(a.campo)} accessibilityRole="button"
+                    accessibilityLabel={`${uri ? 'Substituir' : 'Adicionar'} — ${a.titulo}`}
+                    style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: S.md,
+                      justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
+                      {uri ? 'Substituir' : 'Adicionar'}
+                    </Text>
+                  </Pressable>
+                </View>
               );
             })}
           </View>
+        </View>
+
+        {/* ── Mais fotografias (06/12/2026) ────────────────────────────────
+            «Deve poder-se adicionar mais fotos.» O aparelho por todos os
+            lados, a etiqueta da assistência, o manual — até doze, além da
+            fatura e da chapa. Cada miniatura abre a fotografia em grande, e é
+            lá que se tira. */}
+        <View style={{ gap: S.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+            <View style={{ flex: 1 }}><Label t={t}>Mais fotografias</Label></View>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+              {fotos.length ? `${fotos.length} de ${MAX_FOTOS}` : `até ${MAX_FOTOS}`}
+            </Text>
+          </View>
+          {fotos.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md }}>
+              {fotos.map((f, i) => (
+                <Pressable key={f.nome || f.chave}
+                  onPress={() => setAVerFoto({ uri: f.uri, foto: f,
+                    titulo: `Fotografia ${i + 1} de ${fotos.length}`,
+                    sub: f.porSubir ? 'Só neste aparelho · por subir' : equip.name })}
+                  accessibilityRole="button" accessibilityLabel={`Ver a fotografia ${i + 1} de ${fotos.length}`}
+                  style={({ pressed }) => ({ width: 72, height: 72, borderRadius: R.row, overflow: 'hidden',
+                    borderWidth: f.porSubir ? 2 : 1, borderColor: f.porSubir ? t.state.warn : t.border,
+                    backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
+                  <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+          {fotos.length < MAX_FOTOS ? (
+            <AddButton t={t} label={fotos.length ? 'acrescentar fotografias' : 'acrescentar a primeira fotografia'}
+              onPress={acrescentarFotos} />
+          ) : (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+              Chegou às {MAX_FOTOS}. Para pôr outra, tire uma primeiro.
+            </Text>
+          )}
         </View>
 
         {/* ── Alterar ──────────────────────────────────────────────────────
@@ -306,6 +377,29 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
         <View style={{ height: 1, backgroundColor: t.divider }} />
         <Acao perigo label="Remover equipamento" icone="trash" onPress={() => setRemover(true)} />
       </Sheet>
+
+      {/* Uma fotografia em grande. A fatura e a chapa substituem-se lá; as
+          outras tiram-se — com confirmação, porque saem do servidor. */}
+      {aVerFoto ? (
+        <VerFotografia t={t} uri={aVerFoto.uri} titulo={aVerFoto.titulo} sub={aVerFoto.sub}
+          onFechar={() => setAVerFoto(null)}
+          acao={aVerFoto.foto
+            ? <Acao perigo label="Tirar esta fotografia" icone="trash"
+                onPress={() => setATirar(aVerFoto.foto)} />
+            : <Acao preenchido label="Substituir" icone="camera"
+                onPress={() => { const c = aVerFoto.campo; setAVerFoto(null); escolherImagem(c); }} />} />
+      ) : null}
+
+      {aTirar ? (
+        <Confirm t={t} destructive icon="trash"
+          title="Tirar esta fotografia?"
+          message={aTirar.porSubir
+            ? 'Ainda só estava neste aparelho, e sai daqui.'
+            : `Sai da ficha de ${equip.name} em todos os aparelhos da casa.`}
+          confirmLabel="Tirar"
+          onCancel={() => setATirar(null)}
+          onConfirm={() => { tirarFotoEquip(equip.id, aTirar); setATirar(null); setAVerFoto(null); }} />
+      ) : null}
 
       {/* A fatura, antes de sair: vê-se a página e só depois se exporta. */}
       {aVer ? (

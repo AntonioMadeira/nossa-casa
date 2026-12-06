@@ -119,7 +119,7 @@ export const O_QUE_SOBE = {
 
   // ── Equipamentos ──────────────────────────────────────────────────────────
   contratos: ['linhas', 'A coleção `contratos`: nome, fornecedor, quando renova, fidelização, quem trata e o documento na própria linha. O documento sobe à parte, num `update` com ficheiro, porque a fila serializa em JSON; até subir fica «só aqui».', 'contratoDaCasa'],
-  newEquip: ['linhas', 'A coleção `equipamentos`. Existia desde o início e ninguém escrevia nela: a garantia da máquina de lavar era conhecida de um telefone só. As fotografias (`fatura`, `foto`) sobem à parte, num `update` com ficheiro (`fotografiaDoEquipamento`), porque a fila serializa em JSON; até subirem a ficha diz «só neste aparelho».', 'equipamentoDaCasa'],
+  newEquip: ['linhas', 'A coleção `equipamentos`. Existia desde o início e ninguém escrevia nela: a garantia da máquina de lavar era conhecida de um telefone só. As fotografias (`fatura`, `foto`) sobem à parte, num `update` com ficheiro (`fotografiaDoEquipamento`), porque a fila serializa em JSON; até subirem a ficha diz «só neste aparelho». As outras, até doze (`fotos`), juntam-se com `fotos+` e tiram-se com `fotos-` (`maisUmaFotoDoEquipamento`, `tirarFotoDoEquipamento`).', 'equipamentoDaCasa'],
   equipEdits: ['campo', 'As alterações de um equipamento vão para a própria linha. O mapa existe porque uma SEMENTE não se pode editar no sítio.', 'alterarEquipamento'],
   equipGone: ['local', 'Lápides de equipamentos-semente. Um equipamento do servidor apaga-se LÁ, pelo `apagarEquipamento`; isto marca só os que vêm do `data.js`.'],
 

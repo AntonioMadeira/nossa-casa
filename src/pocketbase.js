@@ -1059,6 +1059,12 @@ export const ler = {
     ? pb.files.getURL(registo, registo[campo],
       tokenDeFicheiros.valor ? { token: tokenDeFicheiros.valor } : {})
     : null),
+  // Um ficheiro de um campo com VÁRIOS (06/12/2026: as fotografias de um
+  // equipamento) — pelo nome dele, com o mesmo token.
+  ficheiros: (registo, campo) => (estaLigado() && registo && Array.isArray(registo[campo])
+    ? registo[campo].map(nome => ({ nome, uri: pb.files.getURL(registo, nome,
+      tokenDeFicheiros.valor ? { token: tokenDeFicheiros.valor } : {}) }))
+    : []),
 };
 
 // ─── Google Calendar ─────────────────────────────────────────────────────────

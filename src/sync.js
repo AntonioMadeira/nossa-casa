@@ -884,6 +884,9 @@ export async function puxarCasa() {
     // porque um `blob:` não sobrevive à página.
     fatura: servidor.ler.ficheiro(e, 'fatura'),
     foto: servidor.ler.ficheiro(e, 'foto'),
+    // As outras fotografias (06/12/2026): o nome de cada ficheiro, que é o que
+    // se manda para o TIRAR, e o endereço com token.
+    fotos: servidor.ler.ficheiros(e, 'fotos'),
   }));
 
   // ── Os contratos e as renovações ──────────────────────────────────────────
@@ -1710,6 +1713,24 @@ export async function fotografiaDoEquipamento(idNoServidor, campo, { uri, blob, 
   const r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,
     { campo, uri, blob, nome, tipo: mime });
   return { id: r.id, url: servidor.ler.ficheiro(r, campo) };
+}
+
+// As OUTRAS fotografias de um equipamento (06/12/2026), até doze. Acrescentar é
+// o `fotos+` do PocketBase — junta o ficheiro aos que lá estão, sem os mandar
+// todos outra vez —, e tirar é o `fotos-` com o nome do ficheiro. As duas
+// devolvem a lista inteira como o servidor a deixou, para a loja a pôr no
+// lugar da sua.
+export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, mime }) {
+  if (!idNoServidor) throw new Error('Uma fotografia sem equipamento não se grava.');
+  const r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,
+    { campo: 'fotos+', uri, blob, nome, tipo: mime });
+  return { id: r.id, fotos: servidor.ler.ficheiros(r, 'fotos') };
+}
+
+export async function tirarFotoDoEquipamento(idNoServidor, nomeDoFicheiro) {
+  if (!ligado() || !idNoServidor || !nomeDoFicheiro) return { pendente: true };
+  const r = await servidor.pb.collection('equipamentos').update(idNoServidor, { 'fotos-': [nomeDoFicheiro] });
+  return { id: r.id, fotos: servidor.ler.ficheiros(r, 'fotos') };
 }
 
 // ── Os contratos e as renovações ─────────────────────────────────────────────

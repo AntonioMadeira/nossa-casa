@@ -1896,9 +1896,22 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     .map(e => ({ ...e, ...(s.eventEdits[e.id] || {}) }));
   // Como allTasks: sementes do código, sobrepostas pelas edições do utilizador.
   // As sementes são só de leitura, por isso editar é gravar um remendo.
+  // ⚠ As OUTRAS fotografias (06/12/2026) são uma LISTA, e não se sobrepõem como
+  // os outros campos: são as do servidor (na linha), menos as que se tiraram
+  // aqui e o servidor ainda não confirmou, mais as que só estão neste aparelho
+  // («por subir»). Um remendo com a lista inteira apagava as que o outro
+  // telemóvel acrescentou entretanto.
   const allEquip = () => [...(s.clearedSeeds ? [] : EQUIP), ...s.newEquip]
     .filter(e => !s.equipGone[e.id])
-    .map(e => ({ ...e, ...((s.equipEdits || {})[e.id] || {}) }));
+    .map(e => {
+      const ed = (s.equipEdits || {})[e.id] || {};
+      const tiradas = ed.fotosTiradas || [];
+      return { ...e, ...((s.equipEdits || {})[e.id] || {}),
+        fotos: [
+          ...(e.fotos || []).filter(f => !tiradas.includes(f.nome)),
+          ...(ed.fotosPorSubir || []).map(f => ({ ...f, porSubir: true })),
+        ] };
+    });
   const equipNoServidor = (id) =>
     (allEquip().find(e => e.id === id) || {}).idServidor || null;
 
@@ -1976,6 +1989,54 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(campos.maint !== undefined ? { manutencao: campos.maint } : {}),
       ...(campos.maintDate !== undefined ? { manutencaoAte: campos.maintDate } : {}),
     }).catch(() => {});
+  };
+
+  // ── As outras fotografias de um equipamento (06/12/2026) ────────────────
+  //
+  // Até doze, além da fatura e da chapa do n.º de série. Ficam no aparelho
+  // PRIMEIRO («por subir») e sobem à parte, como a fatura; quando o servidor
+  // responde, a lista dele passa para a linha e a local sai.
+  const MAX_FOTOS_DO_EQUIPAMENTO = 12;
+  const mexerNoRemendo = (x, id, f) => {
+    const ed = (x.equipEdits || {})[id] || {};
+    return { ...(x.equipEdits || {}), [id]: { ...ed, ...f(ed) } };
+  };
+  const maisUmaFotoEquip = (id, uri) => {
+    const atual = allEquip().find(e => e.id === id);
+    if (!atual || !uri || (atual.fotos || []).length >= MAX_FOTOS_DO_EQUIPAMENTO) return false;
+    const chave = 'fl-' + Date.now();
+    set(x => ({ equipEdits: mexerNoRemendo(x, id, ed => ({
+      fotosPorSubir: [...(ed.fotosPorSubir || []), { chave, uri }] })) }));
+    const noServidor = equipNoServidor(id);
+    if (sync && noServidor) {
+      sync.maisUmaFotoDoEquipamento(noServidor, { uri, nome: 'foto.jpg', mime: 'image/jpeg' })
+        .then((r) => { if (r && r.fotos) set(x => ({
+          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, fotos: r.fotos } : e)),
+          equipEdits: mexerNoRemendo(x, id, ed => ({
+            fotosPorSubir: (ed.fotosPorSubir || []).filter(f => f.chave !== chave) })),
+        })); })
+        .catch(() => {});   // fica «por subir», e a ficha di-lo
+    }
+    return true;
+  };
+  const tirarFotoEquip = (id, foto) => {
+    if (!foto) return;
+    if (foto.porSubir) {
+      set(x => ({ equipEdits: mexerNoRemendo(x, id, ed => ({
+        fotosPorSubir: (ed.fotosPorSubir || []).filter(f => f.chave !== foto.chave) })) }));
+      return;
+    }
+    // ⚠ O `id` do servidor lê-se ANTES do `set` (a armadilha do `removeEquip`).
+    const noServidor = equipNoServidor(id);
+    set(x => ({ equipEdits: mexerNoRemendo(x, id, ed => ({
+      fotosTiradas: [...(ed.fotosTiradas || []), foto.nome] })) }));
+    if (sync && noServidor && foto.nome) {
+      sync.tirarFotoDoEquipamento(noServidor, foto.nome)
+        .then((r) => { if (r && r.fotos) set(x => ({
+          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, fotos: r.fotos } : e)),
+        })); })
+        .catch(() => {});
+    }
   };
 
   // ⚠ O `id` do servidor lê-se ANTES do `set`, como no `removerTarefa` e no
@@ -6551,7 +6612,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, removeEquip, removerArtigo,
     budget, spent, remaining: budget - spent, envelopes, kidPts,
     mesAberto, mesAbertoDesde,
     vaultOf, vaultMoves, vaultAdd,

@@ -90,7 +90,7 @@ jest.mock('../src/pocketbase', () => ({
   configurar: () => {},
   pb: { authStore: { record: null, token: '' }, collection: () => ({}) },
   auth: { valida: () => true, membro: () => ({ id: 'm1', nome: 'António', casa: 'c1', papel: 'admin' }), sair: () => {} },
-  ler: { casa: async () => mockCasa, ficheiro: () => null, colecao: async () => [] },
+  ler: { casa: async () => mockCasa, ficheiro: () => null, ficheiros: () => [], colecao: async () => [] },
   escrever: { criar: async () => ({}), esvaziar: async () => 0 },
   google: { disponivel: () => false, porLigar: () => false, verificar: async () => false },
 }));
