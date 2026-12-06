@@ -1,10 +1,19 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 02/12/2026 — versão 1.14.0
+## ★ Estado a 06/12/2026 — versão 1.16.0
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
 `src/registo-app.js`); esta lista é o histórico de como se chegou até aqui, e o que está por fazer.
+
+### Feito de 03/12 a 06/12/2026
+- **1.15.0 — o visual novo**, experimental, ligado no Perfil por cada um e guardado no aparelho:
+  cabeçalho claro com o título grande, rodapé em pílula com o «+», cartões e linhas de cantos
+  largos, agenda em fio, envelopes em mosaico, e o Início com o «Agora» e o «pode gastar hoje».
+  Desenho: `design/nova-casa.dc.html`.
+- **1.16.0 — fotografias dos equipamentos**: a miniatura abre a fotografia em grande, e há até
+  doze fotografias mais além da fatura e da chapa (campo `equipamentos.fotos` no servidor).
+- Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026
 - Compras: os artigos guardam-se (a ida abre-se sozinha), o corredor «-», o «Só eu».
@@ -32,6 +41,11 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       a palavra-passe dos outros (que entram pela Google e podem não a saber).
 - [ ] **Provas do servidor todas verdes**: uma credencial Google de teste para as 3 da agenda.
 - [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
+- [ ] **Visual novo — o que falta**: os campos de texto continuam com os cantos de sempre; a app
+      da criança não o tem; a escolha não acompanha a pessoa entre aparelhos (precisa de um campo
+      em `preferencias`).
+- [ ] **Equipamentos**: a bateria completa de provas do servidor contra um descartável, que não
+      correu na 1.16.0 (só o ensaio da migração numa cópia da base).
 
 ## 1. NAVEGAÇÃO & LAYOUT ✅
 - [x] Navbar Storm Blue com linhas de largura total

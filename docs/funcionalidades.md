@@ -452,3 +452,29 @@ oferece o que ele recusaria.
 - **Datas**: consultas, eventos e prazos avisam quando a data já passou — aviso, não bloqueio.
 - **Entrada**: dez PINs errados seguidos bloqueiam essa conta quinze minutos.
 - **«Começar de Zero»**: o servidor só apaga com a confirmação de todos os administradores.
+
+---
+
+# 9. Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 e 1.16.0)
+
+## 9.1 O visual novo (1.15.0)
+- Liga-se no Perfil, por cada um («Aparência» → «Visual novo»), e fica **neste aparelho**
+  (`visualByUser`, local): a coleção `preferencias` não tem campo para ele. O visual de sempre
+  continua a ser o predefinido.
+- Ligado, o tema leva `t.novo`, e é por aí que a app toda muda — os ecrãs são o mesmo código.
+- **Início**: abre com o «Agora» — o evento de hoje a decorrer (até uma hora depois da hora de
+  início, porque os eventos não têm fim) ou o próximo, com quanto falta — e dois números: o que
+  **pode gastar hoje** (o disponível a dividir pelos dias até ao fim do mês, contando com hoje;
+  nunca negativo) e as tarefas por fazer. Os eventos do dia todo e os sem hora não têm «Agora».
+- **Rodapé**: o «+» ao lado da pílula é a ação do ecrã (hoje só as Tarefas têm uma); sem ação, não
+  aparece.
+- Contas em `src/visual-novo.js`; guarda em `__tests__/o-visual-novo.test.js`.
+
+## 9.2 As fotografias de um equipamento (1.16.0)
+- A **fatura** e a **chapa do n.º de série** continuam nos seus campos. Tocar na miniatura abre a
+  fotografia em grande; «Adicionar»/«Substituir» é um toque à parte.
+- **Mais fotografias**: até doze, escolhidas várias de uma vez. Ficam no aparelho primeiro («por
+  subir») e sobem com `fotos+`; tiram-se, com confirmação, com `fotos-` — em todos os aparelhos.
+- A loja mostra as do servidor, menos as que se tiraram aqui, mais as que ainda só cá estão. Não
+  reescreve a lista inteira: as que o outro telemóvel acrescentou não se perdem.
+- Os ficheiros são protegidos, como a fatura: abrem só com o token de quem tem sessão.

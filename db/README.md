@@ -64,7 +64,7 @@ andar, pela tabela `CAMPOS`, `COLECOES` ou `REGRAS`) e uma migração em
 `pb_migrations/` (o que a VPS aplica). Uma escolha (`select`) que ganha valores
 alarga-se no `acrescentar-campos.mjs` — só acrescenta, nunca tira.
 
-Os acrescentos de 30/11 a 02/12/2026, com as suas provas:
+Os acrescentos desde 30/11/2026, com as suas provas:
 
 | O quê | Onde | Provas |
 |---|---|---|
@@ -75,6 +75,14 @@ Os acrescentos de 30/11 a 02/12/2026, com as suas provas:
 | «Só eu» nas tarefas e nos artigos | `tarefas.autor/visibilidade`, regras, migração 1792600000 | `provar-so-eu` |
 | O arquivo das tarefas | `tarefas.arquivada_em/fora_do_arquivo`, migração 1792700000 | `provar-arquivo-tarefas` |
 | Os avisos das tarefas | `preferencias.avisos_tarefas`, migração 1792800000 | (só o campo) |
+| Mais fotografias num equipamento (06/12/2026) | `equipamentos.fotos` — ficheiro, até 12, protegido; migração 1792900000 | ensaio numa cópia da base da casa (abaixo) |
+
+⚠ **O `equipamentos.fotos` não tem prova de servidor própria.** Não traz regra nova — vale a
+do equipamento (adultos da casa) —, e a migração foi ensaiada a 06/12/2026 numa CÓPIA da base
+da casa, sem hooks, na porta 8098: o campo nasce protegido, o `fotos+` junta sem substituir, o
+`fotos-` tira só a indicada, e sem token o ficheiro não abre (404). A bateria completa
+(`provar-tudo`) não correu contra um descartável nesta mudança, nem se comparou o esquema regra a
+regra. Do lado da app, `__tests__/mais-fotografias-do-equipamento.test.js` confere os três sítios.
 
 ## Provar sem tocar na casa
 

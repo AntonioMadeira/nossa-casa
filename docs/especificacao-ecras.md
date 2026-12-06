@@ -594,3 +594,42 @@ dos componentes que já existiam — nenhum valor novo no `theme.js`.
 ### A App
 - **Data que já passou**: a legenda do `CampoData` passa a `warnTexto` e acrescenta «— esta data já
   passou. Confirme se é mesmo esta.» (nas tarefas, a frase do que acontece à tarefa).
+
+---
+
+## Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 e 1.16.0)
+
+### O visual novo (1.15.0) — `design/nova-casa.dc.html`
+Liga-se no Perfil, linha «Visual novo» (ícone `visual`, um mosaico de quatro caixas; `Toggle` à
+direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
+- **Cabeçalho**: fundo `page`; subtítulo de 13 px em `actFg`; título de 28 px a 700 em `text1`
+  (22 nas vistas de ecrã inteiro, com a seta de voltar); lupa no Início; avatar de 44 na cor do
+  membro. Continua a ser o primeiro filho da raiz.
+- **Rodapé**: fundo `page`; uma pílula `surface` com contorno `border`, raio 24 e `elev(3)`, com os
+  cinco separadores (52 de altura; o aceso em `actBg`/`actFg`); ao lado, quando o ecrã tem ação,
+  um «+» de 60×60, raio 24, em `actBg`/`actBrd`/`actFg`. Último filho da raiz.
+- **Componentes** (`src/ui.jsx`, `src/Sheet.jsx`): `Card` em `surface`, raio 24, contorno `border`;
+  `SectionTitle` sem régua, 13 px a 700 em `text3`; `Linha` como peça própria — `surface`, raio 16,
+  contorno, 8 de intervalo, sem divisória; `Opcao`, `Choice`, `Segmented` e `Primary` com raio 16
+  (nunca pílula: um retângulo tocável não a leva); `AddButton` cheio em `actBg`/`actBrd`, raio 16,
+  52 de altura, «+» em `titulo` e rótulo em `text2`; folhas com os cantos de cima a 24.
+- **Início**: o «Agora» num cartão `chrome` de raio 24 (rótulo «AGORA»/«A SEGUIR», título de 22,
+  barra de progresso quando decorre); por baixo, dois mosaicos de 112 de altura mínima — «Pode
+  gastar hoje» em `actBg`/`actFg` e «Tarefas hoje» em `surface`.
+- **Agenda**: cada evento é uma bolha de 44 (o avatar do dono) presa a um fio de 2 px em `border`
+  até à seguinte; título de 16 a 600.
+- **Dinheiro**: os envelopes em mosaico de dois, raio 24 — o nome, o que RESTA a 22 (em `errTexto`
+  no limite), «restam de X €», a barra, e «Reforçar» quando está no limite.
+- Valores novos, só deste visual: `RAIO` 24 e `RAIO_LINHA` 16, em `src/visual-novo.js`.
+
+### Equipamentos — fotografias (1.16.0)
+- **Fatura de compra** e **Equipamento e n.º de série**: cada linha é um contentor (não tocável)
+  com a miniatura de 48×48 — tocável: com imagem abre-a em grande, sem imagem escolhe — e, à
+  direita, «Adicionar»/«Substituir» num alvo de 44 em `actFg`. A legenda diz «Toque para ver»,
+  «Só neste aparelho · por subir» (`warnTexto`) ou «Por adicionar».
+- **Mais fotografias**: `Label` com «n de 12» à direita; miniaturas de 72×72, raio 6, borda de 2 em
+  `warn` enquanto estão por subir; `AddButton` «acrescentar fotografias» até às doze, e depois a
+  frase «Chegou às 12. Para pôr outra, tire uma primeiro.».
+- **A fotografia em grande** (`src/VerFotografia.jsx`): uma folha com a imagem inteira
+  (`contain`) numa caixa de 440 de altura; a ação é «Substituir» (fatura e chapa) ou «Tirar esta
+  fotografia» (as outras), com `Confirm`.
