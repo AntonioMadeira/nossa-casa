@@ -141,7 +141,9 @@ describe('⚠ a ficha: a miniatura MOSTRA, o botão da direita ESCOLHE', () => {
   it('⚠ cada fotografia tem o seu lixo, num alvo à parte', () => {
     const comChapa = { ...EQUIP, foto: 'file:///chapa.jpg' };
     const r = montar(React.createElement(FichaEquipamento, { t: T, equip: comChapa, onClose: () => {} }));
-    expect(rotulos(r)).toContain('Tirar — Fatura de compra');
+    // a linha da fatura NÃO tem lixo (06/12/2026: «remove deste ecrã») — tira-se
+    // com o da fotografia aberta em grande
+    expect(rotulos(r)).not.toContain('Tirar — Fatura de compra');
     const abrir = r.root.find(n => n.props && n.props.accessibilityLabel === 'Ver todas as fotografias do equipamento' && typeof n.props.onPress === 'function');
     TestRenderer.act(() => { abrir.props.onPress(); });
     const g = rotulos(r);

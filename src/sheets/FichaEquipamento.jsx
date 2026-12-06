@@ -276,13 +276,8 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                       {uri ? 'Substituir' : 'Adicionar'}
                     </Text>
                   </Pressable>
-                  {uri ? (
-                    <Pressable onPress={() => setATirar({ campo: a.campo, titulo: a.titulo })}
-                      accessibilityRole="button" accessibilityLabel={`Tirar — ${a.titulo}`}
-                      style={({ pressed }) => ({ ...lixo, opacity: pressed ? 0.6 : 1 })}>
-                      <Icon name="trash" size={20} color={t.state.err} />
-                    </Pressable>
-                  ) : null}
+                  {/* Sem lixo nesta linha (06/12/2026: «remove deste ecrã») — a
+                      fatura tira-se com o lixo da fotografia aberta em grande. */}
                 </View>
               );
             })}

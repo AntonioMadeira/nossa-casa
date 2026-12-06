@@ -666,8 +666,7 @@ Opção D de `design/fotografias-do-equipamento.dc.html`; substitui a secção �
   couberem. Tocar numa abre a `VerFotografia` por cima.
 
 ### Equipamentos — o lixo de cada fotografia (1.17.3)
-- **Fatura**: um `trash` de 20 em `state.err`, num alvo de 44×44, à direita de «Substituir» — só
-  quando há fatura.
+- **Fatura**: sem lixo na linha desde a 1.17.5 — tira-se com o da fotografia aberta em grande.
 - **Galeria**: por baixo de cada casa de 100, um alvo de 100×44 com o `trash` ao centro. Nunca por
   cima da fotografia, que é tocável e abre-a em grande (erro #6 do CLAUDE.md).
 - Tirar abre um `Confirm` destrutivo — «Tirar a fatura de compra?», «Tirar a chapa do n.º de
