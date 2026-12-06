@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.17.1';
+export const APP_VERSION = '1.17.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -109,7 +109,7 @@ export const AREAS = [
       'Data de compra, loja, preço e fim da garantia',
       'Avisa quando uma garantia está a acabar',
       'Guarda a próxima manutenção de cada equipamento',
-      'A fatura, a chapa do n.º de série e até seis fotografias mais; tocar numa miniatura abre a fotografia em grande',
+      'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Tocar numa fotografia abre-a em grande',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
     ] },
 
@@ -160,6 +160,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.17.2 ────────────────────────────────────────────────
+  { v: '1.17.2', d: '06/12/2026', k: 'alterado', a: 'Equipamentos', t: 'As fotografias ficam em duas linhas: a fatura, e o equipamento. A do equipamento junta a chapa do n.º de série e as outras, empilhadas, e abre uma galeria onde se veem, se acrescentam e se tiram — sai a secção «Mais fotografias», e a fotografia do aparelho deixa de ter dois sítios' },
   // ── 1.17.1 ────────────────────────────────────────────────
   { v: '1.17.1', d: '06/12/2026', k: 'corrigido', a: 'A App', t: 'Um campo de data a meia largura — o «Comprado a» da ficha de um equipamento — escondia o botão do calendário: a caixa do texto não encolhia e empurrava-o para fora. O mesmo foi corrigido em todas as caixas de texto que partilham a linha com outra coisa' },
   // ── 1.17.0 ────────────────────────────────────────────────

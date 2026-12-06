@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotografias do equipamento</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#F0F2F5; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --warn:#FAAD14;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1260px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:30px;margin:0 0 6px}
+.intro{color:var(--t2);max-width:72ch;margin:0 0 8px}
+.barra{position:sticky;top:0;z-index:5;background:var(--fundo);padding:12px 0;margin-bottom:12px;border-bottom:1px solid #D5D9DF;display:flex;gap:8px;align-items:center}
+.barra b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-right:4px}
+.barra button{min-height:44px;padding:0 16px;border-radius:100px;border:1px solid var(--border);background:var(--surface);font:600 13px/1 inherit;color:var(--t2);cursor:pointer}
+.barra button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:40px 32px}
+.op h2{font-size:20px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.op h2 span{color:var(--acFg);font-size:15px}
+.op > p{margin:0 0 12px;color:var(--t2);font-size:14px;min-height:42px}
+.prs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:13px;color:var(--t2)}
+.prs b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3)}
+
+/* a folha */
+.folha{width:380px;max-width:100%;background:var(--surface);border-radius:14px;box-shadow:0 10px 30px rgba(16,18,29,.12),0 0 0 1px rgba(16,18,29,.06);padding:16px}
+.lbl{font-size:12px;font-weight:600;color:var(--slate);margin:0 0 8px;display:flex;justify-content:space-between}
+.lbl span{font-weight:500;color:var(--t3)}
+.linha{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 4px 6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);margin-bottom:8px}
+.linha .n{flex:1;min-width:0}
+.linha .n b{display:block;font-weight:400;font-size:15px}
+.linha .n small{font-size:12px;color:var(--t3)}
+.acao{min-height:44px;min-width:44px;padding:0 10px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--acFg);cursor:pointer}
+.mini{width:48px;height:48px;border-radius:6px;border:1px solid var(--border);background:var(--subtle);display:grid;place-items:center;flex:0 0 auto;overflow:hidden;position:relative;color:var(--t3)}
+.foto{background-size:cover;background-position:center}
+.f1{background-image:linear-gradient(135deg,#d8cfae,#b9ad84 40%,#e9e2c8)}
+.f2{background-image:linear-gradient(160deg,#9aa6b2,#5c6773 60%,#c9d1d9)}
+.f3{background-image:linear-gradient(200deg,#e7e9ec,#c3c8cf 50%,#8d96a1)}
+.f4{background-image:linear-gradient(120deg,#5f6b78,#2f3742 70%)}
+.f5{background-image:linear-gradient(90deg,#f0e6d8,#cdb99c)}
+.add{border:1px dashed var(--acBrd);border-radius:8px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--t2);font-size:13px;font-weight:600;background:var(--acBg);cursor:pointer}
+.etq{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;background:rgba(255,255,255,.92);color:var(--t1);padding:1px 6px;border-radius:4px}
+.capa{position:absolute;left:4px;top:4px;font-size:10px;font-weight:700;background:var(--ac);color:#fff;padding:1px 6px;border-radius:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g3 .t{aspect-ratio:1;border-radius:8px;border:1px solid var(--border);position:relative;overflow:hidden;background:var(--subtle)}
+.t.vaga{border:1px dashed var(--acBrd);background:var(--acBg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--acFg);font-size:12px;font-weight:600;text-align:center;padding:4px;cursor:pointer}
+.carrossel{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.carrossel .t{width:96px;height:96px;flex:0 0 auto;border-radius:8px;border:1px solid var(--border);position:relative;overflow:hidden}
+.pilha{display:flex;align-items:center}
+.pilha .mini{width:40px;height:40px;margin-left:-14px;border:2px solid var(--surface)}
+.pilha .mini:first-child{margin-left:0}
+.mais{width:40px;height:40px;border-radius:6px;margin-left:-14px;border:2px solid var(--surface);background:var(--t2);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.chips{display:flex;gap:6px;margin:8px 0 0}
+.chips span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:100px;border:1px solid var(--border);color:var(--t2)}
+.chips span.on{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.vazio .comfotos{display:none}.cheio .semfotos{display:none}
+.fim{margin-top:48px;max-width:780px}
+.fim h2{font-size:22px;margin:0 0 6px}
+.fim p{color:var(--t2);margin:0}
+svg{display:block}
+</style>
+</head>
+<body>
+<div class="pagina">
+<h1>Fotografias do equipamento — cinco alternativas</h1>
+<p class="intro">Hoje há três peças para a mesma coisa: a fatura, a chapa do n.º de série, e «Mais fotografias» à parte — e a fotografia do equipamento aparece em dois sítios. Cada alternativa abaixo arruma isto de outra forma. A fatura fica sempre identificável, porque é dela que sai o PDF.</p>
+<div class="barra"><b>Estado</b><button data-e="cheio" aria-pressed="true">Com fotografias</button><button data-e="vazio">Sem fotografias</button></div>
+
+<div class="grelha cheio" id="g">
+
+<!-- A -->
+<section class="op">
+  <h2><span>A</span>Fatura à parte, o resto numa galeria</h2>
+  <p>A fatura continua numa linha. A chapa deixa de ser um lugar fixo: é uma das fotografias do equipamento, numa grelha de três, com o «+» como última casa.</p>
+  <div class="folha">
+    <div class="lbl">Fatura</div>
+    <div class="linha"><div class="mini foto f1 comfotos"></div><div class="mini semfotos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 3h8l4 4v14H6z"/><path d="m9 14 2 2 4-4"/></svg></div><div class="n"><b>Fatura de compra</b><small class="comfotos">Toque para ver</small><small class="semfotos">Por adicionar</small></div><div class="acao"><span class="comfotos">Substituir</span><span class="semfotos">Adicionar</span></div></div>
+    <div class="lbl" style="margin-top:14px">Fotografias do equipamento <span><span class="comfotos">3 de 6</span><span class="semfotos">até 6</span></span></div>
+    <div class="g3">
+      <div class="t foto f2 comfotos"></div><div class="t foto f3 comfotos"></div><div class="t foto f4 comfotos"></div>
+      <div class="t vaga"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Fotografia</div>
+    </div>
+  </div>
+  <div class="prs"><div><b>Ganha</b>Uma peça a menos. Ninguém pergunta onde vai a 2.ª foto do aparelho.</div><div><b>Perde</b>A chapa do n.º de série deixa de estar assinalada.</div></div>
+</section>
+
+<!-- B -->
+<section class="op">
+  <h2><span>B</span>Galeria com etiquetas</h2>
+  <p>Como a A, mas cada fotografia pode levar uma etiqueta — «N.º de série», «Etiqueta», «Manual». A chapa encontra-se pela etiqueta, sem ter um lugar só seu.</p>
+  <div class="folha">
+    <div class="lbl">Fatura</div>
+    <div class="linha"><div class="mini foto f1 comfotos"></div><div class="mini semfotos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 3h8l4 4v14H6z"/><path d="m9 14 2 2 4-4"/></svg></div><div class="n"><b>Fatura de compra</b><small class="comfotos">Toque para ver</small><small class="semfotos">Por adicionar</small></div><div class="acao"><span class="comfotos">Substituir</span><span class="semfotos">Adicionar</span></div></div>
+    <div class="lbl" style="margin-top:14px">Fotografias do equipamento <span><span class="comfotos">3 de 6</span><span class="semfotos">até 6</span></span></div>
+    <div class="g3">
+      <div class="t foto f2 comfotos"><span class="etq">N.º de série</span></div><div class="t foto f3 comfotos"></div><div class="t foto f5 comfotos"><span class="etq">Manual</span></div>
+      <div class="t vaga"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Fotografia</div>
+    </div>
+    <div class="chips comfotos"><span>Ao ver uma foto:</span><span class="on">N.º de série</span><span>Etiqueta</span><span>Manual</span></div>
+  </div>
+  <div class="prs"><div><b>Ganha</b>Tudo num sítio, e a chapa continua a encontrar-se.</div><div><b>Perde</b>Mais um passo ao etiquetar; um campo novo no servidor.</div></div>
+</section>
+
+<!-- C -->
+<section class="op">
+  <h2><span>C</span>Uma grelha só, com as casas marcadas</h2>
+  <p>Tudo na mesma grelha. As duas primeiras casas são fixas e dizem o que lá vai — «Fatura» e «N.º de série» —, e as outras são livres.</p>
+  <div class="folha">
+    <div class="lbl">Fotografias <span><span class="comfotos">4 de 8</span><span class="semfotos">até 8</span></span></div>
+    <div class="g3">
+      <div class="t foto f1 comfotos"><span class="etq">Fatura</span></div>
+      <div class="t vaga semfotos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 3h8l4 4v14H6z"/><path d="m9 14 2 2 4-4"/></svg>Fatura</div>
+      <div class="t foto f2 comfotos"><span class="etq">N.º de série</span></div>
+      <div class="t vaga semfotos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 8h3l1.5-2h7L17 8h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>N.º de série</div>
+      <div class="t foto f3 comfotos"></div><div class="t foto f4 comfotos"></div>
+      <div class="t vaga"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Outra</div>
+    </div>
+  </div>
+  <div class="prs"><div><b>Ganha</b>Compacto e visual: vê-se de relance o que falta.</div><div><b>Perde</b>A fatura parece só mais uma foto; o «Substituir» passa para dentro da vista grande.</div></div>
+</section>
+
+<!-- D -->
+<section class="op">
+  <h2><span>D</span>As duas linhas ficam; as outras entram na do equipamento</h2>
+  <p>O que já existe, sem a secção à parte. A linha «Equipamento» mostra as fotografias empilhadas («+2») e abre a galeria; lá dentro acrescenta-se.</p>
+  <div class="folha">
+    <div class="lbl">Fotografias</div>
+    <div class="linha"><div class="mini foto f1 comfotos"></div><div class="mini semfotos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 3h8l4 4v14H6z"/><path d="m9 14 2 2 4-4"/></svg></div><div class="n"><b>Fatura de compra</b><small class="comfotos">Toque para ver</small><small class="semfotos">Por adicionar</small></div><div class="acao"><span class="comfotos">Substituir</span><span class="semfotos">Adicionar</span></div></div>
+    <div class="linha"><div class="pilha comfotos"><div class="mini foto f2"></div><div class="mini foto f3"></div><div class="mais">+2</div></div><div class="mini semfotos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 8h3l1.5-2h7L17 8h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg></div><div class="n"><b>Equipamento</b><small class="comfotos">4 fotografias · com o n.º de série</small><small class="semfotos">Por adicionar</small></div><div class="acao"><span class="comfotos">Ver todas</span><span class="semfotos">Adicionar</span></div></div>
+  </div>
+  <div class="prs"><div><b>Ganha</b>A folha fica com duas linhas, sempre. A mudança mais pequena.</div><div><b>Perde</b>As fotografias ficam um toque mais longe.</div></div>
+</section>
+
+<!-- E -->
+<section class="op">
+  <h2><span>E</span>Uma faixa que desliza, com a capa à frente</h2>
+  <p>Uma fila horizontal de fotografias grandes: a fatura à esquerda com a sua marca, depois as do equipamento, e o «+» no fim. A primeira do equipamento é a capa — aparece na lista dos Equipamentos.</p>
+  <div class="folha">
+    <div class="lbl">Fotografias <span><span class="comfotos">deslize →</span></span></div>
+    <div class="carrossel">
+      <div class="t foto f1 comfotos"><span class="etq">Fatura</span></div>
+      <div class="t foto f2 comfotos"><span class="capa">Capa</span></div>
+      <div class="t foto f3 comfotos"></div>
+      <div class="t foto f4 comfotos"></div>
+      <div class="t vaga semfotos" style="width:96px;height:96px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 3h8l4 4v14H6z"/><path d="m9 14 2 2 4-4"/></svg>Fatura</div>
+      <div class="t vaga" style="width:96px;height:96px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Fotografia</div>
+    </div>
+  </div>
+  <div class="prs"><div><b>Ganha</b>Fotografias grandes, e a capa dá cara ao equipamento na lista.</div><div><b>Perde</b>O que não cabe fica escondido à direita; deslizar na web com rato é pior.</div></div>
+</section>
+</div>
+
+<div class="fim">
+  <h2>O que eu escolheria</h2>
+  <p><b>A</b>, ou <b>B</b> se a chapa do n.º de série tiver de continuar a encontrar-se de propósito. A fatura fica numa linha — é a única com uma função própria (o PDF) — e tudo o resto passa a ser «fotografias do equipamento», sem a dúvida de onde vai cada uma. A <b>D</b> é a mudança mais pequena se preferir não mexer no que existe.</p>
+</div>
+</div>
+<script>
+document.querySelectorAll('.barra button').forEach(b => b.onclick = () => {
+  document.getElementById('g').className = 'grelha ' + b.dataset.e;
+  document.querySelectorAll('.barra button').forEach(o => o.setAttribute('aria-pressed', o === b));
+});
+</script>
+</body>
+</html>

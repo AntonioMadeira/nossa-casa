@@ -651,3 +651,16 @@ direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
   abaixo de uns vinte caracteres, e a meia largura empurrava para fora o que estava ao lado (o
   botão do calendário do `CampoData`, que tem também `flexShrink: 0`). Guarda:
   `__tests__/uma-caixa-de-texto-encolhe.test.js`.
+
+### Equipamentos — as fotografias em duas linhas (1.17.2)
+Opção D de `design/fotografias-do-equipamento.dc.html`; substitui a secção «Mais fotografias».
+- **Fatura de compra**: a linha de sempre (miniatura de 48 que mostra, «Adicionar»/«Substituir» à
+  direita).
+- **Equipamento**: a miniatura passa a uma PILHA — até duas fotografias de 40, sobrepostas 14, com
+  contorno de 2 em `surface`, e uma terceira casa «+n» em `subtle` quando há mais. Por baixo do
+  título, «n fotografias · com/sem o n.º de série» (e «· por subir» em `warnTexto`). À direita,
+  «Ver todas» (ou «Adicionar»). A pilha e o botão abrem a galeria.
+- **Fotografias do Equipamento** (folha): uma frase em `text3` e casas de 100×100, raio 6 — a chapa
+  primeiro, com a etiqueta «N.º de série» em `surface`, ou uma casa tracejada em `titulo` com o
+  ícone `camera` para a pôr; as outras a seguir; e uma casa tracejada «+ Fotografia» enquanto
+  couberem. Tocar numa abre a `VerFotografia` por cima.

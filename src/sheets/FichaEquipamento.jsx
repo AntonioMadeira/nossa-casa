@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Label, Primary, NumField, AddButton } from '../ui';
+import { Label, Primary, NumField } from '../ui';
 import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -47,6 +47,8 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const [aVerFoto, setAVerFoto] = useState(null);
   // A fotografia a tirar, à espera da confirmação.
   const [aTirar, setATirar] = useState(null);
+  // A galeria das fotografias do equipamento (a chapa e as outras), aberta.
+  const [galeria, setGaleria] = useState(false);
   const fotos = equip.fotos || [];
   // A lista da CASA, com recuo para as sementes — ver `categoriasDaCasa`.
   const categorias = categoriasDaCasa(daCasa.equipCats);
@@ -121,6 +123,27 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
     if (r.canceled || !r.assets) return;
     r.assets.slice(0, cabem).forEach(a => maisUmaFotoEquip(equip.id, a.uri));
   };
+
+  // As fotografias do EQUIPAMENTO, por ordem: a chapa do n.º de série (o campo
+  // `foto`) e as outras (`fotos`). É o que a linha empilha e a galeria mostra.
+  const doEquip = [
+    ...(equip.foto ? [{ uri: equip.foto, chapa: true, porSubir: !!equip.fotoPorSubir }] : []),
+    ...fotos,
+  ];
+  const nDoEquip = doEquip.length;
+  const linhaDaFoto = {
+    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60,
+    paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs,
+    borderRadius: R.card, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
+  };
+  const miniatura = { width: 48, height: 48, borderRadius: R.row, overflow: 'hidden',
+    backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
+    alignItems: 'center', justifyContent: 'center' };
+  const acaoDaLinha = { minHeight: 44, minWidth: 44, paddingHorizontal: S.md, justifyContent: 'center' };
+  // Uma casa da galeria: 100 de lado, três por linha na folha.
+  const CASA = 100;
+  const casaVaga = { width: CASA, height: CASA, borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed',
+    borderColor: t.titulo, alignItems: 'center', justifyContent: 'center', gap: S.xs, padding: S.xs };
 
   // Botão de ação: preenchido para a ação principal, contorno para as outras.
   const Acao = ({ label, icone, onPress, preenchido, perigo, desativado, porque, meio }) => {
@@ -207,52 +230,43 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{e.linha}</Text>
         </View>
 
-        {/* Fotografias */}
+        {/* ── Fotografias — opção D de design/fotografias-do-equipamento.dc.html ──
+            (06/12/2026). DUAS linhas, sempre: a fatura, que tem o PDF; e o
+            EQUIPAMENTO, que junta a chapa do n.º de série e as outras
+            fotografias — empilhadas na miniatura — e abre a galeria, onde se
+            veem, se acrescentam e se tiram. Antes havia uma terceira secção,
+            «Mais fotografias», e a fotografia do aparelho tinha dois sítios. */}
         <View>
           <Label t={t}>Fotografias</Label>
           <View style={{ gap: S.md, marginTop: S.sm }}>
-            {ANEXOS.map(a => {
+            {ANEXOS.filter(a => a.campo === 'fatura').map(a => {
               const uri = equip[a.campo];
               const porSubir = uri && equip[`${a.campo}PorSubir`];
               return (
-                // ⚠ DOIS toques e não um (06/12/2026: «quando se clica em cima
-                // do ícone de uma foto deve aparecer um preview»). A linha
-                // inteira era um só alvo, que escolhia outra imagem — e uma
-                // miniatura que não se abre era o gesto que ele tentou. Agora a
-                // miniatura MOSTRA e o «Adicionar»/«Substituir» ESCOLHE: dois
-                // destinos, dois alvos, e a linha em si já não se toca (erro #6
-                // do CLAUDE.md — nada tocável dentro de uma linha tocável).
-                <View key={a.campo}
-                  style={{
-                    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60,
-                    paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs,
-                    borderRadius: R.card, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
-                  }}>
+                // ⚠ DOIS toques e não um: a miniatura MOSTRA e o
+                // «Adicionar»/«Substituir» ESCOLHE, e a linha em si não se toca
+                // (erro #6 do CLAUDE.md — nada tocável dentro de uma linha tocável).
+                <View key={a.campo} style={linhaDaFoto}>
                   <Pressable onPress={() => (uri
                       ? setAVerFoto({ uri, titulo: a.titulo, sub: equip.name, campo: a.campo })
                       : escolherImagem(a.campo))}
                     accessibilityRole="button"
                     accessibilityLabel={uri ? `Ver — ${a.titulo}` : `Adicionar — ${a.titulo}`}
-                    style={({ pressed }) => ({ width: 48, height: 48, borderRadius: R.row, overflow: 'hidden',
-                      backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
-                      alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+                    style={({ pressed }) => ({ ...miniatura, opacity: pressed ? 0.8 : 1 })}>
                     {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} />
                          : <Icon name={a.icone} size={20} color={t.text3} />}
                   </Pressable>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{a.titulo}</Text>
                     {/* «Só neste aparelho» enquanto não subiu ao servidor — a
-                        verdade sobre onde a fotografia está, como o «só aqui»
-                        do documento do contrato. */}
-                    <Text style={{ fontFamily: FONT.ui, fontSize: 12,
-                      color: uri && equip[`${a.campo}PorSubir`] ? t.state.warnTexto : t.text3 }}>
+                        verdade sobre onde a fotografia está. */}
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: porSubir ? t.state.warnTexto : t.text3 }}>
                       {uri ? (porSubir ? 'Só neste aparelho · por subir' : 'Toque para ver') : 'Por adicionar'}
                     </Text>
                   </View>
                   <Pressable onPress={() => escolherImagem(a.campo)} accessibilityRole="button"
                     accessibilityLabel={`${uri ? 'Substituir' : 'Adicionar'} — ${a.titulo}`}
-                    style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: S.md,
-                      justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+                    style={({ pressed }) => ({ ...acaoDaLinha, opacity: pressed ? 0.7 : 1 })}>
                     <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
                       {uri ? 'Substituir' : 'Adicionar'}
                     </Text>
@@ -260,45 +274,54 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                 </View>
               );
             })}
-          </View>
-        </View>
 
-        {/* ── Mais fotografias (06/12/2026) ────────────────────────────────
-            «Deve poder-se adicionar mais fotos.» O aparelho por todos os
-            lados, a etiqueta da assistência, o manual — até seis, além da
-            fatura e da chapa. Cada miniatura abre a fotografia em grande, e é
-            lá que se tira. */}
-        <View style={{ gap: S.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-            <View style={{ flex: 1 }}><Label t={t}>Mais fotografias</Label></View>
-            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
-              {fotos.length ? `${fotos.length} de ${MAX_FOTOS}` : `até ${MAX_FOTOS}`}
-            </Text>
-          </View>
-          {fotos.length ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md }}>
-              {fotos.map((f, i) => (
-                <Pressable key={f.nome || f.chave}
-                  onPress={() => setAVerFoto({ uri: f.uri, foto: f,
-                    titulo: `Fotografia ${i + 1} de ${fotos.length}`,
-                    sub: f.porSubir ? 'Só neste aparelho · por subir' : equip.name })}
-                  accessibilityRole="button" accessibilityLabel={`Ver a fotografia ${i + 1} de ${fotos.length}`}
-                  style={({ pressed }) => ({ width: 72, height: 72, borderRadius: R.row, overflow: 'hidden',
-                    borderWidth: f.porSubir ? 2 : 1, borderColor: f.porSubir ? t.state.warn : t.border,
-                    backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
-                  <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
-                </Pressable>
-              ))}
+            {/* O equipamento: a chapa e as outras, empilhadas; abre a galeria. */}
+            <View style={linhaDaFoto}>
+              <Pressable onPress={() => setGaleria(true)} accessibilityRole="button"
+                accessibilityLabel={nDoEquip ? `Ver as fotografias do equipamento (${nDoEquip})` : 'Adicionar — fotografias do equipamento'}
+                style={({ pressed }) => ({ minWidth: 48, height: 48, flexDirection: 'row', alignItems: 'center',
+                  opacity: pressed ? 0.8 : 1 })}>
+                {nDoEquip ? (
+                  <>
+                    {doEquip.slice(0, 2).map((f, k) => (
+                      <View key={k} style={{ width: 40, height: 40, borderRadius: R.row, overflow: 'hidden',
+                        marginLeft: k ? -14 : 0, borderWidth: 2, borderColor: t.surface, backgroundColor: t.subtle }}>
+                        <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
+                      </View>
+                    ))}
+                    {nDoEquip > 2 ? (
+                      <View style={{ width: 40, height: 40, borderRadius: R.row, marginLeft: -14,
+                        borderWidth: 2, borderColor: t.surface, backgroundColor: t.subtle,
+                        alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '700', color: t.text1 }}>
+                          +{nDoEquip - 2}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </>
+                ) : (
+                  <View style={miniatura}><Icon name="camera" size={20} color={t.text3} /></View>
+                )}
+              </Pressable>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Equipamento</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12,
+                  color: doEquip.some(f => f.porSubir) ? t.state.warnTexto : t.text3 }}>
+                  {nDoEquip
+                    ? `${plural(nDoEquip, 'fotografia', 'fotografias')} · ${equip.foto ? 'com' : 'sem'} o n.º de série`
+                      + (doEquip.some(f => f.porSubir) ? ' · por subir' : '')
+                    : 'Por adicionar'}
+                </Text>
+              </View>
+              <Pressable onPress={() => setGaleria(true)} accessibilityRole="button"
+                accessibilityLabel={nDoEquip ? 'Ver todas as fotografias do equipamento' : 'Adicionar fotografias do equipamento'}
+                style={({ pressed }) => ({ ...acaoDaLinha, opacity: pressed ? 0.7 : 1 })}>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
+                  {nDoEquip ? 'Ver todas' : 'Adicionar'}
+                </Text>
+              </Pressable>
             </View>
-          ) : null}
-          {fotos.length < MAX_FOTOS ? (
-            <AddButton t={t} label={fotos.length ? 'acrescentar fotografias' : 'acrescentar a primeira fotografia'}
-              onPress={acrescentarFotos} />
-          ) : (
-            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
-              Chegou às {MAX_FOTOS}. Para pôr outra, tire uma primeiro.
-            </Text>
-          )}
+          </View>
         </View>
 
         {/* ── Alterar ──────────────────────────────────────────────────────
@@ -377,6 +400,67 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
         <View style={{ height: 1, backgroundColor: t.divider }} />
         <Acao perigo label="Remover equipamento" icone="trash" onPress={() => setRemover(true)} />
       </Sheet>
+
+      {/* A galeria do equipamento: a chapa do n.º de série primeiro — com a
+          sua marca, ou uma casa vazia para a pôr —, as outras a seguir, e uma
+          casa «+» enquanto couberem. Tocar numa abre-a em grande. */}
+      {galeria ? (
+        <Sheet t={t} title="Fotografias do Equipamento" sub={equip.name} onClose={() => setGaleria(false)}>
+          <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
+            A chapa com o n.º de série e até {MAX_FOTOS} fotografias mais — o aparelho, a etiqueta, o
+            manual. Toque numa para a ver em grande.
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md }}>
+            {equip.foto ? (
+              <Pressable onPress={() => setAVerFoto({ uri: equip.foto, titulo: 'N.º de série', sub: equip.name, campo: 'foto' })}
+                accessibilityRole="button" accessibilityLabel="Ver — N.º de série"
+                style={({ pressed }) => ({ width: CASA, height: CASA, borderRadius: R.row, overflow: 'hidden',
+                  borderWidth: equip.fotoPorSubir ? 2 : 1, borderColor: equip.fotoPorSubir ? t.state.warn : t.border,
+                  backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
+                <Image source={{ uri: equip.foto }} style={{ width: '100%', height: '100%' }} />
+                <View style={{ position: 'absolute', left: S.xs, bottom: S.xs, backgroundColor: t.surface,
+                  borderRadius: R.sm, paddingHorizontal: S.sm, paddingVertical: 1 }}>
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '700', color: t.text1 }}>N.º de série</Text>
+                </View>
+              </Pressable>
+            ) : (
+              <Pressable onPress={() => escolherImagem('foto')} accessibilityRole="button"
+                accessibilityLabel="Adicionar — N.º de série"
+                style={({ pressed }) => ({ ...casaVaga, opacity: pressed ? 0.7 : 1 })}>
+                <Icon name="camera" size={20} color={t.titulo} />
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2, textAlign: 'center' }}>
+                  N.º de série
+                </Text>
+              </Pressable>
+            )}
+            {fotos.map((f, i) => (
+              <Pressable key={f.nome || f.chave}
+                onPress={() => setAVerFoto({ uri: f.uri, foto: f,
+                  titulo: `Fotografia ${i + 1} de ${fotos.length}`,
+                  sub: f.porSubir ? 'Só neste aparelho · por subir' : equip.name })}
+                accessibilityRole="button" accessibilityLabel={`Ver a fotografia ${i + 1} de ${fotos.length}`}
+                style={({ pressed }) => ({ width: CASA, height: CASA, borderRadius: R.row, overflow: 'hidden',
+                  borderWidth: f.porSubir ? 2 : 1, borderColor: f.porSubir ? t.state.warn : t.border,
+                  backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
+                <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
+              </Pressable>
+            ))}
+            {fotos.length < MAX_FOTOS ? (
+              <Pressable onPress={acrescentarFotos} accessibilityRole="button"
+                accessibilityLabel="Acrescentar fotografias"
+                style={({ pressed }) => ({ ...casaVaga, opacity: pressed ? 0.7 : 1 })}>
+                <Icon name="plus" size={20} color={t.titulo} />
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>Fotografia</Text>
+              </Pressable>
+            ) : null}
+          </View>
+          {fotos.length >= MAX_FOTOS ? (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+              Chegou às {MAX_FOTOS} fotografias mais. Para pôr outra, tire uma primeiro.
+            </Text>
+          ) : null}
+        </Sheet>
+      ) : null}
 
       {/* Uma fotografia em grande. A fatura e a chapa substituem-se lá; as
           outras tiram-se — com confirmação, porque saem do servidor. */}

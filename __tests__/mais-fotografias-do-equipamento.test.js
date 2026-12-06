@@ -112,13 +112,34 @@ describe('⚠ a ficha: a miniatura MOSTRA, o botão da direita ESCOLHE', () => {
   const rotulos = (r) => r.root.findAll(n => n.props && typeof n.props.onPress === 'function' && n.props.accessibilityLabel)
     .map(n => n.props.accessibilityLabel);
 
-  it('com fatura: «Ver» na miniatura e «Substituir» à parte; sem chapa: «Adicionar» nos dois', () => {
+  it('com fatura: «Ver» na miniatura e «Substituir» à parte', () => {
     const l = rotulos(montar(React.createElement(FichaEquipamento, { t: T, equip: EQUIP, onClose: () => {} })));
     expect(l).toContain('Ver — Fatura de compra');
     expect(l).toContain('Substituir — Fatura de compra');
-    expect(l.filter(x => x === 'Adicionar — Equipamento e n.º de série')).toHaveLength(2);
-    expect(l).toContain('Ver a fotografia 1 de 1');
-    expect(l).toContain('acrescentar fotografias');
+  });
+
+  // Opção D de design/fotografias-do-equipamento.dc.html (06/12/2026): duas
+  // linhas, sempre. A do EQUIPAMENTO junta a chapa e as outras, e abre a
+  // galeria — já não há a secção «Mais fotografias».
+  it('⚠ a linha do equipamento empilha as fotografias e abre a galeria', () => {
+    const r = montar(React.createElement(FichaEquipamento, { t: T, equip: EQUIP, onClose: () => {} }));
+    const l = rotulos(r);
+    expect(l).toContain('Ver as fotografias do equipamento (1)');
+    expect(l).toContain('Ver todas as fotografias do equipamento');
+    expect(l).not.toContain('acrescentar fotografias');
+    const abrir = r.root.find(n => n.props && n.props.accessibilityLabel === 'Ver todas as fotografias do equipamento' && typeof n.props.onPress === 'function');
+    TestRenderer.act(() => { abrir.props.onPress(); });
+    const g = rotulos(r);
+    expect(g).toContain('Adicionar — N.º de série');      // a chapa ainda não está
+    expect(g).toContain('Ver a fotografia 1 de 1');
+    expect(g).toContain('Acrescentar fotografias');
+  });
+
+  it('sem nenhuma fotografia do equipamento, a linha diz «Adicionar»', () => {
+    const vazio = { ...EQUIP, fotos: [] };
+    const l = rotulos(montar(React.createElement(FichaEquipamento, { t: T, equip: vazio, onClose: () => {} })));
+    expect(l).toContain('Adicionar — fotografias do equipamento');
+    expect(l).toContain('Adicionar fotografias do equipamento');
   });
 
   it('tocar na miniatura abre a fotografia em grande', () => {

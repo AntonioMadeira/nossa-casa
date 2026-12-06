@@ -473,6 +473,8 @@ oferece o que ele recusaria.
 ## 9.2 As fotografias de um equipamento (1.16.0)
 - A **fatura** e a **chapa do n.º de série** continuam nos seus campos. Tocar na miniatura abre a
   fotografia em grande; «Adicionar»/«Substituir» é um toque à parte.
+- Desde a 1.17.2 a ficha tem DUAS linhas: a fatura, e o equipamento — que junta a chapa e as
+  outras, empilhadas, e abre uma galeria onde se veem, se acrescentam e se tiram.
 - **Mais fotografias**: até seis (eram doze na 1.16.0), escolhidas várias de uma vez. Ficam no aparelho primeiro («por
   subir») e sobem com `fotos+`; tiram-se, com confirmação, com `fotos-` — em todos os aparelhos.
 - A loja mostra as do servidor, menos as que se tiraram aqui, mais as que ainda só cá estão. Não
