@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 08/12/2026 — versão 1.17.6
+## ★ Estado a 08/12/2026 — versão 1.18.0
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -22,6 +22,8 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.17.4** — e sobre a fotografia aberta em grande.
 - **1.17.5** — sem lixo na linha da fatura (tira-se na fotografia em grande).
 - **1.17.6** — o fundo desse lixo translúcido.
+- **1.18.0** — o nome de cada fotografia (variante 5, «Barra de ações»): barra translúcida com o
+  nome, o lápis e a câmara; campo `equipamentos.etiquetas` no servidor.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

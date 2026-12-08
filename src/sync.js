@@ -887,6 +887,9 @@ export async function puxarCasa() {
     // As outras fotografias (06/12/2026): o nome de cada ficheiro, que é o que
     // se manda para o TIRAR, e o endereço com token.
     fotos: servidor.ler.ficheiros(e, 'fotos'),
+    // O nome de cada fotografia (08/12/2026): `foto` para a chapa, o nome do
+    // ficheiro para as outras.
+    etiquetas: e.etiquetas && typeof e.etiquetas === 'object' ? e.etiquetas : {},
   }));
 
   // ── Os contratos e as renovações ──────────────────────────────────────────
@@ -1728,11 +1731,30 @@ export async function limparFotografiaDoEquipamento(idNoServidor, campo) {
   return servidor.pb.collection('equipamentos').update(idNoServidor, { [campo]: null });
 }
 
-export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, mime }) {
+export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, mime }, etiqueta) {
   if (!idNoServidor) throw new Error('Uma fotografia sem equipamento não se grava.');
-  const r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,
+  let r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,
     { campo: 'fotos+', uri, blob, nome, tipo: mime });
-  return { id: r.id, fotos: servidor.ler.ficheiros(r, 'fotos') };
+  // O nome que se lhe deu antes de subir vai agora, pelo nome do ficheiro que
+  // o servidor lhe pôs — o último da lista, que o `+` acrescenta ao fim. Junta-se
+  // às etiquetas que a RESPOSTA traz, frescas do servidor, e não às da loja.
+  const novo = Array.isArray(r.fotos) ? r.fotos[r.fotos.length - 1] : null;
+  if (etiqueta && novo) {
+    r = await servidor.pb.collection('equipamentos').update(idNoServidor,
+      { etiquetas: { ...(r.etiquetas || {}), [novo]: String(etiqueta).slice(0, 40) } });
+  }
+  return { id: r.id, fotos: servidor.ler.ficheiros(r, 'fotos'), etiquetas: r.etiquetas || {} };
+}
+
+// O nome de UMA fotografia (08/12/2026). Lê a linha primeiro e junta: os nomes
+// das outras fotografias, que outro telemóvel pode ter mudado, ficam como estão.
+// `chave` é `foto` (a chapa) ou o nome do ficheiro; um texto vazio é «sem nome».
+export async function etiquetaDaFotoDoEquipamento(idNoServidor, chave, texto) {
+  if (!ligado() || !idNoServidor || !chave) return { pendente: true };
+  const atual = await servidor.pb.collection('equipamentos').getOne(idNoServidor);
+  const etiquetas = { ...(atual.etiquetas || {}), [chave]: String(texto || '').trim().slice(0, 40) };
+  const r = await servidor.pb.collection('equipamentos').update(idNoServidor, { etiquetas });
+  return { id: r.id, etiquetas: r.etiquetas || {} };
 }
 
 export async function tirarFotoDoEquipamento(idNoServidor, nomeDoFicheiro) {

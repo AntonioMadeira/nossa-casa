@@ -75,6 +75,7 @@ Os acrescentos desde 30/11/2026, com as suas provas:
 | «Só eu» nas tarefas e nos artigos | `tarefas.autor/visibilidade`, regras, migração 1792600000 | `provar-so-eu` |
 | O arquivo das tarefas | `tarefas.arquivada_em/fora_do_arquivo`, migração 1792700000 | `provar-arquivo-tarefas` |
 | Os avisos das tarefas | `preferencias.avisos_tarefas`, migração 1792800000 | (só o campo) |
+| O nome de cada fotografia (08/12/2026) | `equipamentos.etiquetas` — JSON, `foto` ou o nome do ficheiro → o nome; migração 1793100000 | ensaio numa cópia da base da casa: o campo nasce, os nomes guardam-se e leem-se |
 | Mais fotografias num equipamento (06/12/2026) | `equipamentos.fotos` — ficheiro, até 6, protegido; migrações 1792900000 (criar, com 12) e 1793000000 (baixar a 6) | ensaio numa cópia da base da casa (abaixo) |
 
 ⚠ **O `equipamentos.fotos` não tem prova de servidor própria.** Não traz regra nova — vale a

@@ -887,6 +887,9 @@ await criar({
     // Mais fotografias (06/12/2026): o resto do aparelho, até SEIS. Também em
     // `acrescentar-campos.mjs` e nas migrações `1792900000` (criar) e `1793000000` (baixar a seis).
     fich('fotos', { maxSelect: 6 }),
+    // O nome de cada fotografia (08/12/2026): `{ foto: 'N.º de série', <ficheiro>: 'Manual' }`.
+    // Também em `acrescentar-campos.mjs` e na migração `1793100000`.
+    json('etiquetas', { maxSize: 4000 }),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,

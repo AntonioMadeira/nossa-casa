@@ -3,7 +3,7 @@ import { View, Text, Pressable, Image, TextInput } from 'react-native';
 import CampoData from '../CampoData';
 import * as ImagePicker from 'expo-image-picker';
 import { useStore } from '../store';
-import { S, R, FONT } from '../theme';
+import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
 import { Label, Primary, NumField } from '../ui';
 import VerFotografia from '../VerFotografia';
@@ -41,7 +41,8 @@ const ANEXOS = [
 const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
-  const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, removeEquip, nomeDaCasa } = useStore();
+  const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip,
+          removeEquip, nomeDaCasa } = useStore();
   // A fotografia a ver em grande (06/12/2026): `{ uri, titulo, sub, campo }`
   // para a fatura e a chapa, ou `{ …, foto }` para uma das outras.
   const [aVerFoto, setAVerFoto] = useState(null);
@@ -49,6 +50,9 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const [aTirar, setATirar] = useState(null);
   // A galeria das fotografias do equipamento (a chapa e as outras), aberta.
   const [galeria, setGaleria] = useState(false);
+  // A fotografia cujo NOME se está a escrever (`{ k, foto }`), e o rascunho.
+  const [aNomear, setANomear] = useState(null);
+  const [rascunhoEtq, setRascunhoEtq] = useState('');
   const fotos = equip.fotos || [];
   // A lista da CASA, com recuo para as sementes — ver `categoriasDaCasa`.
   const categorias = categoriasDaCasa(daCasa.equipCats);
@@ -140,15 +144,77 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
     backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
     alignItems: 'center', justifyContent: 'center' };
   const acaoDaLinha = { minHeight: 44, minWidth: 44, paddingHorizontal: S.md, justifyContent: 'center' };
-  // O caixote do lixo de cada fotografia (06/12/2026): um alvo PRÓPRIO de 44,
-  // ao lado ou por baixo da fotografia — nunca por cima dela, que já é tocável
-  // e abre-a em grande (erro #6 do CLAUDE.md). O ícone é um objeto gráfico, e
-  // leva a cor-base do perigo, como o «Remover equipamento».
-  const lixo = { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' };
-  // Uma casa da galeria: 100 de lado, três por linha na folha.
-  const CASA = 100;
-  const casaVaga = { width: CASA, height: CASA, borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed',
-    borderColor: t.titulo, alignItems: 'center', justifyContent: 'center', gap: S.xs, padding: S.xs };
+  // ── A galeria, variante 5 «Barra de ações» (08/12/2026) ──────────────────
+  // Duas casas por linha, quadradas. Cada fotografia leva por baixo UMA barra
+  // translúcida com o nome e dois ícones — o lápis (dar nome) e a câmara
+  // (substituir). A pedido: «o background da label e dos ícones deve ter
+  // transparência» — a barra é o `chrome` a 62 %, e a fotografia vê-se por trás.
+  // A barra e a fotografia são IRMÃS dentro da casa, e não uma dentro da outra:
+  // tocar na fotografia abre-a em grande, tocar num ícone faz o dele (erro #6).
+  // Tirar a fotografia faz-se na fotografia em grande, com o lixo do canto.
+  const casa = { width: '48%', aspectRatio: 1, borderRadius: R.card, overflow: 'hidden' };
+  // O nome da chapa: o que lhe deram, ou «N.º de série» até lhe darem outro.
+  const chapaNome = equip.etiquetaDaChapa !== undefined ? equip.etiquetaDaChapa
+    : ((equip.etiquetas || {}).foto !== undefined ? equip.etiquetas.foto : 'N.º de série');
+  const casaVaga = { ...casa, borderWidth: 1, borderStyle: 'dashed', borderColor: t.titulo,
+    backgroundColor: t.subtle };
+  const FUNDO_DA_BARRA = comAlfa(t.chrome, 0.62);
+  const icone44 = { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' };
+  const emEdicao = (k) => !!aNomear && aNomear.k === k;
+  const guardarNome = () => { etiquetaDaFotoEquip(equip.id, aNomear.foto, rascunhoEtq); setANomear(null); };
+  const apagarNome = () => { etiquetaDaFotoEquip(equip.id, aNomear.foto, ''); setANomear(null); };
+  const substituirOutra = async (f) => {
+    const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7 });
+    if (!r.canceled && r.assets && r.assets[0]) substituirFotoEquip(equip.id, f, r.assets[0].uri);
+  };
+  // A barra de uma casa: o nome e o lápis (e a câmara, com fotografia); ou, a
+  // escrever o nome, o campo, o lixo que APAGA O NOME e o visto que o guarda.
+  const barraDaFoto = (k, foto, rotulo, legivel, onCamera) => (
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 44,
+      flexDirection: 'row', alignItems: 'center', paddingLeft: S.md, backgroundColor: FUNDO_DA_BARRA }}>
+      {emEdicao(k) ? (
+        <>
+          <TextInput autoFocus value={rascunhoEtq} onChangeText={setRascunhoEtq} maxLength={40}
+            placeholder="Nome" placeholderTextColor={onChrome(t.chrome)} onSubmitEditing={guardarNome}
+            accessibilityLabel={`Nome da fotografia — ${legivel}`}
+            style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.ui, fontSize: 13, fontWeight: '700',
+              color: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: onChrome(t.chrome), outlineStyle: 'none' }} />
+          <Pressable onPress={apagarNome} accessibilityRole="button" accessibilityLabel={`Apagar o nome — ${legivel}`}
+            style={({ pressed }) => ({ ...icone44, opacity: pressed ? 0.6 : 1 })}>
+            <Icon name="trash" size={20} color="#FFFFFF" />
+          </Pressable>
+          <Pressable onPress={guardarNome} accessibilityRole="button" accessibilityLabel={`Guardar o nome — ${legivel}`}
+            style={({ pressed }) => ({ ...icone44, borderRadius: R.row, backgroundColor: comAlfa(t.actBg, 0.9),
+              opacity: pressed ? 0.8 : 1 })}>
+            <Icon name="check" size={20} color={t.actFg} />
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 13, fontWeight: '700',
+            color: '#FFFFFF' }}>{rotulo}</Text>
+          <Pressable onPress={() => { setANomear({ k, foto }); setRascunhoEtq(rotulo || ''); }}
+            accessibilityRole="button" accessibilityLabel={`Dar nome — ${legivel}`}
+            style={({ pressed }) => ({ ...icone44, opacity: pressed ? 0.6 : 1 })}>
+            <Icon name="edit" size={19} color="#FFFFFF" />
+          </Pressable>
+          {onCamera ? (
+            <Pressable onPress={onCamera} accessibilityRole="button" accessibilityLabel={`Substituir — ${legivel}`}
+              style={({ pressed }) => ({ ...icone44, opacity: pressed ? 0.6 : 1 })}>
+              <Icon name="camera" size={20} color="#FFFFFF" />
+            </Pressable>
+          ) : null}
+        </>
+      )}
+    </View>
+  );
+  // O círculo da câmara de uma casa vazia.
+  const camaraVazia = (
+    <View style={{ width: 56, height: 56, borderRadius: R.pill, backgroundColor: t.actBg,
+      alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="camera" size={22} color={t.titulo} />
+    </View>
+  );
 
   // Botão de ação: preenchido para a ação principal, contorno para as outras.
   const Acao = ({ label, icone, onPress, preenchido, perigo, desativado, porque, meio }) => {
@@ -411,67 +477,75 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
       {/* A galeria do equipamento: a chapa do n.º de série primeiro — com a
           sua marca, ou uma casa vazia para a pôr —, as outras a seguir, e uma
           casa «+» enquanto couberem. Tocar numa abre-a em grande. */}
+      {/* A galeria do equipamento: a chapa primeiro — com o seu nome, ou uma
+          casa vazia para a pôr —, as outras a seguir, e uma casa «Fotografia»
+          enquanto couberem. Tocar numa fotografia abre-a em grande. */}
       {galeria ? (
-        <Sheet t={t} title="Fotografias do Equipamento" sub={equip.name} onClose={() => setGaleria(false)}>
+        <Sheet t={t} title="Fotografias do Equipamento" sub={equip.name}
+          onClose={() => { setGaleria(false); setANomear(null); }}>
           <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
-            A chapa com o n.º de série e até {MAX_FOTOS} fotografias mais — o aparelho, a etiqueta, o
-            manual. Toque numa para a ver em grande.
+            A chapa com o n.º de série e até {MAX_FOTOS} fotografias mais. O lápis dá nome a cada uma, a
+            câmara substitui-a; para a tirar, abra-a.
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md }}>
             {equip.foto ? (
-              <View style={{ width: CASA }}>
-              <Pressable onPress={() => setAVerFoto({ uri: equip.foto, titulo: 'N.º de série', sub: equip.name, campo: 'foto' })}
-                accessibilityRole="button" accessibilityLabel="Ver — N.º de série"
-                style={({ pressed }) => ({ width: CASA, height: CASA, borderRadius: R.row, overflow: 'hidden',
-                  borderWidth: equip.fotoPorSubir ? 2 : 1, borderColor: equip.fotoPorSubir ? t.state.warn : t.border,
-                  backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
-                <Image source={{ uri: equip.foto }} style={{ width: '100%', height: '100%' }} />
-                <View style={{ position: 'absolute', left: S.xs, bottom: S.xs, backgroundColor: t.surface,
-                  borderRadius: R.sm, paddingHorizontal: S.sm, paddingVertical: 1 }}>
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '700', color: t.text1 }}>N.º de série</Text>
-                </View>
-              </Pressable>
-              <Pressable onPress={() => setATirar({ campo: 'foto', titulo: 'chapa do n.º de série' })}
-                accessibilityRole="button" accessibilityLabel="Tirar — N.º de série"
-                style={({ pressed }) => ({ ...lixo, width: CASA, opacity: pressed ? 0.6 : 1 })}>
-                <Icon name="trash" size={20} color={t.state.err} />
-              </Pressable>
+              <View style={{ ...casa, borderWidth: equip.fotoPorSubir ? 2 : 1,
+                borderColor: equip.fotoPorSubir ? t.state.warn : t.border, backgroundColor: t.subtle }}>
+                <Pressable onPress={() => setAVerFoto({ uri: equip.foto, titulo: chapaNome || 'Chapa', sub: equip.name, campo: 'foto' })}
+                  accessibilityRole="button" accessibilityLabel={`Ver — ${chapaNome || 'chapa'}`}
+                  style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+                  <Image source={{ uri: equip.foto }} style={{ width: '100%', height: '100%' }} />
+                </Pressable>
+                {barraDaFoto('foto', 'foto', chapaNome, chapaNome || 'chapa',
+                  () => escolherImagem('foto'))}
               </View>
             ) : (
-              <Pressable onPress={() => escolherImagem('foto')} accessibilityRole="button"
-                accessibilityLabel="Adicionar — N.º de série"
-                style={({ pressed }) => ({ ...casaVaga, opacity: pressed ? 0.7 : 1 })}>
-                <Icon name="camera" size={20} color={t.titulo} />
-                <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2, textAlign: 'center' }}>
-                  N.º de série
-                </Text>
-              </Pressable>
-            )}
-            {fotos.map((f, i) => (
-              <View key={f.nome || f.chave} style={{ width: CASA }}>
-              <Pressable
-                onPress={() => setAVerFoto({ uri: f.uri, foto: f,
-                  titulo: `Fotografia ${i + 1} de ${fotos.length}`,
-                  sub: f.porSubir ? 'Só neste aparelho · por subir' : equip.name })}
-                accessibilityRole="button" accessibilityLabel={`Ver a fotografia ${i + 1} de ${fotos.length}`}
-                style={({ pressed }) => ({ width: CASA, height: CASA, borderRadius: R.row, overflow: 'hidden',
-                  borderWidth: f.porSubir ? 2 : 1, borderColor: f.porSubir ? t.state.warn : t.border,
-                  backgroundColor: t.subtle, opacity: pressed ? 0.8 : 1 })}>
-                <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
-              </Pressable>
-              <Pressable onPress={() => setATirar(f)}
-                accessibilityRole="button" accessibilityLabel={`Tirar a fotografia ${i + 1} de ${fotos.length}`}
-                style={({ pressed }) => ({ ...lixo, width: CASA, opacity: pressed ? 0.6 : 1 })}>
-                <Icon name="trash" size={20} color={t.state.err} />
-              </Pressable>
+              <View style={casaVaga}>
+                <Pressable onPress={() => escolherImagem('foto')} accessibilityRole="button"
+                  accessibilityLabel={`Adicionar — ${chapaNome || 'chapa'}`}
+                  style={({ pressed }) => ({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+                    alignItems: 'center', justifyContent: 'center', gap: S.md, opacity: pressed ? 0.7 : 1 })}>
+                  {camaraVazia}
+                  <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>
+                    {chapaNome || 'Fotografia'}
+                  </Text>
+                </Pressable>
+                {/* O lápis da casa vazia: dar nome à chapa antes de a fotografar. */}
+                {emEdicao('foto') ? barraDaFoto('foto', 'foto', chapaNome, 'chapa') : (
+                  <Pressable onPress={() => { setANomear({ k: 'foto', foto: 'foto' }); setRascunhoEtq(chapaNome || ''); }}
+                    accessibilityRole="button" accessibilityLabel="Dar nome — chapa"
+                    style={({ pressed }) => ({ ...icone44, position: 'absolute', top: S.sm, right: S.sm,
+                      borderRadius: R.row, backgroundColor: comAlfa(t.surface, 0.7), borderWidth: 1,
+                      borderColor: comAlfa(t.border, 0.6), opacity: pressed ? 0.7 : 1 })}>
+                    <Icon name="edit" size={19} color={t.text2} />
+                  </Pressable>
+                )}
               </View>
-            ))}
+            )}
+            {fotos.map((f, i) => {
+              const k = f.nome || f.chave;
+              const legivel = f.etiqueta || `fotografia ${i + 1}`;
+              return (
+                <View key={k} style={{ ...casa, borderWidth: f.porSubir ? 2 : 1,
+                  borderColor: f.porSubir ? t.state.warn : t.border, backgroundColor: t.subtle }}>
+                  <Pressable
+                    onPress={() => setAVerFoto({ uri: f.uri, foto: f,
+                      titulo: f.etiqueta || `Fotografia ${i + 1} de ${fotos.length}`,
+                      sub: f.porSubir ? 'Só neste aparelho · por subir' : equip.name })}
+                    accessibilityRole="button" accessibilityLabel={`Ver a fotografia ${i + 1} de ${fotos.length}`}
+                    style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+                    <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
+                  </Pressable>
+                  {barraDaFoto(k, f, f.etiqueta, legivel, () => substituirOutra(f))}
+                </View>
+              );
+            })}
             {fotos.length < MAX_FOTOS ? (
-              <Pressable onPress={acrescentarFotos} accessibilityRole="button"
-                accessibilityLabel="Acrescentar fotografias"
-                style={({ pressed }) => ({ ...casaVaga, opacity: pressed ? 0.7 : 1 })}>
-                <Icon name="plus" size={20} color={t.titulo} />
-                <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>Fotografia</Text>
+              <Pressable onPress={acrescentarFotos} accessibilityRole="button" accessibilityLabel="Acrescentar fotografias"
+                style={({ pressed }) => ({ ...casaVaga, alignItems: 'center', justifyContent: 'center', gap: S.md,
+                  opacity: pressed ? 0.7 : 1 })}>
+                {camaraVazia}
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>Fotografia</Text>
               </Pressable>
             ) : null}
           </View>

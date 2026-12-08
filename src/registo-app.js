@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.17.6';
+export const APP_VERSION = '1.18.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -109,7 +109,7 @@ export const AREAS = [
       'Data de compra, loja, preço e fim da garantia',
       'Avisa quando uma garantia está a acabar',
       'Guarda a próxima manutenção de cada equipamento',
-      'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Tocar numa fotografia abre-a em grande, com o caixote do lixo no canto; na galeria o lixo está por baixo de cada uma. Tirar pede confirmação',
+      'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Na galeria cada fotografia tem um nome, que se muda com o lápis, e a câmara substitui-a. Tocar numa abre-a em grande, com o caixote do lixo no canto para a tirar',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
     ] },
 
@@ -160,6 +160,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.18.0 ────────────────────────────────────────────────
+  { v: '1.18.0', d: '08/12/2026', k: 'novo', a: 'Equipamentos', t: 'Cada fotografia do equipamento tem um nome — «N.º de série», «Manual», «Etiqueta» —, numa barra translúcida por baixo dela, com o lápis para o mudar e a câmara para substituir a fotografia. A chapa chama-se «N.º de série» até lhe darem outro. O lixo saiu das casas da galeria: tira-se na fotografia aberta em grande' },
   // ── 1.17.6 ────────────────────────────────────────────────
   { v: '1.17.6', d: '08/12/2026', k: 'alterado', a: 'Equipamentos', t: 'O fundo do caixote do lixo sobre a fotografia aberta em grande passa a translúcido: a fotografia vê-se por trás' },
   // ── 1.17.5 ────────────────────────────────────────────────

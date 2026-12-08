@@ -677,3 +677,12 @@ Opção D de `design/fotografias-do-equipamento.dc.html`; substitui a secção �
   `surface` a 70 % e contorno `border` a 60 % (translúcidos desde a 1.17.6), raio 6, com o `trash` de 20 em `state.err`. Por cima da imagem pode:
   ela não é tocável. Em todas as fotografias; a ação da folha fica só com «Substituir» (fatura e
   chapa) — o «Tirar esta fotografia» por baixo saiu.
+
+### Equipamentos — a galeria, variante 5 «Barra de ações» (1.18.0)
+- Duas casas por linha, quadradas (48 %, raio 8). Com fotografia: a imagem ocupa a casa (tocável:
+  abre-a em grande) e, IRMÃ dela e por cima, uma barra de 44 em `chrome` a 62 % com o nome (13 px a
+  700, branco), o `edit` e a `camera` (20, brancos, alvos de 44). Nada tocável dentro de outro.
+- A escrever o nome: um campo branco com sublinhado em `onChrome`, o `trash` (apaga o NOME) e o
+  `check` num alvo de 44 em `actBg` a 90 % com `actFg`.
+- Casa vazia: tracejado em `titulo`, um círculo de 56 em `actBg` com a `camera` em `titulo`, e o
+  nome por baixo; na da chapa, um `edit` de 44 no canto, em `surface` a 70 %.

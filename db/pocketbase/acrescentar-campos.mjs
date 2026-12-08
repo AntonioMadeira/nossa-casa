@@ -89,6 +89,8 @@ const CAMPOS = [
   // seis. ⚠ Esta tabela só CRIA o campo que falta; numa casa que já o tem com
   // doze, quem o baixa a seis é a migração 1793000000.
   ['equipamentos', 'fotos', { type: 'file', maxSelect: 6, maxSize: 8388608, protected: true }],
+  // O nome de cada fotografia do equipamento (08/12/2026).
+  ['equipamentos', 'etiquetas', { type: 'json', maxSize: 4000 }],
   ['tarefas', 'fora_do_arquivo', { type: 'bool' }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as

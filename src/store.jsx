@@ -1907,10 +1907,16 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     .map(e => {
       const ed = (s.equipEdits || {})[e.id] || {};
       const tiradas = ed.fotosTiradas || [];
+      // O nome de cada fotografia (08/12/2026): o do servidor, com o que se
+      // mudou aqui por cima. A chapa chama-se «N.º de série» até lhe darem
+      // outro nome; um texto vazio é «sem nome».
+      const etiquetas = { ...(e.etiquetas || {}), ...(ed.etiquetas || {}) };
       return { ...e, ...((s.equipEdits || {})[e.id] || {}),
+        etiquetas,
+        etiquetaDaChapa: etiquetas.foto === undefined ? 'N.º de série' : etiquetas.foto,
         fotos: [
-          ...(e.fotos || []).filter(f => !tiradas.includes(f.nome)),
-          ...(ed.fotosPorSubir || []).map(f => ({ ...f, porSubir: true })),
+          ...(e.fotos || []).filter(f => !tiradas.includes(f.nome)).map(f => ({ ...f, etiqueta: etiquetas[f.nome] || '' })),
+          ...(ed.fotosPorSubir || []).map(f => ({ ...f, porSubir: true, etiqueta: f.etiqueta || '' })),
         ] };
     });
   const equipNoServidor = (id) =>
@@ -2007,17 +2013,23 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const ed = (x.equipEdits || {})[id] || {};
     return { ...(x.equipEdits || {}), [id]: { ...ed, ...f(ed) } };
   };
-  const maisUmaFotoEquip = (id, uri) => {
+  const maisUmaFotoEquip = (id, uri, etiqueta = '', aSubstituir = false) => {
     const atual = allEquip().find(e => e.id === id);
-    if (!atual || !uri || (atual.fotos || []).length >= MAX_FOTOS_DO_EQUIPAMENTO) return false;
-    const chave = 'fl-' + Date.now();
+    // ⚠ A substituir, a antiga acabou de sair mas este `s` ainda a conta: com
+    // seis, o limite recusava a troca.
+    if (!atual || !uri || (!aSubstituir && (atual.fotos || []).length >= MAX_FOTOS_DO_EQUIPAMENTO)) return false;
+    const chave = 'fl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
     set(x => ({ equipEdits: mexerNoRemendo(x, id, ed => ({
-      fotosPorSubir: [...(ed.fotosPorSubir || []), { chave, uri }] })) }));
+      fotosPorSubir: [...(ed.fotosPorSubir || []), { chave, uri, etiqueta }] })) }));
     const noServidor = equipNoServidor(id);
     if (sync && noServidor) {
-      sync.maisUmaFotoDoEquipamento(noServidor, { uri, nome: 'foto.jpg', mime: 'image/jpeg' })
+      // ⚠ A etiqueta lê-se da entrada «por subir» QUANDO a fotografia sobe: o
+      // nome pode ter sido dado entretanto, com a fotografia ainda a caminho.
+      const etiquetaAgora = () => ((((s.equipEdits || {})[id] || {}).fotosPorSubir || [])
+        .find(f => f.chave === chave) || {}).etiqueta || etiqueta;
+      sync.maisUmaFotoDoEquipamento(noServidor, { uri, nome: 'foto.jpg', mime: 'image/jpeg' }, etiquetaAgora())
         .then((r) => { if (r && r.fotos) set(x => ({
-          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, fotos: r.fotos } : e)),
+          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, fotos: r.fotos, etiquetas: r.etiquetas || e.etiquetas } : e)),
           equipEdits: mexerNoRemendo(x, id, ed => ({
             fotosPorSubir: (ed.fotosPorSubir || []).filter(f => f.chave !== chave) })),
         })); })
@@ -2079,6 +2091,36 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (lista.length <= 1 || equipamentosNaCategoria(nome).length) return false;
     mudarListaDaCasa('equipCats', lista.filter(c => c !== nome));
     return true;
+  };
+
+  // O NOME de uma fotografia (08/12/2026). `foto` é a chapa (a string 'foto')
+  // ou uma das outras (o objeto, com `nome` se já subiu, `chave` se não).
+  // Por subir, o nome fica na entrada e sobe com ela; subida, muda-se aqui e lá.
+  const etiquetaDaFotoEquip = (id, foto, texto) => {
+    const v = String(texto || '').trim().slice(0, 40);
+    if (foto && typeof foto === 'object' && foto.porSubir) {
+      set(x => ({ equipEdits: mexerNoRemendo(x, id, ed => ({
+        fotosPorSubir: (ed.fotosPorSubir || []).map(f => (f.chave === foto.chave ? { ...f, etiqueta: v } : f)) })) }));
+      return;
+    }
+    const chave = foto === 'foto' ? 'foto' : foto && foto.nome;
+    if (!chave) return;
+    set(x => ({ equipEdits: mexerNoRemendo(x, id, ed => ({ etiquetas: { ...(ed.etiquetas || {}), [chave]: v } })) }));
+    const noServidor = equipNoServidor(id);
+    if (sync && noServidor) {
+      sync.etiquetaDaFotoDoEquipamento(noServidor, chave, v)
+        .then((r) => { if (r && r.etiquetas) set(x => ({
+          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, etiquetas: r.etiquetas } : e)),
+        })); })
+        .catch(() => {});
+    }
+  };
+  // Substituir uma das OUTRAS fotografias: a nova entra com o nome da antiga, e
+  // a antiga sai. (A chapa e a fatura substituem-se no seu campo, pelo `editEquip`.)
+  const substituirFotoEquip = (id, foto, uri) => {
+    if (!foto || !uri) return;
+    tirarFotoEquip(id, foto);
+    maisUmaFotoEquip(id, uri, foto.etiqueta || '', true);
   };
 
   // ⚠ O `id` do servidor lê-se ANTES do `set`, como no `removerTarefa` e no
@@ -6654,7 +6696,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, removeEquip, removerArtigo,
     categoriasDeEquipamento, equipamentosNaCategoria, acrescentarCategoriaDeEquipamento,
     renomearCategoriaDeEquipamento, apagarCategoriaDeEquipamento,
     budget, spent, remaining: budget - spent, envelopes, kidPts,

@@ -493,3 +493,12 @@ oferece o que ele recusaria.
   parte-se das quatro de origem, e a primeira mudança escreve-as lá.
 - Regras na loja (`acrescentarCategoriaDeEquipamento`, `renomearCategoriaDeEquipamento`,
   `apagarCategoriaDeEquipamento`); prova em `__tests__/gerir-as-categorias-de-equipamento.test.js`.
+
+## 9.4 O nome de cada fotografia (1.18.0)
+- Cada fotografia do equipamento tem um nome. A chapa chama-se «N.º de série» até lhe darem outro;
+  as outras começam sem nome. Um nome vazio é «sem nome».
+- O nome guarda-se em `equipamentos.etiquetas` (`foto` → a chapa; o nome do ficheiro → as outras).
+  Mudar um nome lê a linha do servidor e junta, para não desfazer o que outro telemóvel mudou.
+- Uma fotografia por subir guarda o nome na sua entrada, e ele sobe com ela; substituir uma das
+  outras mantém-lhe o nome.
+- O lixo saiu das casas da galeria: tirar faz-se na fotografia aberta em grande.

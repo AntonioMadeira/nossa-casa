@@ -93,6 +93,28 @@ describe('a loja', () => {
     expect(fotosDe(api, 'maq')).toHaveLength(6);
   });
 
+  it('⚠ o nome de cada fotografia: a chapa «N.º de série» por omissão; as outras pelo ficheiro', () => {
+    const api = loja();
+    TestRenderer.act(() => {
+      api().set(x => ({ newEquip: [...(x.newEquip || []), { id: 'eq-n', name: 'Forno', foto: 'https://casa/c.jpg',
+        fotos: [{ nome: 'a.jpg', uri: 'https://casa/a.jpg' }], etiquetas: { 'a.jpg': 'Etiqueta' } }] }));
+    });
+    const eq = () => api().allEquip().find(e => e.id === 'eq-n');
+    expect(eq().etiquetaDaChapa).toBe('N.º de série');
+    expect(eq().fotos[0].etiqueta).toBe('Etiqueta');
+    TestRenderer.act(() => { api().etiquetaDaFotoEquip('eq-n', 'foto', 'Chapa de trás'); });
+    expect(eq().etiquetaDaChapa).toBe('Chapa de trás');
+    TestRenderer.act(() => { api().etiquetaDaFotoEquip('eq-n', eq().fotos[0], ''); });
+    expect(eq().fotos[0].etiqueta).toBe('');
+    // uma por subir guarda o nome na própria entrada, e ele sobe com ela
+    TestRenderer.act(() => { api().maisUmaFotoEquip('eq-n', 'blob:nova', 'Manual'); });
+    expect(eq().fotos.find(f => f.porSubir).etiqueta).toBe('Manual');
+    // e o servidor tem a coluna, nos três sítios
+    expect(ler('db/pocketbase/criar-colecoes.mjs')).toMatch(/json\('etiquetas', \{ maxSize: 4000 \}\)/);
+    expect(ler('db/pocketbase/acrescentar-campos.mjs')).toMatch(/\['equipamentos', 'etiquetas', \{ type: 'json', maxSize: 4000 \}\]/);
+    expect(ler('db/pocketbase/pb_migrations/1793100000_equipamentos_etiquetas.js')).toMatch(/new JSONField\(\{ name: 'etiquetas', maxSize: 4000 \}\)/);
+  });
+
   it('as do servidor ficam, menos as que se tiraram aqui', () => {
     const api = loja();
     TestRenderer.act(() => {
@@ -138,24 +160,47 @@ describe('⚠ a ficha: a miniatura MOSTRA, o botão da direita ESCOLHE', () => {
   // 06/12/2026: «cada foto deve ter um ícone do lixo para a poder eliminar».
   // Um alvo PRÓPRIO — ao lado da fatura, por baixo de cada casa da galeria —,
   // nunca por cima da fotografia, que já abre em grande.
-  it('⚠ cada fotografia tem o seu lixo, num alvo à parte', () => {
-    const comChapa = { ...EQUIP, foto: 'file:///chapa.jpg' };
+  // Variante 5 «Barra de ações» (08/12/2026): cada fotografia da galeria leva
+  // por baixo uma barra translúcida com o NOME, o lápis e a câmara. Tirar faz-se
+  // na fotografia em grande — já não há lixo nas casas.
+  it('⚠ cada fotografia tem a barra: o nome, o lápis e a câmara — fora do toque da fotografia', () => {
+    const comChapa = { ...EQUIP, foto: 'file:///chapa.jpg', fotos: [{ nome: 'x.jpg', uri: 'file:///x.jpg', etiqueta: 'Manual' }] };
     const r = montar(React.createElement(FichaEquipamento, { t: T, equip: comChapa, onClose: () => {} }));
-    // a linha da fatura NÃO tem lixo (06/12/2026: «remove deste ecrã») — tira-se
-    // com o da fotografia aberta em grande
     expect(rotulos(r)).not.toContain('Tirar — Fatura de compra');
     const abrir = r.root.find(n => n.props && n.props.accessibilityLabel === 'Ver todas as fotografias do equipamento' && typeof n.props.onPress === 'function');
     TestRenderer.act(() => { abrir.props.onPress(); });
     const g = rotulos(r);
-    expect(g).toContain('Tirar — N.º de série');
-    expect(g).toContain('Tirar a fotografia 1 de 1');
-    // o lixo não vive dentro do tocável da fotografia
-    const lixos = r.root.findAll(n => n.props && /^Tirar/.test(n.props.accessibilityLabel || '') && typeof n.props.onPress === 'function');
-    for (const l of lixos) {
-      let pai = l.parent, dentro = false;
-      while (pai) { if (pai !== l && pai.props && typeof pai.props.onPress === 'function' && /^Ver/.test(pai.props.accessibilityLabel || '')) dentro = true; pai = pai.parent; }
+    // a chapa chama-se «N.º de série» até lhe darem outro nome
+    expect(g).toEqual(expect.arrayContaining(['Ver — N.º de série', 'Dar nome — N.º de série', 'Substituir — N.º de série',
+      'Ver a fotografia 1 de 1', 'Dar nome — Manual', 'Substituir — Manual', 'Acrescentar fotografias']));
+    expect(g.filter(x => /^Tirar/.test(x))).toEqual([]);
+    // nenhum ícone da barra vive dentro do tocável da fotografia
+    const icones = r.root.findAll(n => n.props && /^(Dar nome|Substituir) — /.test(n.props.accessibilityLabel || '') && typeof n.props.onPress === 'function');
+    for (const ic of icones) {
+      let pai = ic.parent, dentro = false;
+      while (pai) { if (pai.props && typeof pai.props.onPress === 'function' && /^Ver/.test(pai.props.accessibilityLabel || '')) dentro = true; pai = pai.parent; }
       expect(dentro).toBe(false);
     }
+  });
+
+  it('o lápis abre o nome a escrever, com o lixo que apaga o NOME e o visto que o guarda', () => {
+    const comChapa = { ...EQUIP, foto: 'file:///chapa.jpg' };
+    const r = montar(React.createElement(FichaEquipamento, { t: T, equip: comChapa, onClose: () => {} }));
+    const abrir = r.root.find(n => n.props && n.props.accessibilityLabel === 'Ver todas as fotografias do equipamento' && typeof n.props.onPress === 'function');
+    TestRenderer.act(() => { abrir.props.onPress(); });
+    const lapis = r.root.find(n => n.props && n.props.accessibilityLabel === 'Dar nome — N.º de série' && typeof n.props.onPress === 'function');
+    TestRenderer.act(() => { lapis.props.onPress(); });
+    const g = rotulos(r);
+    expect(g).toContain('Apagar o nome — N.º de série');
+    expect(g).toContain('Guardar o nome — N.º de série');
+    const campo = r.root.find(n => n.props && n.props.accessibilityLabel === 'Nome da fotografia — N.º de série' && typeof n.props.onChangeText === 'function');
+    expect(campo.props.value).toBe('N.º de série');
+  });
+
+  it('⚠ o fundo da barra é translúcido (a pedido), e lê-se do tema', () => {
+    const f = ler('src/sheets/FichaEquipamento.jsx');
+    expect(f).toMatch(/const FUNDO_DA_BARRA = comAlfa\(t\.chrome, 0\.62\);/);
+    expect(f).toMatch(/backgroundColor: FUNDO_DA_BARRA/);
   });
 
   it('tirar a fatura limpa-a na loja, e o servidor tem a escrita que a limpa', () => {
