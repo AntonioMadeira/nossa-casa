@@ -1,0 +1,94 @@
+/**
+ * A versão desktop (08/12/2026, `NossaCasa-web-spec.md`).
+ *
+ * Só no navegador e a partir de 1200 px: menu lateral, conteúdo até 1120 ao
+ * centro, os cinco ecrãs redesenhados. Abaixo disso — telemóvel e tablet — a
+ * app é a de sempre, ao píxel (medido a 375, 768 e 1024 contra o código de
+ * antes: só o relógio e a fotografia de fundo mudavam).
+ *
+ * Isto prova as três regras que seguram isso:
+ *   · o limiar é 1200 e só na web;
+ *   · os ecrãs do telemóvel com `soFolhas` não desenham conteúdo nenhum — só as
+ *     folhas, que o desktop abre pelo `pedido` (as MESMAS ações);
+ *   · sem `soFolhas`, nada muda: o ecrã de sempre.
+ */
+const fs = require('fs');
+const path = require('path');
+const React = require('react');
+const TestRenderer = require('react-test-renderer');
+const { SafeAreaProvider } = require('react-native-safe-area-context');
+
+jest.mock('../src/pocketbase', () => ({
+  estaLigado: () => false,
+  auth: { valida: () => false, membro: () => null },
+  ler: {},
+  google: { disponivel: () => false, porLigar: () => false, verificar: async () => false },
+}));
+
+const { StoreProvider } = require('../src/store');
+const { buildTheme } = require('../src/theme');
+const T = buildTheme(0, false);
+const RAIZ = path.join(__dirname, '..');
+const ler = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
+
+const montar = (el) => {
+  let r = null;
+  TestRenderer.act(() => {
+    r = TestRenderer.create(React.createElement(SafeAreaProvider,
+      { initialMetrics: { frame: { x: 0, y: 0, width: 402, height: 874 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } } },
+      React.createElement(StoreProvider, null, el)));
+  });
+  return r;
+};
+const textos = (r) => r.root.findAll(n => n.type === 'Text' || (n.type && n.type.displayName === 'Text'))
+  .map(n => [].concat(n.props.children).join('')).join(' | ');
+
+describe('o limiar', () => {
+  it('é 1200, e só na web', () => {
+    const f = ler('src/desktop/useIsDesktop.js');
+    expect(f).toMatch(/export const DESKTOP_MIN_WIDTH = 1200;/);
+    expect(f).toMatch(/Platform\.OS === 'web' && width >= DESKTOP_MIN_WIDTH/);
+  });
+  it('o App decide com um hook antes dos `return` antecipados, e o de sempre fica no ramo do «senão»', () => {
+    const app = ler('App.jsx');
+    const hook = app.indexOf('const isDesktop = useIsDesktop();');
+    const primeiroReturn = app.indexOf('if (booting || !fontsReady) {');
+    expect(hook).toBeGreaterThan(0);
+    expect(hook).toBeLessThan(primeiroReturn);
+    expect(app).toMatch(/if \(isDesktop\) \{\n\s+return \(\n\s+<DesktopShell /);
+  });
+});
+
+describe('⚠ os ecrãs do telemóvel com `soFolhas` não desenham conteúdo', () => {
+  const casos = [
+    ['Dinheiro', require('../src/screens/Dinheiro').default, 'Envelopes'],
+    ['Tarefas', require('../src/screens/Tarefas').default, 'Rotinas e Tarefas'],
+    ['Agenda', require('../src/screens/Agenda').default, 'Ver mês'],
+  ];
+  for (const [nome, Ecra, marca] of casos) {
+    it(`${nome}: sem «soFolhas» desenha «${marca}»; com ele, não`, () => {
+      expect(textos(montar(React.createElement(Ecra, { t: T, user: 'Rita' })))).toContain(marca);
+      expect(textos(montar(React.createElement(Ecra, { t: T, user: 'Rita', soFolhas: true })))).not.toContain(marca);
+    });
+  }
+
+  it('e o `pedido` abre a folha do telemóvel — a mesma ação', () => {
+    const Tarefas = require('../src/screens/Tarefas').default;
+    const r = montar(React.createElement(Tarefas, { t: T, user: 'Rita', soFolhas: true, pedido: { folha: 'nova', n: 1 } }));
+    expect(textos(r)).toContain('Criar uma tarefa recorrente ou pontual');
+  });
+});
+
+describe('o desktop usa as regras e os dados do telemóvel', () => {
+  const d = ler('src/desktop/Desktop.jsx');
+  it('o «Precisa de Si» é a MESMA função do Início', () => {
+    expect(d).toMatch(/import \{ precisaDeSi \} from '\.\.\/screens\/Inicio';/);
+    expect(ler('src/screens/Inicio.jsx')).toMatch(/const needs = precisaDeSi\(st, t, /);
+  });
+  it('as cores vêm do tema de quem entrou, não do roxo fixo da especificação', () => {
+    expect(d).not.toMatch(/#722ED1|#531DAB|#F1EAFA/i);
+  });
+  it('e os botões não levam pílula — um retângulo tocável não a leva nesta casa', () => {
+    expect(d).not.toMatch(/R_PILL/);
+  });
+});

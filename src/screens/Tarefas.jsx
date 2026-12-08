@@ -36,7 +36,7 @@ const URG = [
 
 // `abrir` é o id de uma tarefa cuja folha de gestão deve estar aberta à
 // chegada — é o que faz uma tarefa tocada no Início levar àquela tarefa.
-export default function Tarefas({ t, user, abrir }) {
+export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = null }) {
   const st = useStore();
   const { s, set, allTasks, dueOf, isRecurring, removerTarefa, membros: MEMBERS,
           membrosDaCasa, criancas, pontosNasTarefas, editarTarefa, mudarUrgencia, mudarPrazo,
@@ -111,8 +111,16 @@ export default function Tarefas({ t, user, abrir }) {
   const pontosQueFicam = aApagarTarefa && s.done[aApagarTarefa.id]
     && criancas.includes(aApagarTarefa.who) ? (aApagarTarefa.pts || 0) : 0;
 
+  // ── Para a versão desktop (08/12/2026) ──────────────────────────────────
+  // `soFolhas`: desenhar SÓ as folhas deste ecrã, sem o conteúdo — a versão
+  // desktop (`src/desktop/`) tem o seu, e abre as folhas daqui para as ações
+  // serem as mesmas do telemóvel. `pedido` ({ folha, n }) diz qual abrir. No
+  // telemóvel nenhum dos dois vem, e o ecrã é o de sempre.
+  React.useEffect(() => { if (pedido && pedido.folha === 'nova') setSheetOpen(true); }, [pedido]);
+
   return (
     <>
+      {soFolhas ? null : (<>
       {/* ── O filtro por membro: «Todos» e um AVATAR por pessoa ──────────────
           Opção A de design/filtro-de-membros.dc.html (12/09/2026). Vive em
           `FiltroDeMembros.jsx` desde 13/09/2026, porque a Saúde passou a usar o
@@ -322,11 +330,13 @@ export default function Tarefas({ t, user, abrir }) {
         </View>
       ) : null}
 
+      </>)}
+
       {/* ⚠ O «acrescentar» vive na barra FIXA do fundo do ecrã (15/09/2026:
           «move o botão para o fundo e assim aproveita-se mais o ecrã»). Estava
           no fim do conteúdo, depois da lista e da paginação: com oito tarefas
           era preciso rolar até ao fim para acrescentar a nona. */}
-      {useAcaoDoEcra(<AddButton t={t} label="acrescentar tarefa" onPress={() => setSheetOpen(true)} />)}
+      {useAcaoDoEcra(soFolhas ? null : <AddButton t={t} label="acrescentar tarefa" onPress={() => setSheetOpen(true)} />)}
 
       {sheetOpen ? (
         <Sheet t={t} title="Nova Tarefa" sub="Criar uma tarefa recorrente ou pontual"

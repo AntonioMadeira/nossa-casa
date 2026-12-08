@@ -12,7 +12,7 @@ import ImportarGoogle from '../sheets/ImportarGoogle';
 
 // `abrir` é o id de um evento cuja folha de edição deve estar aberta à
 // chegada.
-export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto }) {
+export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, pedido = null }) {
   const { s, allEvents, membros: MEMBERS, podeVerEvento, podeEditarEvento, contasNaAgenda } = useStore();
   const [open, setOpen] = useState(false);
   const [ym, setYm] = useState({ y: TODAY.y, m: TODAY.m });
@@ -184,8 +184,20 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
   const home = ym.y === TODAY.y && ym.m === TODAY.m;
   const selEvents = sel ? mine.filter(e => e.day === sel).sort((a, b) => (a.time || '').localeCompare(b.time || '')) : [];
 
+  // ── Para a versão desktop (08/12/2026) ──────────────────────────────────
+  // `soFolhas`: desenhar SÓ as folhas deste ecrã, sem o conteúdo — a versão
+  // desktop (`src/desktop/`) tem o seu, e abre as folhas daqui para as ações
+  // serem as mesmas do telemóvel. `pedido` ({ folha, n }) diz qual abrir. No
+  // telemóvel nenhum dos dois vem, e o ecrã é o de sempre.
+  React.useEffect(() => {
+    if (!pedido) return;
+    if (pedido.folha === 'novo') { setPreFillDay(pedido.dia || null); setSheetOpen(true); }
+    else if (pedido.folha === 'importar') setGoogleSheetOpen(true);
+  }, [pedido]);
+
   return (
     <>
+      {soFolhas ? null : (<>
       <Card t={t} style={{ gap: S.lg }}>
         <Pressable onPress={() => setOpen(v => !v)} accessibilityRole="button"
           accessibilityLabel={open ? 'Ver semana' : 'Ver mês'}
@@ -441,6 +453,8 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
         }} />
         <AddButton t={t} label="importar do google" onPress={() => setGoogleSheetOpen(true)} />
       </View>
+
+      </>)}
 
       {sheetOpen ? (
         <Sheet t={t} title="Novo Evento" sub="Criar um evento na agenda"

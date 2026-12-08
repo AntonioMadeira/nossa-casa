@@ -135,6 +135,9 @@ const FICAM_REDONDOS = {
   // A bola do esquema saiu do Perfil para um componente partilhado com a app
   // da criança (10/09/2026). É uma amostra de cor, como as do avatar.
   'src/EsquemaDeCor.jsx': ['bola do esquema de cor — é uma amostra de cor'],
+  'src/desktop/Desktop.jsx': ['pastilha de contagem de um painel — etiqueta, não um alvo', 'pastilha da frequência de uma tarefa — etiqueta, não um alvo',
+    'ponto da cor da pessoa num evento — é uma amostra de cor', 'ponto da cor da pessoa na legenda dos calendários — é uma amostra de cor',
+    'botão de voltar das vistas, um círculo de 44 — o mesmo desenho das setas do cabeçalho'],
   'src/sheets/FichaEquipamento.jsx': ['círculo da câmara numa casa vazia da galeria — desenho, não um alvo (o alvo é a casa inteira)'],
   'App.jsx': ['a forma do ecrã de arranque'],
 };

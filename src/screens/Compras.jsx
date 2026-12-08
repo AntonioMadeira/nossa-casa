@@ -22,7 +22,7 @@ const diaDaSemana = (k) => {
   return o ? WD[(new Date(o.y, o.m, o.d).getDay() + 6) % 7].toLowerCase() : '';
 };
 
-export default function Compras({ t, user, onModoCompras, onIda }) {
+export default function Compras({ t, user, onModoCompras, onIda, soFolhas = false, pedido = null }) {
   const st = useStore();
   const { s, set, allItems, envelopes, membros: MEMBERS, precoDe, compararLojas, removerArtigo, marcarArtigo, mudarPlanoDeCompras, corredores: seccoes } = st;
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -107,8 +107,21 @@ export default function Compras({ t, user, onModoCompras, onIda }) {
   // Pelo `marcarArtigo` da loja, que altera a LINHA do artigo no servidor.
   const toggle = (id) => marcarArtigo(id, 'done');
 
+  // ── Para a versão desktop (08/12/2026) ──────────────────────────────────
+  // `soFolhas`: desenhar SÓ as folhas deste ecrã, sem o conteúdo — a versão
+  // desktop (`src/desktop/`) tem o seu, e abre as folhas daqui para as ações
+  // serem as mesmas do telemóvel. `pedido` ({ folha, n }) diz qual abrir. No
+  // telemóvel nenhum dos dois vem, e o ecrã é o de sempre.
+  React.useEffect(() => {
+    if (!pedido) return;
+    if (pedido.folha === 'novo') setSheetOpen(true);
+    else if (pedido.folha === 'partilhar') setAPartilhar(true);
+    else if (pedido.folha === 'gerir') setGerir(pedido.id);
+  }, [pedido]);
+
   return (
     <>
+      {soFolhas ? null : (<>
       {/* Sem nada na lista, o cartão do topo não se mostra.
           Eram quatro contadores a zero e um plano para uma ida às compras que
           não tem o que comprar — «Compras de domingo · António · loja por
@@ -199,6 +212,8 @@ export default function Compras({ t, user, onModoCompras, onIda }) {
       </Card>
       )}
 
+      </>)}
+
       {aPartilhar ? <PartilharLista t={t} user={user} onClose={() => setAPartilhar(false)} /> : null}
 
       {/* ⚠ A ementa da semana VIVEU aqui (11–12/09/2026, a terceira das dez
@@ -217,7 +232,7 @@ export default function Compras({ t, user, onModoCompras, onIda }) {
 
           E leva uma ação: um conselho que não se pode seguir é meio conselho.
           Trocar a loja do plano é o passo que se dá a seguir a ler isto. */}
-      {comparacao ? (
+      {!soFolhas && comparacao ? (
         <Card t={t} style={{ gap: S.md, borderLeftWidth: 4, borderLeftColor: t.state.ok }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon name="storefront" size={22} color={t.state.okTexto} />
@@ -253,7 +268,7 @@ export default function Compras({ t, user, onModoCompras, onIda }) {
       {/* ⚠ As secções da CASA, e não a constante do `data.js`. E a comparação
           é pelo NOME: o `i.s` guardava um índice, e a partir do momento em que
           a casa pode reordenar as secções um índice aponta para outra coisa. */}
-      {seccoes.map((sec) => {
+      {!soFolhas && seccoes.map((sec) => {
         const rows = items.filter(i => i.s === sec);
         if (!rows.length) return null;
         return (
@@ -401,7 +416,7 @@ export default function Compras({ t, user, onModoCompras, onIda }) {
       <AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} />
       <AddButton t={t} label="iniciar compras na loja" onPress={onModoCompras} />
 
-      {s.shopHistory.length ? (
+      {!soFolhas && s.shopHistory.length ? (
         <View>
           <SectionTitle t={t}>Histórico de Compras</SectionTitle>
           {/* Linhas planas, sem cartão — desenho C (09/09/2026).

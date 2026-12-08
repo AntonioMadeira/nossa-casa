@@ -149,6 +149,11 @@ chegava. Resolvido no servidor, que era o lado errado.
 
 ### 1. Cabeçalho e rodapé aparecem em TODAS as janelas
 
+⚠ **No telemóvel e no tablet.** Desde 08/12/2026 (1.19.0), num navegador com **1200 px ou
+mais**, a app passa à versão desktop (`src/desktop/`, `NossaCasa-web-spec.md`): o rodapé dá lugar
+a um **menu lateral fixo**, por decisão do dono da casa. Abaixo de 1200 este invariante vale
+inteiro, e o guarda `a-versao-desktop` confere que o ramo de sempre não mudou.
+
 Nenhum ecrã os esconde. Nem os de ecrã inteiro (compras, equipamentos, saúde), nem com folhas
 ou diálogos abertos. Isto quebrou **três vezes** no protótipo; o padrão do erro é sempre o mesmo:
 

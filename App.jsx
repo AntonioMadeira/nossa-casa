@@ -13,6 +13,8 @@ import { FEM, DE } from './src/data';
 import { EUR, dayLabel, TODAY, TODAY_KEY, atualizarHoje, semanaDeHoje, plural,
          chaveRelativa, agoraNaApp } from './src/format';
 import { RAIO } from './src/visual-novo';
+import { useIsDesktop } from './src/desktop/useIsDesktop';
+import DesktopShell from './src/desktop/Desktop';
 import Login from './src/screens/Login';
 import Inicio from './src/screens/Inicio';
 import Dinheiro from './src/screens/Dinheiro';
@@ -159,6 +161,9 @@ function Shell() {
   const [booting, setBooting] = useState(true);
   const [fontsReady, setFontsReady] = useState(false);
   const insets = useSafeAreaInsets();
+  // A versão desktop (08/12/2026): navegador com 1200 px ou mais. É um hook, e
+  // vive aqui em cima, antes de qualquer `return` antecipado (classe 48).
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     (async () => {
@@ -443,6 +448,14 @@ function Shell() {
   // ocupa o ecrã. O efeito não faz nada e é isso que se quer.
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    // ⚠ No DESKTOP não há coluna estreita nem moldura: a página é lisa
+    // (08/12/2026, `NossaCasa-web-spec.md`). A fotografia fica para o
+    // telemóvel e o tablet, como sempre.
+    if (isDesktop) {
+      document.body.style.backgroundImage = 'none';
+      document.body.style.backgroundColor = t.page;
+      return;
+    }
     document.body.style.backgroundColor = t.chrome;
     // ⚠ O `require` de uma imagem não devolve a mesma coisa nas duas
     // plataformas: em nativo é um número que o `resolveAssetSource` traduz;
@@ -467,7 +480,7 @@ function Shell() {
       // parece deslizar por trás da coluna.
       document.body.style.backgroundAttachment = 'fixed';
     }
-  }, [t.chrome]);
+  }, [t.chrome, t.page, isDesktop]);
   const onC = onChrome(t.chrome);
 
   if (booting || !fontsReady) {
@@ -738,6 +751,143 @@ function Shell() {
   // maxWidth e margens automáticas na PRÓPRIA raiz, sem envolver nada: a raiz
   // é a coluna flex do INVARIANTE #1 e um <View> a mais em volta dela é
   // exactamente o erro #1 da lista do CLAUDE.md.
+  // ── O que corre por cima de tudo ───────────────────────────────────────
+  // O Perfil, terminar sessão, os eventos que saíram da Google e a importação.
+  // Uma constante, e não dentro do `return`, porque a versão desktop
+  // (08/12/2026) desenha as MESMAS — não podem existir em duas cópias.
+  const sobreposicoes = (
+    <>
+      {/* Terminar sessão pede confirmação — é uma ação que não se desfaz
+          com um toque, e o perfil fica visível por trás para dar contexto. */}
+      {/* ⚠ Cada entrada do Perfil FECHA as outras vistas antes de abrir a sua.
+
+          É o mesmo defeito do rodapé, visto de outra porta: com a ficha de
+          saúde aberta, tocar em «Gestão da Casa» punha o `gestao` a verdadeiro
+          e ficava tudo na mesma — a `ficha` vem primeiro no `vistaAberta` e
+          continuava a ganhar. Medido no navegador: o cabeçalho continuava a
+          dizer «A minha ficha».
+
+          Uma escolha do Perfil leva sempre ao que se escolheu. */}
+      {perfil ? <Perfil t={t} user={user} onClose={() => setPerfil(false)}
+        onSignOut={() => setSignOut(true)}
+        onSaude={() => { fecharVistas(); setSaude(true); }}
+        onDoc={() => { fecharVistas(); setDoc(true); }}
+        onGestao={() => { fecharVistas(); setGestao(true); }} /> : null}
+
+      {signOut ? (
+        <Confirm t={t} destructive icon="warning"
+          title="Terminar sessão?"
+          message="Volta ao ecrã de entrada. Os dados da casa ficam guardados neste dispositivo."
+          confirmLabel="Terminar sessão"
+          onCancel={() => setSignOut(false)}
+          onConfirm={() => { setSignOut(false); setPerfil(false); setUser(null); }} />
+      ) : null}
+
+      {/* Apagados na agenda da Google — pergunta antes, e diz quais.
+
+          O apagar tinha um sentido só: apagado aqui, apagado lá. Ao
+          contrário não acontecia nada, e um evento apagado na Google ficava
+          nesta casa a apitar à hora de uma coisa que já não existe.
+
+          Pergunta-se, e diz-se QUAIS: apagar sozinho o que outra pessoa
+          apagou noutro sítio é decidir por ela. */}
+      {saidosDaGoogle.length ? (
+        <Confirm t={t}
+          icon="calendar"
+          title={saidosDaGoogle.length === 1
+            ? 'Um evento saiu da agenda da Google'
+            : `${saidosDaGoogle.length} eventos saíram da agenda da Google`}
+          message={
+            (saidosDaGoogle.length === 1
+              ? 'Já não está na agenda da Google, e continua nesta casa:\n\n'
+              : 'Já não estão na agenda da Google, e continuam nesta casa:\n\n')
+            + saidosDaGoogle.slice(0, 6).map(e => `· ${e.title} — ${dayLabel(e.day)}`).join('\n')
+            + (saidosDaGoogle.length > 6 ? `\n· e mais ${saidosDaGoogle.length - 6}` : '')
+            + '\n\nApagar também aqui? Escolhendo Manter, ficam na Nossa Casa e '
+            + 'não se volta a perguntar por eles.'}
+          confirmLabel={saidosDaGoogle.length === 1 ? 'Apagar aqui também' : 'Apagar todos aqui'}
+          cancelLabel="Manter"
+          destructive
+          onConfirm={() => {
+            // Só na app: na Google já não existem. Pedir a apagar outra vez
+            // devolveria 410 — que o `apagarEvento` trata como sucesso, mas
+            // é uma viagem à rede para nada.
+            saidosDaGoogle.forEach(e => removerEvento(e.id));
+            setSaidosDaGoogle([]);
+          }}
+          onCancel={() => {
+            // «Manter» tem de ficar REGISTADO, senão a pergunta volta à
+            // entrada seguinte, e à seguinte — e uma pergunta que se repete
+            // ensina a responder sem ler.
+            //
+            // Corta-se a ligação (`idGoogle: null`), que é o que ela passou
+            // a ser: o evento do lado de lá não existe, e nada há para
+            // editar ou apagar lá. O evento fica na casa, como se tivesse
+            // sido criado aqui.
+            set(x => ({
+              eventEdits: {
+                ...x.eventEdits,
+                ...Object.fromEntries(saidosDaGoogle.map(e => [e.id,
+                  { ...(x.eventEdits[e.id] || {}), idGoogle: null }])),
+              },
+            }));
+            setSaidosDaGoogle([]);
+          }} />
+      ) : null}
+      {/* Google Calendar Import Modal */}
+      {googleImport && user && euNaCasa && !euNaCasa.kid && (
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center',
+          paddingHorizontal: 24, paddingTop: 24, paddingBottom: 90 }}>
+          {/* ⚠ Sem `user` nem `onClose` (25/09/2026): o modal lê `t`, `events`,
+              `onImportar` e `onIgnore`, e mais nada. Quem o dispensa é o «Agora
+              não», que é o `onIgnore` — o `onClose` prometia um X que não
+              existe, e o `user` já vai dentro do `onImportar`. */}
+          <GoogleCalendarImportModal
+            t={t}
+            events={eventosGoogle}
+            onImportar={(events, visibilidade) => {
+              importGoogleEvents(events, user, visibilidade);
+              setGoogleImport(false);
+            }}
+            onIgnore={() => {
+              // Marca os que estão à frente, não três identificadores escritos
+              // à mão: com eventos reais da agenda, `gcal-1..3` não existem e
+              // o «Agora não» deixava de ter efeito — o ecrã voltaria a abrir.
+              set(x => ({
+                googleCalendarImported: {
+                  ...x.googleCalendarImported,
+                  ...Object.fromEntries(eventosGoogle.map(e => [e.id, true])),
+                },
+              }));
+              setGoogleImport(false);
+            }}
+          />
+        </View>
+      )}
+    </>
+  );
+
+  // ── A versão desktop ───────────────────────────────────────────────────
+  // Só a partir de 1200 px no navegador. Abaixo disso, o de sempre, ao píxel.
+  if (isDesktop) {
+    return (
+      <DesktopShell t={t} user={user} tab={tab} vista={V} membros={MEMBERS} nomeDaCasa={nomeDaCasa}
+        irPara={(k) => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(k); }}
+        onPerfil={() => setPerfil(true)}
+        pesquisa={pesquisa} setPesquisa={(v) => setPesquisa(v || null)}
+        resultados={pesquisa ? <Resultados t={t} termo={pesquisa} itens={indice}
+          onAbrir={irParaResultado} onSugerir={(p) => setPesquisa(p)} /> : null}
+        onAbrir={(tabAlvo, id) => { setAbrirNoTab({ tab: tabAlvo, id }); setTab(tabAlvo); }}
+        abrirInicial={abrirNoTab && abrirNoTab.tab === tab ? abrirNoTab.id : null}
+        onSaude={() => setSaude(true)} onEquip={(id) => setEquip(id || true)} onFicha={(m) => setFicha(m)}
+        agendaPorLigar={servidor.google.porLigar()} onLigarAgenda={ligarAgenda}
+        onModoCompras={() => setLoja(true)} onIda={() => setIda(true)}
+        abrirImportar={tab === 'agenda' && importarNaAgenda} onImportarAberto={() => setImportarNaAgenda(false)}
+        sobreposicoes={sobreposicoes} />
+    );
+  }
+
   const LARGURA_MAX = LARGURA_APP;
   // ⚠ INVARIANTE — ver CLAUDE.md
   // Cabeçalho e rodapé aparecem em TODAS as janelas. A raiz é uma coluna flex
@@ -1180,114 +1330,7 @@ function Shell() {
       )}
 
       {/* Perfil sheet */}
-      {/* Terminar sessão pede confirmação — é uma ação que não se desfaz
-          com um toque, e o perfil fica visível por trás para dar contexto. */}
-      {/* ⚠ Cada entrada do Perfil FECHA as outras vistas antes de abrir a sua.
-
-          É o mesmo defeito do rodapé, visto de outra porta: com a ficha de
-          saúde aberta, tocar em «Gestão da Casa» punha o `gestao` a verdadeiro
-          e ficava tudo na mesma — a `ficha` vem primeiro no `vistaAberta` e
-          continuava a ganhar. Medido no navegador: o cabeçalho continuava a
-          dizer «A minha ficha».
-
-          Uma escolha do Perfil leva sempre ao que se escolheu. */}
-      {perfil ? <Perfil t={t} user={user} onClose={() => setPerfil(false)}
-        onSignOut={() => setSignOut(true)}
-        onSaude={() => { fecharVistas(); setSaude(true); }}
-        onDoc={() => { fecharVistas(); setDoc(true); }}
-        onGestao={() => { fecharVistas(); setGestao(true); }} /> : null}
-
-      {signOut ? (
-        <Confirm t={t} destructive icon="warning"
-          title="Terminar sessão?"
-          message="Volta ao ecrã de entrada. Os dados da casa ficam guardados neste dispositivo."
-          confirmLabel="Terminar sessão"
-          onCancel={() => setSignOut(false)}
-          onConfirm={() => { setSignOut(false); setPerfil(false); setUser(null); }} />
-      ) : null}
-
-      {/* Apagados na agenda da Google — pergunta antes, e diz quais.
-
-          O apagar tinha um sentido só: apagado aqui, apagado lá. Ao
-          contrário não acontecia nada, e um evento apagado na Google ficava
-          nesta casa a apitar à hora de uma coisa que já não existe.
-
-          Pergunta-se, e diz-se QUAIS: apagar sozinho o que outra pessoa
-          apagou noutro sítio é decidir por ela. */}
-      {saidosDaGoogle.length ? (
-        <Confirm t={t}
-          icon="calendar"
-          title={saidosDaGoogle.length === 1
-            ? 'Um evento saiu da agenda da Google'
-            : `${saidosDaGoogle.length} eventos saíram da agenda da Google`}
-          message={
-            (saidosDaGoogle.length === 1
-              ? 'Já não está na agenda da Google, e continua nesta casa:\n\n'
-              : 'Já não estão na agenda da Google, e continuam nesta casa:\n\n')
-            + saidosDaGoogle.slice(0, 6).map(e => `· ${e.title} — ${dayLabel(e.day)}`).join('\n')
-            + (saidosDaGoogle.length > 6 ? `\n· e mais ${saidosDaGoogle.length - 6}` : '')
-            + '\n\nApagar também aqui? Escolhendo Manter, ficam na Nossa Casa e '
-            + 'não se volta a perguntar por eles.'}
-          confirmLabel={saidosDaGoogle.length === 1 ? 'Apagar aqui também' : 'Apagar todos aqui'}
-          cancelLabel="Manter"
-          destructive
-          onConfirm={() => {
-            // Só na app: na Google já não existem. Pedir a apagar outra vez
-            // devolveria 410 — que o `apagarEvento` trata como sucesso, mas
-            // é uma viagem à rede para nada.
-            saidosDaGoogle.forEach(e => removerEvento(e.id));
-            setSaidosDaGoogle([]);
-          }}
-          onCancel={() => {
-            // «Manter» tem de ficar REGISTADO, senão a pergunta volta à
-            // entrada seguinte, e à seguinte — e uma pergunta que se repete
-            // ensina a responder sem ler.
-            //
-            // Corta-se a ligação (`idGoogle: null`), que é o que ela passou
-            // a ser: o evento do lado de lá não existe, e nada há para
-            // editar ou apagar lá. O evento fica na casa, como se tivesse
-            // sido criado aqui.
-            set(x => ({
-              eventEdits: {
-                ...x.eventEdits,
-                ...Object.fromEntries(saidosDaGoogle.map(e => [e.id,
-                  { ...(x.eventEdits[e.id] || {}), idGoogle: null }])),
-              },
-            }));
-            setSaidosDaGoogle([]);
-          }} />
-      ) : null}
-      {/* Google Calendar Import Modal */}
-      {googleImport && user && euNaCasa && !euNaCasa.kid && (
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center',
-          paddingHorizontal: 24, paddingTop: 24, paddingBottom: 90 }}>
-          {/* ⚠ Sem `user` nem `onClose` (25/09/2026): o modal lê `t`, `events`,
-              `onImportar` e `onIgnore`, e mais nada. Quem o dispensa é o «Agora
-              não», que é o `onIgnore` — o `onClose` prometia um X que não
-              existe, e o `user` já vai dentro do `onImportar`. */}
-          <GoogleCalendarImportModal
-            t={t}
-            events={eventosGoogle}
-            onImportar={(events, visibilidade) => {
-              importGoogleEvents(events, user, visibilidade);
-              setGoogleImport(false);
-            }}
-            onIgnore={() => {
-              // Marca os que estão à frente, não três identificadores escritos
-              // à mão: com eventos reais da agenda, `gcal-1..3` não existem e
-              // o «Agora não» deixava de ter efeito — o ecrã voltaria a abrir.
-              set(x => ({
-                googleCalendarImported: {
-                  ...x.googleCalendarImported,
-                  ...Object.fromEntries(eventosGoogle.map(e => [e.id, true])),
-                },
-              }));
-              setGoogleImport(false);
-            }}
-          />
-        </View>
-      )}
+      {sobreposicoes}
     </View>
   );
 }

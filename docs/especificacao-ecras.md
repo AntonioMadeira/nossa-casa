@@ -686,3 +686,17 @@ Opção D de `design/fotografias-do-equipamento.dc.html`; substitui a secção �
   `check` num alvo de 44 em `actBg` a 90 % com `actFg`.
 - Casa vazia: tracejado em `titulo`, um círculo de 56 em `actBg` com a `camera` em `titulo`, e o
   nome por baixo; na da chapa, um `edit` de 44 no canto, em `surface` a 70 %.
+
+### A versão desktop (1.19.0)
+A especificação é `NossaCasa-web-spec.md`, e a referência visual `NossaCasa-web-referencia-design.zip`.
+O que se afasta dela, e porquê:
+- **Cores**: os tokens do tema de quem entrou (`accent`, `actBg`, `actFg`, `text1–3`, `border`,
+  `page`, `surface`), e não o roxo fixo — cada membro tem o seu esquema, e o escuro tem de ler-se.
+  No esquema Violeta é o desenho à letra.
+- **Botões e menu**: canto de 16, e não pílula — nesta casa um retângulo tocável não leva pílula
+  (`o-canto-de-tudo-o-que-se-toca`). As pílulas ficam nas etiquetas (contagens, frequência).
+- **Grelhas e barras**: sem larguras em «%» (`o-dinheiro-diz-se-em-euros`): as grelhas são linhas
+  de N casas com `flex: 1`, e as barras dois troços em proporção.
+- **Branco sobre o acento**: a transparência calcula-se (`onChrome`), não é fixa.
+- O acento cheio (botão principal, cartão de destaque, dia escolhido) está justificado em
+  `o-acento-e-reservado`.

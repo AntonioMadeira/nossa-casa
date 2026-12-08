@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.18.0';
+export const APP_VERSION = '1.19.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -145,7 +145,8 @@ export const AREAS = [
   { area: 'A App', icon: 'sliders',
     o: 'O que é igual em todos os ecrãs.',
     faz: [
-      'O cabeçalho e o rodapé aparecem sempre, mesmo com folhas e diálogos abertos',
+      'No telemóvel e no tablet, o cabeçalho e o rodapé aparecem sempre, mesmo com folhas e diálogos abertos',
+      'Num ecrã de 1200 px ou mais, no navegador, a app passa à versão desktop: um menu lateral fixo, o conteúdo ao centro, e os cinco ecrãs em painéis — com os mesmos números e as mesmas ações do telemóvel',
       'Seis esquemas de cor e dois aspetos, por membro e não por casa',
       'Sem ligação, a app continua a funcionar: o que se escreve fica em fila e sobe depois',
     ] },
@@ -160,6 +161,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.19.0 ────────────────────────────────────────────────
+  { v: '1.19.0', d: '08/12/2026', k: 'novo', a: 'A App', t: 'A versão desktop: num navegador com 1200 px ou mais, um menu lateral fixo, o conteúdo até 1120 px ao centro, sem a fotografia à volta, e o Início, o Dinheiro, as Tarefas, as Compras e a Agenda em painéis largos. Os números e as ações são os do telemóvel — cada botão abre a mesma folha. No telemóvel e no tablet nada mudou' },
   // ── 1.18.0 ────────────────────────────────────────────────
   { v: '1.18.0', d: '08/12/2026', k: 'novo', a: 'Equipamentos', t: 'Cada fotografia do equipamento tem um nome — «N.º de série», «Manual», «Etiqueta» —, numa barra translúcida por baixo dela, com o lápis para o mudar e a câmara para substituir a fotografia. A chapa chama-se «N.º de série» até lhe darem outro. O lixo saiu das casas da galeria: tira-se na fotografia aberta em grande' },
   // ── 1.17.6 ────────────────────────────────────────────────

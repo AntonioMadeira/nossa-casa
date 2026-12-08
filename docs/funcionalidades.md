@@ -502,3 +502,14 @@ oferece o que ele recusaria.
 - Uma fotografia por subir guarda o nome na sua entrada, e ele sobe com ela; substituir uma das
   outras mantém-lhe o nome.
 - O lixo saiu das casas da galeria: tirar faz-se na fotografia aberta em grande.
+
+## 9.5 A versão desktop (1.19.0)
+- Num navegador com **1200 px ou mais** (`useIsDesktop`): um menu lateral fixo de 248 px com os
+  cinco separadores, a casa e os membros, e o Perfil em baixo; o conteúdo até 1120 px ao centro;
+  a página lisa, sem a fotografia de entrada. Abaixo de 1200 nada muda.
+- Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações
+  abrem as MESMAS folhas: cada ecrã do telemóvel monta-se com `soFolhas` (só as folhas) e o
+  `pedido` diz qual abrir. O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.
+- As vistas de ecrã inteiro (Saúde, Equipamentos, Gestão, Documentação…) abrem no lugar do
+  conteúdo, até 760 px, com a seta de voltar; a pesquisa abre por baixo do Início.
+- A app da criança continua a ser a do telemóvel em qualquer largura.

@@ -9,28 +9,20 @@ import { RAIO, agoraOuASeguir, daquiA, podeGastarHoje } from '../visual-novo';
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Tile, Avatar, Empty, usePaged, Pager, PastilhaVisibilidade, avatarDe, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
 
-export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir,
-                                 agendaPorLigar, onLigarAgenda, visualNovo }) {
-  const st = useStore();
-  const { s, allTasks, allEvents, envelopes, budget, spent, remaining, dueOf, isRecurring,
-          garantiasAExpirar, receitasAExpirar, consultasProximas, membros: MEMBERS,
-          acerto, acertado, artigo, oNome, aoNome, podeVerEvento,
-          pontosNasTarefas, contasAVencer, contasNaAgenda, contratosARenovar, trocasDeHoje } = st;
-
-  // Era `const hour = 9`, e a app dizia «Bom dia» às onze da noite.
-  const hora = agoraNaApp().getHours();
-  const greet = hora < 13 ? 'Bom dia' : hora < 20 ? 'Boa tarde' : 'Boa noite';
-
-  // ⚠ As arquivadas saem, e uma tarefa de uma vez concluída à hora marcada
-  // conta como feita — ou «a confirmar», se for de uma criança com pontos
-  // (02/12/2026, `estadoDaTarefa` na loja).
+// ── O «Precisa de Si» ─────────────────────────────────────────────────────────
+// A lista do que espera por quem está a olhar, por ordem de urgência. Vivia
+// dentro do Início; saiu para aqui (08/12/2026) para a versão desktop
+// (`src/desktop/`) mostrar EXATAMENTE as mesmas linhas — duas cópias da mesma
+// regra divergiam no primeiro dia. O Início do telemóvel não mudou.
+export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda }) {
+  const { s, allTasks, envelopes, acerto, acertado, oNome, trocasDeHoje, contasAVencer,
+          garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas } = st;
   const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
   const toConfirm = tasks.filter(x => s.pending[x.id] || st.estadoDaTarefa(x).aguarda);
   const overdue = tasks.filter(x => x.today && !s.done[x.id] && !s.pending[x.id]
     && !st.estadoDaTarefa(x).concluida && !st.estadoDaTarefa(x).aguarda);
   const tight = envelopes.filter(e => e.limit > 0 && e.used / e.limit >= 0.94);
   const settleBase = acerto ? acerto.valor : 0;
-
   // Precisa de si — só o que exige decisão, por ordem de urgência.
   //
   // A ordem e os ícones vêm do protótipo (`design/Nossa Casa App.dc.html`,
@@ -163,6 +155,34 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
   if (overdue.length) needs.push({ icon: 'checkSquare', color: t.text3, line: t.faixa,
     title: plural(overdue.length, 'tarefa por fazer hoje', 'tarefas por fazer hoje'),
     sub: [...new Set(overdue.map(x => x.who))].join(', '), go: () => go('tarefas') });
+  return needs;
+}
+
+export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir,
+                                 agendaPorLigar, onLigarAgenda, visualNovo }) {
+  const st = useStore();
+  const { s, allTasks, allEvents, envelopes, budget, spent, remaining, dueOf, isRecurring,
+          garantiasAExpirar, receitasAExpirar, consultasProximas, membros: MEMBERS,
+          acerto, acertado, artigo, oNome, aoNome, podeVerEvento,
+          pontosNasTarefas, contasAVencer, contasNaAgenda, contratosARenovar, trocasDeHoje } = st;
+
+  // Era `const hour = 9`, e a app dizia «Bom dia» às onze da noite.
+  const hora = agoraNaApp().getHours();
+  const greet = hora < 13 ? 'Bom dia' : hora < 20 ? 'Boa tarde' : 'Boa noite';
+
+  // ⚠ As arquivadas saem, e uma tarefa de uma vez concluída à hora marcada
+  // conta como feita — ou «a confirmar», se for de uma criança com pontos
+  // (02/12/2026, `estadoDaTarefa` na loja).
+  const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
+  const toConfirm = tasks.filter(x => s.pending[x.id] || st.estadoDaTarefa(x).aguarda);
+  const overdue = tasks.filter(x => x.today && !s.done[x.id] && !s.pending[x.id]
+    && !st.estadoDaTarefa(x).concluida && !st.estadoDaTarefa(x).aguarda);
+  const tight = envelopes.filter(e => e.limit > 0 && e.used / e.limit >= 0.94);
+  const settleBase = acerto ? acerto.valor : 0;
+
+  // O «Precisa de Si» vem de `precisaDeSi`, aqui em baixo — o mesmo cálculo
+  // que a versão desktop usa (08/12/2026). Uma fonte só para as duas.
+  const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda });
 
   const needsPg = usePaged(needs);
   // E as contas fixas que vencem hoje, como na Agenda: não são eventos —

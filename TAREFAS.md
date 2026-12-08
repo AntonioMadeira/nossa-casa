@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 08/12/2026 — versão 1.18.0
+## ★ Estado a 08/12/2026 — versão 1.19.0
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -24,6 +24,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.17.6** — o fundo desse lixo translúcido.
 - **1.18.0** — o nome de cada fotografia (variante 5, «Barra de ações»): barra translúcida com o
   nome, o lápis e a câmara; campo `equipamentos.etiquetas` no servidor.
+- **1.19.0** — a versão desktop (≥ 1200 px no navegador): menu lateral e os cinco ecrãs em painéis.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026
@@ -52,6 +53,9 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       a palavra-passe dos outros (que entram pela Google e podem não a saber).
 - [ ] **Provas do servidor todas verdes**: uma credencial Google de teste para as 3 da agenda.
 - [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
+- [ ] **Desktop — o que ficou de fora**: o «Ver mês» da Agenda; o estado do ecrã (filtro de pessoa,
+      página, dia escolhido) perde-se ao atravessar os 1200 px, porque são dois ecrãs; os botões
+      ficam a 16 de canto e não em pílula (regra da casa); a app da criança não tem versão desktop.
 - [ ] **Visual novo — o que falta**: os campos de texto continuam com os cantos de sempre; a app
       da criança não o tem; a escolha não acompanha a pessoa entre aparelhos (precisa de um campo
       em `preferencias`).

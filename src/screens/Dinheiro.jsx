@@ -31,7 +31,7 @@ export { NumField } from '../ui';
 // Saiu com as outras duas formas de escolher um envelope.)
 
 
-export default function Dinheiro({ t, user, onEquip }) {
+export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = null }) {
   const st = useStore();
   const { s, set, envelopes, budget, spent, remaining, mesAberto, allEquip, isAdmin, membros: MEMBERS, adultos, criancas, acerto, acertado, pagarAcerto, oNome, aoNome, moverEntreEnvelopes, registarDespesa,
           abrirMes, fecharMes, metas, reforcarMeta, apagarMeta, kidPts, pontosNasTarefas,
@@ -235,8 +235,25 @@ export default function Dinheiro({ t, user, onEquip }) {
     setSheet(null);
   };
 
+  // ── Para a versão desktop (08/12/2026) ──────────────────────────────────
+  // `soFolhas`: desenhar SÓ as folhas deste ecrã, sem o conteúdo — a versão
+  // desktop (`src/desktop/`) tem o seu, e abre as folhas daqui para as ações
+  // serem as mesmas do telemóvel. `pedido` ({ folha, n }) diz qual abrir. No
+  // telemóvel nenhum dos dois vem, e o ecrã é o de sempre.
+  React.useEffect(() => {
+    if (!pedido) return;
+    const f = pedido.folha;
+    if (f === 'settle') { setSettle({ mode: 'all', customAmount: 0 }); setSheet('settle'); }
+    else if (f === 'openMonth') { setOpenMonth({ envelopes: {} }); setSheet('openMonth'); }
+    else if (f === 'extracto') setExtracto(extractoDoMesAberto());
+    else if (f === 'cofre') setCofre(pedido.kid);
+    else setSheet(f);   // despesa, mover, closeMonth, novaMeta, novaConta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedido]);
+
   return (
     <>
+      {soFolhas ? null : (<>
       {/* Sem título de secção — na referência 05 este cartão abre o ecrã. A
           linha da direita dizia só «de 1770,00 €»; falta-lhe o gasto, que é o
           número que explica o disponível. */}
@@ -748,6 +765,8 @@ export default function Dinheiro({ t, user, onEquip }) {
           </Card>
         </View>
       ) : null}
+
+      </>)}
 
       {extracto ? <ExtractoDoMes t={t} extractos={extractosDaCasa()} inicial={extracto} user={user}
         onClose={() => setExtracto(null)} /> : null}
