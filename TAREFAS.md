@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 06/12/2026 — versão 1.17.5
+## ★ Estado a 08/12/2026 — versão 1.17.6
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -21,6 +21,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.17.3** — o caixote do lixo em cada fotografia do equipamento.
 - **1.17.4** — e sobre a fotografia aberta em grande.
 - **1.17.5** — sem lixo na linha da fatura (tira-se na fotografia em grande).
+- **1.17.6** — o fundo desse lixo translúcido.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

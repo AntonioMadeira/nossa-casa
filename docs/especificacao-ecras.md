@@ -674,6 +674,6 @@ Opção D de `design/fotografias-do-equipamento.dc.html`; substitui a secção �
 
 ### Equipamentos — o lixo na fotografia em grande (1.17.4)
 - Na `VerFotografia`, um alvo de 44×44 no canto superior direito da imagem (8 de margem), fundo
-  `surface`, contorno `border`, raio 6, com o `trash` de 20 em `state.err`. Por cima da imagem pode:
+  `surface` a 70 % e contorno `border` a 60 % (translúcidos desde a 1.17.6), raio 6, com o `trash` de 20 em `state.err`. Por cima da imagem pode:
   ela não é tocável. Em todas as fotografias; a ação da folha fica só com «Substituir» (fatura e
   chapa) — o «Tirar esta fotografia» por baixo saiu.

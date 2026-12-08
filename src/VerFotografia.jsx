@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Image, Pressable } from 'react-native';
-import { R, S } from './theme';
+import { R, S, comAlfa } from './theme';
 import Sheet from './Sheet';
 import Icon from './Icon';
 
@@ -30,7 +30,11 @@ export default function VerFotografia({ t, uri, titulo, sub, acao, onTirar, onFe
         {onTirar ? (
           <Pressable onPress={onTirar} accessibilityRole="button" accessibilityLabel="Tirar esta fotografia"
             style={({ pressed }) => ({ position: 'absolute', top: S.md, right: S.md, width: 44, height: 44,
-              borderRadius: R.row, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border,
+              // Translúcido (08/12/2026: «o fundo do ícone deve ter alguma
+              // transparência»): a fotografia vê-se por trás, e o ícone continua
+              // a separar-se dela.
+              borderRadius: R.row, backgroundColor: comAlfa(t.surface, 0.7),
+              borderWidth: 1, borderColor: comAlfa(t.border, 0.6),
               alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
             <Icon name="trash" size={20} color={t.state.err} />
           </Pressable>

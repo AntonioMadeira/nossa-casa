@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.17.5';
+export const APP_VERSION = '1.17.6';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -160,6 +160,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.17.6 ────────────────────────────────────────────────
+  { v: '1.17.6', d: '08/12/2026', k: 'alterado', a: 'Equipamentos', t: 'O fundo do caixote do lixo sobre a fotografia aberta em grande passa a translúcido: a fotografia vê-se por trás' },
   // ── 1.17.5 ────────────────────────────────────────────────
   { v: '1.17.5', d: '06/12/2026', k: 'alterado', a: 'Equipamentos', t: 'A linha da fatura deixa de ter o caixote do lixo — a fatura tira-se com o lixo da fotografia aberta em grande' },
   // ── 1.17.4 ────────────────────────────────────────────────
