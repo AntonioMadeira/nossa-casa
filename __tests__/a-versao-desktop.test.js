@@ -219,4 +219,24 @@ describe('o Perfil e a Documentação no desktop (1.19.5)', () => {
     expect(doc).toMatch(/const desk = !!React\.useContext\(CaminhoDaPagina\);/);
     expect(app).toMatch(/largo: true,\s+render: \(\) => <Documentacao/);
   });
+  it('o Perfil no desenho calmo (1.20.1): sem cartões na página, e o telemóvel com os de sempre', () => {
+    // Um só sítio decide: a `caixa()` é um Card no telemóvel e uma View solta na página.
+    expect(perfil).toMatch(/const caixa = \(style, filhos\) => \(comoPagina\s+\? <View [^\n]*\s+: <Card t=\{t\} style=\{style\}>/);
+    // Nenhum outro Card no ficheiro — senão a página voltava a ter caixas.
+    expect((perfil.match(/<Card /g) || []).length).toBe(1);
+    // A coluna de leitura começa pela Aparência; a lateral pela Casa.
+    expect(perfil).toMatch(/flexBasis: 480[^\n]*\s+\{secAparencia\}\s+\{cartaoAspeto\}\s+\{secAvisos\}/);
+    expect(perfil).toMatch(/flexBasis: 320[^\n]*\s+\{secCasa\}\s+\{secApp\}/);
+  });
+});
+
+describe('o Início do desktop nunca fica com a coluna principal em branco (1.20.1)', () => {
+  const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
+  it('sem tarefas de hoje nem nada à espera, a coluna diz porquê', () => {
+    // Era assim: com compras na lista, o `nada` era falso, o `Calmo` não vinha,
+    // e as duas secções da esquerda escondiam-se por estarem vazias.
+    expect(fonte).toMatch(/const principalVazio = !needs\.length && !tarefas\.length;/);
+    expect(fonte).toMatch(/\{principalVazio \? \(/);
+    expect(fonte).toContain('Nada à sua espera hoje.');
+  });
 });

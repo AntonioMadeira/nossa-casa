@@ -121,6 +121,20 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
     },
   };
 
+  // ── Sem cartões no desktop (09/12/2026, 1.20.1) ──────────────────────────
+  // O desktop é o desenho calmo: secções com título e linhas, sem caixas. O
+  // que no telemóvel é um cartão, na página é o mesmo conteúdo, solto, com a
+  // régua do título por cima. Uma FUNÇÃO e não um componente: um componente
+  // definido aqui dentro seria um tipo novo a cada desenho, e remontava tudo.
+  const caixa = (style, filhos) => (comoPagina
+    ? <View style={[style, { paddingTop: S.md, paddingHorizontal: S.xs }]}>{filhos}</View>
+    : <Card t={t} style={style}>{filhos}</Card>);
+  // Na página, o rótulo de um campo à esquerda e o campo à direita, numa linha.
+  const campo = comoPagina
+    ? { flexDirection: 'row', alignItems: 'center', gap: S.lg }
+    : { gap: S.md };
+  const rotuloDoCampo = comoPagina ? { width: 140 } : null;
+
   // ── As secções, numa constante cada (09/12/2026) ─────────────────────────
   // Para o telemóvel (a folha de sempre, pela mesma ordem) e o desktop (uma
   // página a duas colunas, `comoPagina`) desenharem as MESMAS — só muda o sítio.
@@ -192,9 +206,9 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
   );
   const cartaoAspeto = (
     <>
-      <Card t={t} style={{ gap: S.lg }}>
-      <View style={{ gap: S.md }}>
-        <Label t={t}>Claro ou escuro</Label>
+      {caixa({ gap: S.lg }, <>
+      <View style={campo}>
+        <View style={rotuloDoCampo}><Label t={t}>Claro ou escuro</Label></View>
         {/* ⚠ Bolas com o NOME por baixo, como o escolhedor de pessoa
             (15/09/2026: «põe em círculo como o avatar e cor do perfil»). Eram
             três quadrados de 44 com um ícone dentro, e o terceiro levava o
@@ -263,15 +277,17 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
       <View style={{ height: 1, backgroundColor: t.divider }} />
 
       <View style={{ gap: S.md }}>
-        <Label t={t}>Cor do perfil</Label>
+      <View style={campo}>
+        <View style={rotuloDoCampo}><Label t={t}>Cor do perfil</Label></View>
         <EscolhaDeEsquema t={t} escolhido={scheme}
           onEscolher={(i) => mudarPreferencia(user, { esquema: i })} />
+      </View>
         <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
           {MODO_LABEL[mode]} ({MODO_EXPLICA[mode]}) · {SCHEMES[scheme].name}. Vale só para
           este perfil — os outros membros mantêm o que escolheram.
         </Text>
       </View>
-      </Card>
+      </>)}
     </>
   );
   const secAvisos = (
@@ -281,7 +297,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
           cabeçalho próprio: era um `Label` de 12 px a servir de secção. */}
       <View>
         <SectionTitle t={t}>Avisos</SectionTitle>
-        <Card t={t} style={{ gap: S.md }}>
+        {caixa({ gap: S.md }, <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             {/* ⚠ A frase tem de dizer o que É, e não o que seria (16/09/2026).
                 Estava no presente do indicativo — «Um resumo por dia às 20:00»
@@ -327,7 +343,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               })()}
             </Text>
           </View>
-        </Card>
+        </>)}
       </View>
     </>
   );
@@ -350,7 +366,12 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
           paddingHorizontal: 2, paddingTop: S.md }}>
           <Icon name="lock" size={14} color={t.text3} />
           <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-            Guardado neste dispositivo — os dados desta casa não saem daqui.
+            {/* ⚠ Com o servidor ligado isto era FALSO (09/12/2026): a casa
+                sincroniza com o servidor da casa, e a frase dizia que os dados
+                não saíam do aparelho. Diz o que é, conforme o caso. */}
+            {servidor.estaLigado()
+              ? 'Sincronizado com o servidor da casa — os outros membros veem as mudanças.'
+              : 'Guardado neste dispositivo — os dados desta casa não saem daqui.'}
           </Text>
         </View>
       </View>
@@ -370,7 +391,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
       {admin ? (
         <View>
           <SectionTitle t={t}>Apagar Dados</SectionTitle>
-          <Card t={t} style={{ gap: S.lg }}>
+          {caixa({ gap: S.lg }, <>
             <Text style={{ fontFamily: FONT.body, fontSize: 13, lineHeight: 21, color: t.text2 }}>
               As duas acções não se desfazem, e nenhuma acontece ao toque:{' '}
               {nAdmins > 1
@@ -392,10 +413,12 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
                 irreversíveis; o que as protege é a confirmação dos
                 administradores, que nenhuma delas dispensa — e é por isso que
                 aproximá-las é aceitável. Sem essa porta não o seria. */}
-            <View style={{ flexDirection: 'row', gap: S.md }}>
+            {/* Na coluna lateral do desktop, 320 de largura, os dois não cabem
+                lado a lado: empilham-se. */}
+            <View style={{ flexDirection: comoPagina ? 'column' : 'row', gap: S.md }}>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('repor'); }}
                 accessibilityRole="button" accessibilityLabel="Repor dados de demonstração"
-                style={{ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ flex: comoPagina ? 0 : 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <Icon name="refresh" size={18} color={t.state.errTexto} />
                 <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '500', color: t.state.errTexto }}>
@@ -404,7 +427,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </Pressable>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('zero'); }}
                 accessibilityRole="button" accessibilityLabel="Começar de zero, casa nova"
-                style={{ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ flex: comoPagina ? 0 : 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <Icon name="trash" size={18} color={t.state.errTexto} />
                 <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '500', color: t.state.errTexto }}>
@@ -412,7 +435,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
                 </Text>
               </Pressable>
             </View>
-          </Card>
+          </>)}
         </View>
       ) : null}
     </>
@@ -467,8 +490,17 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
   if (comoPagina) {
     return (
       <>
-        <View style={{ flexDirection: 'row', gap: S.xl, alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, minWidth: 0, gap: S.xl }}>
+        {/* O desenho calmo (1.20.1): à esquerda, a coluna de leitura com o que
+            se mexe — a aparência e os avisos; à direita, a coluna lateral de
+            320 com o que se abre ou se faz uma vez — a casa, a app, a sessão e
+            o apagar. Quando as duas não cabem, a lateral passa para baixo. */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: S.xl * 2, rowGap: S.xl, alignItems: 'flex-start' }}>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 480, minWidth: 0, gap: S.xl }}>
+            {secAparencia}
+            {cartaoAspeto}
+            {secAvisos}
+          </View>
+          <View style={{ flexGrow: 0, flexShrink: 1, flexBasis: 320, minWidth: 0, gap: S.xl }}>
             {secCasa}
             {secApp}
             <View>
@@ -480,11 +512,6 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </View>
             </View>
             {secApagar}
-          </View>
-          <View style={{ flex: 1, minWidth: 0, gap: S.xl }}>
-            {secAparencia}
-            {cartaoAspeto}
-            {secAvisos}
           </View>
         </View>
         {folhas}

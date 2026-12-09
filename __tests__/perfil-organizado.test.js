@@ -183,6 +183,8 @@ describe('⚠ «Guardado neste dispositivo» deixou de fingir que é tocável', 
     // um ecrã. Uma afirmação vestida de navegação.
     expect(semComentarios).not.toMatch(/<Row[^>]*title="Guardado neste dispositivo"/);
     expect(semComentarios).toMatch(/Guardado neste dispositivo —/);
+    // E só sem servidor: com ele ligado, a frase era falsa (09/12/2026).
+    expect(semComentarios).toMatch(/servidor\.estaLigado\(\)\s*\?\s*'Sincronizado com o servidor da casa/);
   });
 
   it('e a Documentação, que é tocável, continua a sê-lo', () => {

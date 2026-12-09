@@ -285,6 +285,11 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
   const dia = st.diaDoPlano();
   const loja = st.lojaDoPlano();
   const nada = !needs.length && !hoje.length && !tarefas.length && !porComprar;
+  // ⚠ A coluna principal vazia com a lateral cheia (09/12/2026, 1.20.1): sem
+  // nada à espera e sem tarefas para hoje, mas com compras na lista, a página
+  // mostrava um vazio grande à esquerda e não dizia porquê — «não é suposto
+  // aparecer algo aqui?». O `Calmo` de página inteira só vinha com TUDO vazio.
+  const principalVazio = !needs.length && !tarefas.length;
   return (
     <>
       <Cabecalho t={t} sobre={dayLabel(TODAY_KEY).replace('Hoje · ', '')} titulo={`${saudacao}, ${user}`}>
@@ -311,6 +316,24 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
       ) : (
         <Pagina
           principal={<>
+            {principalVazio ? (
+              <View>
+                <Sec t={t} titulo="Hoje" />
+                <View style={{ gap: S.sm, paddingTop: S.sm, alignItems: 'flex-start' }}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>
+                    Nada à sua espera hoje.
+                  </Text>
+                  <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 24, color: t.text3, maxWidth: 520 }}>
+                    Nenhuma tarefa para hoje e nada que precise de si. As tarefas de outros dias estão nas Tarefas,
+                    e o que está marcado, na Agenda.
+                  </Text>
+                  <View style={{ flexDirection: 'row', gap: S.lg }}>
+                    <Ligacao t={t} label="Ver tarefas" onPress={() => go('tarefas')} />
+                    <Ligacao t={t} label="Ver agenda" onPress={() => go('agenda')} />
+                  </View>
+                </View>
+              </View>
+            ) : null}
             <Seccao t={t} titulo="Precisa de Si" contagem={needs.length}>
               {needs.map((n, i) => (
                 <Linha key={i} t={t} onPress={n.go} label={n.title}>

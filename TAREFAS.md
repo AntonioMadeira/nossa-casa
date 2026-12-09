@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 09/12/2026 — versão 1.20.0
+## ★ Estado a 09/12/2026 — versão 1.20.1
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -37,6 +37,9 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.20.0** — o desktop calmo (referência 3 de `design/cinco-referencias-de-ux.dc.html`,
   simulada em `design/simulador-desktop-calmo.dc.html`): listas com títulos finos e uma coluna
   lateral, o «Quem» no menu, a entrada rápida nas Compras. O telemóvel não mudou.
+- **1.20.1** — o Perfil do desktop no desenho calmo: sem cartões, aparência e avisos à
+  esquerda, a casa, a app, a sessão e o apagar na coluna lateral. E o Início deixa de ter a
+  coluna principal em branco quando só há compras: diz «Nada à sua espera hoje.»
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

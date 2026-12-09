@@ -706,6 +706,11 @@ O que se afasta dela, e porquê:
   `divider`; uma linha de resumo de 14 px («rótulo **valor**»); a coluna lateral de 320, a 48 da
   principal; barras de 8 com o traço do ritmo de 2 px em `text1`; a entrada rápida das Compras
   com 48 de altura e borda de 1,5 em `actBrd`. O menu lateral: contagens de 12/500 à direita.
+- **Perfil no desktop** (1.20.1): os cartões da Aparência, dos Avisos e do Apagar Dados saem
+  (`caixa()` em `Perfil.jsx`: `Card` no telemóvel, uma `View` com `paddingTop` 16 na página);
+  «Claro ou escuro» e «Cor do perfil» com o rótulo numa coluna de 140 à esquerda. Coluna de
+  leitura: Aparência e Avisos; coluna lateral de 320: A Casa, A App, Sessão e Apagar Dados,
+  com os dois botões empilhados.
 - **Tarefas, coluna «#»** (1.19.1, substituída na 1.20.0): uma caixa de 24 × 24 com canto `R.sm` — urgente cheia em
   `errDeep` com o número a branco, normal tracejada em `warnTexto`, sem pressa com contorno `text3`.
 - **Grelhas** (1.19.3, substituídas na 1.20.0): os cartões de uma linha têm a altura da linha (`flexGrow: 1` em cada um),

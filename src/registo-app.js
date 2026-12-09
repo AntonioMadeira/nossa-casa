@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.0';
+export const APP_VERSION = '1.20.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,6 +161,10 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.1 ──────────────────────────────────────────────────────────────
+  { v: '1.20.1', d: '09/12/2026', k: 'corrigido', a: 'Perfil', t: 'Com o servidor da casa ligado, o Perfil diz «Sincronizado com o servidor da casa» — dizia que os dados não saíam do aparelho, e não era verdade' },
+  { v: '1.20.1', d: '09/12/2026', k: 'corrigido', a: 'Início', t: 'Na versão desktop, o Início sem tarefas para hoje e sem nada à espera já não fica com a coluna da esquerda em branco: diz «Nada à sua espera hoje.» e leva às Tarefas e à Agenda' },
+  { v: '1.20.1', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o Perfil no mesmo desenho calmo: sem cartões, a aparência e os avisos na coluna de leitura (com o rótulo de cada escolha à esquerda), e a casa, a app, a sessão e o apagar dados na coluna à direita' },
   // ── 1.20.0 ────────────────────────────────────────────────
   { v: '1.20.0', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, um desenho mais calmo: sem cartões nem painéis vazios, cada ecrã é uma lista com títulos finos, e o que é de consulta (as contas entre os dois, as metas, a ida às compras, os calendários) vai para uma coluna à direita. Uma secção sem nada não aparece' },
   { v: '1.20.0', d: '09/12/2026', k: 'novo', a: 'A App', t: 'Na versão desktop, o menu lateral mostra quanto há por fazer em cada área e, em «Quem», as pessoas com tarefas por fazer: escolher uma mostra só as tarefas e a agenda dela' },
