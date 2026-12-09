@@ -1004,7 +1004,12 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
         {/* Registos acrescentados aqui. As consultas vivem nas fichas acima —
             mostrar «sem registos» por baixo de fichas que contam consultas
             era o ecrã a contradizer-se. */}
-        {filtered.length === 0 ? null : (
+        {/* ⚠ E as ARQUIVADAS também abrem este bloco (09/12/2026). Só as
+            activas o abriam, e as «Arquivadas» vivem cá dentro: com a única
+            consulta de uma pessoa no arquivo — a regra das 24 h põe-na lá
+            sozinha —, o bloco não se desenhava e a consulta sumia do ecrã.
+            «A minha consulta não estava.» */}
+        {filtered.length === 0 && arquivadas.length === 0 ? null : (
           <View style={{ gap: S.md }}>
             {/* ⚠ O número do título é o da LISTA MOSTRADA: com o filtro no Léo
                 dizia «(7)» por cima de duas linhas (casa simulada, 13/09/2026).

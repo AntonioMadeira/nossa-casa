@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.3';
+export const APP_VERSION = '1.20.4';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -162,6 +162,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.4 ──────────────────────────────────────────────────────────────
+  { v: '1.20.4', d: '09/12/2026', k: 'corrigido', a: 'Saúde', t: 'Quando todas as consultas estavam no arquivo, o arquivo também desaparecia do ecrã — uma consulta passada sozinha ao arquivo deixava de se ver. Não se perdia nada; agora vê-se em «Arquivadas»' },
   // ── 1.20.3 ──────────────────────────────────────────────────────────────
   { v: '1.20.3', d: '09/12/2026', k: 'novo', a: 'Saúde', t: 'Uma consulta passa ao arquivo sozinha 24 h depois da hora marcada. No arquivo continua a ver-se e a alterar-se — dia, notas, decisão, anexos — e «Desarquivar» volta a pô-la em cima, de onde já não sai sozinha' },
   // ── 1.20.2 ──────────────────────────────────────────────────────────────

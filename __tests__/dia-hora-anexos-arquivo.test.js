@@ -293,3 +293,19 @@ describe('⚠ 6. arquivar uma consulta não apaga nada', () => {
       .toContain('Arquivar não apaga nada — os anexos ficam ligados e a consulta volta com um toque.');
   });
 });
+
+// «A minha consulta não estava» (09/12/2026). A secção «Arquivadas» vivia
+// dentro do bloco das ACTIVAS; com todas as consultas no arquivo — a única de
+// uma pessoa, posta lá pela regra das 24 h —, o bloco não se desenhava e a
+// consulta sumia do ecrã, sem se perder dos dados.
+describe('⚠ 7. com TODAS as consultas no arquivo, o arquivo continua à vista', () => {
+  it('as arquivadas aparecem mesmo sem nenhuma activa', () => {
+    const { HEALTH } = require('../src/data');
+    const { r, loja } = abrir('Rita');
+    TestRenderer.act(() => { HEALTH.forEach(h => loja().arquivarConsulta(h.id, true)); });
+    const texto = junta(r.toJSON());
+    expect(texto).not.toMatch(/Precisa de ação \(/);
+    expect(texto).toMatch(/Arquivadas \(\s*\d+\s*\)/);
+    expect(texto).toContain('Pediatria');
+  });
+});

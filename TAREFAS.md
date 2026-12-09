@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 09/12/2026 — versão 1.20.3
+## ★ Estado a 09/12/2026 — versão 1.20.4
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -47,6 +47,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.20.3** — Saúde: a consulta passa ao arquivo 24 h depois da hora marcada (uma conta, não
   uma escrita: `estaArquivada` em `src/store.jsx`); desarquivada à mão, fica fora.
   E a CI deixou de publicar no GitHub Pages (só corre as provas); o `baseUrl` passou à raiz.
+- **1.20.4** — Saúde: com todas as consultas no arquivo, as «Arquivadas» também sumiam do ecrã.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026
