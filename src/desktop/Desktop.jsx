@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, TextInput } from 'react-native';
 import { useStore, podeVerEvento } from '../store';
-import { FONT, R, corDoMembro, onChrome } from '../theme';
+import { FONT, R, S, corDoMembro } from '../theme';
 import { EUR, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
          dkey, WD_SHORT, warrantyDaysLeft, agoraNaApp } from '../format';
 import Icon from '../Icon';
 import { Avatar, avatarDe } from '../ui';
-import { podeGastarHoje, RAIO, RAIO_LINHA } from '../visual-novo';
+import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
+import { lerEntradaRapida } from './entradaRapida';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import ComprasMobile from '../screens/Compras';
@@ -16,200 +17,178 @@ import AgendaMobile from '../screens/Agenda';
 
 // ── A versão desktop (08/12/2026) ────────────────────────────────────────────
 //
-// `NossaCasa-web-spec.md` e `NossaCasa-web-referencia-design.zip`: um menu
-// lateral fixo de 248, o conteúdo até 1120 ao centro, e os cinco ecrãs
-// redesenhados para um ecrã largo. Só a partir de 1200 px no navegador — abaixo
-// disso nada daqui se desenha (`useIsDesktop`).
+// Só a partir de 1200 px no navegador — abaixo disso nada daqui se desenha
+// (`useIsDesktop`). Um menu lateral fixo de 248 e o conteúdo até 1120 ao centro.
+//
+// ⚠ O DESENHO CALMO (1.20.0, 09/12/2026, referência 3 de
+// `design/cinco-referencias-de-ux.dc.html`, simulada em
+// `design/simulador-desktop-calmo.dc.html`). Os cartões, o cartão roxo e os
+// painéis vazios saíram: cada ecrã é uma COLUNA DE LEITURA com títulos finos
+// (13 px em `actFg`, com régua) e linhas planas de 48 — o mesmo desenho C do
+// telemóvel. Uma secção sem nada NÃO APARECE; se não houver nada em lado
+// nenhum, uma frase calma diz isso. E porque o ecrã é largo, o que é de
+// consulta (as contas entre os dois, as metas, a ida às compras) vai para uma
+// COLUNA LATERAL à direita, que passa para baixo quando não cabe.
+//
+// O «Quem» vive no menu lateral, com as pessoas que têm tarefas por fazer, e
+// filtra as Tarefas e a Agenda.
 //
 // ⚠ Os DADOS e as AÇÕES são os do telemóvel. Os números vêm da mesma loja; e
 // cada ação abre a MESMA folha que lá se abre: o ecrã do telemóvel é montado
 // com `soFolhas` (só as folhas, sem o conteúdo) e um `pedido` diz qual abrir.
-// Nada aqui escreve na loja por um caminho que o telemóvel não use.
+// A única escrita feita aqui é a caixa de entrada rápida das Compras, e vai
+// pelo `criarArtigo` da loja — o mesmo da folha «Novo artigo».
 //
-// ⚠ As CORES são as do tema de quem entrou, e não o roxo fixo da especificação:
-// cada membro escolhe o seu esquema, e o aspeto escuro tem de continuar a ler-se.
-// No esquema Violeta isto é, à letra, o desenho.
-//
-// ⚠ INVARIANTE #1: aqui não há rodapé — o menu lateral é a navegação, por
-// decisão do dono da casa (a especificação). Continua a haver em tudo o que
-// tenha menos de 1200 px.
+// ⚠ As CORES são as do tema de quem entrou. ⚠ INVARIANTE #1: aqui não há
+// rodapé — o menu lateral é a navegação, por decisão do dono da casa.
 
-const GAP = 20;
-// Os cantos do desenho, lidos do que já existe: 24 e 16 são os do visual novo,
-// e o do chip é o do cartão da app. Nenhum valor novo. ⚠ Os BOTÕES ficam a 16 e
-// não em pílula, como a especificação desenha: um retângulo tocável não leva
-// pílula nesta casa (`o-canto-de-tudo-o-que-se-toca`), e essa regra não abre exceção.
-const R_CARD = RAIO, R_INNER = RAIO_LINHA, R_CHIP = R.card;
+const R_INNER = RAIO_LINHA;
+const COLUNA_LATERAL = 320;
 
 // ── Componentes base ─────────────────────────────────────────────────────────
-const Cartao = ({ t, style, children }) => (
-  <View style={[{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: R_CARD,
-    paddingVertical: 20, paddingHorizontal: 22 }, style]}>{children}</View>
-);
-const Chip = ({ t, icone, sucesso }) => (
-  <View style={{ width: 36, height: 36, borderRadius: R_CHIP, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: sucesso ? t.state.okBg : t.actBg }}>
-    <Icon name={icone} size={18} color={sucesso ? t.state.okTexto : t.titulo} />
+
+// O título de uma secção: 13 px, a cor do esquema (ou a da urgência), a
+// contagem a cinzento e uma régua até ao fim. `acao` é uma ligação à direita.
+const Sec = ({ t, titulo, contagem, cor, acao }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
+    <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: cor || t.actFg }}>{titulo}</Text>
+    {contagem !== undefined && contagem !== null && contagem !== ''
+      ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '500', color: t.text3 }}>{contagem}</Text> : null}
+    <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
+    {acao || null}
   </View>
 );
-const Pastilha = ({ t, children }) => (
-  <View style={{ backgroundColor: t.page, borderRadius: R.pill, paddingVertical: 4, paddingHorizontal: 10 }}>
-    <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>{children}</Text>
+// Uma secção inteira: o título e as linhas. Sem linhas, não se desenha.
+const Seccao = ({ t, titulo, contagem, cor, acao, children }) => {
+  const filhos = React.Children.toArray(children).filter(Boolean);
+  if (!filhos.length) return null;
+  return (
+    <View>
+      <Sec t={t} titulo={titulo} contagem={contagem} cor={cor} acao={acao} />
+      {filhos}
+    </View>
+  );
+};
+// Uma linha plana: 48 de altura, a régua por baixo. Com `onPress`, a linha
+// INTEIRA é o alvo — uma linha, um destino.
+const Linha = ({ t, onPress, label, children }) => {
+  const estilo = { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: S.md + S.sm,
+    borderBottomWidth: 1, borderBottomColor: t.divider };
+  if (!onPress) return <View style={estilo}>{children}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed, hovered }) => [estilo, { borderRadius: 0, backgroundColor: hovered || pressed ? t.page : 'transparent' }]}>
+      {children}
+    </Pressable>
+  );
+};
+const Texto = ({ t, children, fraco, riscado, flex, tamanho = 15 }) => (
+  <Text numberOfLines={1} style={{ ...(flex ? { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0 } : {}), fontFamily: FONT.body, fontSize: tamanho,
+    color: fraco ? t.text3 : t.text1, textDecorationLine: riscado ? 'line-through' : 'none' }}>{children}</Text>
+);
+const Nota = ({ t, children }) => (
+  <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{children}</Text>
+);
+// Uma linha de resumo por cima de um ecrã: «rótulo **valor**», lado a lado.
+const Resumo = ({ t, itens }) => (
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: S.xl, rowGap: S.sm }}>
+    {itens.filter(Boolean).map(([rotulo, valor], i) => (
+      <Text key={i} style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>
+        {rotulo}{valor ? ' ' : ''}{valor ? <Text style={{ fontFamily: FONT.display, fontWeight: '500', color: t.text1 }}>{valor}</Text> : null}
+      </Text>
+    ))}
   </View>
 );
-const Vazio = ({ t, titulo, texto }) => (
-  <View style={{ flex: 1, minHeight: 96, backgroundColor: t.page, borderRadius: R_INNER, padding: 16,
-    alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-    <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text1, textAlign: 'center' }}>{titulo}</Text>
-    {texto ? <Text style={{ fontFamily: FONT.body, fontSize: 13, lineHeight: 19, color: t.text3, textAlign: 'center', maxWidth: 260 }}>{texto}</Text> : null}
+// Quando não há nada: uma frase, ao centro, sem caixa à volta.
+const Calmo = ({ t, titulo, texto, children }) => (
+  <View style={{ alignItems: 'center', gap: S.sm, paddingVertical: S.xl * 2 }}>
+    <Text style={{ fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1, textAlign: 'center' }}>{titulo}</Text>
+    {texto ? <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 24, color: t.text3, textAlign: 'center', maxWidth: 420 }}>{texto}</Text> : null}
+    {children ? <View style={{ marginTop: S.md }}>{children}</View> : null}
   </View>
 );
-// O botão principal do cabeçalho — o acento CHEIO, a pedido da especificação
-// (no máximo um por ecrã, o último à direita). Ver `o-acento-e-reservado`.
+// O botão principal do cabeçalho — o acento CHEIO (no máximo um por ecrã, o
+// último à direita). Ver `o-acento-e-reservado`.
 const BotaoPrincipal = ({ t, label, icone = 'plus', onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 18, borderRadius: R_INNER, backgroundColor: t.accent,
-      flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.88 : 1 })}>
+    style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: R_INNER, backgroundColor: t.accent,
+      flexDirection: 'row', alignItems: 'center', gap: S.md, opacity: pressed ? 0.88 : 1 })}>
     {icone ? <Icon name={icone} size={18} color="#FFFFFF" /> : null}
     <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: '#FFFFFF' }}>{label}</Text>
   </Pressable>
 );
-const BotaoFantasma = ({ t, label, icone = 'plus', onPress }) => (
+const BotaoFantasma = ({ t, label, icone = 'plus', onPress, so }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: R_INNER, backgroundColor: t.surface,
-      borderWidth: 1, borderColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.7 : 1 })}>
+    style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: so ? 0 : S.lg, borderRadius: R_INNER,
+      backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, flexDirection: 'row', alignItems: 'center',
+      justifyContent: 'center', gap: S.md, opacity: pressed ? 0.7 : 1 })}>
     {icone ? <Icon name={icone} size={16} color={t.text1} /> : null}
-    <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{label}</Text>
+    {so ? null : <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{label}</Text>}
   </Pressable>
 );
-const Mais = ({ t, label, onPress }) => (
+// Uma ligação de texto — no título de uma secção, numa nota, na coluna lateral.
+const Ligacao = ({ t, label, onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-    <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.actFg }}>{label} →</Text>
+    style={({ pressed }) => ({ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+    <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>{label}</Text>
   </Pressable>
 );
-// Um painel: cabeçalho (chip, título, contagem) → corpo → rodapé (ação, ligação).
-const Painel = ({ t, icone, sucesso, titulo, contagem, children, acao, mais, minHeight = 240, style }) => (
-  <Cartao t={t} style={[{ minHeight, gap: 16 }, style]}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Chip t={t} icone={icone} sucesso={sucesso} />
-      <Text style={{ flex: 1, fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>{titulo}</Text>
-      {contagem !== undefined && contagem !== null ? <Pastilha t={t}>{contagem}</Pastilha> : null}
-    </View>
-    <View style={{ flex: 1 }}>{children}</View>
-    {acao || mais ? (
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 8, flexWrap: 'wrap' }}>
-        {/* `flexShrink` e `minWidth: 0`: sem eles a fila das ações não encolhe, e
-            dois botões largos («Fechar Novembro», «Abrir Dezembro») saíam pela
-            borda do cartão em vez de passarem para a linha de baixo. */}
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', flexShrink: 1, minWidth: 0 }}>{acao}</View>
-        {mais || <View />}
-      </View>
-    ) : null}
-  </Cartao>
-);
-// Uma barra de progresso: o troço cheio e o resto, em proporção — sem largura
-// em percentagem.
-const Barra = ({ cheio, fundo, fracao, altura }) => {
+// Uma barra de progresso, em proporção — sem largura em percentagem. `marca`
+// (0 a 1) desenha um traço: onde a barra devia estar hoje.
+const Barra = ({ t, cor, fracao, marca }) => {
   const f = Math.max(0, Math.min(1, fracao || 0));
+  const m = marca === undefined ? null : Math.max(0, Math.min(1, marca));
   return (
-    <View style={{ height: altura, borderRadius: R.sm, backgroundColor: fundo, overflow: 'hidden', flexDirection: 'row' }}>
-      <View style={{ flex: f, backgroundColor: cheio }} />
-      <View style={{ flex: 1 - f }} />
-    </View>
-  );
-};
-// O branco a 25 % por cima do acento — o fundo da barra do cartão de destaque.
-const comAlfaBranco = () => 'rgba(255,255,255,0.25)';
-const Heroi = ({ t, rotulo, valor, sub, dRotulo, dValor, fracao, nota }) => (
-  <View style={{ flexGrow: 2, flexBasis: 520, backgroundColor: t.accent, borderRadius: R_CARD,
-    paddingVertical: 28, paddingHorizontal: 32, flexDirection: 'row', flexWrap: 'wrap', gap: 32 }}>
-    <View style={{ gap: 6, justifyContent: 'center' }}>
-      <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: onChrome(t.accent) }}>{rotulo}</Text>
-      <Text style={{ fontFamily: FONT.display, fontSize: 48, lineHeight: 53, fontWeight: '500', color: '#FFFFFF' }}>{valor}</Text>
-      <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: onChrome(t.accent) }}>{sub}</Text>
-    </View>
-    <View style={{ flexGrow: 1, flexBasis: 260, maxWidth: 360, justifyContent: 'flex-end', gap: 10, marginLeft: 'auto' }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ fontFamily: FONT.body, fontSize: 14, color: onChrome(t.accent) }}>{dRotulo}</Text>
-        <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: '#FFFFFF' }}>{dValor}</Text>
+    <View style={{ height: S.md, justifyContent: 'center' }}>
+      <View style={{ height: S.md, borderRadius: R.sm, backgroundColor: t.divider, overflow: 'hidden', flexDirection: 'row' }}>
+        <View style={{ flex: f, backgroundColor: cor }} />
+        <View style={{ flex: 1 - f }} />
       </View>
-      <Barra cheio="#FFFFFF" fundo={comAlfaBranco(t)} fracao={fracao} altura={8} />
-      <Text style={{ fontFamily: FONT.body, fontSize: 13, color: onChrome(t.accent) }}>{nota}</Text>
-    </View>
-  </View>
-);
-const Lateral = ({ t, icone, sucesso, titulo, valor, texto, mais, style }) => (
-  <Cartao t={t} style={[{ flexGrow: 1, flexBasis: 260, justifyContent: 'space-between', gap: 14 }, style]}>
-    <View style={{ flexDirection: 'row', gap: 12 }}>
-      <Chip t={t} icone={icone} sucesso={sucesso} />
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={{ fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>{titulo}</Text>
-        {valor ? <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{valor}</Text> : null}
-        {texto ? <Text style={{ fontFamily: FONT.body, fontSize: 14, lineHeight: 20, color: t.text2 }}>{texto}</Text> : null}
-      </View>
-    </View>
-    {mais}
-  </Cartao>
-);
-const Linha2 = ({ children }) => (
-  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP, alignItems: 'stretch' }}>{children}</View>
-);
-// N colunas iguais: os filhos em linhas de N, cada um com `flex: 1`, e as casas
-// que faltam na última linha preenchidas com vazio — para as colunas alinharem
-// e os cartões da mesma linha terem a mesma altura.
-const Grelha = ({ children, colunas = 3 }) => {
-  const itens = React.Children.toArray(children).filter(Boolean);
-  const linhas = [];
-  for (let i = 0; i < itens.length; i += colunas) linhas.push(itens.slice(i, i + colunas));
-  return (
-    <View style={{ gap: GAP }}>
-      {linhas.map((l, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: GAP, alignItems: 'stretch' }}>
-          {/* ⚠ A casa estica até à altura da linha, mas o cartão lá dentro não
-              (09/12/2026: «os cartões de baixo não estão alinhados»): ficava
-              com a altura do seu conteúdo. O `flexGrow` leva-o até ao fundo da
-              casa, e o rodapé do Painel desce com ele. */}
-          {l.map((c, k) => <View key={k} style={{ flex: 1, minWidth: 0 }}>
-            {React.isValidElement(c) ? React.cloneElement(c, { style: [c.props.style, { flexGrow: 1 }] }) : c}
-          </View>)}
-          {Array.from({ length: colunas - l.length }, (_, k) => <View key={`v${k}`} style={{ flex: 1 }} />)}
+      {m !== null ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: -S.xs, bottom: -S.xs, left: 0, right: 0, flexDirection: 'row' }}>
+          <View style={{ flex: m }} />
+          <View style={{ width: 2, backgroundColor: t.text1 }} />
+          <View style={{ flex: 1 - m }} />
         </View>
-      ))}
+      ) : null}
     </View>
   );
 };
-const TituloSec = ({ t, children, mais }) => (
-  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
-    <Text style={{ fontFamily: FONT.display, fontSize: 18, fontWeight: '500', color: t.text1 }}>{children}</Text>
-    {mais}
-  </View>
-);
 const Cabecalho = ({ t, sobre, titulo, children }) => (
-  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
-    <View style={{ gap: 4 }}>
+  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: S.lg }}>
+    <View style={{ gap: S.xs }}>
       <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>{sobre}</Text>
-      <Text style={{ fontFamily: FONT.display, fontSize: 32, fontWeight: '500', color: t.text1 }}>{titulo}</Text>
+      <Text style={{ fontFamily: FONT.display, fontSize: 30, fontWeight: '500', color: t.text1 }}>{titulo}</Text>
     </View>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>{children}</View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, flexWrap: 'wrap' }}>{children}</View>
   </View>
 );
-// Uma linha de lista num painel: 52 de altura, régua por cima.
-const LinhaLista = ({ t, children, onPress, label }) => (
-  <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12,
-      borderTopWidth: 1, borderTopColor: t.border, opacity: pressed ? 0.6 : 1 })}>{children}</Pressable>
-);
+// A página: a coluna de leitura e, se houver, a coluna lateral — lado a lado
+// num ecrã largo; a lateral passa para baixo quando as duas não cabem.
+const Pagina = ({ principal, lateral }) => {
+  const lado = React.Children.toArray(lateral).filter(Boolean);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: S.xl * 2, rowGap: S.xl, alignItems: 'flex-start' }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 480, minWidth: 0, gap: S.xl }}>{principal}</View>
+      {lado.length ? (
+        <View style={{ flexGrow: 0, flexShrink: 1, flexBasis: COLUNA_LATERAL, minWidth: 0, gap: S.xl }}>{lado}</View>
+      ) : null}
+    </View>
+  );
+};
 const Marca = ({ t, feita, onPress, label }) => (
   <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: feita }} aria-checked={feita} accessibilityLabel={label}
-    style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -12 }}>
+    style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginHorizontal: -S.md }}>
     <View style={{ width: 20, height: 20, borderRadius: R.sm, borderWidth: 2, borderColor: feita ? t.accent : t.text3,
       backgroundColor: feita ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
       {feita ? <Icon name="check" size={14} color="#FFFFFF" /> : null}
     </View>
   </Pressable>
 );
+const Pessoa = ({ t, nome, membros, tamanho = 24 }) => (nome && membros[nome]
+  ? <Avatar {...avatarDe(nome, membros[nome], t.text3)} size={tamanho} /> : null);
 const pedidoDe = (folha, extra = {}) => ({ folha, n: Date.now(), ...extra });
+const diasDoMes = () => new Date(TODAY.y, TODAY.m + 1, 0).getDate();
 
 // ── O menu lateral ───────────────────────────────────────────────────────────
 const NAV = [
@@ -220,46 +199,60 @@ const NAV = [
   { key: 'agenda', label: 'Agenda', icone: 'calendar' },
 ];
 const rotuloDoSeparador = (k) => (NAV.find(n => n.key === k) || NAV[0]).label;
+// O «Quem» filtra estes dois; nos outros não tem sentido.
+const FILTRAM_POR_PESSOA = ['tarefas', 'agenda'];
 
-function MenuLateral({ t, tab, vista, irPara, nomeDaCasa, membros, user, onPerfil }) {
-  const [sobre, setSobre] = useState(null);
+const ItemDoMenu = ({ t, on, label, contagem, onPress, children, papel = 'tab' }) => {
+  const [sobre, setSobre] = useState(false);
   return (
-    <View style={{ width: 248, height: '100vh', backgroundColor: t.surface, borderRightWidth: 1, borderRightColor: t.border,
-      paddingVertical: 28, paddingHorizontal: 16, gap: 28 }}>
-      <View style={{ gap: 2, paddingHorizontal: 14 }}>
-        <Text style={{ fontFamily: FONT.display, fontSize: 24, fontWeight: '500', color: t.text1 }}>Nossa Casa</Text>
+    <Pressable onPress={onPress} onHoverIn={() => setSobre(true)} onHoverOut={() => setSobre(false)}
+      accessibilityRole={papel} accessibilityLabel={contagem ? `${label}, ${contagem}` : label}
+      accessibilityState={{ selected: on }} aria-selected={papel === 'tab' ? on : undefined} aria-pressed={papel === 'tab' ? undefined : on}
+      style={{ minHeight: 44, paddingHorizontal: S.md + S.xs, borderRadius: R_INNER, flexDirection: 'row', alignItems: 'center', gap: S.md + S.xs,
+        backgroundColor: on ? t.actBg : sobre ? t.page : 'transparent' }}>
+      {children}
+      <Text style={{ flex: 1, fontFamily: FONT.display, fontSize: 15, fontWeight: on ? '500' : '400', color: on ? t.actFg : t.text2 }}>{label}</Text>
+      {contagem ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '500', color: on ? t.actFg : t.text3 }}>{contagem}</Text> : null}
+    </Pressable>
+  );
+};
+
+function MenuLateral({ t, tab, irPara, nomeDaCasa, membros, user, onPerfil, contagens, pessoas, quem, setQuem }) {
+  return (
+    <ScrollView style={{ width: 248, flexGrow: 0, height: '100vh', backgroundColor: t.surface, borderRightWidth: 1, borderRightColor: t.border }}
+      contentContainerStyle={{ flexGrow: 1, paddingVertical: S.xl, paddingHorizontal: S.lg, gap: 2 }}>
+      <View style={{ gap: 2, paddingHorizontal: S.md + S.xs, paddingBottom: S.lg }}>
+        <Text style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '500', color: t.text1 }}>Nossa Casa</Text>
         <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>Família {nomeDaCasa}</Text>
       </View>
-      <View style={{ gap: 4 }}>
-        {NAV.map(n => {
-          // Com uma vista aberta, marca o separador de onde se veio — o primeiro
-          // passo das migalhas (opção B, 09/12/2026).
-          const on = tab === n.key;
-          return (
-            <Pressable key={n.key} onPress={() => irPara(n.key)} onHoverIn={() => setSobre(n.key)} onHoverOut={() => setSobre(null)}
-              accessibilityRole="tab" accessibilityLabel={n.label} accessibilityState={{ selected: on }} aria-selected={on}
-              style={{ height: 44, paddingHorizontal: 14, borderRadius: R_INNER, flexDirection: 'row', alignItems: 'center', gap: 12,
-                backgroundColor: on ? t.actBg : sobre === n.key ? t.page : 'transparent' }}>
-              <Icon name={n.icone} size={20} color={on ? t.actFg : t.text2} />
-              <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: on ? '500' : '400', color: on ? t.actFg : t.text2 }}>{n.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <View style={{ borderTopWidth: 1, borderTopColor: t.border, paddingTop: 16, gap: 10, paddingHorizontal: 14 }}>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>Casa partilhada</Text>
-        {Object.keys(membros).map(n => (
-          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Avatar {...avatarDe(n, membros[n], t.text3)} size={28} />
-            <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{n}</Text>
+      {NAV.map(n => (
+        <ItemDoMenu key={n.key} t={t} on={tab === n.key} label={n.label} contagem={contagens[n.key]} onPress={() => irPara(n.key)}>
+          <Icon name={n.icone} size={20} color={tab === n.key ? t.actFg : t.text2} />
+        </ItemDoMenu>
+      ))}
+      {pessoas.length ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: S.md + S.xs, marginTop: S.lg }}>
+            <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>Quem</Text>
+            {quem ? <Ligacao t={t} label="Todos" onPress={() => setQuem(null)} /> : null}
           </View>
-        ))}
-      </View>
-      <View style={{ flex: 1 }} />
+          {pessoas.map(({ nome, n }) => (
+            <ItemDoMenu key={nome} t={t} papel="button" on={quem === nome} label={nome} contagem={n || ''}
+              onPress={() => {
+                const sai = quem === nome;
+                setQuem(sai ? null : nome);
+                if (!sai && !FILTRAM_POR_PESSOA.includes(tab)) irPara('tarefas');
+              }}>
+              <Pessoa t={t} nome={nome} membros={membros} />
+            </ItemDoMenu>
+          ))}
+        </>
+      ) : null}
+      <View style={{ flex: 1, minHeight: S.xl }} />
       {/* O Perfil e os ajustes — no telemóvel é o avatar do cabeçalho. */}
       <Pressable onPress={onPerfil} accessibilityRole="button" accessibilityLabel="Perfil e ajustes"
-        style={({ pressed }) => ({ minHeight: 52, borderRadius: R_INNER, paddingHorizontal: 14, flexDirection: 'row',
-          alignItems: 'center', gap: 12, backgroundColor: pressed ? t.page : 'transparent' })}>
+        style={({ pressed }) => ({ minHeight: 52, borderRadius: R_INNER, paddingHorizontal: S.md + S.xs, flexDirection: 'row',
+          alignItems: 'center', gap: S.md + S.xs, backgroundColor: pressed ? t.page : 'transparent' })}>
         <Avatar {...avatarDe(user, membros[user], t.text3)} size={32} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{user}</Text>
@@ -267,15 +260,15 @@ function MenuLateral({ t, tab, vista, irPara, nomeDaCasa, membros, user, onPerfi
         </View>
         <Icon name="sliders" size={18} color={t.text3} />
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
 // ── Início ───────────────────────────────────────────────────────────────────
-function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, onPerfil, agendaPorLigar, onLigarAgenda,
+function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
                          pesquisa, setPesquisa }) {
   const st = useStore();
-  const { s, remaining, budget, spent, acerto, acertado, artigo, oNome, aoNome, allEvents, allTasks, membros } = st;
+  const { s, remaining, budget, spent, acerto, acertado, oNome, aoNome, allEvents, allTasks, allItems, membros } = st;
   const [pedidoT, setPedidoT] = useState(null);
   const [pedidoA, setPedidoA] = useState(null);
   const hora = agoraNaApp().getHours();
@@ -285,71 +278,87 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, onPerf
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros))
     .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   const tarefas = allTasks().filter(x => x.today && !st.estadoDaTarefa(x).arquivada);
-  const porFazer = tarefas.filter(x => !s.done[x.id] && !st.estadoDaTarefa(x).concluida);
-  const contas = acertado
-    ? (acerto ? `As contas entre ${artigo(acerto.credor)} ${acerto.credor} e ${artigo(acerto.devedor)} ${acerto.devedor} estão acertadas.`
-      : 'Não há contas a acertar nesta casa.')
-    : `${oNome(acerto.devedor)} deve ${aoNome(acerto.credor)} ${EUR(acerto.valor)} de despesas partilhadas.`;
+  const feita = (x) => !!s.done[x.id] || st.estadoDaTarefa(x).concluida;
+  const porFazer = tarefas.filter(x => !feita(x));
+  const itens = allItems();
+  const porComprar = itens.filter(i => (s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done').length;
+  const dia = st.diaDoPlano();
+  const loja = st.lojaDoPlano();
+  const nada = !needs.length && !hoje.length && !tarefas.length && !porComprar;
   return (
     <>
       <Cabecalho t={t} sobre={dayLabel(TODAY_KEY).replace('Hoje · ', '')} titulo={`${saudacao}, ${user}`}>
-        <View style={{ width: 260, minHeight: 44, borderRadius: R_INNER, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
-          flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 }}>
+        <View style={{ width: 280, minHeight: 44, borderRadius: R_INNER, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
+          flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md + S.xs }}>
           <Icon name="search" size={18} color={t.text3} />
           <TextInput value={pesquisa || ''} onChangeText={setPesquisa} accessibilityLabel="Procurar na casa"
             placeholder="Pesquisar tarefas, despesas, eventos" placeholderTextColor={t.text3}
             style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 14, color: t.text1, outlineStyle: 'none' }} />
         </View>
-        <Pressable onPress={onPerfil} accessibilityRole="button" accessibilityLabel="Perfil e ajustes"
-          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-          <Avatar {...avatarDe(user, membros[user], t.text3)} size={44} />
-        </Pressable>
+        <BotaoFantasma t={t} label="Agendar evento" onPress={() => setPedidoA(pedidoDe('novo', { dia: TODAY_KEY }))} />
+        <BotaoPrincipal t={t} label="Nova tarefa" onPress={() => setPedidoT(pedidoDe('nova'))} />
       </Cabecalho>
-      <Linha2>
-        <Heroi t={t} rotulo="Pode gastar hoje" valor={EUR(gastar.valor)}
-          sub={`para chegar ao fim do mês · ${plural(gastar.dias, 'dia', 'dias')}`}
-          dRotulo={`Orçamento de ${s.monthName}`} dValor={`${EUR(spent)} de ${EUR(budget)}`}
-          fracao={budget > 0 ? spent / budget : 0} nota={`${EUR(spent)} usados até agora.`} />
-        <Lateral t={t} icone="checkCircle" sucesso titulo="Contas entre Nós" texto={contas}
-          mais={<Mais t={t} label="Ver dinheiro" onPress={() => go('dinheiro')} />} />
-      </Linha2>
-      <Grelha>
-        <Painel t={t} icone="checkCircle" titulo="Precisa de Si" contagem={needs.length || null} minHeight={280}
-          acao={<BotaoFantasma t={t} label="Nova tarefa" onPress={() => setPedidoT(pedidoDe('nova'))} />}
-          mais={<Mais t={t} label="Ver tarefas" onPress={() => go('tarefas')} />}>
-          {needs.length ? needs.slice(0, 5).map((n, i) => (
-            <LinhaLista key={i} t={t} onPress={n.go} label={n.title}>
-              <Icon name={n.icon} size={18} color={n.color} />
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>{n.title}</Text>
-                {n.sub ? <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{n.sub}</Text> : null}
-              </View>
-            </LinhaLista>
-          )) : <Vazio t={t} titulo="Nada à sua espera." texto="As tarefas de hoje, os prazos e as contas estão em dia." />}
-        </Painel>
-        <Painel t={t} icone="calendar" titulo="Agenda de Hoje" contagem={plural(hoje.length, 'evento', 'eventos')} minHeight={280}
-          acao={<BotaoFantasma t={t} label="Agendar evento" onPress={() => setPedidoA(pedidoDe('novo', { dia: TODAY_KEY }))} />}
-          mais={<Mais t={t} label="Ver agenda" onPress={() => go('agenda')} />}>
-          {hoje.length ? hoje.slice(0, 5).map(e => (
-            <LinhaLista key={e.id} t={t} onPress={() => onAbrir('agenda', e.id)} label={`Abrir ${e.title}`}>
-              <Text style={{ width: 44, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
-              <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>{e.title}</Text>
-              <Text numberOfLines={1} style={{ maxWidth: 110, fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{e.owner || e.who}</Text>
-            </LinhaLista>
-          )) : <Vazio t={t} titulo="Nada agendado para hoje." />}
-        </Painel>
-        <Painel t={t} icone="checkSquare" titulo="Tarefas de Hoje" contagem={`${porFazer.length} por fazer`} minHeight={280}
-          acao={<BotaoFantasma t={t} label="Nova tarefa" onPress={() => setPedidoT(pedidoDe('nova'))} />}
-          mais={<Mais t={t} label="Ver tarefas" onPress={() => go('tarefas')} />}>
-          {tarefas.length ? tarefas.slice(0, 5).map(x => (
-            <LinhaLista key={x.id} t={t} onPress={() => onAbrir('tarefas', x.id)} label={`Abrir ${x.title}`}>
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.body, fontSize: 14,
-                color: porFazer.includes(x) ? t.text1 : t.text3 }}>{x.title}</Text>
-              <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{x.who}</Text>
-            </LinhaLista>
-          )) : <Vazio t={t} titulo="Nada para hoje." />}
-        </Painel>
-      </Grelha>
+      {budget > 0 ? (
+        <Resumo t={t} itens={[
+          ['Pode gastar hoje', EUR(gastar.valor)],
+          [`Gasto em ${s.monthName}`, `${EUR(spent)} de ${EUR(budget)}`],
+          !acertado && acerto ? [`${oNome(acerto.devedor)} deve ${aoNome(acerto.credor)}`, EUR(acerto.valor)] : null,
+        ]} />
+      ) : null}
+      {nada ? (
+        <Calmo t={t} titulo="A casa está em dia."
+          texto="Nada à sua espera, nada agendado para hoje. Quando houver alguma coisa, aparece aqui — e só isso." />
+      ) : (
+        <Pagina
+          principal={<>
+            <Seccao t={t} titulo="Precisa de Si" contagem={needs.length}>
+              {needs.map((n, i) => (
+                <Linha key={i} t={t} onPress={n.go} label={n.title}>
+                  <Icon name={n.icon} size={18} color={n.color} />
+                  <Texto t={t} flex>{n.title}</Texto>
+                  {n.sub ? <Nota t={t}>{n.sub}</Nota> : null}
+                  {n.go ? <Icon name="caretRight" size={16} color={t.text3} /> : null}
+                </Linha>
+              ))}
+            </Seccao>
+            <Seccao t={t} titulo="Tarefas de Hoje" contagem={`${porFazer.length} por fazer`}
+              acao={<Ligacao t={t} label="Ver tarefas" onPress={() => go('tarefas')} />}>
+              {tarefas.map(x => (
+                <Linha key={x.id} t={t}>
+                  <Marca t={t} feita={feita(x)} onPress={() => st.tapTask(x.id, false)} label={`Marcar ${x.title}`} />
+                  <Pressable onPress={() => onAbrir('tarefas', x.id)} accessibilityRole="button" accessibilityLabel={`Abrir ${x.title}`}
+                    style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                    <Texto t={t} fraco={feita(x)} riscado={feita(x)}>{x.title}</Texto>
+                  </Pressable>
+                  <Pessoa t={t} nome={x.who} membros={membros} />
+                </Linha>
+              ))}
+            </Seccao>
+          </>}
+          lateral={[
+            <Seccao key="a" t={t} titulo="Agenda de Hoje" contagem={hoje.length}
+              acao={<Ligacao t={t} label="Ver agenda" onPress={() => go('agenda')} />}>
+              {hoje.map(e => (
+                <Linha key={e.id} t={t} onPress={() => onAbrir('agenda', e.id)} label={`Abrir ${e.title}`}>
+                  <Text style={{ width: 44, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia'}</Text>
+                  <Texto t={t} flex>{e.title}</Texto>
+                  <Pessoa t={t} nome={e.owner} membros={membros} />
+                </Linha>
+              ))}
+            </Seccao>,
+            <Seccao key="c" t={t} titulo="Compras">
+              {porComprar ? (
+                <Linha t={t} onPress={() => go('compras')} label="Ver a lista de compras">
+                  <View style={{ flex: 1, minWidth: 0, paddingVertical: S.sm }}>
+                    <Texto t={t}>{plural(porComprar, 'artigo na lista', 'artigos na lista')}</Texto>
+                    {dia ? <Nota t={t}>{dayLabel(dia).replace('Hoje · ', '')}{loja ? ` · ${loja}` : ''}</Nota> : null}
+                  </View>
+                  <Icon name="caretRight" size={16} color={t.text3} />
+                </Linha>
+              ) : null}
+            </Seccao>,
+          ]} />
+      )}
       <TarefasMobile t={t} user={user} soFolhas pedido={pedidoT} />
       <AgendaMobile t={t} user={user} soFolhas pedido={pedidoA} />
     </>
@@ -369,96 +378,128 @@ function DinheiroDesktop({ t, user, onEquip }) {
   const extracto = extractoDoMesAberto();
   const nMov = extracto ? extracto.movimentos.length : 0;
   const contas = contasDoMes();
+  const porPagar = contas.filter(c => !c.paga);
+  const pagas = contas.length - porPagar.length;
   const equip = allEquip();
   const aExpirar = equip.filter(e => { const d = warrantyDaysLeft(e); return d > 0 && d <= 90; }).length;
-  const fora = equip.filter(e => warrantyDaysLeft(e) <= 0).length;
   const admin = isAdmin(user);
-  const totalMetas = metas.reduce((a, g) => a + (Number(g.at) || 0), 0);
+  // O ritmo: onde cada envelope devia estar hoje, se o mês se gastasse por igual.
+  const ritmo = TODAY.d / diasDoMes();
+  const corDoEnvelope = (f) => (f > 0.92 ? t.state.err : f > ritmo + 0.1 ? t.state.warn : t.accent);
   return (
     <>
       <Cabecalho t={t} sobre={`Conta conjunta · ${mesComAno(mes)}`} titulo="Dinheiro">
+        <BotaoFantasma t={t} label="Mover entre envelopes" icone="swap" onPress={() => pedir('mover')} />
         <BotaoPrincipal t={t} label="Registar despesa" onPress={() => pedir('despesa')} />
       </Cabecalho>
-      <Linha2>
-        <Heroi t={t} rotulo={`Disponível em ${mes}`} valor={EUR(remaining)} sub={`${EUR(spent)} gastos de ${EUR(budget)}`}
-          dRotulo="Atribuído aos envelopes" dValor={`${EUR(budget)} de ${EUR(rendimento)}`}
-          fracao={rendimento > 0 ? budget / rendimento : 0} nota={`Sobram ${EUR(semEnvelope)} sem envelope.`} />
-        <Lateral t={t} icone="wallet" titulo="Por atribuir" valor={EUR(semEnvelope)}
-          texto="Dinheiro da conta que ainda não está em nenhum envelope."
-          mais={<Mais t={t} label="Mover entre envelopes" onPress={() => pedir('mover')} />} />
-      </Linha2>
-      <TituloSec t={t} mais={<Mais t={t} label="Mover dinheiro entre envelopes" onPress={() => pedir('mover')} />}>Envelopes</TituloSec>
-      <Grelha colunas={4}>
-        {envelopes.map(e => (
-          <Cartao key={e.name} t={t} style={{ gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Chip t={t} icone="wallet" />
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text1 }}>{e.name}</Text>
+      {budget > 0 ? (
+        <Resumo t={t} itens={[
+          ['Disponível', EUR(remaining)],
+          ['Gasto', `${EUR(spent)} de ${EUR(budget)}`],
+          rendimento > 0 ? ['Por atribuir', EUR(semEnvelope)] : null,
+        ]} />
+      ) : null}
+      {!envelopes.length ? (
+        <Calmo t={t} titulo="O mês ainda não tem dinheiro atribuído."
+          texto="Registe uma despesa, ou crie os envelopes em Gestão da Casa para dividir o que entra." />
+      ) : null}
+      <Pagina
+        principal={<>
+          <Seccao t={t} titulo="Envelopes" contagem={`dia ${TODAY.d} de ${diasDoMes()} · o traço é onde deviam estar hoje`}>
+            {envelopes.map(e => {
+              const f = e.limit > 0 ? e.used / e.limit : 0;
+              const resta = e.limit - e.used;
+              return (
+                <Linha key={e.name} t={t}>
+                  <View style={{ width: 168 }}><Texto t={t}>{e.name}</Texto></View>
+                  <View style={{ flex: 1, minWidth: 96 }}><Barra t={t} cor={corDoEnvelope(f)} fracao={f} marca={ritmo} /></View>
+                  <Nota t={t}>{EUR(e.used)} de {EUR(e.limit)}</Nota>
+                  <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
+                    color: f > 0.92 ? t.state.errTexto : t.text1 }}>{resta < 0 ? `excede ${EUR(-resta)}` : `resta ${EUR(resta)}`}</Text>
+                </Linha>
+              );
+            })}
+          </Seccao>
+          <Seccao t={t} titulo="Contas Fixas por Pagar" contagem={porPagar.length}
+            acao={<Ligacao t={t} label="Acrescentar conta fixa" onPress={() => pedir('novaConta')} />}>
+            {porPagar.map(c => (
+              <Linha key={c.id} t={t}>
+                <Texto t={t} flex>{c.nome}</Texto>
+                <Nota t={t}>{c.dias < 0 ? 'em atraso' : c.dias === 0 ? 'vence hoje' : `daqui a ${plural(c.dias, 'dia', 'dias')}`}</Nota>
+                <Text style={{ width: 112, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(c.valor)}</Text>
+              </Linha>
+            ))}
+          </Seccao>
+          {pagas || !contas.length ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: -S.lg }}>
+              <Nota t={t}>{contas.length ? `${plural(pagas, 'conta fixa já paga', 'contas fixas já pagas')} este mês.` : 'Sem contas fixas.'}</Nota>
+              {!contas.length ? <Ligacao t={t} label="Acrescentar a primeira" onPress={() => pedir('novaConta')} /> : null}
             </View>
-            <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500',
-              color: e.limit > 0 && e.used / e.limit >= 0.94 ? t.state.errTexto : t.text1 }}>{EUR(Math.max(0, e.limit - e.used))}</Text>
-            <Barra cheio={t.accent} fundo={t.actBg} fracao={e.limit > 0 ? e.used / e.limit : 0} altura={6} />
-            <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>restam de {EUR(e.limit)}</Text>
-          </Cartao>
-        ))}
-      </Grelha>
-      <TituloSec t={t}>Este mês</TituloSec>
-      <Grelha>
-        <Painel t={t} icone="fileText" titulo={`Extracto de ${mes}`} contagem={plural(nMov, 'movimento', 'movimentos')}
-          acao={<BotaoFantasma t={t} label="Registar despesa" onPress={() => pedir('despesa')} />}
-          mais={<Mais t={t} label="Ver extracto" onPress={() => pedir('extracto')} />}>
-          {nMov ? <Vazio t={t} titulo={plural(nMov, 'movimento este mês', 'movimentos este mês')} texto="O extracto abre com todos, e exporta em PDF." />
-            : <Vazio t={t} titulo="Sem movimentos registados neste mês." />}
-        </Painel>
-        <Painel t={t} icone="wallet" titulo="Contas Fixas" contagem={contas.length || null}
-          acao={<BotaoFantasma t={t} label="Acrescentar conta fixa" onPress={() => pedir('novaConta')} />}>
-          {contas.length ? contas.slice(0, 4).map(c => (
-            <LinhaLista key={c.id} t={t}>
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>{c.nome}</Text>
-              <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(c.valor)}</Text>
-            </LinhaLista>
-          )) : <Vazio t={t} titulo="Sem contas fixas." texto="A renda, a luz, a internet: o que se paga todos os meses no mesmo dia." />}
-        </Painel>
-        <Painel t={t} icone="bank" titulo="Metas da Família" contagem={metas.length ? EUR(totalMetas) : null}
-          acao={admin ? <BotaoFantasma t={t} label="Acrescentar meta" onPress={() => pedir('novaMeta')} /> : null}>
-          {metas.length ? metas.slice(0, 4).map(g => (
-            <LinhaLista key={g.id} t={t}>
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>{g.name || g.nome}</Text>
-              <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{EUR(Number(g.at) || 0)} de {EUR(Number(g.of) || 0)}</Text>
-            </LinhaLista>
-          )) : <Vazio t={t} titulo="Sem metas." texto="Uma meta junta dinheiro para uma coisa: as férias, o carro." />}
-        </Painel>
-        <Painel t={t} icone="checkCircle" sucesso={acertado} titulo="Contas entre Nós"
-          acao={!acertado ? <BotaoFantasma t={t} label="Acertar contas" icone="check" onPress={() => pedir('settle')} /> : null}>
-          {acertado ? <Vazio t={t} titulo="Está tudo acertado." texto="Sem valores pendentes entre os dois." />
-            : <Vazio t={t} titulo={`${oNome(acerto.devedor)} deve ${aoNome(acerto.credor)} ${EUR(acerto.valor)}`} texto="De despesas partilhadas." />}
-        </Painel>
-        <Painel t={t} icone="houseGear" titulo="Equipamentos da Casa" contagem={equip.length || null}
-          mais={<Mais t={t} label="Ver todos" onPress={() => onEquip()} />}>
-          <Vazio t={t} titulo={plural(equip.length, 'equipamento registado', 'equipamentos registados')}
-            texto={`${plural(aExpirar, 'garantia a expirar', 'garantias a expirar')} · ${fora} fora de garantia`} />
-        </Painel>
-        {admin ? (
-          <Painel t={t} icone="sliders" titulo="Administração" contagem={mes}
-            acao={<>
-              <BotaoFantasma t={t} label={`Fechar ${mes}`} icone="check" onPress={() => pedir('closeMonth')} />
-              <BotaoFantasma t={t} label={`Abrir ${mesSeguinte(mes)}`} onPress={() => pedir('openMonth')} />
-            </>}>
-            <Vazio t={t} titulo={`Mês em curso: ${mes}`} texto="Fechar arquiva as despesas e recomeça a contagem." />
-          </Painel>
-        ) : null}
-      </Grelha>
+          ) : null}
+        </>}
+        lateral={[
+          <Seccao key="n" t={t} titulo="Contas entre Nós">
+            {acertado ? (
+              <Linha t={t}><Texto t={t} fraco flex>Está tudo acertado.</Texto></Linha>
+            ) : (
+              <Linha t={t}>
+                <Texto t={t} flex>{`${oNome(acerto.devedor)} deve ${aoNome(acerto.credor)}`}</Texto>
+                <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(acerto.valor)}</Text>
+              </Linha>
+            )}
+            {!acertado ? <View style={{ alignItems: 'flex-start', paddingTop: S.md }}>
+              <BotaoFantasma t={t} label="Acertar contas" icone="check" onPress={() => pedir('settle')} />
+            </View> : null}
+          </Seccao>,
+          <Seccao key="e" t={t} titulo={`Extracto de ${mes}`}>
+            <Linha t={t} onPress={() => pedir('extracto')} label="Ver o extracto">
+              <Texto t={t} flex>{plural(nMov, 'movimento', 'movimentos')}</Texto>
+              <Icon name="caretRight" size={16} color={t.text3} />
+            </Linha>
+          </Seccao>,
+          <Seccao key="m" t={t} titulo="Metas da Família"
+            acao={admin ? <Ligacao t={t} label="Acrescentar" onPress={() => pedir('novaMeta')} /> : null}>
+            {metas.map(g => (
+              <Linha key={g.id} t={t}>
+                <Texto t={t} flex>{g.name || g.nome}</Texto>
+                <Nota t={t}>{EUR(Number(g.at) || 0)} de {EUR(Number(g.of) || 0)}</Nota>
+              </Linha>
+            ))}
+          </Seccao>,
+          <Seccao key="q" t={t} titulo="Equipamentos da Casa">
+            {equip.length ? (
+              <Linha t={t} onPress={() => onEquip()} label="Ver os equipamentos">
+                <Texto t={t} flex>{plural(equip.length, 'equipamento', 'equipamentos')}</Texto>
+                {aExpirar ? <Nota t={t}>{plural(aExpirar, 'garantia a expirar', 'garantias a expirar')}</Nota> : null}
+                <Icon name="caretRight" size={16} color={t.text3} />
+              </Linha>
+            ) : null}
+          </Seccao>,
+          admin ? (
+            <Seccao key="a" t={t} titulo="Administração" contagem={mes}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md, paddingTop: S.sm }}>
+                <BotaoFantasma t={t} label={`Fechar ${mes}`} icone="check" onPress={() => pedir('closeMonth')} />
+                <BotaoFantasma t={t} label={`Abrir ${mesSeguinte(mes)}`} onPress={() => pedir('openMonth')} />
+              </View>
+            </Seccao>
+          ) : null,
+        ]} />
       <DinheiroMobile t={t} user={user} onEquip={onEquip} soFolhas pedido={pedido} />
     </>
   );
 }
 
 // ── Tarefas ──────────────────────────────────────────────────────────────────
-function TarefasDesktop({ t, user, abrirInicial }) {
+// Os grupos de urgência são títulos, na cor da urgência (INVARIANTE #6: a
+// urgência manda na ordem). Sem páginas: o ecrã é largo e a lista é da casa.
+const GRUPOS = [
+  { u: 0, titulo: 'Urgentes', cor: (t) => t.state.errTexto },
+  { u: 1, titulo: 'Normais', cor: (t) => t.state.warnTexto },
+  { u: 2, titulo: 'Sem Pressa', cor: (t) => t.text3 },
+];
+function TarefasDesktop({ t, user, abrirInicial, quem }) {
   const st = useStore();
   const { s, allTasks, estadoDaTarefa, membros } = st;
-  const [quem, setQuem] = useState('Todos');
-  const [pagina, setPagina] = useState(0);
   const [arquivo, setArquivo] = useState(false);
   const [pedido, setPedido] = useState(null);
   const [abrir, setAbrir] = useState(null);
@@ -466,194 +507,167 @@ function TarefasDesktop({ t, user, abrirInicial }) {
   const todas = allTasks();
   const ativas = todas.filter(x => !estadoDaTarefa(x).arquivada);
   const arquivadas = todas.filter(x => estadoDaTarefa(x).arquivada);
-  const base = arquivo ? arquivadas : ativas;
-  const lista = quem === 'Todos' ? base : base.filter(x => x.who === quem);
-  const POR_PAGINA = 12;
-  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
-  const p = Math.min(pagina, paginas - 1);
+  const doFiltro = (l) => (quem ? l.filter(x => x.who === quem) : l);
+  const lista = doFiltro(arquivo ? arquivadas : ativas);
+  const nArquivo = doFiltro(arquivadas).length;
   const semana = semanaDeHoje();
-  const col = { cx: 24, n: 28, resp: 150, freq: 110 };
+  const feita = (x) => !!s.done[x.id] || estadoDaTarefa(x).concluida;
+  const linha = (x) => (
+    <Linha key={x.id} t={t}>
+      <Marca t={t} feita={feita(x)} onPress={() => st.tapTask(x.id, false)} label={`Marcar ${x.title}`} />
+      <Pressable onPress={() => abrirTarefa(x.id)} accessibilityRole="button" accessibilityLabel={`Gerir ${x.title}`}
+        style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <Texto t={t} fraco={feita(x)} riscado={feita(x)}>{x.title}</Texto>
+      </Pressable>
+      {x.today && !feita(x) ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>hoje</Text> : null}
+      <View style={{ width: 136 }}><Nota t={t}>{x.recur || 'Uma vez'}</Nota></View>
+      <View style={{ width: 120, flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+        <Pessoa t={t} nome={x.who} membros={membros} />
+        <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{x.who || '—'}</Text>
+      </View>
+    </Linha>
+  );
   return (
     <>
-      <Cabecalho t={t} sobre={`${semana.curta} · rotinas e tarefas`} titulo="Tarefas">
+      <Cabecalho t={t} sobre={`${semana.curta} · rotinas e tarefas`}
+        titulo={`${arquivo ? 'Arquivo' : 'Tarefas'}${quem ? ` · ${quem}` : ''}`}>
         <BotaoPrincipal t={t} label="Nova tarefa" onPress={() => setPedido(pedidoDe('nova'))} />
       </Cabecalho>
-      <Linha2>
-        <Cartao t={t} style={{ flexGrow: 2, flexBasis: 520, gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-            <Chip t={t} icone={arquivo ? 'arquivo' : 'checkSquare'} />
-            <Text style={{ flex: 1, fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>
-              {arquivo ? 'Arquivo' : 'Rotinas e Tarefas'}</Text>
-            <Pastilha t={t}>{arquivo ? plural(arquivadas.length, 'tarefa', 'tarefas') : 'por urgência'}</Pastilha>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 32 }}>
-            {[['', col.cx], ['#', col.n], ['Tarefa', null], ['Responsável', col.resp], ['Frequência', col.freq]].map(([r, w], i) => (
-              <Text key={i} style={{ ...(w ? { width: w } : { flex: 1 }), fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>{r}</Text>
-            ))}
-          </View>
-          {lista.length ? lista.slice(p * POR_PAGINA, (p + 1) * POR_PAGINA).map((x, i) => {
-            const e = estadoDaTarefa(x);
-            const feita = !!s.done[x.id] || e.concluida;
-            return (
-              <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, borderTopWidth: 1, borderTopColor: t.border }}>
-                <View style={{ width: col.cx, alignItems: 'center' }}>
-                  <Marca t={t} feita={feita} onPress={() => st.tapTask(x.id, false)} label={`Marcar ${x.title}`} />
-                </View>
-                {/* A caixa do número diz a urgência — cor E forma —, a mesma das
-                    Tarefas do telemóvel (`URG`): cheia a vermelho, tracejada a
-                    âmbar, contorno cinzento. «A cor das prioridades não aparece»
-                    (09/12/2026): aqui era só o número. */}
-                {(() => {
-                  const u = URG[x.urgency] || URG[1];
-                  return (
-                    <View style={{ width: col.n, alignItems: 'flex-start' }}>
-                      <View accessibilityLabel={u.label} style={{ width: 24, height: 24, borderRadius: R.sm,
-                        backgroundColor: u.fill ? u.cor(t) : 'transparent',
-                        borderWidth: u.fill ? 0 : 1.5, borderStyle: u.dash ? 'dashed' : 'solid',
-                        borderColor: u.cor(t), alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '700',
-                          color: u.fill ? '#FFFFFF' : t.text2 }}>{p * POR_PAGINA + i + 1}</Text>
-                      </View>
-                    </View>
-                  );
-                })()}
-                <Pressable onPress={() => abrirTarefa(x.id)} accessibilityRole="button" accessibilityLabel={`Gerir ${x.title}`}
-                  style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                  <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: feita ? t.text3 : t.text1,
-                    textDecorationLine: feita ? 'line-through' : 'none' }}>{x.title}</Text>
-                </Pressable>
-                <View style={{ width: col.resp, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  {x.who && membros[x.who] ? <Avatar {...avatarDe(x.who, membros[x.who], t.text3)} size={24} /> : null}
-                  <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{x.who || '—'}</Text>
-                </View>
-                <View style={{ width: col.freq }}>
-                  <View style={{ alignSelf: 'flex-start', backgroundColor: t.actBg, borderRadius: R.pill, paddingVertical: 3, paddingHorizontal: 10 }}>
-                    <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.actFg }}>{x.recur || 'Uma vez'}</Text>
-                  </View>
-                </View>
-              </View>
-            );
-          }) : <Vazio t={t} titulo={arquivo ? 'O arquivo está vazio.' : 'Sem tarefas.'} texto={arquivo ? null : 'Toque em «Nova tarefa» para acrescentar a primeira.'} />}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-            borderTopWidth: 1, borderTopColor: t.border, paddingTop: 12, marginTop: 4 }}>
-            <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{plural(lista.length, 'tarefa', 'tarefas')} no total · página {p + 1} de {paginas}</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <BotaoFantasma t={t} label="Anterior" icone="caretLeft" onPress={() => setPagina(Math.max(0, p - 1))} />
-              <BotaoFantasma t={t} label="Seguinte" icone="caretRight" onPress={() => setPagina(Math.min(paginas - 1, p + 1))} />
-            </View>
-          </View>
-        </Cartao>
-        <View style={{ flexGrow: 1, flexBasis: 260, gap: GAP }}>
-          <Cartao t={t} style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-              <Chip t={t} icone="user" />
-              <Text style={{ fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>Quem</Text>
-            </View>
-            {['Todos', ...Object.keys(membros)].map(n => {
-              const on = quem === n;
-              return (
-                <Pressable key={n} onPress={() => { setQuem(n); setPagina(0); }} accessibilityRole="button" accessibilityLabel={n}
-                  accessibilityState={{ selected: on }} aria-pressed={on}
-                  style={{ minHeight: 48, borderRadius: R_INNER, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10,
-                    backgroundColor: on ? t.actBg : 'transparent' }}>
-                  {n === 'Todos' ? <View style={{ width: 28, alignItems: 'center' }}><Icon name="user" size={18} color={on ? t.actFg : t.text3} /></View>
-                    : <Avatar {...avatarDe(n, membros[n], t.text3)} size={28} />}
-                  <Text style={{ fontFamily: FONT.body, fontSize: 15, color: on ? t.actFg : t.text2, fontWeight: on ? '600' : '400' }}>{n}</Text>
-                </Pressable>
-              );
-            })}
-          </Cartao>
-          <Lateral t={t} icone="arquivo" titulo="Arquivo" texto="Tarefas concluídas e retiradas da lista."
-            mais={<Mais t={t} label={arquivo ? 'Voltar às tarefas' : `Ver arquivo (${arquivadas.length})`}
-              onPress={() => { setArquivo(a => !a); setPagina(0); }} />} />
+      {arquivo ? (
+        <Seccao t={t} titulo="Arquivo" contagem={lista.length}
+          acao={<Ligacao t={t} label="Voltar às tarefas" onPress={() => setArquivo(false)} />}>
+          {lista.map(linha)}
+        </Seccao>
+      ) : GRUPOS.map(g => {
+        const doGrupo = lista.filter(x => (URG[x.urgency] ? x.urgency : 1) === g.u);
+        return (
+          <Seccao key={g.u} t={t} titulo={g.titulo} cor={g.cor(t)} contagem={doGrupo.filter(x => !feita(x)).length}>
+            {doGrupo.map(linha)}
+          </Seccao>
+        );
+      })}
+      {!lista.length ? (
+        <Calmo t={t} titulo={arquivo ? 'O arquivo está vazio.' : quem ? `${quem} não tem tarefas.` : 'Sem tarefas.'}
+          texto={arquivo || quem ? null : 'Uma tarefa nova aparece no grupo da sua urgência.'} />
+      ) : null}
+      {!arquivo && nArquivo ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+          <Nota t={t}>{plural(nArquivo, 'tarefa no arquivo', 'tarefas no arquivo')} ·</Nota>
+          <Ligacao t={t} label="Ver o arquivo" onPress={() => setArquivo(true)} />
         </View>
-      </Linha2>
+      ) : null}
       <TarefasMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial} />
     </>
   );
 }
 
 // ── Compras ──────────────────────────────────────────────────────────────────
+// A caixa de entrada rápida: ver `lerEntradaRapida`.
 function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
   const st = useStore();
-  const { s, allItems, envelopes, membros, precoDe, marcarArtigo, corredores } = st;
+  const { s, allItems, envelopes, membros, precoDe, marcarArtigo, corredores, criarArtigo } = st;
   const [pedido, setPedido] = useState(null);
+  const [entrada, setEntrada] = useState('');
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
   const itens = allItems();
   const estado = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
   const feitos = itens.filter(i => estado(i) === 'done');
   const loja = st.lojaDoPlano();
-  const estimativa = itens.reduce((a, i) => a + precoDe(i, loja).valor, 0);
+  const estimativa = itens.filter(i => estado(i) !== 'done').reduce((a, i) => a + precoDe(i, loja).valor, 0);
   const mercearia = envelopes.find(e => e.name === 'Mercearia');
-  const merc = mercearia ? mercearia.limit - mercearia.used : 0;
   const nAdultos = Object.values(membros).filter(m => !m.kid).length;
   const semana = semanaDeHoje();
   const plano = s.shopPlan || {};
   const dia = st.diaDoPlano();
+  const acrescentar = () => {
+    const a = lerEntradaRapida(entrada, corredores);
+    if (!a || !a.label) return;
+    criarArtigo({ label: a.label, section: a.section, est: 0, staple: false, by: user, vis: 'familia' });
+    setEntrada('');
+  };
+  const grupos = [...corredores.map(sec => [sec, itens.filter(i => i.s === sec)]),
+    ['Sem corredor', itens.filter(i => !corredores.includes(i.s))]].filter(([, l]) => l.length);
   return (
     <>
       <Cabecalho t={t} sobre={`${semana.curta} · ${nAdultos === 1 ? 'só um adulto na casa' : `partilhada com ${plural(nAdultos, 'adulto', 'adultos')}`}`} titulo="Lista de Compras">
-        <BotaoFantasma t={t} label="Acrescentar artigo" onPress={() => pedir('novo')} />
-        <BotaoPrincipal t={t} label="Iniciar compras na loja" icone="fileDone" onPress={onModoCompras} />
+        <BotaoFantasma t={t} label="Novo artigo" onPress={() => pedir('novo')} />
+        {itens.length - feitos.length ? <BotaoPrincipal t={t} label="Iniciar compras na loja" icone="fileDone" onPress={onModoCompras} /> : null}
       </Cabecalho>
-      <Linha2>
-        <Heroi t={t} rotulo="Por comprar" valor={plural(itens.length - feitos.length, 'artigo', 'artigos')}
-          sub={`de ${itens.length} na lista desta semana`} dRotulo="Estimativa da lista" dValor={EUR(estimativa)}
-          fracao={itens.length ? feitos.length / itens.length : 0}
-          nota={mercearia ? `Envelope Mercearia: ${EUR(merc)} disponível.` : 'Sem envelope Mercearia.'} />
-        <Lateral t={t} icone="wallet" titulo="Envelope Mercearia" valor={mercearia ? EUR(merc) : '—'}
-          texto="Disponível para as compras deste mês." mais={<Mais t={t} label="Ver envelope" onPress={() => go('dinheiro')} />} />
-      </Linha2>
-      <Linha2>
-        <View style={{ flexGrow: 2, flexBasis: 520, gap: GAP }}>
-          {corredores.map(sec => {
-            const linhas = itens.filter(i => i.s === sec);
-            if (!linhas.length) return null;
-            const est = linhas.reduce((a, i) => a + precoDe(i, loja).valor, 0);
-            return (
-              <Painel key={sec} t={t} icone={st.iconeDaSeccao(sec) || 'caixa'} titulo={sec} contagem={plural(linhas.length, 'artigo', 'artigos')}
-                minHeight={0}
-                acao={<BotaoFantasma t={t} label="Acrescentar artigo" onPress={() => pedir('novo')} />}
-                mais={<Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text2 }}>Estimativa ~ {EUR(est)}</Text>}>
-                {linhas.map(i => {
-                  const feito = estado(i) === 'done';
-                  return (
-                    <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: t.border }}>
-                      <Marca t={t} feita={feito} onPress={() => marcarArtigo(i.id, 'done')} label={`Marcar ${i.label}`} />
-                      <Pressable onPress={() => pedir('gerir', { id: i.id })} accessibilityRole="button" accessibilityLabel={`Gerir ${i.label}`}
-                        style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                        <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: feito ? t.text3 : t.text1,
-                          textDecorationLine: feito ? 'line-through' : 'none' }}>{i.label}</Text>
-                        {i.by ? <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>{i.by}</Text> : null}
-                      </Pressable>
-                      <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>~ {EUR(precoDe(i, loja).valor)}</Text>
-                    </View>
-                  );
-                })}
-              </Painel>
-            );
-          })}
-          {!itens.length ? <Cartao t={t}><Vazio t={t} titulo="A lista está vazia." texto="Acrescente o primeiro artigo." /></Cartao> : null}
-        </View>
-        <View style={{ flexGrow: 1, flexBasis: 260, gap: GAP }}>
-          <Lateral t={t} icone="calendar" titulo="Ida às compras"
-            texto={`${dia ? dayLabel(dia).replace('Hoje · ', '') : 'Sem dia marcado'} · ${loja || 'loja por escolher'}${plano.who ? ` · ${plano.who}` : ''}`}
-            mais={<Mais t={t} label="Alterar" onPress={onIda} />} />
-          <Lateral t={t} icone="share" titulo="Partilhar a lista" texto="Um endereço só de leitura, válido uma hora, para quem não tem a app."
-            mais={<Mais t={t} label="Criar endereço" onPress={() => pedir('partilhar')} />} />
-        </View>
-      </Linha2>
+      <Resumo t={t} itens={[
+        ['Por comprar', plural(itens.length - feitos.length, 'artigo', 'artigos')],
+        itens.length - feitos.length ? ['Estimativa', `~ ${EUR(estimativa)}`] : null,
+        mercearia ? ['Envelope Mercearia', EUR(mercearia.limit - mercearia.used)] : null,
+      ]} />
+      <Pagina
+        principal={<>
+          <View style={{ minHeight: 48, borderRadius: R_INNER, borderWidth: 1.5, borderColor: t.actBrd, backgroundColor: t.surface,
+            flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg }}>
+            <Icon name="plus" size={18} color={t.titulo} />
+            <TextInput value={entrada} onChangeText={setEntrada} onSubmitEditing={acrescentar} blurOnSubmit={false}
+              accessibilityLabel="Acrescentar um artigo à lista" placeholder="Acrescentar — por exemplo: iogurtes laticínios"
+              placeholderTextColor={t.text3} returnKeyType="done"
+              style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 15, color: t.text1, outlineStyle: 'none' }} />
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>Enter</Text>
+          </View>
+          {grupos.map(([sec, linhas]) => (
+            <Seccao key={sec} t={t} titulo={sec} contagem={linhas.filter(i => estado(i) !== 'done').length}>
+              {linhas.map(i => {
+                const feito = estado(i) === 'done';
+                return (
+                  <Linha key={i.id} t={t}>
+                    <Marca t={t} feita={feito} onPress={() => marcarArtigo(i.id, 'done')} label={`Marcar ${i.label}`} />
+                    <Pressable onPress={() => pedir('gerir', { id: i.id })} accessibilityRole="button" accessibilityLabel={`Gerir ${i.label}`}
+                      style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md + S.xs, opacity: pressed ? 0.6 : 1 })}>
+                      <Texto t={t} fraco={feito} riscado={feito}>{i.label}</Texto>
+                      {i.by ? <Nota t={t}>{i.by}</Nota> : null}
+                    </Pressable>
+                    <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>~ {EUR(precoDe(i, loja).valor)}</Text>
+                  </Linha>
+                );
+              })}
+            </Seccao>
+          ))}
+          {!itens.length ? <Calmo t={t} titulo="A lista está vazia." texto="Escreva acima o que falta em casa, e carregue em Enter." /> : null}
+        </>}
+        lateral={[
+          <Seccao key="i" t={t} titulo="Ida às Compras" acao={<Ligacao t={t} label="Alterar" onPress={onIda} />}>
+            <Linha t={t}>
+              <Texto t={t} flex fraco={!dia}>{dia ? dayLabel(dia).replace('Hoje · ', '') : 'Sem dia marcado'}</Texto>
+            </Linha>
+            <Linha t={t}>
+              <Texto t={t} flex fraco={!loja}>{loja || 'Loja por escolher'}</Texto>
+              {plano.who ? <Pessoa t={t} nome={plano.who} membros={membros} /> : null}
+            </Linha>
+          </Seccao>,
+          mercearia ? (
+            <Seccao key="m" t={t} titulo="Envelope Mercearia" acao={<Ligacao t={t} label="Ver" onPress={() => go('dinheiro')} />}>
+              <Linha t={t}>
+                <View style={{ flex: 1 }}>
+                  <Barra t={t} cor={t.accent} fracao={mercearia.limit > 0 ? mercearia.used / mercearia.limit : 0} />
+                </View>
+                <Nota t={t}>resta {EUR(mercearia.limit - mercearia.used)}</Nota>
+              </Linha>
+            </Seccao>
+          ) : null,
+          <Seccao key="p" t={t} titulo="Partilhar a Lista">
+            <Linha t={t} onPress={() => pedir('partilhar')} label="Criar um endereço só de leitura">
+              <Texto t={t} flex tamanho={14}>Um endereço só de leitura, por uma hora</Texto>
+              <Icon name="caretRight" size={16} color={t.text3} />
+            </Linha>
+          </Seccao>,
+        ]} />
       <ComprasMobile t={t} user={user} soFolhas pedido={pedido} onModoCompras={onModoCompras} onIda={onIda} />
     </>
   );
 }
 
 // ── Agenda ───────────────────────────────────────────────────────────────────
-function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial }) {
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const vaiAo = (e, quem) => !quem || e.owner === quem || String(e.who || '').split(/,\s*|\s+e\s+/).includes(quem);
+function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem }) {
   const st = useStore();
   const { allEvents, membros } = st;
   const [deslocamento, setDeslocamento] = useState(0);   // semanas a partir desta
-  const [sel, setSel] = useState(TODAY_KEY);
   const [pedido, setPedido] = useState(null);
   const [abrir, setAbrir] = useState(null);
   const abrirEvento = (id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); };
@@ -661,75 +675,69 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial 
   const seg = new Date(hoje); seg.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) + deslocamento * 7);
   const dias = Array.from({ length: 7 }, (_, k) => { const d = new Date(seg); d.setDate(seg.getDate() + k); return d; });
   const chave = (d) => dkey(d.getFullYear(), d.getMonth(), d.getDate());
-  const visiveis = allEvents().filter(e => podeVerEvento(e, user, membros));
+  const visiveis = allEvents().filter(e => podeVerEvento(e, user, membros) && vaiAo(e, quem));
   const doDia = (k) => visiveis.filter(e => e.day === k).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const fim = dias[6];
   const intervalo = seg.getMonth() === fim.getMonth()
     ? `${seg.getDate()} – ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`
     : `${seg.getDate()} de ${MESES[seg.getMonth()]} – ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`;
-  const doSel = doDia(sel);
+  const nomeDoDia = (d) => `${WD_SHORT[(d.getDay() + 6) % 7]} ${d.getDate()}`;
+  const comEventos = dias.filter(d => doDia(chave(d)).length);
+  const livres = dias.filter(d => !doDia(chave(d)).length);
+  const daSemana = dias.reduce((a, d) => a.concat(doDia(chave(d))), []);
+  const porPessoa = Object.keys(membros).map(n => [n, daSemana.filter(e => e.owner === n).length]);
   return (
     <>
-      <Cabecalho t={t} sobre={intervalo} titulo="Agenda">
-        <BotaoFantasma t={t} label="Importar do Google" icone="calendar" onPress={() => setPedido(pedidoDe('importar'))} />
-        <BotaoPrincipal t={t} label="Agendar evento" onPress={() => setPedido(pedidoDe('novo', { dia: sel }))} />
+      <Cabecalho t={t} sobre={intervalo} titulo={`Agenda${quem ? ` · ${quem}` : ''}`}>
+        <BotaoFantasma t={t} so label="Semana anterior" icone="caretLeft" onPress={() => setDeslocamento(d => d - 1)} />
+        <BotaoFantasma t={t} so label="Semana seguinte" icone="caretRight" onPress={() => setDeslocamento(d => d + 1)} />
+        {deslocamento !== 0 ? <BotaoFantasma t={t} label="Esta semana" icone={null} onPress={() => setDeslocamento(0)} /> : null}
+        <BotaoPrincipal t={t} label="Agendar evento" onPress={() => setPedido(pedidoDe('novo', { dia: TODAY_KEY }))} />
       </Cabecalho>
-      <Cartao t={t} style={{ gap: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <Chip t={t} icone="calendar" />
-          <Text style={{ flex: 1, fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>
-            {MESES[seg.getMonth()].replace(/^./, c => c.toUpperCase())} de {seg.getFullYear()}</Text>
-          <BotaoFantasma t={t} label="Semana anterior" icone="caretLeft" onPress={() => setDeslocamento(d => d - 1)} />
-          <BotaoFantasma t={t} label="Semana seguinte" icone="caretRight" onPress={() => setDeslocamento(d => d + 1)} />
-          {deslocamento !== 0 ? <BotaoFantasma t={t} label="Esta semana" icone={null} onPress={() => { setDeslocamento(0); setSel(TODAY_KEY); }} /> : null}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {dias.map(d => {
+      <Pagina
+        principal={<>
+          {comEventos.map(d => {
             const k = chave(d);
-            const on = k === sel;
-            const n = doDia(k).length;
+            const ehHoje = k === TODAY_KEY;
             return (
-              <Pressable key={k} onPress={() => setSel(k)} accessibilityRole="button"
-                accessibilityLabel={`${WD_SHORT[(d.getDay() + 6) % 7]} ${d.getDate()}, ${plural(n, 'evento', 'eventos')}`} accessibilityState={{ selected: on }} aria-pressed={on}
-                style={{ flex: 1, height: 96, borderRadius: R_INNER, alignItems: 'center', justifyContent: 'center', gap: 2,
-                  backgroundColor: on ? t.accent : t.surface, borderWidth: 1, borderColor: on ? t.accent : t.border }}>
-                <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: on ? onChrome(t.accent) : t.text3 }}>{WD_SHORT[(d.getDay() + 6) % 7]}</Text>
-                <Text style={{ fontFamily: FONT.display, fontSize: 24, fontWeight: '500', color: on ? '#FFFFFF' : t.text1 }}>{d.getDate()}</Text>
-                <Text style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '600', color: on ? onChrome(t.accent) : t.text3 }}>{plural(n, 'evento', 'eventos')}</Text>
-              </Pressable>
+              <Seccao key={k} t={t} titulo={`${nomeDoDia(d)}${ehHoje ? ' · hoje' : ''}`} cor={ehHoje ? t.actFg : t.text1}
+                contagem={doDia(k).length}
+                acao={<Ligacao t={t} label={`Agendar ${nomeDoDia(d)}`} onPress={() => setPedido(pedidoDe('novo', { dia: k }))} />}>
+                {doDia(k).map(e => (
+                  <Linha key={e.id} t={t} onPress={() => abrirEvento(e.id)} label={`Abrir ${e.title}`}>
+                    <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
+                    <View style={{ width: S.xs, height: 22, borderRadius: R.sm, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
+                    <Texto t={t} flex>{e.title}</Texto>
+                    {e.who ? <Nota t={t}>{e.who}</Nota> : null}
+                    <Pessoa t={t} nome={e.owner} membros={membros} />
+                  </Linha>
+                ))}
+              </Seccao>
             );
           })}
-        </View>
-      </Cartao>
-      <Linha2>
-        <Painel t={t} icone="calendar" titulo={dayLabel(sel)} contagem={plural(doSel.length, 'evento', 'eventos')} minHeight={260}
-          style={{ flexGrow: 2, flexBasis: 520 }}
-          acao={<BotaoFantasma t={t} label="Agendar evento" onPress={() => setPedido(pedidoDe('novo', { dia: sel }))} />}>
-          {doSel.length ? doSel.map(e => (
-            <LinhaLista key={e.id} t={t} onPress={() => abrirEvento(e.id)} label={`Abrir ${e.title}`}>
-              <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{e.title}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 10, height: 10, borderRadius: R.pill, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
-                <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{e.who}</Text>
-              </View>
-            </LinhaLista>
-          )) : <Vazio t={t} titulo="Nada agendado para este dia." />}
-        </Painel>
-        <Cartao t={t} style={{ flexGrow: 1, flexBasis: 260, gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-            <Chip t={t} icone="user" />
-            <Text style={{ fontFamily: FONT.display, fontSize: 17, fontWeight: '500', color: t.text1 }}>Calendários</Text>
-          </View>
-          {Object.keys(membros).map(n => (
-            <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32 }}>
-              <View style={{ width: 12, height: 12, borderRadius: R.pill, backgroundColor: corDoMembro(n, membros[n]?.cor) }} />
-              <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{n}</Text>
-            </View>
-          ))}
-        </Cartao>
-      </Linha2>
+          {!comEventos.length ? (
+            <Calmo t={t} titulo="Semana livre." texto={`Nada agendado de ${intervalo}${quem ? ` para ${quem}` : ''}.`} />
+          ) : livres.length ? (
+            <Nota t={t}>Sem nada: {livres.map(nomeDoDia).join(', ')}.</Nota>
+          ) : null}
+        </>}
+        lateral={[
+          <Seccao key="c" t={t} titulo="Calendários" contagem="esta semana">
+            {porPessoa.map(([n, c]) => (
+              <Linha key={n} t={t}>
+                <View style={{ width: 12, height: 12, borderRadius: R.pill, backgroundColor: corDoMembro(n, membros[n]?.cor) }} />
+                <Texto t={t} flex tamanho={14}>{n}</Texto>
+                <Nota t={t}>{c ? plural(c, 'evento', 'eventos') : '—'}</Nota>
+              </Linha>
+            ))}
+          </Seccao>,
+          <Seccao key="g" t={t} titulo="Google Calendar">
+            <Linha t={t} onPress={() => setPedido(pedidoDe('importar'))} label="Importar do Google">
+              <Texto t={t} flex tamanho={14}>Importar do Google</Texto>
+              <Icon name="caretRight" size={16} color={t.text3} />
+            </Linha>
+          </Seccao>,
+        ]} />
       <AgendaMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial}
         abrirImportar={abrirImportar} onImportarAberto={onImportarAberto} />
     </>
@@ -738,44 +746,61 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial 
 
 // ── A casca ──────────────────────────────────────────────────────────────────
 // `vista`: uma vista de ecrã inteiro aberta (Saúde, Equipamentos, Gestão…) —
-// desenha-se no lugar do conteúdo, com a seta de voltar, até 760 de largura.
+// desenha-se no lugar do conteúdo, até 760 de largura (1120 se for `largo`).
 // `resultados`: a pesquisa, quando há texto escrito no campo do Início.
 export default function DesktopShell(props) {
   const { t, user, tab, irPara, vista, caminho, membros, nomeDaCasa, onPerfil, pesquisa, resultados, sobreposicoes } = props;
+  const st = useStore();
+  // O «Quem» do menu lateral: filtra as Tarefas e a Agenda.
+  const [quem, setQuem] = useState(null);
   const ecras = {
     inicio: () => <InicioDesktop {...props} go={irPara} />,
     dinheiro: () => <DinheiroDesktop {...props} />,
-    tarefas: () => <TarefasDesktop {...props} />,
+    tarefas: () => <TarefasDesktop {...props} quem={quem} />,
     compras: () => <ComprasDesktop {...props} go={irPara} />,
-    agenda: () => <AgendaDesktop {...props} />,
+    agenda: () => <AgendaDesktop {...props} quem={quem} />,
   };
+  // As contagens do menu — o que está por fazer em cada área, e mais nada.
+  const ativas = st.allTasks().filter(x => !st.estadoDaTarefa(x).arquivada
+    && !st.s.done[x.id] && !st.estadoDaTarefa(x).concluida);
+  const needs = precisaDeSi(st, t, { user, go: irPara, onEquip: props.onEquip, onFicha: props.onFicha, onSaude: props.onSaude,
+    agendaPorLigar: props.agendaPorLigar, onLigarAgenda: props.onLigarAgenda });
+  const contagens = {
+    inicio: needs.length || '',
+    tarefas: (quem ? ativas.filter(x => x.who === quem) : ativas).length || '',
+    compras: st.allItems().filter(i => (st.s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done').length || '',
+    agenda: st.allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros) && vaiAo(e, quem)).length || '',
+  };
+  const pessoas = Object.keys(membros).map(nome => ({ nome, n: ativas.filter(x => x.who === nome).length }))
+    .filter(p => p.n || p.nome === quem);
   // O caminho desta página — o mesmo que as folhas abertas sobre ela continuam
   // (`CaminhoDaPagina`, lido pela `Sheet`). O Início é a raiz de tudo.
   const inicio = { chave: 'inicio', titulo: 'Início', ir: () => irPara('inicio') };
-  const separador = tab === 'inicio' ? [inicio] : [inicio, { chave: tab, titulo: rotuloDoSeparador(tab), ir: () => irPara(tab) }];
+  const filtro = quem && FILTRAM_POR_PESSOA.includes(tab) ? ` · ${quem}` : '';
+  const separador = tab === 'inicio' ? [inicio] : [inicio, { chave: tab, titulo: rotuloDoSeparador(tab) + filtro, ir: () => irPara(tab) }];
   const passos = vista ? [...separador, ...(caminho || [])]
     : tab === 'inicio' && pesquisa ? [inicio, { chave: 'pesquisa', titulo: `Pesquisa: «${pesquisa}»` }]
     : separador;
   return (
     <CaminhoDaPagina.Provider value={passos}>
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: t.page, height: '100vh' }}>
-      <MenuLateral t={t} tab={tab} vista={!!vista} irPara={irPara} nomeDaCasa={nomeDaCasa} membros={membros}
-        user={user} onPerfil={onPerfil} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 48, paddingBottom: 48 }}>
-        <View style={{ width: '100%', maxWidth: 1120, alignSelf: 'center', gap: 24 }}>
-          <View style={{ marginBottom: -16 }}><Migalhas t={t} passos={passos} /></View>
+      <MenuLateral t={t} tab={tab} irPara={irPara} nomeDaCasa={nomeDaCasa} membros={membros}
+        user={user} onPerfil={onPerfil} contagens={contagens} pessoas={pessoas} quem={quem} setQuem={setQuem} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: S.lg, paddingHorizontal: S.xl * 2, paddingBottom: S.xl * 2 }}>
+        <View style={{ width: '100%', maxWidth: 1120, alignSelf: 'center', gap: S.xl }}>
+          <View style={{ marginBottom: -S.lg }}><Migalhas t={t} passos={passos} /></View>
           {vista ? (
             <>
               <View style={{ gap: 2 }}>
                 <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
               </View>
-              <View style={{ width: '100%', maxWidth: vista.largo ? 1120 : 760, gap: 24 }}>{vista.render()}</View>
+              <View style={{ width: '100%', maxWidth: vista.largo ? 1120 : 760, gap: S.xl }}>{vista.render()}</View>
             </>
           ) : tab === 'inicio' && pesquisa ? (
             <>
               {ecras.inicio()}
-              <View style={{ maxWidth: 760, gap: 16 }}>{resultados}</View>
+              <View style={{ maxWidth: 760, gap: S.lg }}>{resultados}</View>
             </>
           ) : (ecras[tab] || ecras.inicio)()}
         </View>

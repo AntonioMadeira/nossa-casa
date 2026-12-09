@@ -413,8 +413,12 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         </Sheet>
       ) : null}
 
-      <AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} />
-      <AddButton t={t} label="iniciar compras na loja" onPress={onModoCompras} />
+      {/* ⚠ Fora do bloco do `soFolhas`, os dois apareciam no fundo das Compras do
+          desktop, repetidos — que tem os seus no cabeçalho (09/12/2026). */}
+      {soFolhas ? null : (<>
+        <AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} />
+        <AddButton t={t} label="iniciar compras na loja" onPress={onModoCompras} />
+      </>)}
 
       {!soFolhas && s.shopHistory.length ? (
         <View>

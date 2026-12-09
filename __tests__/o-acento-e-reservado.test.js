@@ -249,7 +249,7 @@ const ACENTO_A_MAO = (() => {
 // período. A ENTRADA para um diálogo é comum; o confirmar é que leva a cor.
 const ACENTO_JUSTIFICADO = {
   'src/ConfirmShare.jsx': 'o «Guardar» do diálogo que confirma a visibilidade de um evento — é o último toque antes de o evento sair, e de a Google convidar quem for por e-mail',
-  'src/desktop/Desktop.jsx': 'a versão desktop (08/12/2026, `NossaCasa-web-spec.md`): o botão principal do cabeçalho — um por ecrã, o último à direita —, o cartão de destaque e o dia escolhido da semana, a acento cheio por decisão do dono da casa no desenho que mandou',
+  'src/desktop/Desktop.jsx': 'a versão desktop (08/12/2026, `NossaCasa-web-spec.md`): o botão principal do cabeçalho — um por ecrã, o último à direita — e a marca de uma tarefa ou de um artigo feitos, a acento cheio por decisão do dono da casa no desenho que mandou (e no desenho calmo da 1.20.0)',
   'src/Confirm.jsx': 'o botão de confirmar do diálogo de confirmação da app — é o último toque antes de algo acontecer, e é CHEIO porque em contorno o rótulo de 15 px falhava 4,5:1 em seis dos doze temas (sete na variante destrutiva)',
   // O `ui.jsx` não entra: o `jsxDaApp()` exclui-o de propósito — é onde o
   // `Primary` VIVE, e o acento dele é governado pela lista do topo deste

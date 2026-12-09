@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.19.5';
+export const APP_VERSION = '1.20.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -146,7 +146,7 @@ export const AREAS = [
     o: 'O que é igual em todos os ecrãs.',
     faz: [
       'No telemóvel e no tablet, o cabeçalho e o rodapé aparecem sempre, mesmo com folhas e diálogos abertos',
-      'Num ecrã de 1200 px ou mais, no navegador, a app passa à versão desktop: um menu lateral fixo, o conteúdo ao centro, e os cinco ecrãs em painéis — com os mesmos números e as mesmas ações do telemóvel',
+      'Num ecrã de 1200 px ou mais, no navegador, a app passa à versão desktop: um menu lateral fixo, o conteúdo ao centro, e os cinco ecrãs em listas calmas, com uma coluna de consulta à direita e o filtro «Quem» no menu — com os mesmos números e as mesmas ações do telemóvel',
       'Seis esquemas de cor e dois aspetos, por membro e não por casa',
       'Sem ligação, a app continua a funcionar: o que se escreve fica em fila e sobe depois',
     ] },
@@ -161,6 +161,14 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.0 ────────────────────────────────────────────────
+  { v: '1.20.0', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, um desenho mais calmo: sem cartões nem painéis vazios, cada ecrã é uma lista com títulos finos, e o que é de consulta (as contas entre os dois, as metas, a ida às compras, os calendários) vai para uma coluna à direita. Uma secção sem nada não aparece' },
+  { v: '1.20.0', d: '09/12/2026', k: 'novo', a: 'A App', t: 'Na versão desktop, o menu lateral mostra quanto há por fazer em cada área e, em «Quem», as pessoas com tarefas por fazer: escolher uma mostra só as tarefas e a agenda dela' },
+  { v: '1.20.0', d: '09/12/2026', k: 'alterado', a: 'Tarefas', t: 'Na versão desktop, as tarefas agrupam-se em Urgentes, Normais e Sem Pressa, com o título na cor da urgência, numa só lista sem páginas; o Arquivo é uma linha no fim' },
+  { v: '1.20.0', d: '09/12/2026', k: 'alterado', a: 'Dinheiro', t: 'Na versão desktop, os envelopes são linhas com uma barra e um traço onde deviam estar hoje, se o mês se gastasse por igual; e as contas fixas mostram só as que faltam pagar' },
+  { v: '1.20.0', d: '09/12/2026', k: 'novo', a: 'Compras', t: 'Na versão desktop, uma caixa para acrescentar artigos sem abrir a folha: escreve-se o nome e, se quiser, o corredor no fim («iogurtes laticínios»), e carrega-se em Enter' },
+  { v: '1.20.0', d: '09/12/2026', k: 'corrigido', a: 'Compras', t: 'Na versão desktop, deixaram de aparecer no fundo da lista dois botões repetidos, «acrescentar artigo» e «iniciar compras na loja»' },
+  { v: '1.20.0', d: '09/12/2026', k: 'alterado', a: 'Agenda', t: 'Na versão desktop, a semana mostra só os dias com alguma coisa, com uma linha a dizer os que estão livres, e a cor de quem vai em cada evento' },
   // ── 1.19.5 ────────────────────────────────────────────────
   { v: '1.19.5', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o Perfil e ajustes é uma página em duas colunas — a casa, a app e a sessão à esquerda; a aparência e os avisos à direita —, com uma linha «Terminar sessão». No telemóvel continua a ser a folha de sempre' },
   { v: '1.19.5', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, a Documentação usa a largura toda: as três abas num menu à esquerda, as Novidades numa linha do tempo com a versão e a data ao lado das alterações, e o «Como funciona» em duas colunas' },

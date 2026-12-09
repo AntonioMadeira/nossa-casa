@@ -700,9 +700,15 @@ O que se afasta dela, e porquê:
 - **Branco sobre o acento**: a transparência calcula-se (`onChrome`), não é fixa.
 - O acento cheio (botão principal, cartão de destaque, dia escolhido) está justificado em
   `o-acento-e-reservado`.
-- **Tarefas, coluna «#»** (1.19.1): uma caixa de 24 × 24 com canto `R.sm` — urgente cheia em
+- **O desenho calmo** (1.20.0) substitui os cartões, o cartão de destaque, as grelhas e a coluna
+  «#» das linhas abaixo: títulos de secção de 13/600 em `actFg` (ou `errTexto`/`warnTexto`/`text3`
+  nos grupos de urgência) com a contagem a `text3` e uma régua `border`; linhas de 48 com régua
+  `divider`; uma linha de resumo de 14 px («rótulo **valor**»); a coluna lateral de 320, a 48 da
+  principal; barras de 8 com o traço do ritmo de 2 px em `text1`; a entrada rápida das Compras
+  com 48 de altura e borda de 1,5 em `actBrd`. O menu lateral: contagens de 12/500 à direita.
+- **Tarefas, coluna «#»** (1.19.1, substituída na 1.20.0): uma caixa de 24 × 24 com canto `R.sm` — urgente cheia em
   `errDeep` com o número a branco, normal tracejada em `warnTexto`, sem pressa com contorno `text3`.
-- **Grelhas** (1.19.3): os cartões de uma linha têm a altura da linha (`flexGrow: 1` em cada um),
+- **Grelhas** (1.19.3, substituídas na 1.20.0): os cartões de uma linha têm a altura da linha (`flexGrow: 1` em cada um),
   e a fila de ações de um Painel encolhe e parte (`flexShrink: 1`, `minWidth: 0`).
 - **Folhas** (1.19.4): diálogo centrado, largura até 640, altura até 88 %, canto `RAIO` nos
   quatro cantos, enchimento de 24; o escurecido cobre a janela toda.

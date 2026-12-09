@@ -515,8 +515,20 @@ oferece o que ele recusaria.
 - O «voltar» e o «avançar» do navegador andam pelos ecrãs da app (1.19.1): cada mudança de
   separador ou de vista acrescenta uma entrada ao histórico (`history.pushState`), e o `popstate`
   repõe-na. Só no desktop — no telemóvel o gesto de voltar é o da própria app.
-- Nas Tarefas, o número de cada linha leva a cor da urgência (1.19.1), com a mesma lista `URG`
-  do telemóvel: cheio a vermelho, tracejado a âmbar, ou só o contorno.
+- O desenho calmo (1.20.0): os cinco ecrãs deixaram os cartões e os painéis. Cada um é uma coluna
+  de leitura com títulos de secção finos e linhas planas; uma secção sem nada não aparece, e
+  se não houver nada em lado nenhum uma frase diz isso. O que é de consulta vai para uma coluna
+  lateral de 320 à direita, que passa para baixo quando não cabe.
+  - **Menu lateral**: ao lado de cada área, quanto há por fazer; em «Quem», as pessoas com tarefas
+    por fazer. Escolher uma filtra as Tarefas e a Agenda (e as migalhas dizem «Tarefas · Léo»).
+  - **Tarefas**: Urgentes, Normais e Sem Pressa como títulos na cor da urgência (a mesma `URG`
+    do telemóvel, INVARIANTE #6), sem páginas; o Arquivo é uma linha no fim.
+  - **Dinheiro**: os envelopes em linhas com barra e um traço no ritmo do mês (dia ÷ dias do mês);
+    as contas fixas por pagar; à direita as contas entre os dois, o extracto, as metas, os
+    equipamentos e a administração do mês.
+  - **Compras**: uma caixa de entrada rápida (`src/desktop/entradaRapida.js`) — o nome e, no fim,
+    o corredor, com ou sem acentos; sem corredor, o primeiro. Escreve pelo `criarArtigo`.
+  - **Agenda**: só os dias com eventos, uma linha com os dias livres, a cor de quem vai.
 - As migalhas (1.19.2, opção B de `design/navegacao-desktop.dc.html`), em TODOS os ecrãs do
   desktop: no topo de cada página o caminho desde o Início — «Início › Tarefas», «Início › Tarefas ›
   Saúde da Família › A minha ficha» —, cada passo tocável menos o último. As folhas continuam o

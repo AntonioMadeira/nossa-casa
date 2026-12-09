@@ -134,13 +134,42 @@ describe('a navegação do desktop (1.19.2, opção B de design/navegacao-deskto
   });
 });
 
-describe('as grelhas do desktop (1.19.3)', () => {
+describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.html)', () => {
   const desk = fs.readFileSync(path.join(__dirname, '..', 'src/desktop/Desktop.jsx'), 'utf8');
-  it('cada cartão de uma linha estica até à altura dela — «os cartões de baixo não estão alinhados»', () => {
-    expect(desk).toMatch(/React\.cloneElement\(c, \{ style: \[c\.props\.style, \{ flexGrow: 1 \}\] \}\)/);
+  it('sem cartões nem painéis: os cinco ecrãs são secções e linhas planas', () => {
+    expect(desk).not.toMatch(/const (Cartao|Painel|Heroi|Grelha) =/);
+    expect(desk).toMatch(/const Seccao = /);
   });
-  it('a fila de ações de um Painel encolhe e parte, em vez de sair do cartão', () => {
-    expect(desk).toMatch(/flexWrap: 'wrap', flexShrink: 1, minWidth: 0 \}\}>\{acao\}/);
+  it('uma secção sem linhas não se desenha', () => {
+    expect(desk).toMatch(/if \(!filhos\.length\) return null;/);
+  });
+  it('a coluna lateral passa para baixo quando não cabe — não sai do ecrã', () => {
+    expect(desk).toMatch(/flexDirection: 'row', flexWrap: 'wrap'/);
+    expect(desk).toMatch(/flexBasis: COLUNA_LATERAL, minWidth: 0/);
+  });
+  it('as tarefas agrupam-se pela urgência (INVARIANTE #6), na cor dela', () => {
+    expect(desk).toMatch(/\{ u: 0, titulo: 'Urgentes', cor: \(t\) => t\.state\.errTexto \}/);
+  });
+  it('o «Quem» do menu filtra as Tarefas e a Agenda', () => {
+    expect(desk).toMatch(/const FILTRAM_POR_PESSOA = \['tarefas', 'agenda'\];/);
+    expect(desk).toMatch(/<TarefasDesktop \{\.\.\.props\} quem=\{quem\} \/>/);
+    expect(desk).toMatch(/<AgendaDesktop \{\.\.\.props\} quem=\{quem\} \/>/);
+  });
+
+  const { lerEntradaRapida } = require('../src/desktop/entradaRapida');
+  const corredores = ['Frutas & Legumes', 'Laticínios', 'Limpeza'];
+  it('a entrada rápida das Compras: o corredor no fim, com ou sem acentos', () => {
+    expect(lerEntradaRapida('iogurtes laticinios', corredores)).toEqual({ label: 'Iogurtes', section: 'Laticínios' });
+    expect(lerEntradaRapida('papel de cozinha Limpeza', corredores)).toEqual({ label: 'Papel de cozinha', section: 'Limpeza' });
+  });
+  it('sem corredor reconhecido vai para o primeiro, e o nome do corredor sozinho é um artigo', () => {
+    expect(lerEntradaRapida('pão', corredores)).toEqual({ label: 'Pão', section: 'Frutas & Legumes' });
+    expect(lerEntradaRapida('limpeza', corredores)).toEqual({ label: 'Limpeza', section: 'Frutas & Legumes' });
+    expect(lerEntradaRapida('   ', corredores)).toBe(null);
+  });
+  it('⚠ os dois botões tracejados das Compras não aparecem no desktop', () => {
+    const c = fs.readFileSync(path.join(__dirname, '..', 'src/screens/Compras.jsx'), 'utf8');
+    expect(c).toMatch(/\{soFolhas \? null : \(<>\n\s+<AddButton t=\{t\} label="acrescentar artigo"/);
   });
 });
 
