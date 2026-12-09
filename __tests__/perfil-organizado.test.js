@@ -91,7 +91,9 @@ describe('as secções', () => {
   it('são cinco, com nome, e por esta ordem', () => {
     // A ordem é a da distância a quem lê: primeiro a casa, depois este perfil,
     // depois a app, e no fim o que não se desfaz.
-    expect(seccoes()).toEqual(['A Casa', 'Aparência', 'Avisos', 'A App', 'Apagar Dados']);
+    // A «Sessão» só existe na página do desktop (`comoPagina`, 09/12/2026): no
+    // telemóvel o terminar sessão é o ícone do cabeçalho da folha.
+    expect(seccoes()).toEqual(['A Casa', 'Aparência', 'Avisos', 'A App', 'Apagar Dados', 'Sessão']);
   });
 
   it('⚠ nenhum bloco fica sem cabeçalho', () => {

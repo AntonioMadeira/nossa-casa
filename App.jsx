@@ -159,9 +159,11 @@ function Shell() {
   // passam a ser uma entrada do histórico, e o «voltar»/«avançar» repõem-nos.
   // Só no desktop — no telemóvel e no tablet nada muda, por decisão do dono da
   // casa. O endereço não muda (o regresso da Google lê-o), só o estado.
+  // O Perfil no desktop é uma VISTA (09/12/2026), e não a folha do telemóvel.
+  const perfilAberto = isDesktop && perfil;
   const vistaNoHistorico = ficha ? { v: 'ficha', m: ficha } : saude ? { v: 'saude' }
     : equip ? { v: 'equip', id: typeof equip === 'string' ? equip : null } : gestao ? { v: 'gestao' }
-    : doc ? { v: 'doc' } : loja ? { v: 'loja' } : ida ? { v: 'ida' } : null;
+    : doc ? { v: 'doc' } : loja ? { v: 'loja' } : ida ? { v: 'ida' } : perfilAberto ? { v: 'perfil' } : null;
   const chaveDoHistorico = JSON.stringify({ tab, ...(vistaNoHistorico || {}) });
   useEffect(() => {
     if (!isDesktop || !user || typeof window === 'undefined' || !window.history) return;
@@ -179,7 +181,7 @@ function Shell() {
       let d;
       try { d = JSON.parse(c); } catch (e) { return; }
       setFicha(null); setSaude(false); setEquip(false); setGestao(false);
-      setDoc(false); setLoja(false); setIda(false); setPesquisa(null); setAbrirNoTab(null);
+      setDoc(false); setLoja(false); setIda(false); setPerfil(false); setPesquisa(null); setAbrirNoTab(null);
       setTab(d.tab || 'inicio');
       if (d.v === 'ficha') setFicha(d.m);
       else if (d.v === 'saude') setSaude(true);
@@ -188,6 +190,7 @@ function Shell() {
       else if (d.v === 'doc') setDoc(true);
       else if (d.v === 'loja') setLoja(true);
       else if (d.v === 'ida') setIda(true);
+      else if (d.v === 'perfil') setPerfil(true);
     };
     window.addEventListener('popstate', aoVoltar);
     return () => window.removeEventListener('popstate', aoVoltar);
@@ -664,6 +667,9 @@ function Shell() {
       icon: 'fileText', titulo: 'Documentação', fechar: () => setDoc(false),
       sub: () => `Versão ${APP_VERSION}`,
       // ⚠ Sem `onClose`, pela mesma razão do `Equipamentos` aqui em cima.
+      // No desktop, a largura toda (09/12/2026): o menu das abas à esquerda e a
+      // linha do tempo das Novidades não cabem nos 760 das outras vistas.
+      largo: true,
       render: () => <Documentacao t={t}
         onIr={irDoRegisto} podeGerir={isAdmin(user)} user={user} />,
     },
@@ -671,6 +677,18 @@ function Shell() {
       icon: 'storefront', titulo: 'Como fazemos compras', fechar: () => setIda(false),
       sub: () => 'A ida marcada, as lojas e os corredores',
       render: () => <ComoFazemosCompras t={t} user={user} onClose={() => setIda(false)} />,
+    },
+    // Só no desktop — no telemóvel o Perfil é a folha de sempre, nas
+    // `sobreposicoes`. Ver `perfilAberto`.
+    perfil: {
+      icon: 'sliders', titulo: `${user} ${nomeDaCasa}`, fechar: () => setPerfil(false),
+      sub: () => 'Perfil e ajustes',
+      largo: true,
+      render: () => <Perfil t={t} user={user} comoPagina onClose={() => setPerfil(false)}
+        onSignOut={() => setSignOut(true)}
+        onSaude={() => { fecharVistas(); setSaude(true); }}
+        onDoc={() => { fecharVistas(); setDoc(true); }}
+        onGestao={() => { fecharVistas(); setGestao(true); }} />,
     },
     loja: {
       icon: 'fileDone', titulo: 'Modo Compras', fechar: () => setLoja(false),
@@ -708,6 +726,7 @@ function Shell() {
   const fecharVistas = () => {
     setFicha(null); setSaude(false); setEquip(false);
     setGestao(false); setDoc(false); setLoja(false); setIda(false);
+    setPerfil(false);
   };
 
   // ── A pesquisa global: o índice e para onde cada resultado leva ───────────
@@ -777,14 +796,14 @@ function Shell() {
   };
 
   const vistaAberta = ficha ? 'ficha' : saude ? 'saude' : equip ? 'equip'
-    : gestao ? 'gestao' : doc ? 'doc' : loja ? 'loja' : ida ? 'ida' : null;
+    : gestao ? 'gestao' : doc ? 'doc' : loja ? 'loja' : ida ? 'ida' : perfilAberto ? 'perfil' : null;
   const V = vistaAberta ? vistas[vistaAberta] : null;
   // As migalhas da versão desktop (09/12/2026, opção B de
   // design/navegacao-desktop.dc.html). As vistas abertas empilham-se pela
   // ordem inversa da do `vistaAberta` — os Equipamentos abertos da Gestão
   // ficam por cima dela —, e tocar numa migalha fecha as que estão acima.
-  const pilhaDeVistas = ['ficha', 'saude', 'equip', 'gestao', 'doc', 'loja', 'ida']
-    .filter(k => ({ ficha, saude, equip, gestao, doc, loja, ida })[k]).reverse();
+  const pilhaDeVistas = ['ficha', 'saude', 'equip', 'gestao', 'doc', 'loja', 'ida', 'perfil']
+    .filter(k => ({ ficha, saude, equip, gestao, doc, loja, ida, perfil: perfilAberto })[k]).reverse();
   const caminhoDasVistas = pilhaDeVistas.map((k, i) => ({
     chave: k, titulo: vistas[k].titulo,
     ir: () => pilhaDeVistas.slice(i + 1).forEach(j => vistas[j].fechar()),
@@ -819,7 +838,7 @@ function Shell() {
           dizer «A minha ficha».
 
           Uma escolha do Perfil leva sempre ao que se escolheu. */}
-      {perfil ? <Perfil t={t} user={user} onClose={() => setPerfil(false)}
+      {perfil && !isDesktop ? <Perfil t={t} user={user} onClose={() => setPerfil(false)}
         onSignOut={() => setSignOut(true)}
         onSaude={() => { fecharVistas(); setSaude(true); }}
         onDoc={() => { fecharVistas(); setDoc(true); }}
@@ -925,7 +944,7 @@ function Shell() {
     return (
       <DesktopShell t={t} user={user} tab={tab} vista={V} caminho={caminhoDasVistas} membros={MEMBERS} nomeDaCasa={nomeDaCasa}
         irPara={(k) => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(k); }}
-        onPerfil={() => setPerfil(true)}
+        onPerfil={() => { setPesquisa(null); fecharVistas(); setPerfil(true); }}
         pesquisa={pesquisa} setPesquisa={(v) => setPesquisa(v || null)}
         resultados={pesquisa ? <Resultados t={t} termo={pesquisa} itens={indice}
           onAbrir={irParaResultado} onSugerir={(p) => setPesquisa(p)} /> : null}

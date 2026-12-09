@@ -706,6 +706,11 @@ O que se afasta dela, e porquê:
   e a fila de ações de um Painel encolhe e parte (`flexShrink: 1`, `minWidth: 0`).
 - **Folhas** (1.19.4): diálogo centrado, largura até 640, altura até 88 %, canto `RAIO` nos
   quatro cantos, enchimento de 24; o escurecido cobre a janela toda.
+- **Perfil** (1.19.5): vista larga (até 1120), duas colunas `flex: 1` com 24 entre elas — à
+  esquerda A Casa, A App, Sessão, Apagar Dados; à direita Aparência, o cartão do aspeto e Avisos.
+- **Documentação** (1.19.5): vista larga; menu de abas de 220 px (linhas de 44, canto
+  `RAIO_LINHA`, a escolhida em `actBg`/`actFg`); Novidades num cartão só, a versão (20/600), a
+  data e a contagem numa coluna de 120 e as alterações ao lado, uma régua entre versões.
 - **Histórico** (1.19.1): o «voltar» do navegador volta ao separador ou à vista anterior.
 - **Migalhas** (1.19.2): texto de 13 px em `actFg`, separadas por um `caretRight` de 14 em `text3`;
   cada passo tocável com 44 × 44 de alvo e canto `R_INNER`; o último a `text1`, com

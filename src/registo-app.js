@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.19.4';
+export const APP_VERSION = '1.19.5';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,6 +161,9 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.19.5 ────────────────────────────────────────────────
+  { v: '1.19.5', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o Perfil e ajustes é uma página em duas colunas — a casa, a app e a sessão à esquerda; a aparência e os avisos à direita —, com uma linha «Terminar sessão». No telemóvel continua a ser a folha de sempre' },
+  { v: '1.19.5', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, a Documentação usa a largura toda: as três abas num menu à esquerda, as Novidades numa linha do tempo com a versão e a data ao lado das alterações, e o «Como funciona» em duas colunas' },
   // ── 1.19.4 ────────────────────────────────────────────────
   { v: '1.19.4', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o Perfil e todas as folhas (uma tarefa nova, uma despesa, um evento…) abrem num diálogo ao centro da janela, até 640 px, com o resto escurecido — e não na coluna estreita do telemóvel, colada ao fundo' },
   // ── 1.19.3 ────────────────────────────────────────────────

@@ -182,7 +182,10 @@ describe('⚠ o rodapé leva sempre onde diz que leva', () => {
 
     const corpo = app.slice(app.indexOf('const fecharVistas'), app.indexOf('const fecharVistas') + 400);
     for (const n of nomes) {
-      const setter = 'set' + n.charAt(0).toUpperCase() + n.slice(1);
+      // O Perfil no desktop (09/12/2026) entra como `perfilAberto` — o estado
+      // é o `perfil`, só que contado apenas no desktop. Fecha-se pelo `setPerfil`.
+      const estado = n.replace(/Aberto$/, '');
+      const setter = 'set' + estado.charAt(0).toUpperCase() + estado.slice(1);
       expect(corpo).toContain(setter);
     }
   });

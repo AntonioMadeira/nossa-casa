@@ -9,6 +9,8 @@ import ExtractoDoMes from '../sheets/ExtractoDoMes';
 import { plural, pad2, EUR } from '../format';
 import Icon from '../Icon';
 import { REGISTO_APP, TIPOS, AREAS, AMBITO } from '../registo-app';
+import { CaminhoDaPagina } from '../desktop/Migalhas';
+import { RAIO, RAIO_LINHA } from '../visual-novo';
 
 // Documentação: as novidades da app, versão a versão, e o «Como funciona» por
 // área — as duas geradas do mesmo registo.
@@ -42,12 +44,13 @@ import { REGISTO_APP, TIPOS, AREAS, AMBITO } from '../registo-app';
 // ⚠ E o que faz está SEMPRE à vista; só o que mudou é que se dobra. Ao
 // contrário, o ecrã voltava a ser um registo de alterações com uma descrição
 // escondida lá dentro — que é o defeito que isto veio corrigir.
-const AreaAberta = ({ t, g, corDo }) => {
+const AreaAberta = ({ t, g, corDo, encher }) => {
   const [aberto, setAberto] = useState(false);
   const temMudancas = g.itens.length > 0;
 
   return (
-    <Card t={t} style={{ gap: S.sm }}>
+    // `encher`: no desktop, os dois cartões de uma linha com a mesma altura.
+    <Card t={t} style={{ gap: S.sm, ...(encher ? { flexGrow: 1 } : null) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
         <Icon name={g.icon || 'fileText'} size={20} color={t.titulo} />
         <Text style={{ flex: 1, fontFamily: FONT.display, fontSize: 17,
@@ -336,23 +339,18 @@ export default function Documentacao({ t, onIr, podeGerir, user }) {
     return `${dia}${ano} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   };
 
-  return (
-    <>
-      <Segmented t={t} value={aba}
-        options={[{ value: 'novidades', label: 'Novidades' },
-                  { value: 'como', label: 'Como funciona' },
-                  { value: 'casa', label: 'Nesta casa' }]}
-        onChange={setAba} />
-
-      {aba === 'casa' ? (
-        // ⚠ O título é um `SectionTitle`, como na aba «Como funciona» ao lado.
-        //
-        // Escrevi-o primeiro como um cabeçalho de 16 px dentro do cartão, ao
-        // jeito do da Saúde, e medi 4,08:1 contra a página escura no esquema
-        // Menta. A 16 px isso não chega — os 3:1 que o `t.titulo` assume valem
-        // para texto GRANDE, e grande começa nos 18,66 px a negrito. O
-        // `SectionTitle` são 20/700, que é texto grande a sério, e além disso é
-        // o que a aba do lado já usa.
+  // O «Nesta casa» numa constante (09/12/2026), para o telemóvel e o desktop
+  // desenharem o MESMO — no desktop só muda o que está à volta.
+  //
+  // ⚠ O título é um `SectionTitle`, como na aba «Como funciona» ao lado.
+  //
+  // Escrevi-o primeiro como um cabeçalho de 16 px dentro do cartão, ao
+  // jeito do da Saúde, e medi 4,08:1 contra a página escura no esquema
+  // Menta. A 16 px isso não chega — os 3:1 que o `t.titulo` assume valem
+  // para texto GRANDE, e grande começa nos 18,66 px a negrito. O
+  // `SectionTitle` são 20/700, que é texto grande a sério, e além disso é
+  // o que a aba do lado já usa.
+  const nestaCasa = (
         <View>
           <SectionTitle t={t} right={daCasa.length
             ? <Pill label={plural(daCasa.length, 'registo', 'registos')}
@@ -466,7 +464,88 @@ export default function Documentacao({ t, onIr, podeGerir, user }) {
             </View>
           ) : null}
         </View>
-      ) : aba === 'novidades' ? porVersao.map(g => (
+  );
+
+  // ── A versão desktop (09/12/2026, «adapta a desktop web») ───────────────────
+  // As três abas passam a um menu à esquerda, as Novidades a uma linha do tempo
+  // num cartão só — a versão e a data numa coluna, as alterações ao lado — e o
+  // «Como funciona» a duas colunas. Quem diz que é o desktop é o contexto das
+  // migalhas, que só o `DesktopShell` dá. No telemóvel, o de sempre.
+  const desk = !!React.useContext(CaminhoDaPagina);
+  if (desk) {
+    // Sem ícones: cada ícone desta casa tem um sentido só, e nenhum diz
+    // «novidades» ou «como funciona» sem roubar o de outro.
+    const ABAS = [{ value: 'novidades', label: 'Novidades' },
+                  { value: 'como', label: 'Como funciona' },
+                  { value: 'casa', label: 'Nesta casa' }];
+    const pares = [];
+    for (let i = 0; i < porArea.length; i += 2) pares.push(porArea.slice(i, i + 2));
+    return (
+      <>
+        <View style={{ flexDirection: 'row', gap: S.xl, alignItems: 'flex-start' }}>
+          <View style={{ width: 220, gap: S.sm }}>
+            {ABAS.map(o => {
+              const on = aba === o.value;
+              return (
+                <Pressable key={o.value} onPress={() => setAba(o.value)} accessibilityRole="tab" accessibilityLabel={o.label}
+                  accessibilityState={{ selected: on }} aria-selected={on}
+                  style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: RAIO_LINHA, flexDirection: 'row',
+                    alignItems: 'center', gap: 12, backgroundColor: on ? t.actBg : pressed ? t.surface : 'transparent' })}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: on ? '500' : '400', color: on ? t.actFg : t.text2 }}>{o.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: S.lg }}>
+            {aba === 'casa' ? nestaCasa : aba === 'novidades' ? (
+              <View style={{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: RAIO,
+                paddingHorizontal: S.xl, paddingVertical: S.sm }}>
+                {porVersao.map((g, gi) => (
+                  <View key={g.v} style={{ flexDirection: 'row', gap: S.xl, paddingVertical: S.lg,
+                    borderTopWidth: gi ? 1 : 0, borderTopColor: t.divider }}>
+                    <View style={{ width: 120, gap: S.xs }}>
+                      <Text style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '600', color: t.text1 }}>{g.v}</Text>
+                      <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{g.d}</Text>
+                      <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{plural(g.itens.length, 'alteração', 'alterações')}</Text>
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      {g.itens.map((r, i) => <Linha key={i} r={r} mostrarArea />)}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <>
+                <Card t={t} style={{ gap: S.sm }}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 17, fontWeight: '600', color: t.text1 }}>Nossa Casa</Text>
+                  <Text style={{ fontFamily: FONT.body, fontSize: 14.5, lineHeight: 22, color: t.text2 }}>{AMBITO}</Text>
+                </Card>
+                {pares.map((par, i) => (
+                  <View key={i} style={{ flexDirection: 'row', gap: S.lg, alignItems: 'stretch' }}>
+                    {par.map(g => <View key={g.area} style={{ flex: 1, minWidth: 0 }}><AreaAberta t={t} g={g} corDo={corDo} encher /></View>)}
+                    {par.length < 2 ? <View style={{ flex: 1 }} /> : null}
+                  </View>
+                ))}
+              </>
+            )}
+          </View>
+        </View>
+        {extracto ? <ExtractoDoMes t={t} extractos={extractos} inicial={extracto} user={user}
+          onClose={() => setExtracto(null)} /> : null}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Segmented t={t} value={aba}
+        options={[{ value: 'novidades', label: 'Novidades' },
+                  { value: 'como', label: 'Como funciona' },
+                  { value: 'casa', label: 'Nesta casa' }]}
+        onChange={setAba} />
+
+      {aba === 'casa' ? nestaCasa
+      : aba === 'novidades' ? porVersao.map(g => (
         <Card key={g.v} t={t} style={{ gap: S.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             <Text style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '600', color: t.text1 }}>

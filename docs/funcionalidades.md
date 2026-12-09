@@ -528,4 +528,8 @@ oferece o que ele recusaria.
 - As folhas — o Perfil incluído — abrem num diálogo ao centro da janela, até 640 px
   (`LARGURA_DO_DIALOGO` em `src/Sheet.jsx`), com o escurecido a toda a largura (1.19.4). No
   telemóvel e no tablet continuam a subir do fundo.
+- O Perfil e ajustes é uma VISTA no desktop (1.19.5, `perfilAberto` no `App.jsx`, `comoPagina` no
+  `Perfil.jsx`): duas colunas com as mesmas secções da folha do telemóvel, e uma secção «Sessão»
+  com o terminar sessão. A Documentação ocupa a largura toda (`largo: true`): abas à esquerda,
+  as Novidades numa linha do tempo, o «Como funciona» a duas colunas.
 - A app da criança continua a ser a do telemóvel em qualquer largura.

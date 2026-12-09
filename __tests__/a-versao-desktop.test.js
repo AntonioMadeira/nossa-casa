@@ -99,7 +99,7 @@ describe('a navegação do desktop (1.19.2, opção B de design/navegacao-deskto
   const desk = fs.readFileSync(path.join(raiz, 'src/desktop/Desktop.jsx'), 'utf8');
   const mig = fs.readFileSync(path.join(raiz, 'src/desktop/Migalhas.jsx'), 'utf8');
   it('as vistas abertas empilham-se e chegam ao desktop como caminho', () => {
-    expect(app).toMatch(/const pilhaDeVistas = \['ficha', 'saude', 'equip', 'gestao', 'doc', 'loja', 'ida'\]/);
+    expect(app).toMatch(/const pilhaDeVistas = \['ficha', 'saude', 'equip', 'gestao', 'doc', 'loja', 'ida', 'perfil'\]/);
     expect(app).toMatch(/caminho=\{caminhoDasVistas\}/);
   });
   it('em TODAS as páginas do desktop: uma só Migalhas, fora dos ramos, e o caminho vai para as folhas', () => {
@@ -168,5 +168,26 @@ describe('as folhas no desktop são um diálogo ao centro (1.19.4)', () => {
     const e = estilos(null);
     expect(e.some(s => s.maxWidth === 640)).toBe(false);
     expect(e.some(s => s.marginBottom === 86)).toBe(true);
+  });
+});
+
+describe('o Perfil e a Documentação no desktop (1.19.5)', () => {
+  const raiz = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(raiz, 'App.jsx'), 'utf8');
+  const perfil = fs.readFileSync(path.join(raiz, 'src/screens/Perfil.jsx'), 'utf8');
+  const doc = fs.readFileSync(path.join(raiz, 'src/screens/Documentacao.jsx'), 'utf8');
+  it('o Perfil é uma vista só no desktop; no telemóvel continua a folha', () => {
+    expect(app).toMatch(/const perfilAberto = isDesktop && perfil;/);
+    expect(app).toMatch(/\{perfil && !isDesktop \? <Perfil /);
+    expect(app).toMatch(/<Perfil t=\{t\} user=\{user\} comoPagina /);
+  });
+  it('a página e a folha do Perfil desenham as MESMAS secções', () => {
+    for (const n of ['secCasa', 'secAparencia', 'cartaoAspeto', 'secAvisos', 'secApp', 'secApagar', 'folhas']) {
+      expect((perfil.match(new RegExp(`\{${n}\}`, 'g')) || []).length).toBe(2);
+    }
+  });
+  it('a Documentação no desktop: abas à esquerda e a largura toda', () => {
+    expect(doc).toMatch(/const desk = !!React\.useContext\(CaminhoDaPagina\);/);
+    expect(app).toMatch(/largo: true,\s+render: \(\) => <Documentacao/);
   });
 });

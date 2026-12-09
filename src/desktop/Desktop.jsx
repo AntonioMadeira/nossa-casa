@@ -770,7 +770,7 @@ export default function DesktopShell(props) {
                 <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
               </View>
-              <View style={{ width: '100%', maxWidth: 760, gap: 24 }}>{vista.render()}</View>
+              <View style={{ width: '100%', maxWidth: vista.largo ? 1120 : 760, gap: 24 }}>{vista.render()}</View>
             </>
           ) : tab === 'inicio' && pesquisa ? (
             <>

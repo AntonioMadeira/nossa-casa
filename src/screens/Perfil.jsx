@@ -51,7 +51,7 @@ const ROLE_LABEL = (r, name) => {
 // Os avisos das tarefas que se podem escolher, em minutos (02/12/2026).
 const AVISOS = [[60, '1 h'], [120, '2 h'], [180, '3 h'], [360, '6 h'], [720, '12 h'], [1440, '1 dia']];
 
-export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, onGestao }) {
+export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, onGestao, comoPagina }) {
   const st = useStore();
   const { s, set, isAdmin, resetDemo, startBlank, canSeeHealth, healthOf, receitasAExpirar, membros: MEMBERS, deDemonstracao, nomeDaCasa, mudarPreferencia } = st;
 
@@ -121,21 +121,11 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
     },
   };
 
-  return (
-    <Sheet t={t} title={`${user} ${nomeDaCasa}`} sub={MEMBERS[user]?.email || ROLE_LABEL(s.roles[user], user)}
-      onClose={onClose}
-      leading={
-        // O avatar abre a escolha. Um alvo de 44 à volta de uma bola de 40 —
-        // o INVARIANTE #5 não abre excepção para o cabeçalho de uma folha.
-        <Tap onPress={() => setAEscolherAvatar(true)} label="Escolher avatar">
-          <Avatar {...avatarDe(user, MEMBERS[user], t.text3)} size={40} />
-        </Tap>
-      }
-      headerRight={
-        <Tap onPress={onSignOut} label="Terminar sessão">
-          <Icon name="logout" size={22} color={t.text3} />
-        </Tap>
-      }>
+  // ── As secções, numa constante cada (09/12/2026) ─────────────────────────
+  // Para o telemóvel (a folha de sempre, pela mesma ordem) e o desktop (uma
+  // página a duas colunas, `comoPagina`) desenharem as MESMAS — só muda o sítio.
+  const secCasa = (
+    <>
       {/* As duas secções das referências 09 e 24: o que é da casa primeiro,
           o que é só deste perfil depois. Não havia títulos nenhuns, e as
           entradas da casa estavam por baixo do Aspeto. */}
@@ -160,7 +150,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
             onPress={() => { onClose(); onSaude?.(); }} last />
         </View>
       </View>
-
+    </>
+  );
+  const secAparencia = (
+    <>
       {/* ── Aparência ──────────────────────────────────────────────────────
           Três perguntas sobre a mesma coisa — como este perfil se vê e como
           esta pessoa aparece — debaixo de um cabeçalho só.
@@ -195,7 +188,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
             last />
         </View>
       </View>
-
+    </>
+  );
+  const cartaoAspeto = (
+    <>
       <Card t={t} style={{ gap: S.lg }}>
       <View style={{ gap: S.md }}>
         <Label t={t}>Claro ou escuro</Label>
@@ -276,7 +272,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
         </Text>
       </View>
       </Card>
-
+    </>
+  );
+  const secAvisos = (
+    <>
       {/* ── Avisos ─────────────────────────────────────────────────────────
           Os dados estão em `s.notif` desde sempre e nada os mostrava. Sobe a
           cabeçalho próprio: era um `Label` de 12 px a servir de secção. */}
@@ -330,7 +329,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
           </View>
         </Card>
       </View>
-
+    </>
+  );
+  const secApp = (
+    <>
       {/* ── A App ──────────────────────────────────────────────────────────
           Este cartão não tinha cabeçalho nenhum, e vinha depois de uma régua
           que não separava nada com nome. */}
@@ -352,7 +354,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
           </Text>
         </View>
       </View>
-
+    </>
+  );
+  const secApagar = (
+    <>
       {/* ── Apagar Dados ───────────────────────────────────────────────────
           ⚠ Estes dois botões estavam soltos no fim da página, sem cabeçalho e
           sem uma palavra a dizer o que faziam. E o mais perigoso dos dois era
@@ -410,7 +415,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
           </Card>
         </View>
       ) : null}
-
+    </>
+  );
+  const folhas = (
+    <>
       {aEscolherAvatar ? (
         <Sheet t={t} title="Avatar" sub={`Como ${user} aparece na casa`}
           onClose={() => setAEscolherAvatar(false)}>
@@ -446,6 +454,66 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
             }} />
         </Sheet>
       ) : null}
+    </>
+  );
+
+  // ── No desktop, uma página (09/12/2026: «o ecrã de settings também deve ser
+  // adaptado») ───────────────────────────────────────────────────────────────
+  // A folha do telemóvel num diálogo de 640 era uma coluna comprida para rolar.
+  // Aqui é uma vista como a Gestão, com o nome e o endereço no título, e duas
+  // colunas: à esquerda o que é da casa e da app, à direita como este perfil
+  // se vê e quando é avisado. O terminar sessão — no telemóvel o ícone do
+  // cabeçalho da folha — passa a uma linha com nome.
+  if (comoPagina) {
+    return (
+      <>
+        <View style={{ flexDirection: 'row', gap: S.xl, alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, minWidth: 0, gap: S.xl }}>
+            {secCasa}
+            {secApp}
+            <View>
+              <SectionTitle t={t}>Sessão</SectionTitle>
+              <View style={{ paddingHorizontal: S.xs }}>
+                <Row t={t} icon="logout" title="Terminar sessão"
+                  sub={MEMBERS[user]?.email || ROLE_LABEL(s.roles[user], user)}
+                  onPress={onSignOut} last />
+              </View>
+            </View>
+            {secApagar}
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: S.xl }}>
+            {secAparencia}
+            {cartaoAspeto}
+            {secAvisos}
+          </View>
+        </View>
+        {folhas}
+      </>
+    );
+  }
+
+  return (
+    <Sheet t={t} title={`${user} ${nomeDaCasa}`} sub={MEMBERS[user]?.email || ROLE_LABEL(s.roles[user], user)}
+      onClose={onClose}
+      leading={
+        // O avatar abre a escolha. Um alvo de 44 à volta de uma bola de 40 —
+        // o INVARIANTE #5 não abre excepção para o cabeçalho de uma folha.
+        <Tap onPress={() => setAEscolherAvatar(true)} label="Escolher avatar">
+          <Avatar {...avatarDe(user, MEMBERS[user], t.text3)} size={40} />
+        </Tap>
+      }
+      headerRight={
+        <Tap onPress={onSignOut} label="Terminar sessão">
+          <Icon name="logout" size={22} color={t.text3} />
+        </Tap>
+      }>
+      {secCasa}
+      {secAparencia}
+      {cartaoAspeto}
+      {secAvisos}
+      {secApp}
+      {secApagar}
+      {folhas}
     </Sheet>
   );
 }
