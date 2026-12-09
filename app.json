@@ -39,7 +39,7 @@
       "expo-mail-composer"
     ],
     "experiments": {
-      "baseUrl": "/nossa-casa"
+      "baseUrl": ""
     }
   }
 }

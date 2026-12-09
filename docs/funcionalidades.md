@@ -445,6 +445,10 @@ oferece o que ele recusaria.
 ## 8.5 Outros
 - **Consulta**: o dia e a hora mudam-se; o servidor primeiro, depois o evento (pelo `editarEvento`,
   servidor e Google).
+- **Consulta no arquivo** (1.20.3): passa ao arquivo 24 h depois da hora marcada (sem hora, 24 h
+  depois do fim do dia). É uma conta feita a cada leitura, não uma escrita; a marca guardada ganha
+  sempre — arquivada à mão fica, desarquivada à mão (`false`) não volta lá sozinha. A marca
+  continua local (`healthArchived`, `o-que-sobe.js`).
 - **Compras**: acrescentar um artigo sem ida aberta abre-a; sem corredor, o artigo fica no «-».
 - **Envelopes**: zero é um limite; editar ou criar sobe para o servidor os envelopes que lá faltam.
 - **Agenda**: um dia vazio mostra os próximos cinco; a importação não traz o que já cá está (mesmo

@@ -244,7 +244,10 @@ describe('⚠ 6. arquivar uma consulta não apaga nada', () => {
     const { r, loja } = consultaAberta();
     expect(junta(r.toJSON())).toContain('Precisa de ação');
     tocar(r, 'Arquivar a consulta de Dentista');
-    expect(junta(r.toJSON())).toMatch(/Arquivadas \(\s*1\s*\)/);
+    // TRÊS e não uma (09/12/2026): as duas consultas da demonstração que já
+    // passaram há mais de 24 h — a Pediatria e a Medicina geral — vão para o
+    // arquivo sozinhas. Esta é a terceira.
+    expect(junta(r.toJSON())).toMatch(/Arquivadas \(\s*3\s*\)/);
     expect(loja().s.healthArchived[loja().s.health[0].id]).toBe(true);
 
     // ⚠ E SAIU do que precisa de ação. Sem esta linha a prova não morria
@@ -254,7 +257,7 @@ describe('⚠ 6. arquivar uma consulta não apaga nada', () => {
     const texto = junta(r.toJSON());
     const antesDeArquivadas = texto.slice(0, texto.search(/Arquivadas \(/));
     expect(antesDeArquivadas).not.toContain('Dentista Léo');
-    expect(texto).toMatch(/Precisa de ação \(\s*4\s*\)/);
+    expect(texto).toMatch(/Precisa de ação \(\s*2\s*\)/);
   });
 
   it('⚠ e a consulta CONTINUA lá — arquivar não é apagar', () => {
@@ -270,7 +273,10 @@ describe('⚠ 6. arquivar uma consulta não apaga nada', () => {
     tocar(r, 'Arquivar a consulta de Dentista');
     tocar(r, 'Desarquivar a consulta de Dentista');
     expect(loja().s.healthArchived[loja().s.health[0].id]).toBe(false);
-    expect(junta(r.toJSON())).not.toContain('Arquivadas (');
+    // Volta para cima do arquivo; no arquivo ficam só as duas que passaram.
+    const texto = junta(r.toJSON());
+    expect(texto).toMatch(/Arquivadas \(\s*2\s*\)/);
+    expect(texto.slice(0, texto.search(/Arquivadas \(/))).toContain('Dentista Léo');
   });
 
   it('e os anexos ficam ligados', () => {

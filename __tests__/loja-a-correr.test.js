@@ -370,3 +370,29 @@ describe('Fechar o mês sem servidor deixa-o fechado, e abrir volta a abri-lo', 
     expect(api.s.monthName).toBe('Dezembro');
   });
 });
+
+// «Se passar a data, a consulta é arquivada 24 h depois» (09/12/2026). É uma
+// conta sobre a data, não uma escrita; e tirá-la do arquivo à mão ganha à conta.
+describe('A consulta passa ao arquivo 24 h depois da hora marcada', () => {
+  const comLoja = () => {
+    let api = null;
+    const Sonda = () => { api = useStore(); return null; };
+    TestRenderer.act(() => {
+      TestRenderer.create(React.createElement(StoreProvider, null, React.createElement(Sonda)));
+    });
+    return () => api;
+  };
+  test('a que passou há doze dias está no arquivo; a de daqui a oito, não', () => {
+    const loja = comLoja();
+    expect(loja().estaArquivada('h2')).toBe(true);    // Pediatria, há 12 dias
+    expect(loja().estaArquivada('h1')).toBe(false);   // Dentista, daqui a 8 dias
+    expect(loja().s.healthArchived.h2).toBeUndefined(); // e nada se escreveu
+  });
+  test('tirada do arquivo à mão, fica fora — e volta se a arquivarem', () => {
+    const loja = comLoja();
+    TestRenderer.act(() => { loja().arquivarConsulta('h2', false); });
+    expect(loja().estaArquivada('h2')).toBe(false);
+    TestRenderer.act(() => { loja().arquivarConsulta('h2', true); });
+    expect(loja().estaArquivada('h2')).toBe(true);
+  });
+});

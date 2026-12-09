@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.2';
+export const APP_VERSION = '1.20.3';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -98,6 +98,7 @@ export const AREAS = [
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
       'Documentos e exames anexam-se à consulta que os originou',
+      'Uma consulta passa ao arquivo 24 h depois da hora marcada; no arquivo vê-se e altera-se como antes, e «Desarquivar» volta a pô-la em cima',
       'A ficha de um adulto é dele: nem o outro adulto a vê, a menos que ele a partilhe — na própria ficha, um interruptor por adulto da casa, só para leitura. Uma criança não vê a sua própria ficha',
       'A ficha de emergência da criança — alergias, medicação em curso, médico, contactos — exporta-se em PDF para a escola',
       'Sobe para o servidor da casa, e quem vê o quê decide-se lá: o que não é seu não chega ao seu telemóvel. Os documentos só abrem a quem tem sessão',
@@ -161,6 +162,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.3 ──────────────────────────────────────────────────────────────
+  { v: '1.20.3', d: '09/12/2026', k: 'novo', a: 'Saúde', t: 'Uma consulta passa ao arquivo sozinha 24 h depois da hora marcada. No arquivo continua a ver-se e a alterar-se — dia, notas, decisão, anexos — e «Desarquivar» volta a pô-la em cima, de onde já não sai sozinha' },
   // ── 1.20.2 ──────────────────────────────────────────────────────────────
   { v: '1.20.2', d: '09/12/2026', k: 'novo', a: 'A App', t: 'Na versão desktop, o logotipo da app no topo do menu lateral, ao lado do nome' },
   { v: '1.20.2', d: '09/12/2026', k: 'alterado', a: 'Dinheiro', t: 'Na versão desktop, fechar e abrir o mês passam a um só botão no cabeçalho, que muda com o estado do mês: «Fechar Novembro» com o mês aberto, «Abrir Dezembro» depois de fechado. A coluna da direita é uma lista só com o nome do mês: contas entre nós, extracto, metas e equipamentos, com o valor à direita' },

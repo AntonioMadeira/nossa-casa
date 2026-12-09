@@ -35,17 +35,12 @@ const ler = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
 describe('o que o Expo gera', () => {
   const app = JSON.parse(ler('app.json'));
 
-  it('⚠ tem `experiments.baseUrl`, e é o nome do repositório', () => {
-    // Sem isto, o `<script src>` do index.html sai a apontar para a raiz.
-    expect(app.expo.experiments).toBeDefined();
-    expect(app.expo.experiments.baseUrl).toBe('/nossa-casa');
-  });
-
-  it('e o baseUrl concorda com o `slug`', () => {
-    // O endereço da página de projeto é o nome do repositório. O `slug` é o
-    // que mais perto está dele neste ficheiro; se um mudar sem o outro, o
-    // site volta a servir um ecrã branco.
-    expect(app.expo.experiments.baseUrl).toBe(`/${app.expo.slug}`);
+  it('⚠ o baseUrl é a RAIZ — a app vive em anossacasa.app/', () => {
+    // Era `/nossa-casa`, para a página de projeto do GitHub Pages. O Pages saiu
+    // em 09/12/2026 (a app vive na VPS desde outubro), e o valor era trocado à
+    // mão por "" a cada publicação — um passo esquecido era um ecrã em branco
+    // na casa a sério. Agora o ficheiro diz o que se publica.
+    expect(app.expo.experiments.baseUrl).toBe('');
   });
 
   it('⚠ e o `web` não guarda um startUrl/scope próprios', () => {
@@ -82,18 +77,16 @@ describe('o que está escrito à mão em public/', () => {
   });
 });
 
-describe('a CI publica o que constrói', () => {
+describe('a CI corre as provas e não publica', () => {
   const wf = ler('.github/workflows/deploy.yml');
 
-  it('constrói antes de publicar', () => {
-    // Uma versão anterior publicava `./dist` sem nunca o construir — e o
-    // `dist/` está no .gitignore, portanto em CI não existia.
-    expect(wf).toMatch(/expo export --platform web/);
-    expect(wf.indexOf('expo export')).toBeLessThan(wf.indexOf('upload-pages-artifact'));
+  it('corre as provas', () => {
+    expect(wf).toMatch(/npm test/);
   });
 
-  it('e corre as provas antes de construir', () => {
-    expect(wf).toMatch(/needs: testes/);
-    expect(wf).toMatch(/npm test/);
+  it('⚠ e já não publica no GitHub Pages (09/12/2026)', () => {
+    // Uma segunda cópia da app, sem servidor, que falhava de vez em quando do
+    // lado do GitHub e mandava um email de falha. A publicação é a da VPS.
+    expect(wf).not.toMatch(/deploy-pages|upload-pages-artifact/);
   });
 });

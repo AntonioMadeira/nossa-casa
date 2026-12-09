@@ -39,7 +39,7 @@ demonstração.
 ## Provar
 
 ```bash
-npx jest                # as provas da app — 2688 em 154 ficheiros a 09/12/2026
+npx jest                # as provas da app — 2689 em 154 ficheiros a 09/12/2026
 ```
 
 As provas do **servidor** (`npm run db:provar`, ~670) e as histórias de aceitação
@@ -54,11 +54,11 @@ para a casa). Um endereço da internet é recusado, salvo `PB_REMOTO=1` — sem 
 ## Publicar a app
 
 ```bash
-# o app.json tem baseUrl "/nossa-casa" (a página do GitHub); para a VPS é a raiz
-sed -i 's#"baseUrl": "/nossa-casa"#"baseUrl": ""#' app.json
 EXPO_PUBLIC_PB_URL=https://casa.anossacasa.app npx expo export -p web --output-dir <pasta>
-git checkout app.json
 ```
+
+O `app.json` já tem o `baseUrl` na raiz (09/12/2026): a publicação no GitHub Pages, que pedia
+`/nossa-casa`, saiu da CI — o GitHub só corre as provas.
 
 Depois copia-se a pasta para `/var/www/anossacasa.novo` na VPS e troca-se com a actual. As páginas
 `/privacidade` e `/termos` vêm de `public/` e entram em cada construção.

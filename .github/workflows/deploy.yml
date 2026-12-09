@@ -1,4 +1,4 @@
-name: Testes e publicação
+name: Testes
 
 on:
   push:
@@ -18,36 +18,6 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  publicar:
-    needs: testes
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    # O workflow anterior falhava aqui: sem estas permissões o token não pode
-    # escrever no Pages.
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publicacao.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-      - run: npm ci
-
-      # E faltava isto: publicava ./dist sem nunca o construir, e dist/ está no
-      # .gitignore — portanto em CI não existia. A saída de compilação constrói-se
-      # aqui, não se versiona.
-      - name: Construir a versão web
-        run: npx expo export --platform web --output-dir dist
-
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - id: publicacao
-        uses: actions/deploy-pages@v4
+# A publicação no GitHub Pages saiu (09/12/2026): a app vive na VPS
+# (anossacasa.app) desde outubro, e o Pages era uma segunda cópia, sem servidor,
+# que falhava de vez em quando do lado do GitHub. Aqui ficam só as provas.

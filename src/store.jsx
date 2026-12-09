@@ -2271,7 +2271,28 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // Os documentos de UMA consulta. O  é a origem, e é o que o
   // TAREFAS.md chama «nenhum exame órfão».
   const docsDaConsulta = (healthId) => allHealthDocs().filter(d => d.healthId === healthId);
-  const estaArquivada = (healthId) => !!(s.healthArchived || {})[healthId];
+  // ── Arquivada: à mão, ou 24 h depois da consulta (09/12/2026) ─────────────
+  // «Se passar a data, a consulta é arquivada 24 h depois, podendo ser
+  // consultada, alterada, etc. no arquivo.» Não se ESCREVE nada quando o prazo
+  // passa: é uma conta sobre a data, feita a cada leitura, como os saldos
+  // (INVARIANTE #2 — um facto derivado não se guarda). A marca guardada ganha
+  // sempre: `true` é arquivada à mão, e `false` é TIRADA do arquivo à mão — sem
+  // isso, desarquivar uma consulta passada não fazia nada, porque a conta a
+  // devolvia ao arquivo no desenho seguinte.
+  // Sem hora marcada, as 24 h contam do fim do dia.
+  const consultaPassouHa24h = (h) => {
+    const o = parseKey(h && h.day);
+    if (!o) return false;
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(h.time || ''));
+    const quando = m ? new Date(o.y, o.m, o.d, +m[1], +m[2]) : new Date(o.y, o.m, o.d + 1, 0, 0);
+    return agoraNaApp().getTime() - quando.getTime() >= 24 * 60 * 60 * 1000;
+  };
+  const estaArquivada = (healthId) => {
+    const marca = (s.healthArchived || {})[healthId];
+    if (marca === true) return true;
+    if (marca === false) return false;
+    return consultaPassouHa24h(allHealth().find(h => h.id === healthId));
+  };
   const docsOf = (member, viewer) => (canSeeHealth(member, viewer)
     ? allHealthDocs().filter(d => d.member === member)
     : []);

@@ -1044,6 +1044,13 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
             {arquivadas.length > 0 && (
               <View>
                 <SectionTitle t={t}>Arquivadas ({arquivadas.length})</SectionTitle>
+                {/* O arquivo também se enche sozinho (09/12/2026): uma consulta
+                    vai para cá 24 h depois da hora marcada. A frase diz porque é
+                    que uma consulta que ninguém arquivou está aqui. */}
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3, marginBottom: S.md }}>
+                  Uma consulta vem para o arquivo 24 h depois da hora marcada. Aqui continua a poder ver-se e
+                  alterar-se, e volta para cima com «Desarquivar».
+                </Text>
                 <View>
                   {arquivadas.map(record => (
                     <React.Fragment key={record.id}>{cartaoDaConsulta(record)}</React.Fragment>
