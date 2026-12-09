@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.1';
+export const APP_VERSION = '1.20.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,6 +161,10 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.2 ──────────────────────────────────────────────────────────────
+  { v: '1.20.2', d: '09/12/2026', k: 'novo', a: 'A App', t: 'Na versão desktop, o logotipo da app no topo do menu lateral, ao lado do nome' },
+  { v: '1.20.2', d: '09/12/2026', k: 'alterado', a: 'Dinheiro', t: 'Na versão desktop, fechar e abrir o mês passam a um só botão no cabeçalho, que muda com o estado do mês: «Fechar Novembro» com o mês aberto, «Abrir Dezembro» depois de fechado. A coluna da direita é uma lista só com o nome do mês: contas entre nós, extracto, metas e equipamentos, com o valor à direita' },
+  { v: '1.20.2', d: '09/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'Sem servidor, um mês fechado continuava a contar como aberto, e o «Fechar» não se desactivava' },
   // ── 1.20.1 ──────────────────────────────────────────────────────────────
   { v: '1.20.1', d: '09/12/2026', k: 'corrigido', a: 'Perfil', t: 'Com o servidor da casa ligado, o Perfil diz «Sincronizado com o servidor da casa» — dizia que os dados não saíam do aparelho, e não era verdade' },
   { v: '1.20.1', d: '09/12/2026', k: 'corrigido', a: 'Início', t: 'Na versão desktop, o Início sem tarefas para hoje e sem nada à espera já não fica com a coluna da esquerda em branco: diz «Nada à sua espera hoje.» e leva às Tarefas e à Agenda' },

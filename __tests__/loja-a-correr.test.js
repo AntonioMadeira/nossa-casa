@@ -352,3 +352,21 @@ describe('A migração 6 tira o dinheiro da demonstração a quem já tinha limp
     expect(MIGRATIONS[6](demo)).toEqual(demo);
   });
 });
+
+// Sem servidor, fechar o mês deixava-o «aberto»: o `mesAberto` é `!monthZero`
+// e nada o ligava. O botão único do desktop nunca passava a «Abrir» (09/12/2026).
+describe('Fechar o mês sem servidor deixa-o fechado, e abrir volta a abri-lo', () => {
+  test('mesAberto passa a falso e volta a verdadeiro', () => {
+    let api = null;
+    const Sonda = () => { api = useStore(); return null; };
+    TestRenderer.act(() => {
+      TestRenderer.create(React.createElement(StoreProvider, null, React.createElement(Sonda)));
+    });
+    expect(api.mesAberto).toBe(true);
+    TestRenderer.act(() => { api.fecharMes(); });
+    expect(api.mesAberto).toBe(false);
+    TestRenderer.act(() => { api.abrirMes({ nome: 'Dezembro', limites: api.s.monthLimits || {} }); });
+    expect(api.mesAberto).toBe(true);
+    expect(api.s.monthName).toBe('Dezembro');
+  });
+});

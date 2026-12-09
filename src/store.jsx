@@ -4441,6 +4441,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         // os envelopes ainda a mostrar o mês anterior.
         gastoLocal: {},
         envMove: {},
+        // ⚠ E o mês passa a FECHADO (09/12/2026). Sem servidor, o `mesAberto`
+        // é `!monthZero`, e nada o punha a `true` ao fechar: o mês fechado
+        // continuava «aberto», o «Fechar» do telemóvel não se desactivava e o
+        // botão único do desktop nunca passava a «Abrir». O `abrirMes` desliga-o.
+        monthZero: true,
       }),
       registo: maisRegisto(x, `Mês de ${x.monthName} fechado · ${EUR(x.registered || 0)} gastos`, 'Dinheiro'),
     }));

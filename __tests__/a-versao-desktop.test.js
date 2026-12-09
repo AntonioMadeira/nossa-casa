@@ -240,3 +240,31 @@ describe('o Início do desktop nunca fica com a coluna principal em branco (1.20
     expect(fonte).toContain('Nada à sua espera hoje.');
   });
 });
+
+describe('o Dinheiro do desktop com o mês no cabeçalho (1.20.2, opção A)', () => {
+  const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
+  const dinheiro = fonte.slice(fonte.indexOf('function DinheiroDesktop'), fonte.indexOf('// ── Tarefas ──'));
+  it('UM botão do mês, que muda com o estado, só para quem administra', () => {
+    expect(dinheiro).toMatch(/\{admin \? \(mesAberto\s+\? <BotaoFantasma t=\{t\} label=\{`Fechar \$\{mes\}`\}[^\n]*\s+: <BotaoFantasma t=\{t\} label=\{`Abrir \$\{mesSeguinte\(mes\)\}`\}/);
+  });
+  it('sem a secção «Administração» com os dois botões empilhados', () => {
+    expect(dinheiro).not.toMatch(/titulo="Administração"/);
+  });
+  it('a coluna lateral é UMA secção, com o nome do mês', () => {
+    expect(dinheiro).toMatch(/lateral=\{[\s\S]*?<Seccao t=\{t\} titulo=\{mes\}\s/);
+    expect((dinheiro.match(/<Seccao /g) || []).length).toBe(3);
+  });
+});
+
+describe('o logotipo no menu lateral (1.20.2)', () => {
+  const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
+  it('é o ícone da app, no fundo do ícone e não na cor do esquema', () => {
+    const app = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../app.json'), 'utf8'));
+    const fundo = fonte.match(/const FUNDO_DO_ICONE = '([^']+)';/);
+    expect(fundo).toBeTruthy();
+    expect(fundo[1].toLowerCase()).toBe(String(app.expo.backgroundColor || app.expo.splash.backgroundColor).toLowerCase());
+    const menu = fonte.slice(fonte.indexOf('function MenuLateral'), fonte.indexOf('{NAV.map'));
+    expect(menu).toMatch(/backgroundColor: FUNDO_DO_ICONE/);
+    expect(menu).toMatch(/<Logotipo size=\{32\} \/>/);
+  });
+});

@@ -515,6 +515,9 @@ oferece o que ele recusaria.
 - O «voltar» e o «avançar» do navegador andam pelos ecrãs da app (1.19.1): cada mudança de
   separador ou de vista acrescenta uma entrada ao histórico (`history.pushState`), e o `popstate`
   repõe-na. Só no desktop — no telemóvel o gesto de voltar é o da própria app.
+- O Dinheiro no desktop (1.20.2): fechar e abrir o mês são um só botão no cabeçalho, que muda
+  com o estado do mês; a coluna da direita é uma lista com o nome do mês (contas entre nós,
+  extracto, metas, equipamentos).
 - O Perfil no desktop segue o mesmo desenho (1.20.1): a aparência e os avisos à esquerda, sem
   cartões; a casa, a app, a sessão e o apagar dados na coluna lateral.
 - O desenho calmo (1.20.0): os cinco ecrãs deixaram os cartões e os painéis. Cada um é uma coluna

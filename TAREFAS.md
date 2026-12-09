@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 09/12/2026 — versão 1.20.1
+## ★ Estado a 09/12/2026 — versão 1.20.2
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -40,6 +40,10 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.20.1** — o Perfil do desktop no desenho calmo: sem cartões, aparência e avisos à
   esquerda, a casa, a app, a sessão e o apagar na coluna lateral. E o Início deixa de ter a
   coluna principal em branco quando só há compras: diz «Nada à sua espera hoje.»
+- **1.20.2** — o Dinheiro do desktop com o mês no cabeçalho (opção A de
+  `design/dinheiro-tres-arranjos.dc.html`): um botão só, «Fechar» ou «Abrir» conforme o estado
+  do mês, e a coluna lateral numa lista só. Sem servidor, o mês fechado passa a contar como fechado.
+  E o logotipo da app no topo do menu lateral.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

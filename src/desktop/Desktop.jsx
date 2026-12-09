@@ -4,7 +4,7 @@ import { useStore, podeVerEvento } from '../store';
 import { FONT, R, S, corDoMembro } from '../theme';
 import { EUR, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
          dkey, WD_SHORT, warrantyDaysLeft, agoraNaApp } from '../format';
-import Icon from '../Icon';
+import Icon, { Marca as Logotipo } from '../Icon';
 import { Avatar, avatarDe } from '../ui';
 import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
@@ -43,6 +43,10 @@ import AgendaMobile from '../screens/Agenda';
 // rodapé — o menu lateral é a navegação, por decisão do dono da casa.
 
 const R_INNER = RAIO_LINHA;
+// O fundo do ícone da app (`app.json`, `assets/icon.png`). O logotipo do menu
+// lateral é o ícone tal e qual — e o ícone da app NÃO leva cor de esquema (erro
+// #3 do CLAUDE.md: o acento fixo no ícone ficou incoerente quando o laranja saiu).
+const FUNDO_DO_ICONE = '#001529';
 const COLUNA_LATERAL = 320;
 
 // ── Componentes base ─────────────────────────────────────────────────────────
@@ -88,6 +92,15 @@ const Texto = ({ t, children, fraco, riscado, flex, tamanho = 15 }) => (
 );
 const Nota = ({ t, children }) => (
   <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{children}</Text>
+);
+// Uma linha «rótulo … valor» — a coluna lateral do Dinheiro. Com `onPress`, a
+// linha inteira abre, e a seta di-lo.
+const Valor = ({ t, rotulo, valor, onPress, acao }) => (
+  <Linha t={t} onPress={onPress || undefined} label={acao}>
+    <Texto t={t} flex>{rotulo}</Texto>
+    <Nota t={t}>{valor}</Nota>
+    {onPress ? <Icon name="caretRight" size={16} color={t.text3} /> : null}
+  </Linha>
 );
 // Uma linha de resumo por cima de um ecrã: «rótulo **valor**», lado a lado.
 const Resumo = ({ t, itens }) => (
@@ -221,9 +234,18 @@ function MenuLateral({ t, tab, irPara, nomeDaCasa, membros, user, onPerfil, cont
   return (
     <ScrollView style={{ width: 248, flexGrow: 0, height: '100vh', backgroundColor: t.surface, borderRightWidth: 1, borderRightColor: t.border }}
       contentContainerStyle={{ flexGrow: 1, paddingVertical: S.xl, paddingHorizontal: S.lg, gap: 2 }}>
-      <View style={{ gap: 2, paddingHorizontal: S.md + S.xs, paddingBottom: S.lg }}>
-        <Text style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '500', color: t.text1 }}>Nossa Casa</Text>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>Família {nomeDaCasa}</Text>
+      {/* O logotipo (09/12/2026, «o logotipo deve aparecer na barra lateral»):
+          o ícone da app — telhado branco e as quatro bolas sobre o azul-noite —
+          ao lado do nome. É imagem e não alvo: o nome diz o mesmo à voz. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md, paddingBottom: S.lg }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={{ width: 40, height: 40, borderRadius: R_INNER, backgroundColor: FUNDO_DO_ICONE, alignItems: 'center', justifyContent: 'center' }}>
+          <Logotipo size={32} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '500', color: t.text1 }}>Nossa Casa</Text>
+          <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>Família {nomeDaCasa}</Text>
+        </View>
       </View>
       {NAV.map(n => (
         <ItemDoMenu key={n.key} t={t} on={tab === n.key} label={n.label} contagem={contagens[n.key]} onPress={() => irPara(n.key)}>
@@ -392,7 +414,7 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
 function DinheiroDesktop({ t, user, onEquip }) {
   const st = useStore();
   const { s, envelopes, budget, spent, remaining, acerto, acertado, oNome, aoNome, metas, contasDoMes,
-          extractoDoMesAberto, allEquip, isAdmin } = st;
+          extractoDoMesAberto, allEquip, isAdmin, mesAberto } = st;
   const [pedido, setPedido] = useState(null);
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
   const rendimento = s.rendimento || 0;
@@ -412,6 +434,15 @@ function DinheiroDesktop({ t, user, onEquip }) {
   return (
     <>
       <Cabecalho t={t} sobre={`Conta conjunta · ${mesComAno(mes)}`} titulo="Dinheiro">
+        {/* O mês no cabeçalho (09/12/2026, opção A de
+            `design/dinheiro-tres-arranjos.dc.html`): fechar e abrir são AÇÕES
+            do ecrã, e eram dois botões empilhados numa secção «Administração»
+            no fundo da coluna lateral. Agora é UM botão, que muda com o estado
+            do mês — «Fechar Novembro» com o mês aberto, «Abrir Dezembro» depois
+            de fechado. Só para quem administra. */}
+        {admin ? (mesAberto
+          ? <BotaoFantasma t={t} label={`Fechar ${mes}`} icone="check" onPress={() => pedir('closeMonth')} />
+          : <BotaoFantasma t={t} label={`Abrir ${mesSeguinte(mes)}`} onPress={() => pedir('openMonth')} />) : null}
         <BotaoFantasma t={t} label="Mover entre envelopes" icone="swap" onPress={() => pedir('mover')} />
         <BotaoPrincipal t={t} label="Registar despesa" onPress={() => pedir('despesa')} />
       </Cabecalho>
@@ -460,53 +491,31 @@ function DinheiroDesktop({ t, user, onEquip }) {
             </View>
           ) : null}
         </>}
-        lateral={[
-          <Seccao key="n" t={t} titulo="Contas entre Nós">
-            {acertado ? (
-              <Linha t={t}><Texto t={t} fraco flex>Está tudo acertado.</Texto></Linha>
-            ) : (
-              <Linha t={t}>
-                <Texto t={t} flex>{`${oNome(acerto.devedor)} deve ${aoNome(acerto.credor)}`}</Texto>
-                <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(acerto.valor)}</Text>
-              </Linha>
-            )}
-            {!acertado ? <View style={{ alignItems: 'flex-start', paddingTop: S.md }}>
-              <BotaoFantasma t={t} label="Acertar contas" icone="check" onPress={() => pedir('settle')} />
-            </View> : null}
-          </Seccao>,
-          <Seccao key="e" t={t} titulo={`Extracto de ${mes}`}>
-            <Linha t={t} onPress={() => pedir('extracto')} label="Ver o extracto">
-              <Texto t={t} flex>{plural(nMov, 'movimento', 'movimentos')}</Texto>
-              <Icon name="caretRight" size={16} color={t.text3} />
-            </Linha>
-          </Seccao>,
-          <Seccao key="m" t={t} titulo="Metas da Família"
-            acao={admin ? <Ligacao t={t} label="Acrescentar" onPress={() => pedir('novaMeta')} /> : null}>
+        lateral={
+          // Uma lista só, com o nome do mês por título e o valor à direita
+          // (opção A). Eram quatro secções de UMA linha cada, cada uma com o
+          // seu título e a sua régua — mais títulos do que conteúdo.
+          <Seccao t={t} titulo={mes}
+            acao={admin && metas.length ? <Ligacao t={t} label="Nova meta" onPress={() => pedir('novaMeta')} /> : null}>
+            <Valor t={t} rotulo="Contas entre nós"
+              valor={acertado ? 'Tudo acertado' : `${oNome(acerto.devedor)} deve ${EUR(acerto.valor)}`}
+              onPress={acertado ? null : () => pedir('settle')} acao="Acertar contas" />
+            <Valor t={t} rotulo="Extracto" valor={plural(nMov, 'movimento', 'movimentos')}
+              onPress={() => pedir('extracto')} acao="Ver o extracto" />
             {metas.map(g => (
-              <Linha key={g.id} t={t}>
-                <Texto t={t} flex>{g.name || g.nome}</Texto>
-                <Nota t={t}>{EUR(Number(g.at) || 0)} de {EUR(Number(g.of) || 0)}</Nota>
-              </Linha>
+              <Valor key={g.id} t={t} rotulo={g.name || g.nome}
+                valor={`${EUR(Number(g.at) || 0)} de ${EUR(Number(g.of) || 0)}`} />
             ))}
-          </Seccao>,
-          <Seccao key="q" t={t} titulo="Equipamentos da Casa">
-            {equip.length ? (
-              <Linha t={t} onPress={() => onEquip()} label="Ver os equipamentos">
-                <Texto t={t} flex>{plural(equip.length, 'equipamento', 'equipamentos')}</Texto>
-                {aExpirar ? <Nota t={t}>{plural(aExpirar, 'garantia a expirar', 'garantias a expirar')}</Nota> : null}
-                <Icon name="caretRight" size={16} color={t.text3} />
-              </Linha>
+            {!metas.length && admin ? (
+              <Valor t={t} rotulo="Metas" valor="Sem metas" onPress={() => pedir('novaMeta')} acao="Acrescentar uma meta" />
             ) : null}
-          </Seccao>,
-          admin ? (
-            <Seccao key="a" t={t} titulo="Administração" contagem={mes}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.md, paddingTop: S.sm }}>
-                <BotaoFantasma t={t} label={`Fechar ${mes}`} icone="check" onPress={() => pedir('closeMonth')} />
-                <BotaoFantasma t={t} label={`Abrir ${mesSeguinte(mes)}`} onPress={() => pedir('openMonth')} />
-              </View>
-            </Seccao>
-          ) : null,
-        ]} />
+            {equip.length ? (
+              <Valor t={t} rotulo="Equipamentos"
+                valor={aExpirar ? `${equip.length} · ${plural(aExpirar, 'garantia a expirar', 'garantias a expirar')}` : String(equip.length)}
+                onPress={() => onEquip()} acao="Ver os equipamentos" />
+            ) : null}
+          </Seccao>
+        } />
       <DinheiroMobile t={t} user={user} onEquip={onEquip} soFolhas pedido={pedido} />
     </>
   );

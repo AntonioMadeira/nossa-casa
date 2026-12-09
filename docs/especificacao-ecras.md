@@ -706,6 +706,14 @@ O que se afasta dela, e porquê:
   `divider`; uma linha de resumo de 14 px («rótulo **valor**»); a coluna lateral de 320, a 48 da
   principal; barras de 8 com o traço do ritmo de 2 px em `text1`; a entrada rápida das Compras
   com 48 de altura e borda de 1,5 em `actBrd`. O menu lateral: contagens de 12/500 à direita.
+- **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto `RAIO_LINHA`
+  e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
+  «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.
+- **Dinheiro no desktop** (1.20.2): no cabeçalho, à esquerda do «Mover entre envelopes», um
+  `BotaoFantasma` do mês, só para administradores — «Fechar {mês}» (ícone `check`) com
+  `mesAberto`, «Abrir {mês seguinte}» sem ele. A coluna lateral é UMA secção com o nome do mês,
+  em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extracto,
+  metas (cada uma com o valor; «Sem metas» abre a nova meta) e equipamentos.
 - **Perfil no desktop** (1.20.1): os cartões da Aparência, dos Avisos e do Apagar Dados saem
   (`caixa()` em `Perfil.jsx`: `Card` no telemóvel, uma `View` com `paddingTop` 16 na página);
   «Claro ou escuro» e «Cor do perfil» com o rótulo numa coluna de 140 à esquerda. Coluna de
