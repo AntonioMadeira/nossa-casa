@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.19.0';
+export const APP_VERSION = '1.19.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,6 +161,9 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.19.1 ────────────────────────────────────────────────
+  { v: '1.19.1', d: '09/12/2026', k: 'corrigido', a: 'A App', t: 'Na versão desktop, o botão «voltar» do navegador volta ao ecrã anterior da app (e o «avançar» repete), em vez de sair da página' },
+  { v: '1.19.1', d: '09/12/2026', k: 'corrigido', a: 'Tarefas', t: 'Na versão desktop, o número de cada tarefa leva a cor da urgência, como no telemóvel: cheio a vermelho nas urgentes, tracejado nas normais, só o contorno nas sem pressa' },
   // ── 1.19.0 ────────────────────────────────────────────────
   { v: '1.19.0', d: '08/12/2026', k: 'novo', a: 'A App', t: 'A versão desktop: num navegador com 1200 px ou mais, um menu lateral fixo, o conteúdo até 1120 px ao centro, sem a fotografia à volta, e o Início, o Dinheiro, as Tarefas, as Compras e a Agenda em painéis largos. Os números e as ações são os do telemóvel — cada botão abre a mesma folha. No telemóvel e no tablet nada mudou' },
   // ── 1.18.0 ────────────────────────────────────────────────

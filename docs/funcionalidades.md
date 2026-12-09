@@ -512,4 +512,9 @@ oferece o que ele recusaria.
   `pedido` diz qual abrir. O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.
 - As vistas de ecrã inteiro (Saúde, Equipamentos, Gestão, Documentação…) abrem no lugar do
   conteúdo, até 760 px, com a seta de voltar; a pesquisa abre por baixo do Início.
+- O «voltar» e o «avançar» do navegador andam pelos ecrãs da app (1.19.1): cada mudança de
+  separador ou de vista acrescenta uma entrada ao histórico (`history.pushState`), e o `popstate`
+  repõe-na. Só no desktop — no telemóvel o gesto de voltar é o da própria app.
+- Nas Tarefas, o número de cada linha leva a cor da urgência (1.19.1), com a mesma lista `URG`
+  do telemóvel: cheio a vermelho, tracejado a âmbar, ou só o contorno.
 - A app da criança continua a ser a do telemóvel em qualquer largura.

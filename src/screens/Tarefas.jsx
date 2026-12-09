@@ -16,7 +16,8 @@ import { useAcaoDoEcra } from '../AcaoDoEcra';
 
 // Urgência: a caixa do número leva a cor, e a lista ordena-se por ela.
 // A forma acompanha a cor — cheia, tracejada, contorno — para não depender do matiz.
-const URG = [
+// Exportada (09/12/2026): a versão desktop desenha a mesma caixa do número.
+export const URG = [
   // ⚠ `#CE0002` (o `errDeep`) e não `#FF4D4F`: a caixa é CHEIA e leva o número
   // a branco, e branco sobre #FF4D4F dá 3,27 — a 11 px pede 4,5. Sobre #CE0002
   // dá 5,79, e é o mesmo par do botão destrutivo do `Confirm`.

@@ -700,3 +700,6 @@ O que se afasta dela, e porquê:
 - **Branco sobre o acento**: a transparência calcula-se (`onChrome`), não é fixa.
 - O acento cheio (botão principal, cartão de destaque, dia escolhido) está justificado em
   `o-acento-e-reservado`.
+- **Tarefas, coluna «#»** (1.19.1): uma caixa de 24 × 24 com canto `R.sm` — urgente cheia em
+  `errDeep` com o número a branco, normal tracejada em `warnTexto`, sem pressa com contorno `text3`.
+- **Histórico** (1.19.1): o «voltar» do navegador volta ao separador ou à vista anterior.

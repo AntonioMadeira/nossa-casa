@@ -148,6 +148,50 @@ function Shell() {
   useEffect(() => {
     if (scrollRef.current && scrollRef.current.scrollTo) scrollRef.current.scrollTo({ y: 0, animated: false });
   }, [tab, saude, equip, gestao, doc, ficha, loja, ida, pesquisa === null]);
+
+  // A versão desktop (08/12/2026): navegador com 1200 px ou mais. É um hook, e
+  // vive aqui em cima, antes de qualquer `return` antecipado (classe 48).
+  const isDesktop = useIsDesktop();
+
+  // ── O «voltar» do navegador, na versão desktop (09/12/2026) ──────────────
+  // «Nos ecrãs maiores não há navegação»: a app mudava de ecrã sem o navegador
+  // saber, e o «voltar» saía dela. Cada separador e cada vista de ecrã inteiro
+  // passam a ser uma entrada do histórico, e o «voltar»/«avançar» repõem-nos.
+  // Só no desktop — no telemóvel e no tablet nada muda, por decisão do dono da
+  // casa. O endereço não muda (o regresso da Google lê-o), só o estado.
+  const vistaNoHistorico = ficha ? { v: 'ficha', m: ficha } : saude ? { v: 'saude' }
+    : equip ? { v: 'equip', id: typeof equip === 'string' ? equip : null } : gestao ? { v: 'gestao' }
+    : doc ? { v: 'doc' } : loja ? { v: 'loja' } : ida ? { v: 'ida' } : null;
+  const chaveDoHistorico = JSON.stringify({ tab, ...(vistaNoHistorico || {}) });
+  useEffect(() => {
+    if (!isDesktop || !user || typeof window === 'undefined' || !window.history) return;
+    const atual = window.history.state && window.history.state.nossaCasa;
+    // Depois de um «voltar» o estado do navegador já é este — não se empilha.
+    if (atual === chaveDoHistorico) return;
+    if (!atual) window.history.replaceState({ nossaCasa: chaveDoHistorico }, '');
+    else window.history.pushState({ nossaCasa: chaveDoHistorico }, '');
+  }, [chaveDoHistorico, isDesktop, user]);
+  useEffect(() => {
+    if (!isDesktop || typeof window === 'undefined' || !window.addEventListener) return undefined;
+    const aoVoltar = (ev) => {
+      const c = ev.state && ev.state.nossaCasa;
+      if (!c) return;
+      let d;
+      try { d = JSON.parse(c); } catch (e) { return; }
+      setFicha(null); setSaude(false); setEquip(false); setGestao(false);
+      setDoc(false); setLoja(false); setIda(false); setPesquisa(null); setAbrirNoTab(null);
+      setTab(d.tab || 'inicio');
+      if (d.v === 'ficha') setFicha(d.m);
+      else if (d.v === 'saude') setSaude(true);
+      else if (d.v === 'equip') setEquip(d.id || true);
+      else if (d.v === 'gestao') setGestao(true);
+      else if (d.v === 'doc') setDoc(true);
+      else if (d.v === 'loja') setLoja(true);
+      else if (d.v === 'ida') setIda(true);
+    };
+    window.addEventListener('popstate', aoVoltar);
+    return () => window.removeEventListener('popstate', aoVoltar);
+  }, [isDesktop]);
   // Os eventos que saíram da agenda da Google e ainda estão nesta casa.
   // Guardam-se para PERGUNTAR — nunca se apagam sem resposta.
   const [saidosDaGoogle, setSaidosDaGoogle] = useState([]);
@@ -161,9 +205,6 @@ function Shell() {
   const [booting, setBooting] = useState(true);
   const [fontsReady, setFontsReady] = useState(false);
   const insets = useSafeAreaInsets();
-  // A versão desktop (08/12/2026): navegador com 1200 px ou mais. É um hook, e
-  // vive aqui em cima, antes de qualquer `return` antecipado (classe 48).
-  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     (async () => {

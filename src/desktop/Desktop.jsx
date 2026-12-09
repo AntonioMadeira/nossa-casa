@@ -9,7 +9,7 @@ import { Avatar, avatarDe } from '../ui';
 import { podeGastarHoje, RAIO, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
 import DinheiroMobile from '../screens/Dinheiro';
-import TarefasMobile from '../screens/Tarefas';
+import TarefasMobile, { URG } from '../screens/Tarefas';
 import ComprasMobile from '../screens/Compras';
 import AgendaMobile from '../screens/Agenda';
 
@@ -485,7 +485,24 @@ function TarefasDesktop({ t, user, abrirInicial }) {
                 <View style={{ width: col.cx, alignItems: 'center' }}>
                   <Marca t={t} feita={feita} onPress={() => st.tapTask(x.id, false)} label={`Marcar ${x.title}`} />
                 </View>
-                <Text style={{ width: col.n, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{p * POR_PAGINA + i + 1}</Text>
+                {/* A caixa do número diz a urgência — cor E forma —, a mesma das
+                    Tarefas do telemóvel (`URG`): cheia a vermelho, tracejada a
+                    âmbar, contorno cinzento. «A cor das prioridades não aparece»
+                    (09/12/2026): aqui era só o número. */}
+                {(() => {
+                  const u = URG[x.urgency] || URG[1];
+                  return (
+                    <View style={{ width: col.n, alignItems: 'flex-start' }}>
+                      <View accessibilityLabel={u.label} style={{ width: 24, height: 24, borderRadius: R.sm,
+                        backgroundColor: u.fill ? u.cor(t) : 'transparent',
+                        borderWidth: u.fill ? 0 : 1.5, borderStyle: u.dash ? 'dashed' : 'solid',
+                        borderColor: u.cor(t), alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '700',
+                          color: u.fill ? '#FFFFFF' : t.text2 }}>{p * POR_PAGINA + i + 1}</Text>
+                      </View>
+                    </View>
+                  );
+                })()}
                 <Pressable onPress={() => abrirTarefa(x.id)} accessibilityRole="button" accessibilityLabel={`Gerir ${x.title}`}
                   style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                   <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: feita ? t.text3 : t.text1,
