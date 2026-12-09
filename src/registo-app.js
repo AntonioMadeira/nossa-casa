@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.4';
+export const APP_VERSION = '1.20.5';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -119,7 +119,7 @@ export const AREAS = [
     faz: [
       'Acrescentar e retirar membros, e mudar o papel de cada um',
       'O PIN de entrada das crianças',
-      'O rendimento mensal, os envelopes e os limites de cada um',
+      'O rendimento mensal, os envelopes e os limites de cada um; apagar um envelope tira-o do orçamento e deixa as despesas no histórico',
       'O valor do ponto, o dia de pagamento da semanada e se as despesas se dividem a meias',
       'As listas da casa, na aba «Listas»: as lojas e as categorias de equipamento (renomear uma categoria leva os equipamentos com ela; só se apaga vazia). As especialidades médicas gerem-se em «Marcar consulta»',
     ] },
@@ -162,6 +162,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.5 ──────────────────────────────────────────────────────────────
+  { v: '1.20.5', d: '09/12/2026', k: 'novo', a: 'Gestão da Casa', t: 'Quem administra pode apagar um envelope, na folha de o editar. O limite deixa de contar no orçamento e as despesas já registadas ficam no histórico; se o envelope já tem gastos este mês, a confirmação diz quanto' },
   // ── 1.20.4 ──────────────────────────────────────────────────────────────
   { v: '1.20.4', d: '09/12/2026', k: 'corrigido', a: 'Saúde', t: 'Quando todas as consultas estavam no arquivo, o arquivo também desaparecia do ecrã — uma consulta passada sozinha ao arquivo deixava de se ver. Não se perdia nada; agora vê-se em «Arquivadas»' },
   // ── 1.20.3 ──────────────────────────────────────────────────────────────
