@@ -143,3 +143,30 @@ describe('as grelhas do desktop (1.19.3)', () => {
     expect(desk).toMatch(/flexWrap: 'wrap', flexShrink: 1, minWidth: 0 \}\}>\{acao\}/);
   });
 });
+
+describe('as folhas no desktop são um diálogo ao centro (1.19.4)', () => {
+  const Sheet = require('../src/Sheet').default;
+  const { LARGURA_DO_DIALOGO } = require('../src/Sheet');
+  const { CaminhoDaPagina } = require('../src/desktop/Migalhas');
+  const { buildTheme } = require('../src/theme');
+  const t = buildTheme(0, false);
+  const estilos = (caminho) => {
+    let r;
+    const corpo = React.createElement(Sheet, { t, title: 'Perfil', onClose: () => {} }, null);
+    const arvore = React.createElement(SafeAreaProvider, { initialMetrics: { frame: { x: 0, y: 0, width: 402, height: 874 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } } },
+      caminho ? React.createElement(CaminhoDaPagina.Provider, { value: caminho }, corpo) : corpo);
+    TestRenderer.act(() => { r = TestRenderer.create(arvore); });
+    return r.root.findAll(n => typeof n.type !== 'string' && n.props && n.props.style && !Array.isArray(n.props.style) && typeof n.props.style === 'object').map(n => n.props.style);
+  };
+  it('no desktop: até 640 px, ao centro, sem os 86 do rodapé', () => {
+    const e = estilos([{ chave: 'inicio', titulo: 'Início' }]);
+    expect(LARGURA_DO_DIALOGO).toBe(640);
+    expect(e.some(s => s.maxWidth === 640)).toBe(true);
+    expect(e.some(s => s.marginBottom === 86)).toBe(false);
+  });
+  it('no telemóvel e no tablet: a folha de sempre, a subir do fundo', () => {
+    const e = estilos(null);
+    expect(e.some(s => s.maxWidth === 640)).toBe(false);
+    expect(e.some(s => s.marginBottom === 86)).toBe(true);
+  });
+});

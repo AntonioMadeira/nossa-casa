@@ -42,6 +42,9 @@ export function useAcaoDaFolha(elemento) {
 
 // Folha inferior: cabeçalho fixo, meio a rolar, ação fixa em baixo.
 // Para a folha nunca tapar o rodapé, para nos 86 px acima do fundo.
+// A largura do diálogo no desktop: a de um formulário que se lê de uma vez.
+export const LARGURA_DO_DIALOGO = 640;
+
 export default function Sheet({ t, title, sub, onClose, children, action, headerRight, leading }) {
   const insets = useSafeAreaInsets();
   const [acaoDoFilho, setAcaoDoFilho] = React.useState(null);
@@ -54,6 +57,12 @@ export default function Sheet({ t, title, sub, onClose, children, action, header
     ...daPagina.map((p, i) => ({ ...p, ir: i === daPagina.length - 1 ? onClose : () => { onClose && onClose(); p.ir && p.ir(); } })),
     ...(title ? [{ chave: 'folha', titulo: title }] : []),
   ] : null;
+  // E no desktop (09/12/2026: «esta parte também tem de se ajustar») a folha não
+  // é a do telemóvel — uma coluna de 460 colada ao fundo, com o escurecido só
+  // nessa coluna e o resto da janela por tapar. É um diálogo ao centro da
+  // janela, até 640 px, com o escurecido a toda a largura. Quem diz que é o
+  // desktop é o mesmo contexto das migalhas: só o `DesktopShell` o dá.
+  const desk = !!daPagina;
   return (
     <Modal transparent animationType={ANIMACAO_DA_FOLHA} onRequestClose={onClose} statusBarTranslucent>
       {/* ⚠ A folha corre DENTRO da coluna da app.
@@ -62,11 +71,14 @@ export default function Sheet({ t, title, sub, onClose, children, action, header
           abria de ponta a ponta da janela sobre uma app de 460 px de largura.
           O escurecido também: escurecia a fotografia à volta, que não é da app.
           A largura vem do tema, para não haver dois 460 a divergir. */}
-      <View style={{ flex: 1, justifyContent: 'flex-end',
-        width: '100%', maxWidth: LARGURA_APP, marginHorizontal: 'auto' }}>
+      <View style={desk ? { flex: 1, width: '100%', justifyContent: 'center', alignItems: 'center', padding: S.xl }
+        : { flex: 1, justifyContent: 'flex-end', width: '100%', maxWidth: LARGURA_APP, marginHorizontal: 'auto' }}>
         <Pressable onPress={onClose} accessibilityLabel="Fechar"
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' }} />
-        <View style={{
+        <View style={desk ? {
+          width: '100%', maxWidth: LARGURA_DO_DIALOGO, maxHeight: '88%', backgroundColor: t.surface, borderRadius: RAIO,
+          paddingHorizontal: S.xl, paddingTop: S.xl, ...elev(2),
+        } : {
           marginBottom: 86 - Math.max(insets.bottom, 10) > 0 ? 86 : 0,
           // O visual novo (04/12/2026): cantos largos, como os cartões dele.
           backgroundColor: t.surface, borderTopLeftRadius: t.novo ? RAIO : R.card, borderTopRightRadius: t.novo ? RAIO : R.card,

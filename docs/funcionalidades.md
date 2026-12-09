@@ -525,4 +525,7 @@ oferece o que ele recusaria.
   fora do desktop o contexto é `null` e a folha fica como sempre. As vistas abertas umas sobre as outras empilham-se pela ordem do
   `vistaAberta`, e tocar num passo fecha as que estão acima dele. Substituem a seta de voltar.
   O menu lateral marca o separador de onde se veio, também com uma vista aberta.
+- As folhas — o Perfil incluído — abrem num diálogo ao centro da janela, até 640 px
+  (`LARGURA_DO_DIALOGO` em `src/Sheet.jsx`), com o escurecido a toda a largura (1.19.4). No
+  telemóvel e no tablet continuam a subir do fundo.
 - A app da criança continua a ser a do telemóvel em qualquer largura.

@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.19.3';
+export const APP_VERSION = '1.19.4';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,6 +161,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.19.4 ────────────────────────────────────────────────
+  { v: '1.19.4', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o Perfil e todas as folhas (uma tarefa nova, uma despesa, um evento…) abrem num diálogo ao centro da janela, até 640 px, com o resto escurecido — e não na coluna estreita do telemóvel, colada ao fundo' },
   // ── 1.19.3 ────────────────────────────────────────────────
   { v: '1.19.3', d: '09/12/2026', k: 'corrigido', a: 'A App', t: 'Na versão desktop, os cartões de uma mesma linha têm a mesma altura, com os botões alinhados em baixo; e dois botões que não cabem lado a lado (como «Fechar Dezembro» e «Abrir Janeiro») passam para a linha de baixo em vez de saírem do cartão' },
   // ── 1.19.2 ────────────────────────────────────────────────

@@ -704,6 +704,8 @@ O que se afasta dela, e porquê:
   `errDeep` com o número a branco, normal tracejada em `warnTexto`, sem pressa com contorno `text3`.
 - **Grelhas** (1.19.3): os cartões de uma linha têm a altura da linha (`flexGrow: 1` em cada um),
   e a fila de ações de um Painel encolhe e parte (`flexShrink: 1`, `minWidth: 0`).
+- **Folhas** (1.19.4): diálogo centrado, largura até 640, altura até 88 %, canto `RAIO` nos
+  quatro cantos, enchimento de 24; o escurecido cobre a janela toda.
 - **Histórico** (1.19.1): o «voltar» do navegador volta ao separador ou à vista anterior.
 - **Migalhas** (1.19.2): texto de 13 px em `actFg`, separadas por um `caretRight` de 14 em `text3`;
   cada passo tocável com 44 × 44 de alvo e canto `R_INNER`; o último a `text1`, com
