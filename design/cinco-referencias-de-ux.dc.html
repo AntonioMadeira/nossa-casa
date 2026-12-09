@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — cinco referências de UI/UX, segundo as críticas</title>
+<style>
+  :root{
+    --acc:#6E3AD6; --actBg:#EFE8FB; --actFg:#5B2CB8; --page:#F5F6F8; --surf:#FFFFFF;
+    --b:#E3E5EA; --div:#EEF0F3; --t1:#1E2230; --t2:#4A5060; --t3:#656C7C;
+    --ok:#1E7A46; --okBg:#E6F4EC; --warn:#8A5A00; --warnBg:#FFF4D6; --err:#B42318; --errBg:#FDECEA;
+    --rita:#6E3AD6; --tomas:#0E8A8A; --leo:#1E88E5; --mia:#C2185B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E7E9EE;font-family:Roboto,"Segoe UI",system-ui,sans-serif;color:var(--t1);font-size:14px}
+  a{color:var(--actFg)}
+  .doc{max-width:1320px;margin:0 auto;padding:40px 24px 8px}
+  .doc h1{font-size:28px;font-weight:500;margin:0 0 8px}
+  .doc p{color:var(--t2);margin:0 0 8px;max-width:960px;line-height:1.55}
+  .nav{position:sticky;top:0;z-index:5;background:#E7E9EEee;backdrop-filter:blur(6px);border-bottom:1px solid #D5D8DF}
+  .nav div{max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+  .nav a{padding:10px 14px;border-radius:12px;background:#fff;color:var(--t1);text-decoration:none;font-weight:500;border:1px solid var(--b)}
+  section{max-width:1320px;margin:0 auto;padding:36px 24px 8px}
+  section h2{font-size:22px;font-weight:500;margin:0 0 2px}
+  section h2 b{color:var(--acc);margin-right:10px}
+  .area{font-size:13px;color:var(--t3);margin:0 0 14px}
+  .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+  .bloco{background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.55;color:var(--t2)}
+  .bloco h5{margin:0 0 6px;font-size:12px;color:var(--actFg);text-transform:none}
+  .bloco ul{margin:0;padding-left:18px}
+  .fonte{font-size:12px;color:var(--t3);margin-top:6px}
+  .leg{font-size:13px;color:var(--t2);margin:10px 0 0;line-height:1.5}
+  /* janela */
+  .win{background:var(--page);border:1px solid #C9CDD6;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(20,25,40,.08)}
+  .bar{height:30px;background:#DADDE4;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:11px;color:#666}
+  .bar i{width:9px;height:9px;border-radius:50%;background:#B9BDC7;display:inline-block;margin-right:4px}
+  .bar .u{flex:1;background:#F2F3F6;border-radius:6px;padding:3px 10px;margin-left:8px}
+  .app{display:flex;height:560px}
+  .side{width:200px;background:var(--surf);border-right:1px solid var(--b);padding:18px 12px;display:flex;flex-direction:column;gap:2px;flex:none}
+  .brand{padding:0 10px 12px}.brand .n{font-size:17px;font-weight:500}.brand .f{font-size:11px;color:var(--t3);font-weight:600}
+  .it{height:36px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 10px;color:var(--t2);font-size:13px}
+  .it.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .it .n2{margin-left:auto;font-size:11px;color:var(--t3)}
+  .ic{width:15px;height:15px;border:1.75px solid currentColor;border-radius:4px;flex:none;opacity:.85}
+  .grp{font-size:11px;font-weight:600;color:var(--t3);padding:12px 10px 4px}
+  .main{flex:1;min-width:0;overflow:hidden;padding:18px 28px;display:flex;flex-direction:column;gap:12px}
+  .crumb{font-size:12px;color:var(--t3)}.crumb b{color:var(--actFg)}
+  .h{display:flex;align-items:flex-end;gap:10px}
+  .h .k{font-size:12px;color:var(--actFg);font-weight:600}
+  .h .t{font-size:22px;font-weight:500}
+  .sp{flex:1}
+  .btn{height:34px;border-radius:12px;border:1px solid var(--b);background:var(--surf);padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:12.5px;white-space:nowrap}
+  .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+  .card{background:var(--surf);border:1px solid var(--b);border-radius:16px;padding:12px 16px;position:relative}
+  .ct{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:6px;font-size:13.5px}
+  .ct .c{margin-left:auto;font-size:11px;color:var(--t3);font-weight:600}
+  .grip{position:absolute;top:10px;right:10px;font-size:11px;color:var(--t3);letter-spacing:1px}
+  .row{display:flex;align-items:center;gap:10px;min-height:36px;border-top:1px solid var(--div);font-size:13px}
+  .row.f{border-top:none}
+  .row .r{margin-left:auto;color:var(--t2);font-size:12px;white-space:nowrap}
+  .row .s{color:var(--t3);font-size:12px}
+  .av{width:20px;height:20px;border-radius:50%;color:#fff;font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .chk{width:15px;height:15px;border:1.75px solid var(--t3);border-radius:4px;flex:none}
+  .chk.ok{background:var(--acc);border-color:var(--acc)}
+  .tag{font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px;white-space:nowrap}
+  .tw{background:var(--warnBg);color:var(--warn)}.te{background:var(--errBg);color:var(--err)}.tok{background:var(--okBg);color:var(--ok)}.ta{background:var(--actBg);color:var(--actFg)}
+  .mini{font-size:12px;color:var(--t3)}
+  .big{font-size:24px;font-weight:500}
+  .barra{height:8px;background:var(--div);border-radius:4px;position:relative;overflow:visible}
+  .barra span{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+  .barra em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--t1);border-radius:1px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .sec{font-size:12px;font-weight:600;color:var(--actFg);margin:10px 0 2px;display:flex;align-items:center;gap:8px}
+  .sec:after{content:"";flex:1;height:1px;background:var(--b)}
+  .qa{height:44px;border-radius:12px;border:1.5px solid var(--acc);background:var(--surf);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13.5px}
+  .qa .tok2{background:var(--actBg);color:var(--actFg);border-radius:6px;padding:1px 6px;font-weight:600}
+  .ev{font-size:11.5px;border-radius:6px;padding:4px 6px;margin-top:4px;color:#fff;font-weight:500}
+  footer{max-width:1320px;margin:0 auto;padding:32px 24px 80px;color:var(--t2);line-height:1.6}
+  footer li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Cinco referências de UI/UX, segundo as críticas</h1>
+  <p>Juntei as apps de gestão da casa, da família e do dinheiro pessoal que as críticas de 2026 mais elogiam pelo desenho.
+  Para cada uma indico o que é elogiado e as fontes, o que se tira dela e como ficaria um ecrã da Nossa Casa com esse
+  princípio.</p>
+  <p><b>Não é uma cópia:</b> os ecrãs usam os nossos tokens (esquema Violeta), as nossas palavras e os nossos dados de
+  demonstração. O que se leva de cada app é a <i>forma de organizar</i>, não o aspeto nem a marca.</p>
+  <p><b>Cuidado com as fontes:</b> muitas críticas são listas com ligações de afiliados ou lugares pagos, e quase nenhuma
+  compara o desenho em pormenor. As apps escolhidas são as que aparecem <i>repetidas</i> como as mais bem desenhadas. A
+  Cozi, a mais citada para famílias, ficou de fora de propósito: é a mais popular, mas várias críticas chamam-lhe datada
+  ou atravancada.</p>
+</div>
+<div class="nav"><div><a href="#m">1 · Monarch Money</a><a href="#c">2 · Copilot Money</a><a href="#t">3 · Things 3</a><a href="#h">4 · Hearth / Skylight</a><a href="#d">5 · Todoist</a></div></div>
+
+<!-- ══════════ 1 MONARCH ══════════ -->
+<section id="m">
+  <h2><b>1</b>Monarch Money — o painel que cada um arruma</h2>
+  <p class="area">Finanças pessoais e de casal · web, iOS e Android</p>
+  <div class="tres">
+    <div class="bloco"><h5>O que as críticas elogiam</h5>Chamam-lhe «a app de finanças mais bem desenhada» e dizem que o painel é «limpo, colorido e pensado». O elogio repetido é a personalização: os cartões arrastam-se e desligam-se, e a web e o telemóvel guardam arranjos separados. Também é a que melhor serve um casal com o orçamento partilhado.
+      <div class="fonte"><a href="https://www.monarchmoney.com/features/dashboard">monarchmoney.com</a> · <a href="https://help.monarch.com/hc/en-us/articles/360058127551">ajuda Monarch</a> · <a href="https://www.fool.com/money/personal-finance/monarch-money-review">Motley Fool</a> · <a href="https://thecollegeinvestor.com/35342/monarch-review/">College Investor</a> · <a href="https://www.engadget.com/best-budgeting-apps-120036303.html">Engadget</a></div></div>
+    <div class="bloco"><h5>O que se leva</h5><ul><li>O Início é um conjunto de <b>cartões</b> que cada membro ordena e desliga.</li><li>O arranjo do desktop é independente do do telemóvel.</li><li>Cada cartão diz um número e mostra as últimas linhas, nunca uma caixa vazia.</li></ul></div>
+    <div class="bloco"><h5>O que muda na Nossa Casa</h5>Hoje o Início é igual para todos. A Rita quer o dinheiro em cima e o Tomás quer a agenda. Com isto, cada um arruma o seu, num botão «Arrumar o Início», sem tocar nos dados.</div>
+  </div>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it on"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main">
+      <div class="crumb"><b>Início</b></div>
+      <div class="h"><div><div class="k">Quarta, 09/12</div><div class="t">Boa tarde, Rita</div></div><div class="sp"></div><span class="btn">Arrumar o Início</span><span class="btn p">+ Nova</span></div>
+      <div class="g3">
+        <div class="card"><span class="grip">⋮⋮</span><div class="ct">Pode gastar hoje</div><div class="big">17,10 €</div><div class="mini">23 dias até ao fim de Dezembro</div>
+          <div class="barra" style="margin-top:10px"><span style="width:78%"></span><em style="left:30%"></em></div><div class="mini" style="margin-top:6px">1387 € de 1770 € · o traço é onde devia ir hoje</div></div>
+        <div class="card"><span class="grip">⋮⋮</span><div class="ct">Precisa de si<span class="c">3</span></div>
+          <div class="row f"><span class="tag te">Hoje</span>Natação do Léo · 42 €</div><div class="row"><span class="tag tw">Amanhã</span>Antibiótico da Mia acaba</div><div class="row"><span class="tag ta">Contas</span>Acertar 86,50 € com o Tomás</div></div>
+        <div class="card"><span class="grip">⋮⋮</span><div class="ct">Agenda de hoje<span class="c">2</span></div>
+          <div class="row f"><span class="mini" style="width:40px">08:40</span>Escola da Mia<span class="r"><span class="av" style="background:var(--rita)">R</span></span></div><div class="row"><span class="mini" style="width:40px">15:30</span>Ballet da Mia<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div></div>
+        <div class="card"><span class="grip">⋮⋮</span><div class="ct">Últimos movimentos</div>
+          <div class="row f">Continente<span class="r">−48,30 €</span></div><div class="row">Farmácia<span class="r">−12,90 €</span></div><div class="row">Semanada do Léo<span class="r">−5,00 €</span></div></div>
+        <div class="card"><span class="grip">⋮⋮</span><div class="ct">Tarefas de hoje<span class="c">4 por fazer</span></div>
+          <div class="row f"><span class="chk"></span>Máquina de roupa<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div><div class="row"><span class="chk"></span>Pôr o lixo na rua<span class="r"><span class="av" style="background:var(--leo)">L</span></span></div><div class="row"><span class="chk"></span>Regar as plantas<span class="r"><span class="av" style="background:var(--mia)">M</span></span></div></div>
+        <div class="card" style="border-style:dashed;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--t3)"><div style="font-weight:500">Cartões desligados</div><div class="mini">Compras · Equipamentos · Metas</div><div class="btn" style="margin-top:8px">Voltar a mostrar</div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ══════════ 2 COPILOT ══════════ -->
+<section id="c">
+  <h2><b>2</b>Copilot Money — o dinheiro com ritmo e uma fila para rever</h2>
+  <p class="area">Finanças pessoais · iOS e Mac, com uma web mais curta desde dezembro de 2025</p>
+  <div class="tres">
+    <div class="bloco"><h5>O que as críticas elogiam</h5>É a mais citada como «a mais polida»: tipografia calma, categorias com o seu ritmo, e uma fila de movimentos por rever que se esvazia como uma caixa de correio. O defeito apontado é que a versão web ficou muito atrás da do telemóvel.
+      <div class="fonte"><a href="https://www.thepennyhoarder.com/budgeting/budgeting-copilot-money-review/">Penny Hoarder</a> · <a href="https://www.engadget.com/best-budgeting-apps-120036303.html">Engadget</a> · <a href="https://www.nerdwallet.com/blog/finance/budgeting-saving-tools/">NerdWallet</a></div></div>
+    <div class="bloco"><h5>O que se leva</h5><ul><li>Cada envelope mostra <b>onde devia estar hoje</b> (um traço na barra), e não só quanto resta.</li><li>Uma fila «<b>Por rever</b>»: despesas sem envelope ou repartidas que pedem um toque.</li><li>Uma lista de envelopes em linhas, nunca em quatro cartões grandes.</li></ul></div>
+    <div class="bloco"><h5>O que muda na Nossa Casa</h5>O Dinheiro desktop de hoje tem quatro cartões de envelope e seis painéis, metade deles vazios. Passaria a uma tabela de envelopes com ritmo, e à direita a fila do que precisa de decisão. E a lição do defeito: a web não pode ficar para trás.</div>
+  </div>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><span class="ic"></span>Início</div><div class="it on"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main">
+      <div class="crumb"><b>Início</b> › Dinheiro</div>
+      <div class="h"><div><div class="k">Conta conjunta · Dezembro</div><div class="t">Dinheiro</div></div><div class="sp"></div><span class="mini" style="margin-right:12px">Disponível <b style="color:var(--t1);font-size:16px">383,00 €</b> · por atribuir <b style="color:var(--t1);font-size:16px">1430,00 €</b></span><span class="btn p">+ Registar despesa</span></div>
+      <div style="display:flex;gap:12px;flex:1;min-height:0">
+        <div class="card" style="flex:1.7">
+          <div class="ct">Envelopes<span class="c">dia 9 de 31</span></div>
+          <div class="row f mini" style="font-weight:600"><span style="width:160px">Envelope</span><span style="flex:1">Ritmo do mês</span><span style="width:90px;text-align:right">Gasto</span><span style="width:90px;text-align:right">Resta</span></div>
+          <div class="row"><span style="width:160px">Mercearia</span><span style="flex:1"><div class="barra"><span style="width:75%"></span><em style="left:29%"></em></div></span><span style="width:90px;text-align:right">412 €</span><span style="width:90px;text-align:right">138 €</span></div>
+          <div class="row"><span style="width:160px">Crianças & escola</span><span style="flex:1"><div class="barra"><span style="width:94%;background:var(--warn)"></span><em style="left:29%"></em></div></span><span style="width:90px;text-align:right">318 €</span><span style="width:90px;text-align:right;color:var(--warn)">22 €</span></div>
+          <div class="row"><span style="width:160px">Casa & contas</span><span style="flex:1"><div class="barra"><span style="width:69%"></span><em style="left:29%"></em></div></span><span style="width:90px;text-align:right">486 €</span><span style="width:90px;text-align:right">214 €</span></div>
+          <div class="row"><span style="width:160px">Sair & lazer</span><span style="flex:1"><div class="barra"><span style="width:95%;background:var(--err)"></span><em style="left:29%"></em></div></span><span style="width:90px;text-align:right">171 €</span><span style="width:90px;text-align:right;color:var(--err)">9 €</span></div>
+          <div class="sec">Contas fixas deste mês</div>
+          <div class="row f">Renda · dia 1<span class="r"><span class="tag tok">paga</span></span></div><div class="row">Internet · dia 15<span class="r">39,90 € · daqui a 6 dias</span></div><div class="row">Luz · dia 20<span class="r">~ 62,00 €</span></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+          <div class="card"><div class="ct">Por rever<span class="c">3</span></div>
+            <div class="row f">Continente · 48,30 €<span class="r"><span class="tag tw">sem envelope</span></span></div>
+            <div class="row">Jantar fora · 64,00 €<span class="r"><span class="tag ta">dividir?</span></span></div>
+            <div class="row">Farmácia · 12,90 €<span class="r"><span class="tag tw">sem envelope</span></span></div></div>
+          <div class="card"><div class="ct">Contas entre nós</div><div class="big" style="font-size:20px">86,50 €</div><div class="mini">o Tomás deve à Rita · 4 despesas</div></div>
+          <div class="card"><div class="ct">Metas</div><div class="row f">Férias no Algarve<span class="r">1920 / 3000 €</span></div><div class="row">Carro novo<span class="r">6600 / 30000 €</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ══════════ 3 THINGS ══════════ -->
+<section id="t">
+  <h2><b>3</b>Things 3 — a calma do «Hoje» e o que não existe não aparece</h2>
+  <p class="area">Tarefas pessoais · Apple</p>
+  <div class="tres">
+    <div class="bloco"><h5>O que as críticas elogiam</h5>É a que todas as comparações põem «no topo em desenho»: interface limpa, sem distrações e fácil de seguir. O elogio mais concreto é que a lateral «só mostra o que está ativo», para nada parecer esmagador, e que a vista Hoje é o centro de tudo.
+      <div class="fonte"><a href="https://www.asianefficiency.com/task-management/things-3-review/">Asian Efficiency</a> · <a href="https://www.asianefficiency.com/task-management/todoist-vs-things/">Todoist vs Things</a> · <a href="https://www.capterra.com/compare/119096-149339/Things-vs-Todoist-for-Business">Capterra</a> · <a href="https://akiflow.com/blog/things-3-vs-todoist">Akiflow</a></div></div>
+    <div class="bloco"><h5>O que se leva</h5><ul><li><b>Secções vazias somem.</b> Não há «Nada para hoje.» numa caixa de 200 px.</li><li>As tarefas agrupam-se em <b>Urgentes / Normais / Sem pressa</b>, como cabeçalhos finos, numa coluna de leitura.</li><li>A lateral da área mostra as pessoas com a sua contagem, e a pessoa sem tarefas não aparece.</li></ul></div>
+    <div class="bloco"><h5>O que muda na Nossa Casa</h5>A tabela das Tarefas, com o «Quem» e o «Arquivo» em cartões meio vazios, passa a uma lista calma com títulos de grupo. O «Quem» sobe para a lateral, com números, e o Arquivo passa a ser uma linha no fim.</div>
+  </div>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it on"><span class="ic"></span>Tarefas<span class="n2">6</span></div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div>
+      <div class="grp">Quem</div>
+      <div class="it"><span class="av" style="background:var(--tomas)">T</span>Tomás<span class="n2">2</span></div><div class="it"><span class="av" style="background:var(--leo)">L</span>Léo<span class="n2">2</span></div><div class="it"><span class="av" style="background:var(--mia)">M</span>Mia<span class="n2">1</span></div><div class="it"><span class="av" style="background:var(--rita)">R</span>Rita<span class="n2">1</span></div>
+    </div>
+    <div class="main" style="align-items:center">
+      <div style="width:100%;max-width:680px;display:flex;flex-direction:column;gap:4px">
+        <div class="crumb"><b>Início</b> › Tarefas</div>
+        <div class="h" style="margin-bottom:8px"><div><div class="k">Semana de 07/12</div><div class="t">Tarefas</div></div><div class="sp"></div><span class="btn p">+ Nova tarefa</span></div>
+        <div class="sec" style="color:var(--err)">Urgentes</div>
+        <div class="row f"><span class="chk"></span>Máquina de roupa + estender<span class="r">hoje · <span class="av" style="background:var(--tomas)">T</span></span></div>
+        <div class="row"><span class="chk"></span>Pôr o lixo na rua<span class="r">hoje 20:00 · <span class="av" style="background:var(--leo)">L</span></span></div>
+        <div class="sec" style="color:var(--warn)">Normais</div>
+        <div class="row f"><span class="chk"></span>Arrumar a mochila da escola<span class="s">dias de semana</span><span class="r"><span class="av" style="background:var(--leo)">L</span></span></div>
+        <div class="row"><span class="chk ok"></span><span style="color:var(--t3);text-decoration:line-through">Levantar a mesa do jantar</span><span class="r"><span class="av" style="background:var(--mia)">M</span></span></div>
+        <div class="row"><span class="chk"></span>Vitamina D das crianças<span class="s">todos os dias</span><span class="r"><span class="av" style="background:var(--rita)">R</span></span></div>
+        <div class="sec" style="color:var(--t3)">Sem pressa</div>
+        <div class="row f"><span class="chk"></span>Regar as plantas da varanda<span class="r"><span class="av" style="background:var(--mia)">M</span></span></div>
+        <div class="row" style="color:var(--t3);margin-top:10px">1 tarefa no arquivo <span class="r link" style="color:var(--actFg)">Ver →</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ══════════ 4 HEARTH / SKYLIGHT ══════════ -->
+<section id="h">
+  <h2><b>4</b>Hearth e Skylight — a família numa semana de cores</h2>
+  <p class="area">Calendários de parede para a família · ecrã de 15 a 27 polegadas com app</p>
+  <div class="tres">
+    <div class="bloco"><h5>O que as críticas elogiam</h5>As duas são as referências dos calendários familiares. O elogio comum é a cor por membro em vistas de dia, semana e mês, legíveis de longe. O Hearth ganha nas rotinas e nos quadros de tarefas das crianças; o Skylight é «o melhor calendário puro». A crítica repetida é que fazem pouco além do calendário.
+      <div class="fonte"><a href="https://www.todaysparent.com/product-reviews/hearth-display-family-calendar-review/">Today's Parent</a> · <a href="https://wetried.it/skylight-vs-hearth-display/">WeTried.it</a> · <a href="https://time.com/collection/best-inventions-2023/6324503/hearth-display">TIME</a> · <a href="https://www.trustpilot.com/review/hearthdisplay.com">Trustpilot</a></div></div>
+    <div class="bloco"><h5>O que se leva</h5><ul><li>A <b>semana em sete colunas</b>, com os eventos e as tarefas dentro de cada dia, na cor de quem.</li><li>Filtros por pessoa como pastilhas que ligam e desligam, mostrando só a Mia, por exemplo.</li><li>Letra grande: o desktop pode ficar aberto na cozinha.</li></ul></div>
+    <div class="bloco"><h5>O que muda na Nossa Casa</h5>A Agenda desktop de hoje mostra sete caixas com «0 eventos» e uma lista do dia. Passaria a uma grelha da semana com o conteúdo dentro, e a lista de «Calendários» passa a filtros por cima.</div>
+  </div>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it on"><span class="ic"></span>Agenda</div></div>
+    <div class="main">
+      <div class="crumb"><b>Início</b> › Agenda</div>
+      <div class="h"><div><div class="k">7 – 13 de dezembro de 2026</div><div class="t">Agenda</div></div><div class="sp"></div>
+        <span class="tag" style="background:var(--rita);color:#fff;padding:6px 10px">Rita</span><span class="tag" style="background:var(--tomas);color:#fff;padding:6px 10px">Tomás</span><span class="tag" style="background:var(--leo);color:#fff;padding:6px 10px">Léo</span><span class="tag" style="background:var(--mia);color:#fff;padding:6px 10px">Mia</span>
+        <span class="btn">‹</span><span class="btn">Semana ▾</span><span class="btn">›</span><span class="btn p">+ Agendar</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;flex:1;min-height:0">
+        <div class="card" style="padding:10px"><div class="mini">Seg</div><div style="font-size:20px;font-weight:500">7</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Ter</div><div style="font-size:20px;font-weight:500">8</div><div class="ev" style="background:var(--rita)">18:30 Reunião da escola</div></div>
+        <div class="card" style="padding:10px;box-shadow:inset 0 3px 0 var(--acc)"><div class="mini" style="color:var(--actFg);font-weight:600">Qua · hoje</div><div style="font-size:20px;font-weight:500">9</div>
+          <div class="ev" style="background:var(--rita)">08:40 Escola da Mia</div><div class="ev" style="background:var(--tomas)">15:30 Ballet da Mia</div>
+          <div class="mini" style="margin-top:8px">Tarefas</div><div style="font-size:12px;margin-top:2px"><span class="chk" style="display:inline-block;vertical-align:-3px"></span> Roupa · T</div><div style="font-size:12px;margin-top:2px"><span class="chk" style="display:inline-block;vertical-align:-3px"></span> Lixo · L</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Qui</div><div style="font-size:20px;font-weight:500">10</div><div class="ev" style="background:var(--mia)">17:00 Dentista</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Sex</div><div style="font-size:20px;font-weight:500">11</div><div class="ev" style="background:var(--tomas)">20:00 Jantar avós</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Sáb</div><div style="font-size:20px;font-weight:500">12</div><div class="ev" style="background:var(--leo)">10:00 Futebol</div><div class="ev" style="background:var(--rita)">Compras · 12 artigos</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Dom</div><div style="font-size:20px;font-weight:500">13</div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ══════════ 5 TODOIST ══════════ -->
+<section id="d">
+  <h2><b>5</b>Todoist — escrever uma frase e a app arruma</h2>
+  <p class="area">Tarefas e listas partilhadas · web, Windows, Mac, iOS e Android</p>
+  <div class="tres">
+    <div class="bloco"><h5>O que as críticas elogiam</h5>A interface é «limpa e fluida», e a web é tão boa como o telemóvel, que é o que falta à Copilot. É a recomendada para grupos e para quem não usa Apple. O que se destaca é a entrada rápida: escreve-se «leite amanhã» e a data e a lista preenchem-se. Também a vista «Próximos», com os dias a correr.
+      <div class="fonte"><a href="https://www.todoist.com/inspiration/todoist-vs-things">Todoist</a> · <a href="https://www.asianefficiency.com/task-management/todoist-vs-things/">Asian Efficiency</a> · <a href="https://www.capterra.com/compare/119096-149339/Things-vs-Todoist-for-Business">Capterra</a></div></div>
+    <div class="bloco"><h5>O que se leva</h5><ul><li>Uma <b>caixa de entrada rápida</b> no topo das Compras: «leite 2 ×» vai para Laticínios com a quantidade.</li><li>A lista inteira por corredor numa só coluna larga, com a ida e o envelope numa faixa em cima.</li><li>O teclado conta: Enter acrescenta, e o atalho «N» abre a caixa.</li></ul></div>
+    <div class="bloco"><h5>O que muda na Nossa Casa</h5>As Compras desktop de hoje têm três cartões laterais altos e quase vazios, e dois botões tracejados repetidos (um defeito). Passaria a uma coluna de lista, com a entrada rápida em cima e uma faixa com a ida, o envelope e a partilha.</div>
+  </div>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it on"><span class="ic"></span>Compras<span class="n2">12</span></div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main" style="align-items:center">
+      <div style="width:100%;max-width:760px;display:flex;flex-direction:column;gap:10px">
+        <div class="crumb"><b>Início</b> › Compras</div>
+        <div class="h"><div><div class="k">Semana de 07/12 · partilhada com 2 adultos</div><div class="t">Lista de Compras</div></div><div class="sp"></div><span class="btn p">Iniciar compras na loja</span></div>
+        <div style="display:flex;gap:16px;font-size:12.5px;color:var(--t2);background:var(--surf);border:1px solid var(--b);border-radius:12px;padding:10px 14px">
+          <span>Ida <b style="color:var(--t1)">sábado, 13/12 · Continente</b></span><span>Envelope Mercearia <b style="color:var(--t1)">138,00 €</b></span><span>Estimativa <b style="color:var(--t1)">~ 64,20 €</b></span><span style="margin-left:auto;color:var(--actFg);font-weight:500">Partilhar →</span></div>
+        <div class="qa"><span style="color:var(--acc);font-size:18px">+</span>leite meio-gordo <span class="tok2">2 ×</span> <span class="tok2">Laticínios</span><span class="mini" style="margin-left:auto">Enter para acrescentar · N em qualquer sítio</span></div>
+        <div class="sec">Frutas & Legumes · 3</div>
+        <div class="row f"><span class="chk"></span>Batatas<span class="s">2 kg</span><span class="r">~ 2,40 €</span></div><div class="row"><span class="chk"></span>Maçãs<span class="r">~ 2,10 €</span></div><div class="row"><span class="chk"></span>Alface<span class="r">~ 0,90 €</span></div>
+        <div class="sec">Laticínios · 2</div>
+        <div class="row f"><span class="chk"></span>Iogurtes naturais<span class="s">8 ×</span><span class="r">~ 2,80 €</span></div><div class="row"><span class="chk"></span>Queijo fatiado<span class="r">~ 2,60 €</span></div>
+        <div class="sec">Limpeza · 1</div>
+        <div class="row f"><span class="chk"></span>Papel de cozinha<span class="s">pedido pelo Tomás</span><span class="r">~ 1,90 €</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<footer>
+  <b>O que se repete nas cinco</b>, e que o desktop de hoje não faz:
+  <ul>
+    <li><b>O vazio não ocupa espaço.</b> Nenhuma das cinco desenha uma caixa grande a dizer «Nada». Uma secção vazia some ou passa a uma linha (Things 3, Monarch).</li>
+    <li><b>Listas em linhas e não em cartões.</b> Os envelopes, as tarefas e os artigos leem-se em tabela ou lista (Copilot, Things 3, Todoist), e os cartões ficam para agrupar.</li>
+    <li><b>Uma coluna de leitura com uma lateral útil</b>, em vez de grelhas de três cartões do mesmo tamanho.</li>
+    <li><b>A cor diz quem</b> (Hearth e Skylight), e o acento cheio fica para a ação principal.</li>
+    <li><b>A web vale o mesmo que o telemóvel.</b> É a crítica que se faz à Copilot.</li>
+  </ul>
+  Pode escolher uma por ecrã. Por exemplo: o Início da 1, o Dinheiro da 2, as Tarefas da 3, a Agenda da 4 e as Compras da 5.
+  <p style="font-size:12px;color:var(--t3)">Pesquisa de 09/12/2026. Fontes extra: <a href="https://www.nerdwallet.com/blog/finance/budgeting-saving-tools/">NerdWallet</a>, <a href="https://www.engadget.com/best-budgeting-apps-120036303.html">Engadget</a>, <a href="https://blog.mailfence.com/best-family-calendar-app/">Mailfence</a>, <a href="https://www.parentmap.com/home-life/best-apps-help-busy-families-stay-organized/">ParentMap</a>, <a href="https://fixthephoto.com/best-home-management-app.html">FixThePhoto</a>, <a href="https://www.quicken.com/blog/best-tools-and-apps-for-family-collaboration-and-shared-household-oversight-2026/">Quicken</a>. Várias são listas com afiliados.</p>
+</footer>
+</body>
+</html>

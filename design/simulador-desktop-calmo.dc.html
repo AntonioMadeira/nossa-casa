@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — simulador do desktop calmo (referência 3)</title>
+<style>
+  :root{
+    --acc:#6E3AD6; --actBg:#EFE8FB; --actFg:#5B2CB8; --page:#F5F6F8; --surf:#FFFFFF;
+    --b:#E3E5EA; --div:#EEF0F3; --t1:#1E2230; --t2:#4A5060; --t3:#656C7C;
+    --ok:#1E7A46; --okBg:#E6F4EC; --warn:#8A5A00; --warnBg:#FFF4D6; --err:#B42318; --errBg:#FDECEA;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--page);font-family:Roboto,"Segoe UI",system-ui,sans-serif;color:var(--t1);font-size:14px;display:flex;flex-direction:column}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;text-align:left}
+  /* faixa do simulador */
+  .sim{flex:none;background:#1E2230;color:#E8E9EE;display:flex;align-items:center;gap:16px;padding:8px 20px;font-size:12.5px}
+  .sim b{color:#fff}
+  .sim .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:#2E3344;border-radius:10px;padding:6px 10px}
+  .sim .sw i{width:30px;height:16px;border-radius:99px;background:#555B6E;position:relative;display:inline-block}
+  .sim .sw i:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}
+  .sim .sw.on i{background:var(--acc)} .sim .sw.on i:after{left:16px}
+  .wrap{flex:1;display:flex;min-height:0}
+  /* menu */
+  .side{width:248px;flex:none;background:var(--surf);border-right:1px solid var(--b);padding:24px 16px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+  .brand{padding:0 12px 18px}.brand .n{font-size:22px;font-weight:500}.brand .f{font-size:12px;color:var(--t3);font-weight:600}
+  .it{height:44px;border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 12px;color:var(--t2);font-size:15px;width:100%}
+  .it:hover{background:var(--page)}
+  .it.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .it .n2{margin-left:auto;font-size:12px;color:var(--t3);font-weight:500}
+  .it.on .n2{color:var(--actFg)}
+  .ic{width:18px;height:18px;flex:none}
+  .grp{font-size:12px;font-weight:600;color:var(--t3);padding:20px 12px 6px;display:flex;align-items:center}
+  .grp button{margin-left:auto;font-size:12px;color:var(--actFg);font-weight:600;height:28px}
+  .av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .perfil{margin-top:auto;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;min-height:52px}
+  /* conteúdo */
+  .main{flex:1;overflow:auto;padding:16px 48px 64px}
+  .col{max-width:720px;margin:0 auto}
+  .crumbs{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;min-height:44px}
+  .crumbs button{color:var(--actFg);min-height:44px;padding:0 4px;border-radius:12px}
+  .crumbs span.sep{color:var(--t3);font-weight:400}
+  .head{display:flex;align-items:flex-end;gap:12px;margin:4px 0 20px}
+  .head .k{font-size:13px;color:var(--actFg);font-weight:600}
+  .head h1{font-size:30px;font-weight:500;margin:2px 0 0}
+  .sp{flex:1}
+  .btn{height:44px;border-radius:16px;border:1px solid var(--b);background:var(--surf);padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:14px;white-space:nowrap}
+  .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+  .resumo{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13.5px;color:var(--t2);margin:-6px 0 18px}
+  .resumo b{color:var(--t1);font-weight:500}
+  .sec{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--actFg);margin:26px 0 2px}
+  .sec .c{color:var(--t3);font-weight:500}
+  .sec:after{content:"";flex:1;height:1px;background:var(--b)}
+  .sec.err{color:var(--err)} .sec.warn{color:var(--warn)} .sec.calm{color:var(--t3)}
+  .row{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--div);font-size:15px;width:100%}
+  .row:last-child{border-bottom:none}
+  .row .s{color:var(--t3);font-size:12.5px}
+  .row .r{margin-left:auto;color:var(--t2);font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  .row.feito .t{color:var(--t3);text-decoration:line-through}
+  .row.link{cursor:pointer}.row.link:hover{background:#FAFAFC}
+  .chk{width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:2px solid var(--t3)}
+  .chkw{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin-left:-11px;margin-right:-11px}
+  .chk.ok{background:var(--acc);border-color:var(--acc)}
+  .chk.ok:after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:none;border-right:none;transform:rotate(-45deg) translateY(-1px)}
+  .hora{width:52px;flex:none;color:var(--t3);font-size:13px}
+  .tag{font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .tw{background:var(--warnBg);color:var(--warn)}.te{background:var(--errBg);color:var(--err)}.tok{background:var(--okBg);color:var(--ok)}.ta{background:var(--actBg);color:var(--actFg)}
+  .barra{height:8px;background:var(--div);border-radius:4px;position:relative;width:180px;flex:none}
+  .barra span{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+  .barra em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--t1);border-radius:1px}
+  .calmo{font-size:15px;color:var(--t3);margin:40px 0;text-align:center;line-height:1.6}
+  .calmo b{display:block;color:var(--t1);font-weight:500;font-size:17px;margin-bottom:4px}
+  .nota{font-size:13px;color:var(--t3);margin-top:22px}
+  .nota button{color:var(--actFg);font-weight:600;min-height:44px}
+  .qa{height:48px;border-radius:16px;border:1.5px solid var(--acc);background:var(--surf);display:flex;align-items:center;gap:10px;padding:0 16px;font-size:15px;margin-bottom:6px}
+  .qa input{flex:1;border:none;outline:none;font:inherit;background:transparent;min-width:0}
+  .qa .dica{font-size:12px;color:var(--t3)}
+  .explica{position:fixed;right:16px;bottom:16px;width:300px;background:#1E2230;color:#E8E9EE;border-radius:14px;padding:14px 16px;font-size:12.5px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .explica b{color:#fff}
+  .explica button{color:#B9A6F0;font-weight:600;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="sim">
+  <span><b>Simulador</b> · referência 3 (Things 3) aplicada ao desktop</span>
+  <span class="sw" id="swVazia"><i></i>Casa por estrear</span>
+  <span style="opacity:.75">Mexa à vontade: marque tarefas e artigos, escolha uma pessoa, acrescente um artigo nas Compras.</span>
+</div>
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <main class="main"><div class="col" id="col"></div></main>
+</div>
+<div class="explica" id="explica"></div>
+
+<script>
+const PESSOAS = { Rita: '#6E3AD6', 'Tomás': '#0E8A8A', 'Léo': '#1E88E5', Mia: '#C2185B' };
+const av = n => `<span class="av" style="background:${PESSOAS[n]}">${n[0]}</span>`;
+const eur = v => v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+
+const CHEIA = () => ({
+  tarefas: [
+    { id: 1, t: 'Máquina de roupa + estender', u: 1, q: 'Tomás', quando: 'hoje', f: false },
+    { id: 2, t: 'Pôr o lixo na rua', u: 1, q: 'Léo', quando: 'hoje 20:00', f: false },
+    { id: 3, t: 'Arrumar a mochila da escola', u: 2, q: 'Léo', rep: 'dias de semana', f: false },
+    { id: 4, t: 'Levantar a mesa do jantar', u: 2, q: 'Mia', rep: 'todos os dias', f: true },
+    { id: 5, t: 'Vitamina D das crianças', u: 2, q: 'Rita', rep: 'todos os dias', f: false },
+    { id: 6, t: 'Regar as plantas da varanda', u: 3, q: 'Mia', f: false },
+    { id: 7, t: 'Trocar o filtro do exaustor', u: 3, q: 'Tomás', f: false },
+  ],
+  arquivo: 1,
+  eventos: [
+    { d: 0, h: '', t: '' },
+    { d: 1, h: '18:30', t: 'Reunião da escola', q: 'Rita' },
+    { d: 2, h: '08:40', t: 'Levar a Mia à escola', q: 'Rita' },
+    { d: 2, h: '15:30', t: 'Ballet da Mia', q: 'Tomás' },
+    { d: 3, h: '17:00', t: 'Dentista', q: 'Mia' },
+    { d: 4, h: '20:00', t: 'Jantar nos avós', q: 'Tomás' },
+    { d: 5, h: '10:00', t: 'Futebol', q: 'Léo' },
+  ].filter(e => e.t),
+  precisa: [
+    { tag: 'te', l: 'Hoje', t: 'Pagar a natação do Léo · 42,00 €', ir: 'dinheiro' },
+    { tag: 'tw', l: 'Amanhã', t: 'O antibiótico da Mia acaba', ir: null },
+    { tag: 'ta', l: 'Contas', t: 'Acertar 86,50 € com o Tomás', ir: 'dinheiro' },
+  ],
+  envelopes: [
+    { n: 'Mercearia', g: 412, l: 550 }, { n: 'Crianças & escola', g: 318, l: 340 },
+    { n: 'Casa & contas', g: 486, l: 700 }, { n: 'Sair & lazer', g: 171, l: 180 },
+  ],
+  fixas: [{ n: 'Renda', d: 'dia 1', v: 750, paga: true }, { n: 'Internet', d: 'dia 15', v: 39.9 }, { n: 'Luz', d: 'dia 20', v: 62 }],
+  metas: [{ n: 'Férias no Algarve', j: 1920, o: 3000 }, { n: 'Carro novo', j: 6600, o: 30000 }],
+  acerto: 86.5,
+  porRever: [{ t: 'Continente', v: 48.3, k: 'sem envelope' }, { t: 'Jantar fora', v: 64, k: 'dividir?' }],
+  compras: [
+    { c: 'Frutas & Legumes', a: [{ n: 'Batatas', s: '2 kg', p: 2.4 }, { n: 'Maçãs', p: 2.1 }, { n: 'Alface', p: 0.9 }] },
+    { c: 'Laticínios', a: [{ n: 'Iogurtes naturais', s: '8 ×', p: 2.8 }, { n: 'Queijo fatiado', p: 2.6 }] },
+    { c: 'Limpeza', a: [{ n: 'Papel de cozinha', s: 'pedido pelo Tomás', p: 1.9 }] },
+    { c: 'Padaria', a: [] },
+  ],
+  ida: 'sábado, 13/12 · Continente',
+});
+const VAZIA = () => ({ tarefas: [], arquivo: 0, eventos: [], precisa: [], envelopes: [], fixas: [], metas: [], acerto: 0, porRever: [], compras: [{ c: 'Frutas & Legumes', a: [] }], ida: null });
+
+let casa = CHEIA(), vazia = false, ecra = 'inicio', quem = null, historico = [];
+const DIAS = ['Seg 7', 'Ter 8', 'Qua 9 · hoje', 'Qui 10', 'Sex 11', 'Sáb 12', 'Dom 13'];
+const HOJE = 2;
+
+const ICON = {
+  inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  dinheiro: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/>',
+  tarefas: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
+  compras: '<path d="M7 3h7l4 4v14H7z"/><path d="M10 14l2 2 3-4"/>',
+  agenda: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+};
+const icone = (k) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const NOMES = { inicio: 'Início', dinheiro: 'Dinheiro', tarefas: 'Tarefas', compras: 'Compras', agenda: 'Agenda' };
+
+const porFazer = () => casa.tarefas.filter(x => !x.f && (!quem || x.q === quem));
+const artigos = () => casa.compras.reduce((s, c) => s + c.a.filter(a => !a.f).length, 0);
+const contagem = { inicio: () => casa.precisa.length || '', dinheiro: () => casa.porRever.length || '', tarefas: () => porFazer().length || '', compras: () => artigos() || '', agenda: () => casa.eventos.filter(e => e.d === HOJE).length || '' };
+
+function ir(k) { if (k !== ecra) historico.push(ecra); ecra = k; desenhar(); }
+
+function menu() {
+  const porPessoa = n => casa.tarefas.filter(x => !x.f && x.q === n).length;
+  const pessoas = Object.keys(PESSOAS).filter(n => porPessoa(n) || quem === n);
+  document.getElementById('side').innerHTML = `
+    <div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+    ${Object.keys(NOMES).map(k => `<button class="it ${ecra === k ? 'on' : ''}" data-ir="${k}">${icone(k)}${NOMES[k]}<span class="n2">${contagem[k]()}</span></button>`).join('')}
+    ${pessoas.length ? `<div class="grp">Quem${quem ? `<button data-quem="">Todos</button>` : ''}</div>
+      ${pessoas.map(n => `<button class="it ${quem === n ? 'on' : ''}" data-quem="${n}">${av(n)}${n}<span class="n2">${porPessoa(n) || ''}</span></button>`).join('')}` : ''}
+    <div class="perfil">${av('Rita')}<div><div style="font-weight:500">Rita</div><div style="font-size:12px;color:var(--t3)">Perfil e ajustes</div></div></div>`;
+}
+
+const crumbs = () => ecra === 'inicio' ? `<div class="crumbs"><span>Início</span></div>`
+  : `<div class="crumbs"><button data-ir="inicio">Início</button><span class="sep">›</span><span>${NOMES[ecra]}${quem && (ecra === 'tarefas' || ecra === 'agenda') ? ' · ' + quem : ''}</span></div>`;
+
+const linhaTarefa = x => `<div class="row ${x.f ? 'feito' : ''}"><button class="chkw" data-t="${x.id}" aria-label="Marcar"><span class="chk ${x.f ? 'ok' : ''}"></span></button><span class="t">${x.t}</span>${x.rep ? `<span class="s">${x.rep}</span>` : ''}<span class="r">${x.quando ? `<span class="s">${x.quando}</span>` : ''}${av(x.q)}</span></div>`;
+
+function ecraInicio() {
+  const hoje = casa.eventos.filter(e => e.d === HOJE);
+  const t = casa.tarefas.filter(x => !x.f).sort((a, b) => a.u - b.u).slice(0, 5);
+  const gasto = casa.envelopes.reduce((s, e) => s + e.g, 0), lim = casa.envelopes.reduce((s, e) => s + e.l, 0);
+  let h = `<div class="head"><div><div class="k">Quarta, 09/12</div><h1>Boa tarde, Rita</h1></div><div class="sp"></div><button class="btn">Pesquisar…</button><button class="btn p">+ Nova</button></div>`;
+  if (lim) h += `<div class="resumo"><span>Pode gastar hoje <b>${eur((lim - gasto) / 22)}</b></span><span>Gasto <b>${eur(gasto)}</b> de ${eur(lim)}</span>${casa.acerto ? `<span>O Tomás deve à Rita <b>${eur(casa.acerto)}</b></span>` : ''}</div>`;
+  if (casa.precisa.length) h += `<div class="sec">Precisa de Si <span class="c">${casa.precisa.length}</span></div>` + casa.precisa.map(p => `<div class="row ${p.ir ? 'link' : ''}" ${p.ir ? `data-ir="${p.ir}"` : ''}><span class="tag ${p.tag}">${p.l}</span>${p.t}${p.ir ? '<span class="r">›</span>' : ''}</div>`).join('');
+  if (hoje.length) h += `<div class="sec">Agenda de Hoje <span class="c">${hoje.length}</span></div>` + hoje.map(e => `<div class="row"><span class="hora">${e.h}</span>${e.t}<span class="r">${av(e.q)}</span></div>`).join('');
+  if (t.length) h += `<div class="sec">Tarefas de Hoje <span class="c">${casa.tarefas.filter(x => !x.f).length} por fazer</span></div>` + t.map(linhaTarefa).join('');
+  if (artigos()) h += `<div class="sec">Compras</div><div class="row link" data-ir="compras">${artigos()} artigos na lista${casa.ida ? ` · ida ${casa.ida}` : ''}<span class="r">›</span></div>`;
+  if (!casa.precisa.length && !hoje.length && !t.length && !artigos() && !lim)
+    h += `<div class="calmo"><b>A casa está em dia.</b>Nada à sua espera, nada agendado para hoje.<br>Quando houver alguma coisa, aparece aqui — e só isso.</div>`;
+  return h;
+}
+
+function ecraDinheiro() {
+  const gasto = casa.envelopes.reduce((s, e) => s + e.g, 0), lim = casa.envelopes.reduce((s, e) => s + e.l, 0);
+  let h = `<div class="head"><div><div class="k">Conta conjunta · Dezembro de 2026</div><h1>Dinheiro</h1></div><div class="sp"></div><button class="btn p">+ Registar despesa</button></div>`;
+  if (lim) h += `<div class="resumo"><span>Disponível <b>${eur(lim - gasto)}</b></span><span>Gasto <b>${eur(gasto)}</b> de ${eur(lim)}</span><span>Por atribuir <b>${eur(1430)}</b></span></div>`;
+  if (casa.porRever.length) h += `<div class="sec">Por Rever <span class="c">${casa.porRever.length}</span></div>` + casa.porRever.map(p => `<div class="row">${p.t}<span class="s">${eur(p.v)}</span><span class="r"><span class="tag ${p.k === 'dividir?' ? 'ta' : 'tw'}">${p.k}</span></span></div>`).join('');
+  if (casa.envelopes.length) h += `<div class="sec">Envelopes <span class="c">dia 9 de 31 · o traço é onde devia ir hoje</span></div>` + casa.envelopes.map(e => { const f = e.g / e.l, cor = f > 0.92 ? 'var(--err)' : f > 0.85 ? 'var(--warn)' : 'var(--acc)'; return `<div class="row"><span style="width:170px">${e.n}</span><span class="barra"><span style="width:${Math.min(100, f * 100)}%;background:${cor}"></span><em style="left:29%"></em></span><span class="r"><span class="s">${eur(e.g)} de ${eur(e.l)}</span><b style="font-weight:500;color:${f > 0.92 ? 'var(--err)' : 'var(--t1)'}">resta ${eur(e.l - e.g)}</b></span></div>`; }).join('');
+  const porPagar = casa.fixas.filter(f => !f.paga);
+  if (porPagar.length) h += `<div class="sec">Contas Fixas por Pagar <span class="c">${porPagar.length}</span></div>` + porPagar.map(f => `<div class="row">${f.n}<span class="s">${f.d}</span><span class="r">${eur(f.v)}</span></div>`).join('') + (casa.fixas.length > porPagar.length ? `<div class="nota">${casa.fixas.length - porPagar.length} já paga este mês.</div>` : '');
+  if (casa.acerto) h += `<div class="sec">Contas entre Nós</div><div class="row">O Tomás deve à Rita<span class="r"><b style="font-weight:500">${eur(casa.acerto)}</b><button class="btn" style="height:36px">Acertar</button></span></div>`;
+  if (casa.metas.length) h += `<div class="sec">Metas</div>` + casa.metas.map(m => `<div class="row">${m.n}<span class="r">${eur(m.j)} de ${eur(m.o)}</span></div>`).join('');
+  if (!lim) h += `<div class="calmo"><b>O mês ainda não tem dinheiro atribuído.</b>Comece por dizer quanto entra e dividi-lo por envelopes.<br><button class="btn p" style="margin-top:14px">Definir o rendimento</button></div>`;
+  return h;
+}
+
+function ecraTarefas() {
+  const lista = casa.tarefas.filter(x => !quem || x.q === quem);
+  const G = [[1, 'Urgentes', 'err'], [2, 'Normais', 'warn'], [3, 'Sem pressa', 'calm']];
+  let h = `<div class="head"><div><div class="k">Semana de 07/12 · rotinas e tarefas</div><h1>Tarefas${quem ? ' · ' + quem : ''}</h1></div><div class="sp"></div><button class="btn p">+ Nova tarefa</button></div>`;
+  for (const [u, nome, cls] of G) { const g = lista.filter(x => x.u === u); if (g.length) h += `<div class="sec ${cls}">${nome} <span class="c">${g.filter(x => !x.f).length}</span></div>` + g.map(linhaTarefa).join(''); }
+  if (!lista.length) h += `<div class="calmo"><b>${quem ? quem + ' não tem tarefas.' : 'Sem tarefas.'}</b>${quem ? '' : 'Uma tarefa nova aparece no seu grupo de urgência.'}</div>`;
+  if (casa.arquivo) h += `<div class="nota">${casa.arquivo} tarefa no arquivo · <button>Ver o arquivo</button></div>`;
+  return h;
+}
+
+function ecraCompras() {
+  const total = casa.compras.reduce((s, c) => s + c.a.filter(a => !a.f).reduce((x, a) => x + a.p, 0), 0);
+  let h = `<div class="head"><div><div class="k">Semana de 07/12 · partilhada com 2 adultos</div><h1>Lista de Compras</h1></div><div class="sp"></div>${artigos() ? '<button class="btn p">Iniciar compras na loja</button>' : ''}</div>`;
+  h += `<div class="resumo">${casa.ida ? `<span>Ida <b>${casa.ida}</b></span>` : '<span>Sem ida marcada</span>'}${artigos() ? `<span>Estimativa <b>~ ${eur(total)}</b></span>` : ''}<span>Envelope Mercearia <b>${eur(138)}</b></span></div>`;
+  h += `<form class="qa" id="qa"><span style="color:var(--acc);font-size:20px">+</span><input id="qaIn" placeholder="Acrescentar — por exemplo: leite 2 × laticínios" autocomplete="off"><span class="dica">Enter</span></form>`;
+  for (const c of casa.compras) { if (!c.a.length) continue; h += `<div class="sec">${c.c} <span class="c">${c.a.filter(a => !a.f).length}</span></div>` + c.a.map((a, i) => `<div class="row ${a.f ? 'feito' : ''}"><button class="chkw" data-a="${c.c}|${i}" aria-label="Marcar"><span class="chk ${a.f ? 'ok' : ''}"></span></button><span class="t">${a.n}</span>${a.s ? `<span class="s">${a.s}</span>` : ''}<span class="r">~ ${eur(a.p)}</span></div>`).join(''); }
+  if (!artigos() && !casa.compras.some(c => c.a.length)) h += `<div class="calmo"><b>A lista está vazia.</b>Escreva acima o que falta em casa. O corredor descobre-se pelo nome.</div>`;
+  return h;
+}
+
+function ecraAgenda() {
+  const ev = casa.eventos.filter(e => !quem || e.q === quem);
+  let h = `<div class="head"><div><div class="k">7 – 13 de dezembro de 2026</div><h1>Agenda${quem ? ' · ' + quem : ''}</h1></div><div class="sp"></div><button class="btn">‹</button><button class="btn">›</button><button class="btn p">+ Agendar evento</button></div>`;
+  const livres = [];
+  DIAS.forEach((d, i) => { const e = ev.filter(x => x.d === i); if (!e.length) { livres.push(d.split(' ')[0]); return; } h += `<div class="sec ${i === HOJE ? '' : 'calm'}" style="${i === HOJE ? '' : 'color:var(--t1)'}">${d} <span class="c">${e.length}</span></div>` + e.map(x => `<div class="row"><span class="hora">${x.h}</span><span style="width:4px;height:22px;border-radius:2px;background:${PESSOAS[x.q]}"></span>${x.t}<span class="r">${av(x.q)}</span></div>`).join(''); });
+  if (!ev.length) h += `<div class="calmo"><b>Semana livre.</b>Nada agendado de 7 a 13 de dezembro.</div>`;
+  else if (livres.length) h += `<div class="nota">Sem nada: ${livres.join(', ')}.</div>`;
+  return h;
+}
+
+const EXPLICA = {
+  inicio: '<b>Início.</b> Uma coluna de leitura com o dia por ordem: o que precisa de si, a agenda, as tarefas e as compras. O dinheiro fica numa linha de resumo, sem cartão roxo. <b>Uma secção sem nada não aparece.</b> Experimente «Casa por estrear».',
+  dinheiro: '<b>Dinheiro.</b> Os envelopes passam a linhas com barra, e o traço mostra onde deviam estar ao dia 9. Por cima, o «Por Rever». As contas fixas mostram só as que faltam pagar. Sem painéis vazios.',
+  tarefas: '<b>Tarefas.</b> Urgentes, Normais e Sem pressa como títulos finos. O «Quem» passou para o menu à esquerda, com contagens, e quem não tem tarefas não aparece. O Arquivo é uma linha no fim. Marque uma tarefa ou escolha uma pessoa.',
+  compras: '<b>Compras.</b> Uma coluna por corredor e uma caixa para acrescentar em cima: escreva «leite 2 × laticínios» e carregue em Enter. Os corredores vazios (a Padaria) não aparecem. A ida e o envelope ficam numa linha de resumo.',
+  agenda: '<b>Agenda.</b> Os dias aparecem só se tiverem alguma coisa, e uma linha no fim diz quais estão livres. A cor é a de quem vai. Escolha uma pessoa no menu para ver só a sua semana.',
+};
+
+function desenhar() {
+  menu();
+  const corpo = { inicio: ecraInicio, dinheiro: ecraDinheiro, tarefas: ecraTarefas, compras: ecraCompras, agenda: ecraAgenda }[ecra]();
+  document.getElementById('col').innerHTML = crumbs() + corpo;
+  document.getElementById('explica').innerHTML = EXPLICA[ecra];
+  const qa = document.getElementById('qa');
+  if (qa) qa.onsubmit = (ev) => {
+    ev.preventDefault();
+    const v = document.getElementById('qaIn').value.trim(); if (!v) return;
+    const m = v.match(/^(.*?)(?:\s+(\d+)\s*[x×])?(?:\s+(frutas|legumes|latic[ií]nios|limpeza|padaria))?$/i);
+    let nome = (m && m[1]) || v; const qt = m && m[2]; const cor = m && m[3];
+    const alvo = cor ? casa.compras.find(c => c.c.toLowerCase().includes(cor.toLowerCase().slice(0, 5))) : casa.compras[0];
+    (alvo || casa.compras[0]).a.unshift({ n: nome.charAt(0).toUpperCase() + nome.slice(1), s: qt ? qt + ' ×' : 'acabado de pôr', p: 1.5 });
+    desenhar(); document.getElementById('qaIn').focus();
+  };
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-ir],[data-quem],[data-t],[data-a]'); if (!b) return;
+  if (b.dataset.ir !== undefined) ir(b.dataset.ir);
+  else if (b.dataset.quem !== undefined) { quem = b.dataset.quem || null; if (ecra !== 'tarefas' && ecra !== 'agenda') ecra = 'tarefas'; desenhar(); }
+  else if (b.dataset.t) { const x = casa.tarefas.find(y => y.id == b.dataset.t); x.f = !x.f; desenhar(); }
+  else if (b.dataset.a) { const [c, i] = b.dataset.a.split('|'); const a = casa.compras.find(y => y.c === c).a[i]; a.f = !a.f; desenhar(); }
+});
+document.getElementById('swVazia').onclick = function () { vazia = !vazia; this.classList.toggle('on', vazia); casa = vazia ? VAZIA() : CHEIA(); quem = null; desenhar(); };
+desenhar();
+</script>
+</body>
+</html>

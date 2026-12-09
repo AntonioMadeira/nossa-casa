@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fora da caixa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F4F5F7;
+  --border:#D9D9D9; --divider:#F0F2F5; --fundo:#ECEEF1; --regua:#D5D9DF;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB; --chrome:#0A5B60;
+  --ok:#52C41A; --okBg:#EEF8E6; --okTexto:#237804;
+  --warn:#FAAD14; --warnBg:#FFF7DB; --warnTexto:#8F5600;
+  --err:#FF4D4F; --errBg:#FFF1F0; --errTexto:#CE0002;
+  --rc:8px; --rr:6px; --rp:100px;
+}
+:root[data-aspeto="escuro"]{
+  --page:#14161B; --card:#1C1F26; --surface:#1C1F26; --subtle:#22262E;
+  --border:#3A3F4A; --divider:#2A2E37; --fundo:#0E1014; --regua:#2A2E37;
+  --t1:#ECEEF2; --t2:#C9CDD5; --t3:#A3A9B6; --slate:#A6B0C8;
+  --okBg:#17251A; --okTexto:#95DE64; --warnBg:#2B2614; --warnTexto:#FFD666;
+  --errBg:#2C1618; --errTexto:#FF8A8C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
+.serif{font-family:Fraunces,Georgia,serif}
+h1{font:700 52px/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 16px;max-width:16ch}
+.intro{color:var(--t2);max-width:68ch;font-size:16.5px;margin:0 0 10px}
+.comando{position:sticky;top:0;z-index:20;background:var(--fundo);padding:12px 0;margin:26px 0 0;border-bottom:1px solid var(--regua);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:0 4px 0 8px}
+.comando b:first-child{margin-left:0}
+.comando button,.simular{min-height:44px;padding:0 14px;border-radius:var(--rp);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px/1 inherit;display:inline-flex;align-items:center;gap:7px}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.bola{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+.caminho{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:48px;padding:64px 0;border-bottom:1px solid var(--regua);align-items:start}
+.caminho .texto{position:sticky;top:96px}
+.num{font:500 15px/1 Fraunces,Georgia,serif;color:var(--acFg);letter-spacing:.04em;display:block;margin-bottom:10px}
+.caminho h2{font:700 40px/1.08 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:0 0 14px}
+.caminho .tese{font-size:18px;line-height:1.5;color:var(--t1);margin:0 0 22px;max-width:46ch}
+.blocos{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin:0 0 22px}
+.blocos h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin:0 0 4px}
+.blocos p{margin:0;color:var(--t2);font-size:14px;line-height:1.55}
+.experimente{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:14px 16px;font-size:14px;color:var(--t2)}
+.experimente b{color:var(--t1)}
+.experimente .simular{margin:10px 8px 0 0;border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+@media (max-width:920px){.caminho{grid-template-columns:1fr}.caminho .texto{position:static}.blocos{grid-template-columns:1fr}}
+
+/* ── Telefone ─────────────────────────────────────────── */
+.tel{width:402px;max-width:100%;height:760px;background:var(--page);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(16,18,29,.16),0 0 0 1px rgba(16,18,29,.08);position:relative}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab-t{flex:1;min-width:0}
+.cab-t b{display:block;font-size:17px;line-height:1.25}
+.cab-t small{display:block;font-size:12.5px;color:rgba(255,255,255,.82)}
+.corpo{flex:1 1 auto;position:relative;overflow-y:auto;overflow-x:hidden;padding:16px 16px 24px}
+.corpo.fixo{overflow:hidden}
+.corpo.sem{padding:0}
+.rolar{height:100%;overflow-y:auto;padding:16px 16px 24px}
+#planta .folha{max-height:55%}
+.rod{flex:0 0 auto;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:30;position:relative}
+.rod a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--t3);text-decoration:none}
+.rod a.on{color:var(--acFg);font-weight:600}
+.av{border-radius:50%;display:inline-grid;place-items:center;font-weight:700;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.65)}
+
+.sec{font-size:13px;font-weight:600;color:var(--acFg);padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 0}
+.sec:first-child{margin-top:4px}
+.sec span{color:var(--t3);font-weight:400;font-size:12px}
+.lin{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--divider);padding:4px 0}
+.lin .n{flex:1;min-width:0;font-size:14.5px}
+.lin .n small{display:block;font-size:12px;color:var(--t3)}
+.lin .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.marca{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;margin-left:-10px;flex:0 0 auto}
+.marca i{width:22px;height:22px;border-radius:6px;border:2px solid var(--t3);display:block;transition:background .15s}
+.marca.f i{background:var(--acFg);border-color:var(--acFg)}
+.marca.f + .n{color:var(--t3);text-decoration:line-through}
+.btn{min-height:44px;padding:0 14px;border-radius:var(--rr);border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:600 13.5px/1 inherit;cursor:pointer;white-space:nowrap}
+.btn.sec2{border-color:var(--border);background:var(--surface);color:var(--t2)}
+.pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:var(--rp);white-space:nowrap}
+.pill.warn{background:var(--warnBg);color:var(--warnTexto)}
+.pill.ok{background:var(--okBg);color:var(--okTexto)}
+.pill.err{background:var(--errBg);color:var(--errTexto)}
+.seg{display:flex;border:1px solid var(--border);border-radius:var(--rr);overflow:hidden;background:var(--surface)}
+.seg button{flex:1;min-height:44px;border:0;background:none;font:600 13px/1 inherit;color:var(--t3);cursor:pointer;border-right:1px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--acBg);color:var(--acFg)}
+
+.folha{position:absolute;left:0;right:0;bottom:0;max-height:62%;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.14);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1);z-index:20;display:flex;flex-direction:column}
+.folha.on{transform:none}
+.folha .f-cab{display:flex;align-items:center;gap:8px;padding:6px 6px 0 16px}
+.folha .f-cab b{flex:1;font-size:16px}
+.folha .f-corpo{overflow-y:auto;padding:0 16px 18px}
+.fechar{width:44px;height:44px;border:0;background:none;color:var(--t3);cursor:pointer;display:grid;place-items:center}
+.pega{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 0}
+
+/* ── 1 · Planta ───────────────────────────────────────── */
+.pl-topo{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;max-height:120px;transition:opacity .3s,max-height .45s,margin .45s}
+.pl-topo.fora{opacity:0;max-height:0;margin:0;overflow:hidden;pointer-events:none}
+.pl-dica{font-size:12.5px;color:var(--t3);margin:0;display:flex;align-items:center;gap:6px}
+.pl-dica i{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px var(--acBg)}
+.maquete{transform:perspective(1100px) rotateX(30deg) scale(.97);transform-origin:50% 25%;margin-top:-18px;transition:transform .55s cubic-bezier(.2,.9,.25,1),filter .4s;filter:drop-shadow(0 18px 18px rgba(16,18,29,.14))}
+.maquete.aberta{transform:scale(.62);transform-origin:50% 0;margin-top:0}
+.maquete svg{display:block;width:100%;height:auto;overflow:visible}
+.sala{cursor:pointer;transition:opacity .3s}
+.sala:focus{outline:none}
+.sala:focus-visible .chao{stroke:var(--ac);stroke-width:3}
+.maquete.aberta .sala:not(.sel){opacity:.38}
+.luz{transform-box:fill-box;transform-origin:center;animation:luz 2.4s ease-out infinite}
+@keyframes luz{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.8);opacity:0}}
+
+/* ── 2 · Mostrador ────────────────────────────────────── */
+.mostrador{position:relative;touch-action:none;user-select:none;margin:-4px -6px 0}
+.mostrador svg{display:block;width:100%;height:auto;cursor:grab}
+.mostrador svg:active{cursor:grabbing}
+.mostrador svg:focus{outline:none}
+.mostrador svg:focus-visible{outline:2px solid var(--ac);outline-offset:-2px;border-radius:50%}
+.mo-pessoa{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--divider);font-size:14px}
+.mo-pessoa b{width:52px;font-weight:600}
+.mo-pessoa span.o{flex:1;color:var(--t2)}
+.mo-pessoa span.o.livre{color:var(--okTexto);font-weight:600}
+.mo-pessoa span.o.dorme{color:var(--t3)}
+.conflito{border:1px solid var(--err);background:var(--errBg);border-radius:var(--rc);padding:12px 14px;margin-top:14px;transition:background .3s,border-color .3s}
+.conflito.ok{border-color:var(--ok);background:var(--okBg)}
+.conflito.aviso{border-color:var(--warn);background:var(--warnBg)}
+.conflito p{margin:0 0 10px;font-size:14px;color:var(--t1)}
+.conflito p small{display:block;color:var(--t2);font-size:12.5px;margin-top:2px}
+.conflito .bts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── 3 · Lente ────────────────────────────────────────── */
+.ln-presets{display:flex;gap:6px}
+.ln-presets button{flex:1;min-height:44px;border:1px solid var(--border);background:var(--surface);border-radius:var(--rr);font:600 12.5px/1 inherit;color:var(--t3);cursor:pointer;padding:0 4px}
+.ln-presets button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.ln-reg{display:flex;align-items:center;gap:10px;margin:6px 0 4px;font-size:12.5px;color:var(--t3)}
+.ln-reg input{flex:1;accent-color:var(--ac);height:44px}
+.ln-reg b{color:var(--t1);min-width:88px;text-align:right;font-variant-numeric:tabular-nums}
+.lente{position:relative;height:468px;margin-top:4px;overflow:hidden;touch-action:none}
+.lente:before{content:"";position:absolute;left:64px;top:8px;bottom:0;width:2px;background:linear-gradient(var(--ac),var(--acBrd) 30%,var(--divider))}
+.ln-tick{position:absolute;left:0;top:0;width:56px;text-align:right;font-size:11.5px;color:var(--t3);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:16px}
+.ln-tick:after{content:"";position:absolute;left:61px;top:7px;width:8px;height:2px;background:var(--border)}
+.ln-tick.ano{font-weight:700;color:var(--t1);font-size:12.5px}
+.ln-tick.agora{color:var(--errTexto);font-weight:700}
+.ln-tick.agora:after{background:var(--err);width:12px;left:59px}
+.ln-item{position:absolute;left:58px;right:0;top:0;height:44px;display:flex;align-items:center;gap:10px;transition:opacity .25s;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+button.ln-item{cursor:pointer}
+.ln-item .p{width:14px;height:14px;border-radius:50%;border:2px solid var(--ac);background:var(--page);flex:0 0 auto}
+.ln-item.agenda .p{background:var(--ac)}
+.ln-item.conta .p{border-color:var(--warn);background:var(--warn)}
+.ln-item.garantia .p{border-color:var(--t3);border-radius:3px}
+.ln-item.saude .p{border-color:var(--err)}
+.ln-item .c{flex:1;min-width:0;height:40px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:0 10px}
+.ln-item .c > span.tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;line-height:1.2}
+.ln-item .c small{display:block;font-size:11.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis}
+.ln-item .mais{font-size:11.5px;font-weight:700;color:var(--acFg);background:var(--acBg);border-radius:var(--rp);padding:3px 8px;white-space:nowrap}
+.ln-item.longe .c{border-style:dashed}
+.ln-fundo{position:absolute;left:58px;right:0;bottom:0}
+.ln-fundo button{width:100%}
+
+/* ── 4 · Frascos ──────────────────────────────────────── */
+.fr-topo{text-align:center;padding:2px 0 8px}
+.fr-topo small{display:block;font-size:12.5px;color:var(--t3)}
+.fr-topo b{display:block;font:700 40px/1.1 Fraunces,Georgia,serif;color:var(--t1);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fr-topo span{font-size:13px;color:var(--t2)}
+.fr-grelha{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin-top:6px}
+.frasco{display:flex;flex-direction:column;align-items:center;padding:6px 2px 8px;border-radius:var(--rc);cursor:grab;touch-action:none;user-select:none;transition:background .2s,transform .2s;border:2px solid transparent}
+.frasco.alvo{background:var(--acBg);border-color:var(--acBrd);transform:scale(1.04)}
+.frasco.origem{opacity:.35}
+.frasco b{font-size:12.5px;margin-top:2px}
+.frasco .fr-v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.frasco small{font-size:11px;color:var(--t3)}
+.vidro{fill:var(--subtle)}
+.contorno{fill:none;stroke:var(--t3);stroke-width:2.2}
+.tampa{fill:var(--t3)}
+.brilho{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.35;fill:none}
+.nivel{transition:transform 1.1s cubic-bezier(.3,1.35,.5,1)}
+.onda{fill:var(--ac);opacity:.72;animation:onda 3.2s linear infinite}
+.frasco.baixo .onda{fill:var(--warn)}
+@keyframes onda{to{transform:translateX(100px)}}
+.fantasma{position:fixed;left:0;top:0;pointer-events:none;z-index:99;transition:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
+.fr-dica{font-size:12.5px;color:var(--t3);text-align:center;margin:2px 0 0}
+.montante{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0}
+.montante b{font:700 32px/1 Fraunces,Georgia,serif;min-width:130px;text-align:center;font-variant-numeric:tabular-nums}
+.montante button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--t1);font-size:20px;cursor:pointer}
+.rota{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;color:var(--t2);margin-top:6px}
+.rota b{color:var(--t1)}
+.soma{display:flex;justify-content:space-between;font-weight:700;padding:12px 0 2px;font-size:15px}
+.soma-nota{font-size:12px;color:var(--t3);margin:0}
+
+/* ── 5 · Jardim ───────────────────────────────────────── */
+.cena{border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.cena svg{display:block;width:100%;height:auto}
+.pts-l{display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 0}
+.pts-l b{font:700 26px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.pts-l span{font-size:12.5px;color:var(--t3)}
+.cresce{transform-box:fill-box;transform-origin:50% 100%;animation:cresce .9s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cresce{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.abre{transform-box:fill-box;transform-origin:center;animation:abre .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes abre{from{transform:scale(0)}to{transform:scale(1)}}
+.semente{position:fixed;width:12px;height:12px;border-radius:50%;background:var(--ac);z-index:99;pointer-events:none;transition:transform .7s cubic-bezier(.3,-.3,.5,1)}
+.cofre canvas{display:block;width:100%;height:150px}
+.cofre{display:flex;align-items:center;gap:6px}
+.cofre .cf-t{width:120px;flex:0 0 auto}
+.cofre .cf-t b{display:block;font:700 26px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.cofre .cf-t small{font-size:12px;color:var(--t3)}
+
+/* ── Fecho ───────────────────────────────────────────── */
+.fecho{padding:64px 0 0}
+.fecho h2{font:700 40px/1.08 Fraunces,Georgia,serif;margin:0 0 18px}
+.fecho ol{padding:0;margin:0;list-style:none;counter-reset:o;display:grid;gap:14px;max-width:820px}
+.fecho li{counter-increment:o;display:grid;grid-template-columns:44px 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:16px 18px}
+.fecho li:before{content:counter(o);font:700 30px/1 Fraunces,Georgia,serif;color:var(--acFg);grid-row:span 2}
+.fecho li b{font-size:16px}
+.fecho li span{color:var(--t2);font-size:14.5px}
+.invariantes{color:var(--t2);max-width:76ch;margin:22px 0 0;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.onda,.luz{animation:none}.cresce,.abre{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<span class="num">Nossa Casa · cinco conceitos · 04/12/2026</span>
+<h1>Deixar de ser uma lista de listas.</h1>
+<p class="intro">A app atual é, no fundo, onze listas bem feitas. Estes cinco conceitos partem de outra pergunta: <b>que forma tem cada coisa na cabeça de quem vive na casa?</b> O dia tem forma de relógio, o dinheiro tem forma de frascos, o futuro tem perspetiva, a casa tem divisões — e uma criança percebe um jardim antes de perceber uma lista.</p>
+<p class="intro">Cada conceito resolve um problema concreto que a app tem hoje, e cada telefone é interativo: arraste, toque, mude o esquema e o aspeto.</p>
+
+<div class="comando">
+  <b>Esquema</b><span id="esquemas"></span>
+  <b>Aspeto</b>
+  <button data-aspeto="claro">Claro</button><button data-aspeto="escuro">Escuro</button>
+</div>
+
+<!-- ═════════════ 1 · MOSTRADOR ═════════════ -->
+<section class="caminho">
+  <div class="texto">
+    <span class="num">01 — O Mostrador</span>
+    <h2>O dia é um relógio, e cada pessoa é um anel.</h2>
+    <p class="tese">Quatro anéis concêntricos, um por pessoa, num mostrador de 24 horas. Um buraco num anel é tempo livre; dois anéis ocupados à mesma hora em sítios diferentes são um problema de logística — e a app vê-o antes da família.</p>
+    <div class="blocos">
+      <div><h3>O problema que resolve</h3><p>A agenda em lista mostra eventos, não mostra <i>colisões</i>. «Quem vai buscar a Mia às 18:00?» só se descobre às 17:50.</p></div>
+      <div><h3>Porque funciona</h3><p>A forma do dia lê-se num relance, sem ler texto. Arrastar o ponteiro responde a «onde está toda a gente às 17h?» — a pergunta mais feita numa casa com crianças.</p></div>
+      <div><h3>O que custa</h3><p>Uma vista nova sobre dados que já existem, mais um campo «quem leva / quem vai buscar» nos eventos das crianças.</p></div>
+      <div><h3>Risco</h3><p>Eventos de 15 minutos ficam finos. O mostrador não substitui a agenda; é o Início da manhã.</p></div>
+    </div>
+    <div class="experimente"><b>Experimente:</b> arraste à volta do mostrador. Depois resolva o conflito das 18:00 — escolha primeiro a Rita e veja o que a app diz.</div>
+  </div>
+  <div class="tel" data-titulo="Hoje" data-sub="sexta, 04/12 · 16:40" data-quem="Rita" data-rod="casa:Início,agenda:Agenda,tarefas:Tarefas,dinheiro:Dinheiro,mais:Mais" data-on="casa">
+    <div class="corpo" id="mostrador"></div>
+  </div>
+</section>
+
+<!-- ═════════════ 2 · LENTE ═════════════ -->
+<section class="caminho">
+  <div class="texto">
+    <span class="num">02 — A Lente do tempo</span>
+    <h2>Um só eixo, de agora até daqui a cinco anos.</h2>
+    <p class="tese">Agenda, contas, garantias, revisões e vacinas no mesmo eixo, em escala logarítmica: o dia de hoje ocupa tanto espaço como o ano que vem. Afasta-se a lente e aparece o que a família esquece por estar longe.</p>
+    <div class="blocos">
+      <div><h3>O problema que resolve</h3><p>O que custa dinheiro numa casa não é a natação de hoje — é a garantia que acabou sem ninguém dar por isso, o seguro que renovou sozinho, a vacina adiada.</p></div>
+      <div><h3>Porque funciona</h3><p>Perto, pormenor; longe, só o importante. A app escolhe o que cabe pela importância e agrupa o resto («+3»), e um toque no grupo aproxima.</p></div>
+      <div><h3>O que custa</h3><p>Pouco: os dados existem em cinco áreas diferentes. É uma consulta que os junta e um componente de eixo.</p></div>
+      <div><h3>Risco</h3><p>A escala logarítmica é nova para muita gente; as marcas («amanhã», «jan.», «2027») têm de fazer o trabalho todo.</p></div>
+    </div>
+    <div class="experimente"><b>Experimente:</b> os botões, a régua ou a roda do rato sobre o eixo. Em «5 anos», toque num grupo para aproximar.</div>
+  </div>
+  <div class="tel" data-titulo="O que vem aí" data-sub="toda a casa" data-quem="Tomás" data-rod="casa:Início,agenda:Agenda,tarefas:Tarefas,dinheiro:Dinheiro,mais:Mais" data-on="agenda">
+    <div class="corpo fixo" id="lente"></div>
+  </div>
+</section>
+
+<!-- ═════════════ 3 · FRASCOS ═════════════ -->
+<section class="caminho">
+  <div class="texto">
+    <span class="num">03 — Os Frascos</span>
+    <h2>O envelope volta a ser o que era: um frasco na prateleira.</h2>
+    <p class="tese">Cada envelope é um frasco com o que resta dentro. Passar dinheiro de um para outro é pegar num e vertê-lo no outro. E por cima de tudo, um único número: quanto pode gastar por dia até ao fim do mês.</p>
+    <div class="blocos">
+      <div><h3>O problema que resolve</h3><p>Hoje passar dinheiro entre envelopes é um formulário com dois campos de escolha. E nenhum ecrã responde à pergunta que de facto se faz: «posso gastar isto hoje?»</p></div>
+      <div><h3>Porque funciona</h3><p>O nível do líquido lê-se sem números. O gesto é o significado: verter é um <i>movimento</i> — e o detalhe de cada frasco mostra que o saldo é uma soma, nunca um número escrito.</p></div>
+      <div><h3>O que custa</h3><p>Médio. O arrastar precisa de uma alternativa acessível (um «Passar para…» no detalhe), e o «por dia» só conta os frascos do dia a dia.</p></div>
+      <div><h3>Risco</h3><p>Com mais de nove envelopes a prateleira enche; passa a ter duas prateleiras com rolagem.</p></div>
+    </div>
+    <div class="experimente"><b>Experimente:</b> arraste o frasco do Lazer para cima do Supermercado. Toque num frasco para ver de que é feito o saldo.</div>
+  </div>
+  <div class="tel" data-titulo="Dinheiro" data-sub="dezembro de 2026" data-quem="Rita" data-rod="casa:Início,agenda:Agenda,tarefas:Tarefas,dinheiro:Dinheiro,mais:Mais" data-on="dinheiro">
+    <div class="corpo fixo sem" id="frascos"></div>
+  </div>
+</section>
+
+<!-- ═════════════ 4 · JARDIM ═════════════ -->
+<section class="caminho">
+  <div class="texto">
+    <span class="num">04 — O Jardim</span>
+    <h2>Para a criança, cada tarefa é uma semente.</h2>
+    <p class="tese">O Léo não vê uma lista com pontos: vê um jardim. Uma tarefa feita é uma semente que cai e um botão que cresce; quando um adulto confirma, abre em flor e o Léo dá passos no caminho até à bicicleta. O cofre é um frasco onde as moedas caem a sério.</p>
+    <div class="blocos">
+      <div><h3>O problema que resolve</h3><p>A confirmação pelo adulto é invisível para a criança: carregou em «feita» e nada mudou. Aqui, «à espera» é um botão fechado — e a criança percebe sozinha.</p></div>
+      <div><h3>Porque funciona</h3><p>Progresso que se vê e que se acumula. A semana é um canteiro: no domingo, o jardim conta a semana sem nenhum número.</p></div>
+      <div><h3>O que custa</h3><p>Médio-alto: é desenho próprio. Mas só o modo criança muda, e os dados são os mesmos.</p></div>
+      <div><h3>Risco</h3><p>Aos 12 anos é infantil. O jardim é para quem tem menos de dez; acima disso, a vista normal.</p></div>
+    </div>
+    <div class="experimente"><b>Experimente:</b> carregue em «Já fiz». Depois faça de adulto:
+      <br><button class="simular" id="jd-confirmar">Simular: a Rita confirma</button><button class="simular" id="jd-pagar">Simular: a Rita paga 2,00 €</button>
+    </div>
+  </div>
+  <div class="tel" data-titulo="Olá, Léo" data-sub="sexta, 04/12" data-quem="Léo" data-rod="tarefas:Tarefas,cofre:Cofre,agenda:Agenda" data-on="tarefas">
+    <div class="corpo" id="jardim"></div>
+  </div>
+</section>
+
+<!-- ═════════════ 5 · PLANTA ═════════════ -->
+<section class="caminho">
+  <div class="texto">
+    <span class="num">05 — A Planta</span>
+    <h2>A casa como mapa: as coisas vivem onde vivem.</h2>
+    <p class="tese">A máquina de lavar está na lavandaria, os medicamentos no armário da casa de banho, as tarefas do Léo no quarto dele. Onde há luz, há algo a pedir atenção. E para a criança, as portas que não são dela estão fechadas — os dados nem chegam ao telefone.</p>
+    <div class="blocos">
+      <div><h3>O problema que resolve</h3><p>Equipamentos e saúde são as áreas que ninguém abre, porque estão no fundo do menu. Na planta estão onde a memória os procura.</p></div>
+      <div><h3>Porque funciona</h3><p>Memória espacial: qualquer pessoa sabe onde está a máquina de lavar. A visibilidade torna-se física — uma porta fechada explica-se sozinha a uma criança.</p></div>
+      <div><h3>O que custa</h3><p>O mais caro dos cinco: a família tem de desenhar a casa (modelos T2, T3 e moradia, divisões que se arrastam).</p></div>
+      <div><h3>Risco</h3><p>Para o uso diário é um passo a mais. Serve como entrada para equipamentos e saúde, não como Início.</p></div>
+    </div>
+    <div class="experimente"><b>Experimente:</b> toque numa divisão iluminada. Depois mude para o Léo e veja que portas se fecham.</div>
+  </div>
+  <div class="tel" data-titulo="A casa" data-sub="sexta, 04/12 · 16:40" data-quem="Rita" data-rod="casa:Início,agenda:Agenda,tarefas:Tarefas,dinheiro:Dinheiro,mais:Mais" data-on="mais">
+    <div class="corpo fixo" id="planta"></div>
+  </div>
+</section>
+
+<section class="fecho">
+  <h2>O que eu faria, por esta ordem</h2>
+  <ol>
+    <li><b>O Mostrador, como Início da manhã.</b><span>Maior valor por menos obra: os dados existem, e é o único conceito que encontra um problema antes de ele acontecer. Exige o campo «quem vai buscar».</span></li>
+    <li><b>A Lente, no lugar da vista «Mês» da agenda.</b><span>Junta cinco áreas num eixo e salva dinheiro a sério — garantias, seguros, revisões. É uma consulta e um componente.</span></li>
+    <li><b>Os Frascos, como ecrã do orçamento.</b><span>Troca um formulário por um gesto e dá o único número que importa. Com a alternativa acessível obrigatória.</span></li>
+    <li><b>O Jardim, só no modo criança até aos dez anos.</b><span>Resolve a confirmação invisível. Desenho próprio, mas confinado.</span></li>
+    <li><b>A Planta, como porta de equipamentos e saúde.</b><span>A mais bonita e a mais cara. Fica para quando houver modelos de casa prontos a usar.</span></li>
+  </ol>
+  <p class="invariantes">Os cinco respeitam as regras da casa: cabeçalho e rodapé em todos os ecrãs (as folhas abrem por baixo do rodapé), alvos de 44 px, euros com espaço inquebrável, saldos como somas de movimentos, e a visibilidade decidida no servidor — a porta fechada da Planta não esconde dados, é a forma de mostrar que eles não vieram.</p>
+</section>
+</div>
+
+<script>
+// ── Base ───────────────────────────────────────────────────
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const EUR = n => { const [i, d] = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + d + ' €'; };
+const AGORA = new Date(2026, 11, 4, 16, 40);
+const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MES = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+const MEMBROS = { Rita: '#8B4EE0', 'Tomás': '#2679C9', 'Léo': '#1E9B75', Mia: '#CC4285' };
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = hexRgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const corSobre = h => lum(h) > .3 ? '#1A1A1A' : '#FFFFFF';
+const av = (nome, t = 28) => `<span class="av" style="width:${t}px;height:${t}px;background:${MEMBROS[nome]};color:${corSobre(MEMBROS[nome])};font-size:${Math.round(t * .42)}px">${nome[0]}</span>`;
+const IC = {
+  casa: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  agenda: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  tarefas: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  dinheiro: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 14.5h2"/>',
+  mais: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+  cofre: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M12 12v4"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+};
+const svgI = (n, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const sec = (t, s = '') => `<div class="sec">${t}${s ? `<span>${s}</span>` : ''}</div>`;
+const lin = (t, s = '', dir = '', esq = '') => `<div class="lin">${esq}<div class="n">${t}${s ? `<small>${s}</small>` : ''}</div>${dir}</div>`;
+const linMarca = (t, s = '', f = false) => `<div class="lin"><button class="marca${f ? ' f' : ''}" aria-label="Marcar ${t}" aria-pressed="${f}"><i></i></button><div class="n">${t}${s ? `<small>${s}</small>` : ''}</div></div>`;
+document.addEventListener('click', e => { const m = e.target.closest('.marca'); if (m) { m.classList.toggle('f'); m.setAttribute('aria-pressed', m.classList.contains('f')); } });
+
+// Telefones: cabeçalho primeiro, rodapé como ÚLTIMO filho da raiz.
+document.querySelectorAll('.tel').forEach(t => {
+  t.insertAdjacentHTML('afterbegin', `<header class="cab"><div class="cab-t"><b>${t.dataset.titulo}</b><small>${t.dataset.sub}</small></div><span class="cab-av">${av(t.dataset.quem, 34)}</span></header>`);
+  t.insertAdjacentHTML('beforeend', `<nav class="rod">${t.dataset.rod.split(',').map(r => { const [ic, nome] = r.split(':'); return `<a class="${ic === t.dataset.on ? 'on' : ''}">${svgI(ic)}<span>${nome}</span></a>`; }).join('')}</nav>`);
+});
+const folha = (corpo) => {
+  let f = corpo.querySelector(':scope > .folha');
+  if (!f) { corpo.insertAdjacentHTML('beforeend', '<div class="folha" aria-hidden="true"></div>'); f = corpo.querySelector(':scope > .folha'); }
+  return {
+    abrir(titulo, html, aoFechar) {
+      f.innerHTML = `<div class="pega"></div><div class="f-cab"><b>${titulo}</b><button class="fechar" aria-label="Fechar">${svgI('x')}</button></div><div class="f-corpo">${html}</div>`;
+      f.querySelector('.fechar').onclick = () => { this.fechar(); aoFechar && aoFechar(); };
+      requestAnimationFrame(() => f.classList.add('on')); f.setAttribute('aria-hidden', 'false');
+      return f;
+    },
+    fechar() { f.classList.remove('on'); f.setAttribute('aria-hidden', 'true'); },
+    el: () => f,
+  };
+};
+
+// ── Esquemas ───────────────────────────────────────────────
+const ESQUEMAS = [
+  { nome: 'Violeta', ac: '#722ED1', hover: '#8B4EE0', chrome: '#241239' },
+  { nome: 'Cião', ac: '#078286', hover: '#13ADB3', chrome: '#0A5B60' },
+  { nome: 'Céu', ac: '#1B5FA8', hover: '#2679C9', chrome: '#0C2A47' },
+  { nome: 'Rosa', ac: '#B5306E', hover: '#CC4285', chrome: '#8A3A5A' },
+  { nome: 'Menta', ac: '#177D5E', hover: '#1E9B75', chrome: '#2E6455' },
+  { nome: 'Cinza', ac: '#4B5563', hover: '#5E6A7C', chrome: '#646F80' },
+];
+const mistura = (a, b, p) => '#' + hexRgb(a).map((v, i) => Math.round(v + (hexRgb(b)[i] - v) * p).toString(16).padStart(2, '0')).join('');
+let esquema = 1, escuro = false;
+const aoMudarTema = [];
+const aplicar = () => {
+  const e = ESQUEMAS[esquema], r = document.documentElement.style;
+  r.setProperty('--ac', escuro ? e.hover : e.ac);
+  r.setProperty('--chrome', escuro ? mistura(e.chrome, '#000000', .35) : e.chrome);
+  r.setProperty('--acBg', escuro ? mistura(e.ac, '#1C1F26', .75) : mistura(e.ac, '#FFFFFF', .9));
+  r.setProperty('--acBrd', escuro ? mistura(e.hover, '#1C1F26', .35) : mistura(e.ac, '#FFFFFF', .45));
+  r.setProperty('--acFg', escuro ? mistura(e.hover, '#FFFFFF', .35) : mistura(e.ac, '#000000', .18));
+  document.documentElement.dataset.aspeto = escuro ? 'escuro' : 'claro';
+  document.querySelectorAll('#esquemas button').forEach((b, i) => b.setAttribute('aria-pressed', i === esquema));
+  document.querySelectorAll('button[data-aspeto]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.aspeto === 'escuro') === escuro));
+  aoMudarTema.forEach(f => f());
+};
+$('#esquemas').innerHTML = ESQUEMAS.map(e => `<button><span class="bola" style="background:${e.ac}"></span>${e.nome}</button>`).join(' ');
+document.querySelectorAll('#esquemas button').forEach((b, i) => b.onclick = () => { esquema = i; aplicar(); });
+document.querySelectorAll('button[data-aspeto]').forEach(b => b.onclick = () => { escuro = b.dataset.aspeto === 'escuro'; aplicar(); });
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ═══════════ 1 · MOSTRADOR ═══════════
+(() => {
+  const corpo = $('#mostrador');
+  const C = 180, W = 15, AG = 16 + 40 / 60;
+  const ANEIS = { Rita: 150, 'Tomás': 131, 'Léo': 112, Mia: 93 };
+  const DORME = { Rita: [[0, 7], [23, 24]], 'Tomás': [[0, 6.5], [23.5, 24]], 'Léo': [[0, 7.5], [21.5, 24]], Mia: [[0, 7.5], [21, 24]] };
+  const EV = [
+    { p: 'Rita', h1: 9, h2: 17, t: 'Trabalho', leve: 1 },
+    { p: 'Rita', h1: 17.5, h2: 19, t: 'Reunião de equipa' },
+    { p: 'Tomás', h1: 8.5, h2: 16.5, t: 'Trabalho', leve: 1 },
+    { p: 'Tomás', h1: 19.25, h2: 20, t: 'Compras no Continente' },
+    { p: 'Léo', h1: 8.5, h2: 16, t: 'Escola', leve: 1 },
+    { p: 'Léo', h1: 16.5, h2: 17.75, t: 'Futebol · volta com o pai do Rui' },
+    { p: 'Mia', h1: 9, h2: 15.5, t: 'Escola', leve: 1 },
+    { p: 'Mia', h1: 15.5, h2: 17, t: 'ATL' },
+    { p: 'Mia', h1: 17, h2: 18, t: 'Natação' },
+    ...['Rita', 'Tomás', 'Léo', 'Mia'].map(p => ({ p, h1: 20.25, h2: 21, t: 'Jantar em casa', casa: 1 })),
+  ];
+  let quem = null, hora = AG, arrastar = false;
+  const ang = h => h / 24 * Math.PI * 2 - Math.PI / 2;
+  const xy = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)];
+  const pt = (r, a) => xy(r, a).map(v => v.toFixed(2)).join(' ');
+  const arco = (r, h1, h2, w = W) => {
+    const r2 = r + w / 2, r1 = r - w / 2, a1 = ang(h1), a2 = ang(h2), g = h2 - h1 > 12 ? 1 : 0;
+    return `M${pt(r2, a1)} A${r2} ${r2} 0 ${g} 1 ${pt(r2, a2)} L${pt(r1, a2)} A${r1} ${r1} 0 ${g} 0 ${pt(r1, a1)}Z`;
+  };
+  const hh = h => { const m = Math.round(h * 60); return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`; };
+  const linha = (r1, r2, h, st) => { const [x1, y1] = xy(r1, ang(h)), [x2, y2] = xy(r2, ang(h)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${st}"/>`; };
+  const naHora = (p, h) => {
+    if (DORME[p].some(([a, b]) => h >= a && h < b)) return { t: 'a dormir', c: 'dorme' };
+    const evs = EV.filter(e => e.p === p && h >= e.h1 && h < e.h2).map(e => e.t);
+    if (quem === p && h >= 17.75 && h < 18.25) evs.push('Buscar a Mia à natação');
+    if (p === 'Mia' && !quem && h >= 18 && h < 18.25) evs.push('à porta da piscina, à espera');
+    return evs.length ? { t: evs.join(' · ') } : { t: 'livre', c: 'livre' };
+  };
+  const txt = (x, y, s, st, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${s}</text>`;
+  const estatico = () => {
+    const evs = [...EV];
+    if (quem) evs.push({ p: quem, h1: 17.75, h2: 18.25, t: 'Buscar a Mia à natação', busca: 1 });
+    let s = `<circle cx="${C}" cy="${C}" r="171" style="fill:var(--surface);stroke:var(--border)"/>`;
+    for (let h = 0; h < 24; h++) s += linha(160, h % 6 ? 164 : 168, h, `stroke:var(--t3);stroke-width:${h % 6 ? 1 : 2}`);
+    Object.entries(ANEIS).forEach(([p, r]) => {
+      s += `<path d="${arco(r, 0, 23.999)}" style="fill:var(--divider)"/>`;
+      DORME[p].forEach(([a, b]) => s += `<path d="${arco(r, a, b)}" style="fill:var(--border);opacity:.6"/>`);
+    });
+    evs.forEach(e => s += `<path d="${arco(ANEIS[e.p], e.h1 + .03, e.h2 - .03, e.leve ? W - 7 : W)}" style="fill:${e.casa ? 'var(--acBrd)' : MEMBROS[e.p]};opacity:${e.leve ? .4 : 1}"${e.busca ? ' class="abre"' : ''}><title>${e.p} · ${e.t} · ${hh(e.h1)}–${hh(e.h2)}</title></path>`);
+    const [cx, cy] = xy(ANEIS.Mia, ang(18));
+    const cor = quem === 'Tomás' ? 'var(--ok)' : quem ? 'var(--warn)' : 'var(--err)';
+    if (!quem) s += `<circle cx="${cx}" cy="${cy}" r="9" class="luz" style="fill:var(--err)"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="9" style="fill:${cor};stroke:var(--surface);stroke-width:3"/>`;
+    s += linha(84, 158, AG, 'stroke:var(--err);stroke-width:2;stroke-dasharray:3 3');
+    const et = 'font:600 10px sans-serif;fill:var(--t3)';
+    s += txt(C, 12, '00', et) + txt(C, 356, '12', et) + txt(356, C + 4, '06', et, 'end') + txt(4, C + 4, '18', et, 'start');
+    return s;
+  };
+  const dinamico = () => {
+    const [x, y] = xy(160, ang(hora));
+    let s = linha(74, 160, hora, 'stroke:var(--t1);stroke-width:3;stroke-linecap:round');
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" style="fill:var(--t1);stroke:var(--surface);stroke-width:3"/>`;
+    const dif = Math.round((hora - AG) * 60), a = Math.abs(dif), dur = a >= 60 ? `${Math.floor(a / 60)} h ${pad(a % 60)}` : `${a} min`;
+    const rel = a < 8 ? 'agora' : dif > 0 ? `daqui a ${dur}` : `há ${dur}`;
+    s += txt(C, C - 6, hh(hora), 'font:700 34px Fraunces,Georgia,serif;fill:var(--t1)');
+    s += txt(C, C + 18, rel, `font:600 12px sans-serif;fill:${rel === 'agora' ? 'var(--errTexto)' : 'var(--t3)'}`);
+    s += txt(C, C + 36, 'ARRASTE', 'font:500 10px sans-serif;fill:var(--t3);letter-spacing:.08em');
+    return s;
+  };
+  const lista = () => Object.keys(ANEIS).map(p => { const n = naHora(p, hora); return `<div class="mo-pessoa">${av(p, 26)}<b>${p}</b><span class="o ${n.c || ''}">${n.t}</span></div>`; }).join('');
+  const cartao = () => !quem
+    ? `<div class="conflito"><p><b>18:00 · Ninguém vai buscar a Mia à natação.</b><small>O Léo volta com o pai do Rui. A Rita está em reunião até às 19:00.</small></p><div class="bts"><button class="btn" data-q="Tomás">O Tomás — está livre</button><button class="btn sec2" data-q="Rita">A Rita</button></div></div>`
+    : quem === 'Rita'
+      ? `<div class="conflito aviso"><p><b>A Rita tem a reunião de equipa até às 19:00.</b><small>Os dois arcos sobrepõem-se das 17:45 às 18:15, no anel dela.</small></p><div class="bts"><button class="btn" data-q="Tomás">Passar ao Tomás</button><button class="btn sec2" data-q="">Desfazer</button></div></div>`
+      : `<div class="conflito ok"><p><b>Resolvido — o Tomás vai buscar a Mia às 18:00.</b><small>Aparece no anel dele, e ele recebe o aviso às 17:30.</small></p><div class="bts"><button class="btn sec2" data-q="">Desfazer</button></div></div>`;
+  const aria = () => `${hh(hora)}. ` + Object.keys(ANEIS).map(p => `${p}: ${naHora(p, hora).t}`).join('; ');
+  const mexer = () => {
+    corpo.querySelector('.din').innerHTML = dinamico();
+    corpo.querySelector('.mo-lista').innerHTML = lista();
+    corpo.querySelector('svg').setAttribute('aria-valuetext', aria());
+  };
+  const desenhar = () => {
+    corpo.innerHTML = `<div class="mostrador"><svg viewBox="0 0 360 360" tabindex="0" role="slider" aria-label="Hora do dia; um anel por pessoa" aria-valuemin="0" aria-valuemax="24" aria-valuenow="${hora}" aria-valuetext="${aria()}"><g>${estatico()}</g><g class="din">${dinamico()}</g></svg></div>${cartao()}<div class="mo-lista" style="margin-top:12px">${lista()}</div>`;
+    corpo.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { quem = b.dataset.q || null; if (quem) hora = 18; desenhar(); });
+    const svg = corpo.querySelector('svg');
+    const mover = e => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width - C, y = (e.clientY - r.top) * 360 / r.height - C;
+      const h = Math.round(((Math.atan2(y, x) + Math.PI / 2) / (Math.PI * 2) * 24 + 24) % 24 * 4) / 4;
+      if (h !== hora) { hora = h; mexer(); }
+    };
+    svg.addEventListener('pointerdown', e => { arrastar = true; svg.setPointerCapture(e.pointerId); mover(e); });
+    svg.addEventListener('pointermove', e => { if (arrastar) mover(e); });
+    svg.addEventListener('pointerup', () => arrastar = false);
+    svg.addEventListener('pointercancel', () => arrastar = false);
+    svg.addEventListener('keydown', e => {
+      const d = { ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25 }[e.key];
+      if (d) { e.preventDefault(); hora = (hora + d + 24) % 24; mexer(); }
+    });
+  };
+  desenhar();
+})();
+
+// ═══════════ 2 · LENTE ═══════════
+(() => {
+  const corpo = $('#lente');
+  const D = (a, m, d, h = 0, mi = 0) => new Date(a, m - 1, d, h, mi);
+  const ITENS = [
+    { t: 'Natação do Léo', q: D(2026, 12, 4, 18, 30), k: 'agenda', w: 2 },
+    { t: 'Xarope da Mia', q: D(2026, 12, 4, 20, 0), k: 'saude', w: 2 },
+    { t: 'Jantar em casa', q: D(2026, 12, 4, 20, 15), k: 'agenda', w: 1 },
+    { t: 'Consulta da Mia — pediatria', q: D(2026, 12, 5, 10, 0), k: 'saude', w: 3 },
+    { t: 'Anos da avó', q: D(2026, 12, 5, 13, 0), k: 'agenda', w: 2 },
+    { t: 'Água · ' + EUR(38.4), q: D(2026, 12, 7, 9), k: 'conta', w: 3 },
+    { t: 'Natação do Léo', q: D(2026, 12, 9, 18, 30), k: 'agenda', w: 1 },
+    { t: 'Pediatria do Léo', q: D(2026, 12, 10, 15, 30), k: 'saude', w: 2 },
+    { t: 'Festa de Natal da escola', q: D(2026, 12, 18, 17), k: 'agenda', w: 1 },
+    { t: 'Consoada em casa da avó', q: D(2026, 12, 24, 19), k: 'agenda', w: 2 },
+    { t: 'Seguro do carro renova · ' + EUR(412), q: D(2026, 12, 31, 9), k: 'conta', w: 3 },
+    { t: 'Garantia da máquina de lavar acaba', q: D(2027, 1, 12), k: 'garantia', w: 3 },
+    { t: 'Revisão do esquentador', q: D(2027, 2, 15), k: 'garantia', w: 1 },
+    { t: 'IUC do carro', q: D(2027, 3, 31), k: 'conta', w: 2 },
+    { t: 'Anos do Léo — 10 anos', q: D(2027, 4, 20), k: 'agenda', w: 2 },
+    { t: 'Reforço da vacina da Mia', q: D(2027, 6, 15), k: 'saude', w: 3 },
+    { t: 'Férias no Algarve', q: D(2027, 8, 1), k: 'agenda', w: 2 },
+    { t: 'Garantia do frigorífico acaba', q: D(2028, 3, 2), k: 'garantia', w: 3 },
+    { t: 'Fim do empréstimo do carro', q: D(2029, 6, 30), k: 'conta', w: 2 },
+    { t: 'Garantia do esquentador acaba', q: D(2029, 9, 14), k: 'garantia', w: 2 },
+    { t: 'Mia entra no 2.º ciclo', q: D(2030, 9, 15), k: 'agenda', w: 1 },
+  ].map((x, i) => ({ ...x, id: i, d: (x.q - AGORA) / 864e5 }));
+  const SMIN = .3, SMAX = 1830, H = 420;
+  const PRE = [['Hoje', .31], ['Semana', 7], ['Mês', 31], ['Ano', 365], ['5 anos', 1830]];
+  const vDe = S => (Math.log(S) - Math.log(SMIN)) / (Math.log(SMAX) - Math.log(SMIN)) * 1000;
+  const SDe = v => Math.exp(Math.log(SMIN) + v / 1000 * (Math.log(SMAX) - Math.log(SMIN)));
+  let v = vDe(7);
+  const quando = (q, d) => {
+    const dia = new Date(q.getFullYear(), q.getMonth(), q.getDate()), hoje = new Date(2026, 11, 4);
+    const dd = Math.round((dia - hoje) / 864e5), h = q.getHours() ? `, ${pad(q.getHours())}:${pad(q.getMinutes())}` : '';
+    if (dd === 0) return 'hoje' + h;
+    if (dd === 1) return 'amanhã' + h;
+    if (dd < 7) return `${WD[q.getDay()]} ${pad(q.getDate())}/${pad(q.getMonth() + 1)}${h}`;
+    const longe = dd < 60 ? `daqui a ${Math.round(dd / 7)} semana${Math.round(dd / 7) > 1 ? 's' : ''}` : dd < 700 ? `daqui a ${Math.round(dd / 30.4)} meses` : `daqui a ${(dd / 365).toFixed(1).replace('.', ',').replace(',0', '')} anos`;
+    return `${pad(q.getDate())}/${pad(q.getMonth() + 1)}/${q.getFullYear()} · ${longe}`;
+  };
+  const rotulo = S => S < 1 ? 'fim do dia' : S < 14 ? `${Math.round(S)} dias` : S < 60 ? `${Math.round(S / 7)} semanas` : S < 700 ? `${Math.round(S / 30.4)} meses` : `${(S / 365).toFixed(1).replace('.', ',').replace(',0', '')} anos`;
+  corpo.innerHTML = `
+    <div class="ln-presets">${PRE.map(([n]) => `<button>${n}</button>`).join('')}</div>
+    <label class="ln-reg">Até onde<input type="range" min="0" max="1000" step="1" aria-label="Até onde olhar"><b></b></label>
+    <div class="lente"><div class="ln-ticks"></div><div class="ln-itens"></div><div class="ln-fundo"></div></div>`;
+  const lente = $('.lente', corpo), reg = $('input', corpo), lb = $('.ln-reg b', corpo), tk = $('.ln-ticks', corpo), it = $('.ln-itens', corpo), fundo = $('.ln-fundo', corpo);
+  const els = ITENS.map(x => { const b = document.createElement('div'); b.className = `ln-item ${x.k}`; it.appendChild(b); return b; });
+  const yDe = (d, S) => { const u = Math.max(S / 40, 1 / 48); return 14 + (H - 14) * Math.log1p(Math.max(d, 0) / u) / Math.log1p(S / u); };
+  let tween = null;
+  const irPara = alvo => {
+    cancelAnimationFrame(tween); const v0 = v, t0 = performance.now();
+    const passo = t => { const k = Math.min(1, (t - t0) / 480), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; v = v0 + (alvo - v0) * e; desenhar(); if (k < 1) tween = requestAnimationFrame(passo); };
+    tween = requestAnimationFrame(passo);
+  };
+  function desenhar() {
+    const S = SDe(v); reg.value = v; lb.textContent = rotulo(S);
+    corpo.querySelectorAll('.ln-presets button').forEach((b, i) => b.setAttribute('aria-pressed', Math.abs(vDe(PRE[i][1]) - v) < 12));
+    // marcas: anos, meses, dias, horas — por esta prioridade, sem se tocarem
+    const cand = [];
+    for (let a = 2027; a <= 2032; a++) cand.push({ d: (new Date(a, 0, 1) - AGORA) / 864e5, l: String(a), c: 'ano', p: 1 });
+    for (let m = 1; m < 72; m++) { const q = new Date(2026, 11 + m, 1); if (q.getMonth()) cand.push({ d: (q - AGORA) / 864e5, l: MES[q.getMonth()], p: 2 }); }
+    for (let k = 1; k < 120; k++) { const q = new Date(2026, 11, 4 + k); cand.push({ d: (q - AGORA) / 864e5, l: k === 1 ? 'amanhã' : `${WD[q.getDay()]} ${pad(q.getDate())}`, p: 3 }); }
+    for (let h = 17; h < 24; h++) cand.push({ d: (new Date(2026, 11, 4, h) - AGORA) / 864e5, l: `${h}:00`, p: 4 });
+    const postas = [{ y: 14, l: 'agora', c: 'agora' }];
+    cand.filter(c => c.d <= S).sort((a, b) => a.p - b.p || a.d - b.d).forEach(c => { const y = yDe(c.d, S); if (y <= H && postas.every(o => Math.abs(o.y - y) >= 20)) postas.push({ ...c, y }); });
+    tk.innerHTML = postas.map(o => `<div class="ln-tick ${o.c || ''}" style="transform:translateY(${o.y - 8}px)">${o.l}</div>`).join('');
+    // itens: os mais importantes primeiro; quem não cabe junta-se ao vizinho
+    const vis = ITENS.filter(x => x.d <= S), lugar = [];
+    [...vis].sort((a, b) => b.w - a.w || a.d - b.d).forEach(x => {
+      const y = yDe(x.d, S), viz = lugar.find(o => Math.abs(o.y - y) < 46);
+      if (viz) viz.grupo.push(x); else lugar.push({ x, y, grupo: [] });
+    });
+    // espalhar para baixo o que se toca ao limite (sem sair da ordem)
+    lugar.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < lugar.length; i++) if (lugar[i].y - lugar[i - 1].y < 46) lugar[i].y = lugar[i - 1].y + 46;
+    const mostrar = new Map(lugar.filter(o => o.y <= H + 6).map(o => [o.x.id, o]));
+    ITENS.forEach((x, i) => {
+      const el = els[i], o = mostrar.get(x.id);
+      if (!o) { el.style.opacity = 0; el.style.pointerEvents = 'none'; return; }
+      const g = o.grupo.length;
+      el.style.opacity = 1; el.style.pointerEvents = '';
+      el.style.transform = `translateY(${o.y - 22}px)`;
+      const html = `<span class="p"></span><span class="c"><span class="tx">${x.t}<small>${quando(x.q, x.d)}</small></span>${g ? `<span class="mais">+${g}</span>` : ''}</span>`;
+      if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+      el.classList.toggle('longe', x.d > 30);
+      if (g) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; el.onclick = () => irPara(vDe(Math.max(SMIN, Math.max(x.d, ...o.grupo.map(z => z.d)) * 1.35))); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.onclick(); } }; el.setAttribute('aria-label', `${x.t} e mais ${g} — aproximar`); }
+      else { el.removeAttribute('role'); el.tabIndex = -1; el.style.cursor = ''; el.onclick = null; el.removeAttribute('aria-label'); }
+    });
+    const nFora = ITENS.length - mostrar.size - lugar.filter(o => o.y <= H + 6).reduce((s, o) => s + o.grupo.length, 0);
+    const prox = PRE.find(([, s]) => s > S * 1.05);
+    fundo.innerHTML = nFora > 0 && prox ? `<button class="btn sec2">Mais à frente: ${nFora} — afastar para «${prox[0]}»</button>` : '';
+    const fb = fundo.querySelector('button'); if (fb) fb.onclick = () => irPara(vDe(prox[1]));
+  }
+  corpo.querySelectorAll('.ln-presets button').forEach((b, i) => b.onclick = () => irPara(vDe(PRE[i][1])));
+  reg.oninput = () => { cancelAnimationFrame(tween); v = +reg.value; desenhar(); };
+  lente.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(tween); v = Math.max(0, Math.min(1000, v + e.deltaY * .5)); desenhar(); }, { passive: false });
+  desenhar();
+})();
+
+// ═══════════ 3 · FRASCOS ═══════════
+(() => {
+  const corpo = $('#frascos');
+  const F = [
+    { n: 'Supermercado', orc: 450, gastos: [62.3, 48.9, 18.4, 71.2, 36.8], dia: 1 },
+    { n: 'Casa', orc: 150, gastos: [42.0, 28.0], dia: 1 },
+    { n: 'Transportes', orc: 120, gastos: [55.0], dia: 1 },
+    { n: 'Lazer', orc: 100, gastos: [24.0, 12.0], dia: 1 },
+    { n: 'Escola', orc: 60, gastos: [30.0], dia: 1 },
+    { n: 'Imprevistos', orc: 200, gastos: [], dia: 0 },
+  ];
+  const MOV = [{ de: 5, para: 1, v: 20, q: '28/11' }];
+  const saldo = i => F[i].orc - F[i].gastos.reduce((a, b) => a + b, 0) + MOV.filter(m => m.para === i).reduce((a, m) => a + m.v, 0) - MOV.filter(m => m.de === i).reduce((a, m) => a + m.v, 0);
+  const DIAS = 28; // de 04/12 a 31/12, inclusive
+  const CORPO_F = 'M22 32 h56 q9 0 9 9 v74 q0 13 -13 13 h-48 q-13 0 -13 -13 v-74 q0 -9 9 -9z';
+  const ONDA = 'M-100 0 Q -75 -5 -50 0 T 0 0 T 50 0 T 100 0 T 150 0 T 200 0 V 140 H -100 Z';
+  const nivel = i => { const s = saldo(i); const p = Math.max(0, Math.min(1, s / F[i].orc)); return { y: 126 - p * 90, baixo: p < .25 }; };
+  const jarro = (i, id) => { const nv = nivel(i); return `<svg viewBox="0 0 100 134" width="88" height="118" aria-hidden="true"><defs><clipPath id="${id}"><path d="${CORPO_F}"/></clipPath></defs><path d="${CORPO_F}" class="vidro"/><g clip-path="url(#${id})"><g class="nivel" style="transform:translateY(${nv.y}px)"><path class="onda" d="${ONDA}"/></g></g><path d="${CORPO_F}" class="contorno"/><rect x="28" y="18" width="44" height="12" rx="3" class="tampa"/><path d="M27 48 v44" class="brilho"/></svg>`; };
+  let arr = null;
+  corpo.innerHTML = '<div class="rolar"></div>';
+  const area = corpo.querySelector('.rolar');
+  const f = folha(corpo);
+  const desenhar = () => {
+    const livre = F.reduce((s, x, i) => s + (x.dia ? Math.max(0, saldo(i)) : 0), 0);
+    area.innerHTML = `
+      <div class="fr-topo"><small>Pode gastar, por dia, até 31/12</small><b>${EUR(livre / DIAS)}</b><span>${EUR(livre)} nos frascos do dia a dia · ${DIAS} dias</span></div>
+      <div class="fr-grelha">${F.map((x, i) => `<div class="frasco${nivel(i).baixo ? ' baixo' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${x.n}: ${EUR(saldo(i))} de ${EUR(x.orc)}">${jarro(i, 'fj' + i)}<b>${x.n}</b><span class="fr-v">${EUR(saldo(i))}</span><small>de ${EUR(x.orc)}</small></div>`).join('')}</div>
+      <p class="fr-dica">Arraste um frasco para cima de outro para passar dinheiro.</p>
+      ${sec('Movimentos deste mês', 'cada passagem é uma linha')}
+      ${MOV.slice().reverse().map(m => lin(`${F[m.de].n} → ${F[m.para].n}`, m.q, `<span class="v">${EUR(m.v)}</span>`)).join('')}`;
+    ligar();
+  };
+  const atualizarNiveis = () => {
+    corpo.querySelectorAll('.frasco').forEach(el => {
+      const i = +el.dataset.i, nv = nivel(i);
+      el.querySelector('.nivel').style.transform = `translateY(${nv.y}px)`;
+      el.classList.toggle('baixo', nv.baixo);
+      el.querySelector('.fr-v').textContent = EUR(saldo(i));
+    });
+  };
+  const detalhe = i => {
+    const x = F[i];
+    const linhas = lin(`Orçamento de dezembro`, '01/12', `<span class="v">+${EUR(x.orc)}</span>`)
+      + (x.gastos.length ? lin(`Despesas (${x.gastos.length})`, 'na lista de compras e à mão', `<span class="v">−${EUR(x.gastos.reduce((a, b) => a + b, 0))}</span>`) : '')
+      + MOV.filter(m => m.para === i || m.de === i).map(m => lin(m.para === i ? `De ${F[m.de].n}` : `Para ${F[m.para].n}`, m.q, `<span class="v">${m.para === i ? '+' : '−'}${EUR(m.v)}</span>`)).join('');
+    f.abrir(x.n, linhas + `<div class="soma"><span>Saldo</span><span>${EUR(saldo(i))}</span></div><p class="soma-nota">O saldo é a soma das linhas acima — nunca um número escrito.</p>`);
+  };
+  const passar = (de, para) => {
+    let v = Math.min(10, Math.floor(saldo(de)));
+    const fl = f.abrir('Passar dinheiro', `<div class="rota"><b>${F[de].n}</b>→<b>${F[para].n}</b></div><div class="montante"><button data-d="-5" aria-label="Menos 5 euros">−</button><b>${EUR(v)}</b><button data-d="5" aria-label="Mais 5 euros">+</button></div><div style="display:flex;gap:8px"><button class="btn sec2" style="flex:1" data-c>Cancelar</button><button class="btn" style="flex:2" data-ok>Passar ${EUR(v)}</button></div>`);
+    const ver = () => { fl.querySelector('.montante b').textContent = EUR(v); fl.querySelector('[data-ok]').textContent = `Passar ${EUR(v)}`; };
+    fl.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { v = Math.max(5, Math.min(Math.floor(saldo(de)), v + +b.dataset.d)); ver(); });
+    fl.querySelector('[data-c]').onclick = () => f.fechar();
+    fl.querySelector('[data-ok]').onclick = () => {
+      MOV.push({ de, para, v, q: 'hoje, ' + new Date().toTimeString().slice(0, 5) });
+      f.fechar(); atualizarNiveis();
+      setTimeout(() => { const keep = area.scrollTop; desenhar(); area.scrollTop = keep; }, 1150);
+    };
+  };
+  function ligar() {
+    corpo.querySelectorAll('.frasco').forEach(el => {
+      const i = +el.dataset.i;
+      el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detalhe(i); } };
+      el.onpointerdown = e => {
+        el.setPointerCapture(e.pointerId);
+        arr = { i, x0: e.clientX, y0: e.clientY, ativo: false, fant: null, alvo: null };
+      };
+      el.onpointermove = e => {
+        if (!arr || arr.i !== i) return;
+        const dx = e.clientX - arr.x0, dy = e.clientY - arr.y0;
+        if (!arr.ativo && Math.hypot(dx, dy) > 8) {
+          arr.ativo = true; el.classList.add('origem');
+          arr.fant = document.createElement('div'); arr.fant.className = 'fantasma'; arr.fant.innerHTML = jarro(i, 'fjx'); document.body.appendChild(arr.fant);
+        }
+        if (arr.ativo) {
+          const inc = Math.max(-38, Math.min(0, -Math.abs(dx) * .25 - 8)) * (dx < 0 ? -1 : 1);
+          arr.fant.style.transform = `translate(${e.clientX - 44}px, ${e.clientY - 70}px) rotate(${inc}deg)`;
+          const sob = document.elementFromPoint(e.clientX, e.clientY)?.closest('.frasco');
+          corpo.querySelectorAll('.frasco').forEach(o => o.classList.toggle('alvo', o === sob && o !== el));
+          arr.alvo = sob && sob !== el ? +sob.dataset.i : null;
+        }
+      };
+      el.onpointerup = () => {
+        if (!arr) return;
+        const a = arr; arr = null;
+        corpo.querySelectorAll('.frasco').forEach(o => o.classList.remove('alvo', 'origem'));
+        if (a.fant) a.fant.remove();
+        if (!a.ativo) detalhe(i);
+        else if (a.alvo != null && saldo(i) >= 5) passar(i, a.alvo);
+      };
+      el.onpointercancel = el.onpointerup;
+    });
+  }
+  desenhar();
+})();
+
+// ═══════════ 4 · JARDIM ═══════════
+(() => {
+  const corpo = $('#jardim');
+  let pontos = 34;
+  const OBJ = 50;
+  // canteiro da semana: plantas feitas (confirmadas ou à espera)
+  const PL = [
+    { t: 'Fazer a cama', p: 1, ok: 1 }, { t: 'Pôr a mesa', p: 1, ok: 1 }, { t: 'Ler 15 minutos', p: 2, ok: 1 }, { t: 'Arrumar o quarto', p: 3, ok: 0 },
+  ];
+  const TAR = [{ t: 'Pôr o lixo', s: 'até às 18:00', p: 2 }, { t: 'Pôr a mesa', s: 'até às 20:00', p: 1 }, { t: 'Ler 15 minutos', s: 'quando quiser', p: 2 }];
+  const SLOT = i => 34 + i * 41;
+  const TRILHO = 'M 26 124 C 80 126, 100 86, 168 86 S 258 58, 314 50';
+  const planta = (x, i, anim) => {
+    const h = 26 + x.p * 9, X = SLOT(i);
+    const flor = x.ok
+      ? `<g class="${anim === 'abre' ? 'abre' : ''}">${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 6).toFixed(1)}" cy="${(-h + Math.sin(a * Math.PI / 180) * 6).toFixed(1)}" r="5" style="fill:var(--ac)"/>`).join('')}<circle cx="0" cy="${-h}" r="3.5" style="fill:var(--warn)"/></g>`
+      : `<ellipse cx="0" cy="${-h - 2}" rx="4" ry="7" style="fill:var(--acBrd);stroke:var(--ac);stroke-width:1.2"/>`;
+    return `<g transform="translate(${X} 214)"><g class="${anim === 'cresce' ? 'cresce' : ''}"><path d="M0 0 V${-h}" style="stroke:var(--okTexto);stroke-width:2.5;stroke-linecap:round"/><path d="M0 ${-h * .45} q -10 -2 -12 -10 q 9 0 12 10z M0 ${-h * .62} q 10 -2 12 -10 q -9 0 -12 10z" style="fill:var(--okTexto);opacity:.8"/>${flor}</g></g>`;
+  };
+  let ultima = {};
+  const cena = () => {
+    let s = `<svg viewBox="0 0 355 232" role="img" aria-label="O jardim do Léo: ${PL.length} plantas esta semana, ${pontos} de ${OBJ} pontos">`;
+    s += `<rect width="355" height="232" style="fill:var(--acBg)"/>`;
+    s += `<path d="M0 132 Q 70 104 150 122 T 355 104 V232 H0Z" style="fill:var(--okBg)"/>`;
+    s += `<path d="M0 158 Q 120 140 220 156 T 355 150 V232 H0Z" style="fill:var(--okBg);filter:brightness(.97)"/>`;
+    s += `<rect y="214" width="355" height="18" style="fill:var(--divider)"/><line x1="0" y1="214" x2="355" y2="214" style="stroke:var(--border)"/>`;
+    s += `<path id="trilho" d="${TRILHO}" style="fill:none;stroke:var(--surface);stroke-width:12;stroke-linecap:round;opacity:.9"/>`;
+    s += `<path d="${TRILHO}" style="fill:none;stroke:var(--border);stroke-width:1.5;stroke-dasharray:2 5"/>`;
+    s += `<g transform="translate(314 50)"><circle r="23" style="fill:var(--surface);stroke:var(--acBrd);stroke-width:2"/><g style="fill:none;stroke:var(--t1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="-8" cy="4" r="6"/><circle cx="8" cy="4" r="6"/><path d="M-8 4 L-2 -6 L6 -6 M-2 -6 L2 4 L8 4 M0 -10 h4"/></g></g>`;
+    s += `<text x="314" y="88" text-anchor="middle" style="font:700 11px sans-serif;fill:var(--t1)">Bicicleta</text>`;
+    s += '</svg>';
+    return s;
+  };
+  const desenharCena = (anim = {}) => {
+    const box = corpo.querySelector('.cena');
+    box.innerHTML = cena();
+    const svg = box.querySelector('svg'), tr = svg.querySelector('#trilho'), L = tr.getTotalLength();
+    let pedras = '';
+    for (let k = 1; k < 10; k++) { const p = tr.getPointAtLength(L * k / 10); const cheia = k * 5 <= pontos; pedras += `<circle cx="${p.x}" cy="${p.y}" r="4.5" style="fill:${cheia ? 'var(--ac)' : 'var(--surface)'};stroke:var(--ac);stroke-width:1.5"/>`; }
+    svg.insertAdjacentHTML('beforeend', pedras + PL.map((x, i) => planta(x, i, anim[i])).join(''));
+    const p = tr.getPointAtLength(L * Math.min(1, pontos / OBJ) * .9);
+    svg.insertAdjacentHTML('beforeend', `<g id="leo" transform="translate(${p.x} ${p.y - 16})"><circle r="13" style="fill:${MEMBROS['Léo']};stroke:var(--surface);stroke-width:3"/><text y="5" text-anchor="middle" style="font:700 13px sans-serif;fill:${corSobre(MEMBROS['Léo'])}">L</text></g>`);
+    corpo.querySelector('.pts-l b').textContent = `${pontos} pt`;
+    corpo.querySelector('.pts-l span').textContent = pontos >= OBJ ? 'A bicicleta é sua!' : `faltam ${OBJ - pontos} para a bicicleta`;
+  };
+  corpo.innerHTML = `<div class="cena"></div><div class="pts-l"><b></b><span></span></div>
+    ${sec('Por fazer hoje')}<div id="jd-tar">${TAR.map((x, i) => lin(x.t, `${x.s} · ${x.p} pt`, `<button class="btn" data-i="${i}">Já fiz</button>`)).join('')}</div>
+    ${sec('Cofre')}<div class="cofre"><div class="cf-t"><b id="cf-v"></b><small>A Rita pagou 2,00 € a 28/11</small></div><canvas></canvas></div>`;
+  desenharCena();
+  corpo.querySelectorAll('#jd-tar [data-i]').forEach(b => b.onclick = () => {
+    const x = TAR[+b.dataset.i], idx = PL.length;
+    if (idx >= 8) return;
+    const svg = corpo.querySelector('.cena svg'), m = svg.getScreenCTM(), alvo = new DOMPoint(SLOT(idx), 214).matrixTransform(m);
+    const r = b.getBoundingClientRect(), s = document.createElement('div'); s.className = 'semente';
+    s.style.left = (r.left + r.width / 2 - 6) + 'px'; s.style.top = (r.top + r.height / 2 - 6) + 'px'; document.body.appendChild(s);
+    requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${alvo.x - r.left - r.width / 2}px, ${alvo.y - r.top - r.height / 2}px) scale(.7)`; }));
+    b.outerHTML = '<span class="pill warn">À espera de um adulto</span>';
+    setTimeout(() => { s.remove(); PL.push({ t: x.t, p: x.p, ok: 0 }); desenharCena({ [idx]: 'cresce' }); }, 720);
+  });
+  $('#jd-confirmar').onclick = () => {
+    const abrir = {}; let ganho = 0;
+    PL.forEach((x, i) => { if (!x.ok) { x.ok = 1; abrir[i] = 'abre'; ganho += x.p; } });
+    if (!ganho) return;
+    const de = pontos, ate = pontos + ganho, t0 = performance.now();
+    desenharCena(abrir);
+    corpo.querySelectorAll('#jd-tar .pill').forEach(p => { p.className = 'pill ok'; p.textContent = 'Confirmada'; });
+    const passo = t => { const k = Math.min(1, (t - t0) / 900); pontos = Math.round(de + (ate - de) * k);
+      const svg = corpo.querySelector('.cena svg'), tr = svg.querySelector('#trilho'), L = tr.getTotalLength(), p = tr.getPointAtLength(L * Math.min(1, (de + (ate - de) * k) / OBJ) * .9);
+      svg.querySelector('#leo').setAttribute('transform', `translate(${p.x} ${p.y - 16})`);
+      corpo.querySelector('.pts-l b').textContent = `${pontos} pt`;
+      if (k < 1) requestAnimationFrame(passo); else { const keep = {}; desenharCena(keep); } };
+    requestAnimationFrame(passo);
+  };
+  // Cofre: as moedas caem e ficam deitadas umas sobre as outras.
+  const cv = corpo.querySelector('canvas'), ctx = cv.getContext('2d');
+  let euros = 12.5; const COL = 8, X0 = 70, LARG = 13, FUNDO = 136;
+  const altura = new Array(COL).fill(0), deitadas = [], caindo = [];
+  const pousar = c => { const h = altura[c]; altura[c]++; deitadas.push({ c, h, dx: (Math.random() - .5) * 3 }); };
+  for (let k = 0; k < 25; k++) pousar([3, 4, 2, 5, 3, 4, 1, 6, 3, 4, 2, 5, 0, 7, 3, 4, 2, 5, 3, 4, 1, 6, 3, 4, 2][k]);
+  let correr = false;
+  const desenharCofre = () => {
+    const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = 150;
+    if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const t3 = cssVar('--t3'), warn = cssVar('--warn'), sub = cssVar('--subtle'), txt = cssVar('--warnTexto');
+    // frasco
+    ctx.fillStyle = sub; ctx.strokeStyle = t3; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(X0 - 14, 26, COL * LARG + 28, 118, [6, 6, 16, 16]); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = t3; ctx.fillRect(X0 + 10, 14, COL * LARG - 20, 10);
+    const moeda = (x, y, rx) => { ctx.fillStyle = warn; ctx.strokeStyle = txt; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1.5, rx), 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+    deitadas.forEach(d => moeda(X0 + d.c * LARG + LARG / 2 + d.dx, FUNDO - 4 - d.h * 4.2, 9));
+    caindo.forEach(c => { ctx.save(); ctx.translate(c.x, c.y); ctx.fillStyle = warn; ctx.strokeStyle = txt; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, Math.max(1.5, 9 * Math.abs(Math.cos(c.r))), 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+    $('#cf-v').textContent = EUR(euros);
+  };
+  const ciclo = () => {
+    caindo.forEach(c => {
+      c.vy += .55; c.y += c.vy; c.r += .22;
+      const chao = FUNDO - 4 - altura[c.c] * 4.2;
+      if (c.y >= chao) { if (c.vy > 3 && !c.saltou) { c.vy = -c.vy * .28; c.y = chao; c.saltou = 1; } else { c.fim = 1; pousar(c.c); euros += .5; } }
+    });
+    for (let i = caindo.length - 1; i >= 0; i--) if (caindo[i].fim) caindo.splice(i, 1);
+    desenharCofre();
+    if (caindo.length) requestAnimationFrame(ciclo); else correr = false;
+  };
+  $('#jd-pagar').onclick = () => {
+    for (let k = 0; k < 4; k++) setTimeout(() => {
+      const c = altura.indexOf(Math.min(...altura.slice(1, 7)), 1);
+      caindo.push({ c, x: X0 + c * LARG + LARG / 2, y: -10, vy: 0, r: Math.random() * 3 });
+      if (!correr) { correr = true; requestAnimationFrame(ciclo); }
+    }, k * 180);
+    corpo.querySelector('.cofre small').textContent = 'A Rita pagou 2,00 € agora mesmo';
+  };
+  desenharCofre();
+  aoMudarTema.push(desenharCofre);
+  addEventListener('resize', desenharCofre);
+})();
+
+// ═══════════ 5 · PLANTA ═══════════
+(() => {
+  const corpo = $('#planta');
+  const tel = corpo.closest('.tel');
+  let quem = 'Rita', aberta = null;
+  const SALAS = [
+    { id: 'cozinha', nome: 'Cozinha', x: 12, y: 12, w: 158, h: 138, n: { Rita: 7, 'Léo': 0 }, kid: 1 },
+    { id: 'sala', nome: 'Sala', x: 170, y: 12, w: 178, h: 138, n: { Rita: 0, 'Léo': 0 }, kid: 1 },
+    { id: 'corredor', nome: '', x: 12, y: 150, w: 336, h: 36, piso: 1, kid: 1 },
+    { id: 'leo', nome: 'Léo', x: 12, y: 186, w: 84, h: 120, n: { Rita: 1, 'Léo': 1 }, kid: 1 },
+    { id: 'mia', nome: 'Mia', x: 96, y: 186, w: 84, h: 120, n: { Rita: 0, 'Léo': 0 }, kid: 1 },
+    { id: 'wc', nome: 'Banho', x: 180, y: 186, w: 60, h: 120, n: { Rita: 1 }, tom: 'warn' },
+    { id: 'pais', nome: 'Quarto', x: 240, y: 186, w: 108, h: 120, n: { Rita: 3 } },
+    { id: 'lav', nome: 'Lavandaria', x: 12, y: 306, w: 110, h: 120, n: { Rita: 1 }, tom: 'warn' },
+    { id: 'esc', nome: 'Escritório', x: 122, y: 306, w: 118, h: 120, n: { Rita: 1 } },
+    { id: 'gar', nome: 'Garagem', x: 240, y: 306, w: 108, h: 120, n: { Rita: 0 } },
+  ];
+  const M = 'style="fill:none;stroke:var(--t3);stroke-width:1.5;opacity:.45"';
+  const MOVEIS = {
+    cozinha: s => `<path d="M${s.x + 8} ${s.y + 8} h${s.w - 16} v16 h-${s.w - 32} v74 h-16z" ${M}/><circle cx="${s.x + 60}" cy="${s.y + 16}" r="4" ${M}/><circle cx="${s.x + 76}" cy="${s.y + 16}" r="4" ${M}/><rect x="${s.x + 60}" y="${s.y + 56}" width="60" height="38" rx="6" ${M}/>`,
+    sala: s => `<rect x="${s.x + 24}" y="${s.y + s.h - 40}" width="${s.w - 48}" height="22" rx="6" ${M}/><rect x="${s.x + 60}" y="${s.y + 52}" width="${s.w - 120}" height="26" rx="4" ${M}/><rect x="${s.x + s.w / 2 - 30}" y="${s.y + 10}" width="60" height="6" ${M}/>`,
+    leo: s => `<rect x="${s.x + 10}" y="${s.y + 10}" width="34" height="58" rx="4" ${M}/><rect x="${s.x + 14}" y="${s.y + 14}" width="26" height="12" rx="3" ${M}/>`,
+    mia: s => `<rect x="${s.x + 40}" y="${s.y + 10}" width="34" height="58" rx="4" ${M}/><rect x="${s.x + 44}" y="${s.y + 14}" width="26" height="12" rx="3" ${M}/>`,
+    wc: s => `<rect x="${s.x + 8}" y="${s.y + 8}" width="${s.w - 16}" height="44" rx="10" ${M}/><rect x="${s.x + 16}" y="${s.y + 64}" width="28" height="12" rx="2" ${M}/>`,
+    pais: s => `<rect x="${s.x + 24}" y="${s.y + 10}" width="60" height="62" rx="4" ${M}/><path d="M${s.x + 28} ${s.y + 26} h52" ${M}/>`,
+    lav: s => `<rect x="${s.x + 10}" y="${s.y + 10}" width="34" height="34" rx="4" ${M}/><circle cx="${s.x + 27}" cy="${s.y + 28}" r="10" ${M}/><rect x="${s.x + 50}" y="${s.y + 10}" width="34" height="34" rx="4" ${M}/>`,
+    esc: s => `<rect x="${s.x + 14}" y="${s.y + 10}" width="${s.w - 28}" height="22" rx="3" ${M}/><circle cx="${s.x + s.w / 2}" cy="${s.y + 46}" r="9" ${M}/>`,
+    gar: s => `<rect x="${s.x + 22}" y="${s.y + 10}" width="${s.w - 44}" height="74" rx="14" ${M}/><path d="M${s.x + 28} ${s.y + 30} h${s.w - 56} M${s.x + 28} ${s.y + 64} h${s.w - 56}" ${M}/>`,
+  };
+  const compras = ['Leite meio-gordo', 'Pão', 'Bananas', 'Detergente da loiça', 'Iogurtes', 'Arroz', 'Café'];
+  const CONT = {
+    Rita: {
+      cozinha: ['Cozinha', sec('Lista de compras', '7 artigos') + compras.map(x => linMarca(x)).join('') + sec('Ementa de hoje') + lin('Bacalhau à Brás', 'Jantar · 20:15')],
+      sala: ['Sala', sec('Agenda da casa', 'hoje e amanhã') + lin('Natação do Léo', 'Hoje · 18:30', '', av('Léo', 26)) + lin('Jantar em casa', 'Hoje · 20:15') + lin('Consulta da Mia — pediatria', 'Amanhã · 10:00', '', av('Mia', 26)) + lin('Anos da avó', 'Amanhã · 13:00')],
+      leo: ['Quarto do Léo', sec('Tarefas', '34 de 50 pt · bicicleta') + linMarca('Pôr o lixo', 'até às 18:00 · 2 pt') + lin('Arrumar o quarto', 'feita às 15:10 · 3 pt', '<button class="btn">Confirmar</button>') + sec('Cofre') + lin('Saldo', '', `<span class="v">${EUR(12.5)}</span>`)],
+      mia: ['Quarto da Mia', sec('Tarefas', '21 pt') + linMarca('Regar as plantas', '1 pt') + sec('Cofre') + lin('Saldo', 'sem objetivo', `<span class="v">${EUR(8)}</span>`)],
+      wc: ['Casa de banho', sec('Armário dos medicamentos') + lin('Xarope — Mia', 'Toma às 20:00 · dia 3 de 7', '<span class="pill warn">Hoje</span>') + lin('Paracetamol 500 mg', 'Validade 02/2027')],
+      pais: ['Quarto', sec('Prendas de Natal', 'as crianças não as veem') + linMarca('Bicicleta — Léo', 'comprada', true) + linMarca('Capacete — Léo') + linMarca('Livro de dinossauros — Mia') + linMarca('Cachecol — avó')],
+      lav: ['Lavandaria', sec('Equipamentos') + lin('Máquina de lavar roupa', 'Garantia acaba a 12/01/2027', '<span class="pill warn">39 dias</span>') + lin('Máquina de secar', 'Garantia até 03/2028')],
+      esc: ['Escritório', sec('Contas') + lin('Água', 'Vence seg., 07/12', `<span class="v">${EUR(38.4)}</span>`) + lin('Eletricidade', 'Paga a 28/11', `<span class="v">${EUR(64.12)}</span>`) + sec('Este mês') + lin('Livre nos envelopes', '', `<span class="v">${EUR(481.4)}</span>`)],
+      gar: ['Garagem', sec('Carro') + lin('Seguro automóvel', 'Renova a 31/12/2026', `<span class="v">${EUR(412)}</span>`) + lin('IUC', 'Março de 2027')],
+    },
+    'Léo': {
+      cozinha: ['Cozinha', sec('Lista de compras') + compras.map(x => lin(x)).join('') + '<div style="margin-top:12px"><button class="btn" style="width:100%">Acrescentar à lista</button></div>'],
+      sala: ['Sala', sec('Agenda') + lin('Natação', 'Hoje · 18:30') + lin('Jantar em casa', 'Hoje · 20:15') + lin('Anos da avó', 'Amanhã · 13:00')],
+      leo: ['O seu quarto', sec('Tarefas', '34 de 50 pt') + lin('Pôr o lixo', 'até às 18:00 · 2 pt', '<button class="btn">Já fiz</button>') + lin('Arrumar o quarto', '3 pt', '<span class="pill warn">À espera</span>')],
+      mia: ['Quarto da Mia', sec('Tarefas da Mia') + lin('Regar as plantas', '1 pt')],
+    },
+  };
+  const desenhar = () => {
+    const kid = quem === 'Léo';
+    let s = `<svg viewBox="0 0 360 438" role="group" aria-label="Planta da casa"><defs><pattern id="trama" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--subtle)"/><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--border);stroke-width:2.5"/></pattern></defs>`;
+    s += `<rect x="6" y="6" width="348" height="426" rx="6" style="fill:var(--t3);opacity:.9"/>`;
+    SALAS.forEach(r => {
+      const fechada = kid && !r.kid, n = (r.n || {})[quem] || 0;
+      const fill = fechada ? 'url(#trama)' : r.piso ? 'var(--subtle)' : n ? (r.tom === 'warn' ? 'var(--warnBg)' : 'var(--acBg)') : 'var(--surface)';
+      const tocavel = !fechada && !r.piso;
+      s += `<g class="${tocavel ? 'sala' : ''}${aberta === r.id ? ' sel' : ''}" ${tocavel ? `data-id="${r.id}" tabindex="0" role="button" aria-label="${r.nome}${n ? `, ${n} a pedir atenção` : ''}"` : `aria-hidden="true"`}>`;
+      s += `<rect class="chao" x="${r.x + 1.5}" y="${r.y + 1.5}" width="${r.w - 3}" height="${r.h - 3}" rx="2" style="fill:${fill}"/>`;
+      if (aberta === r.id) s += `<rect x="${r.x + 3}" y="${r.y + 3}" width="${r.w - 6}" height="${r.h - 6}" rx="2" style="fill:none;stroke:var(--ac);stroke-width:4"/>`;
+      if (!fechada && MOVEIS[r.id]) s += MOVEIS[r.id](r);
+      if (r.nome) s += `<text x="${r.x + r.w / 2}" y="${r.y + r.h - 12}" text-anchor="middle" style="font:700 10.5px sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:${fechada ? 'var(--t3)' : 'var(--t2)'}">${fechada ? 'Fechada' : r.nome.toUpperCase()}</text>`;
+      if (fechada) s += `<g transform="translate(${r.x + r.w / 2 - 9} ${r.y + r.h / 2 - 20})" style="fill:none;stroke:var(--t3);stroke-width:1.75;stroke-linecap:round"><rect x="2" y="8" width="14" height="11" rx="2" style="fill:var(--surface)"/><path d="M5 8V5a4 4 0 0 1 8 0v3"/></g>`;
+      if (n && !fechada) {
+        const bx = r.x + r.w - 17, by = r.y + 17, cor = r.tom === 'warn' ? 'var(--warn)' : 'var(--ac)';
+        s += `<circle cx="${bx}" cy="${by}" r="10" class="luz" style="fill:${cor}"/><circle cx="${bx}" cy="${by}" r="10" style="fill:${cor}"/><text x="${bx}" y="${by + 4}" text-anchor="middle" style="font:700 11px sans-serif;fill:${r.tom === 'warn' ? '#262626' : '#fff'}">${n}</text>`;
+      }
+      s += '</g>';
+    });
+    // portas (falhas nas paredes)
+    [[60, 150, 30, 0], [220, 150, 34, 0], [40, 186, 24, 0], [124, 186, 24, 0], [196, 186, 24, 0], [280, 186, 26, 0], [50, 306, 26, 0], [165, 306, 26, 0], [280, 306, 26, 0]].forEach(([x, y, w]) => s += `<rect x="${x}" y="${y - 2}" width="${w}" height="4" style="fill:var(--subtle)"/>`);
+    s += '</svg>';
+    corpo.querySelector('.maquete').innerHTML = s;
+    corpo.querySelector('.maquete').classList.toggle('aberta', !!aberta);
+    corpo.querySelector('.pl-topo').classList.toggle('fora', !!aberta);
+    corpo.querySelectorAll('.sala').forEach(g => {
+      g.onclick = () => abrir(g.dataset.id);
+      g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(g.dataset.id); } };
+    });
+  };
+  corpo.innerHTML = `<div class="pl-topo"><div class="seg" role="group" aria-label="Ver como"><button data-q="Rita">Ver como a Rita</button><button data-q="Léo">Ver como o Léo</button></div><p class="pl-dica"><i></i>Onde há luz, há algo a pedir atenção.</p></div><div class="maquete"></div>`;
+  const f = folha(corpo);
+  const abrir = id => {
+    const c = CONT[quem][id]; if (!c) return;
+    aberta = id; desenhar();
+    f.abrir(c[0], c[1], () => { aberta = null; desenhar(); });
+  };
+  corpo.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    quem = b.dataset.q; aberta = null; f.fechar();
+    corpo.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    tel.querySelector('.cab-av').innerHTML = av(quem, 34);
+    tel.querySelector('.cab-t b').textContent = quem === 'Léo' ? 'A casa do Léo' : 'A casa';
+    desenhar();
+  });
+  corpo.querySelector('.seg button').setAttribute('aria-pressed', 'true');
+  corpo.querySelectorAll('.seg button')[1].setAttribute('aria-pressed', 'false');
+  desenhar();
+})();
+
+aplicar();
+</script>
+</body>
+</html>

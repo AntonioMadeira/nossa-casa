@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinco ideias simples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#F6F7F9; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#F0F2F5; --fundo:#ECEEF1; --regua:#D5D9DF;
+  --t1:#262626; --t2:#434343; --t3:#656C7C;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB; --chrome:#0A5B60;
+  --ok:#52C41A; --okBg:#EEF8E6; --okTexto:#237804; --warnBg:#FFF7DB; --warnTexto:#8F5600;
+  --rc:8px; --rr:6px; --rp:100px;
+}
+:root[data-aspeto="escuro"]{
+  --page:#14161B; --surface:#1C1F26; --subtle:#22262E; --border:#3A3F4A; --divider:#2A2E37; --fundo:#0E1014; --regua:#2A2E37;
+  --t1:#ECEEF2; --t2:#C9CDD5; --t3:#A3A9B6; --okBg:#17251A; --okTexto:#95DE64; --warnBg:#2B2614; --warnTexto:#FFD666;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+h1{font:600 44px/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
+.intro{color:var(--t2);font-size:17px;margin:0;max-width:60ch}
+.comando{position:sticky;top:0;z-index:20;background:var(--fundo);padding:12px 0;margin:22px 0 30px;border-bottom:1px solid var(--regua);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:0 4px}
+.comando button{min-height:44px;padding:0 14px;border-radius:var(--rp);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px/1 inherit;display:inline-flex;align-items:center;gap:7px}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.bola{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+.grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(402px,1fr));gap:56px 40px;justify-items:center}
+.ideia{width:402px;max-width:100%}
+.ideia h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.ideia h2 span{font-size:15px;color:var(--acFg)}
+.ideia > p{margin:0 0 16px;color:var(--t2);font-size:15px;min-height:46px}
+
+.tel{width:402px;max-width:100%;height:720px;background:var(--page);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 40px rgba(16,18,29,.14),0 0 0 1px rgba(16,18,29,.07);position:relative}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab div{flex:1}.cab b{display:block;font-size:17px}.cab small{font-size:12.5px;color:rgba(255,255,255,.82)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:0 0 0 2px rgba(255,255,255,.65)}
+.corpo{flex:1 1 auto;position:relative;overflow:hidden;padding:24px}
+.rod{flex:0 0 auto;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:30;position:relative}
+.rod a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--t3)}
+.rod a.on{color:var(--acFg);font-weight:600}
+
+.btn{min-height:52px;width:100%;border-radius:var(--rc);border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:600 16px/1 inherit;cursor:pointer}
+.btn.leve{border-color:var(--border);background:var(--surface);color:var(--t2)}
+.folha{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.14);padding:10px 20px 20px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);z-index:20}
+.folha.on{transform:none}
+.folha .pega{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 14px}
+.folha h3{margin:0 0 4px;font-size:18px}
+.folha p{margin:0 0 16px;color:var(--t2)}
+.folha .duas{display:flex;gap:10px}
+
+/* 1 · Uma frase */
+.data{font-size:13px;color:var(--t3);margin:0 0 18px;text-transform:uppercase;letter-spacing:.08em}
+.frase{font:400 26px/1.7 Fraunces,Georgia,serif;margin:0;color:var(--t1)}
+.frase a{color:var(--acFg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer;padding:6px 0;border-radius:4px}
+.frase a.feito{color:var(--okTexto);text-decoration:none}
+
+/* 2 · Uma coisa de cada vez */
+.pontos{display:flex;gap:6px;justify-content:center;margin-bottom:28px}
+.pontos i{width:28px;height:6px;border-radius:3px;background:var(--border)}
+.pontos i.f{background:var(--ac)}
+.carta{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 24px;text-align:center;transition:transform .35s,opacity .35s}
+.carta.sai{transform:translateX(-120%) rotate(-8deg);opacity:0}
+.carta small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--acFg);font-weight:700}
+.carta b{display:block;font:600 30px/1.2 Fraunces,Georgia,serif;margin:12px 0 8px}
+.carta span{color:var(--t3)}
+.acoes{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.fim{text-align:center;padding-top:80px}
+.fim b{display:block;font:600 28px/1.2 Fraunces,Georgia,serif;margin:18px 0 6px}
+.fim span{color:var(--t3)}
+.visto{width:84px;height:84px;border-radius:50%;background:var(--okBg);color:var(--okTexto);display:grid;place-items:center;margin:0 auto}
+
+/* 3 · Um número */
+.num{text-align:center;padding-top:44px}
+.num small{display:block;color:var(--t3);font-size:15px}
+.num b{display:block;font:700 96px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.04em;margin:10px 0;font-variant-numeric:tabular-nums;transition:color .4s}
+.num span{color:var(--t2)}
+.num .estado{display:inline-block;margin-top:22px;padding:6px 14px;border-radius:var(--rp);background:var(--okBg);color:var(--okTexto);font-weight:600;font-size:14px}
+.baixo{position:absolute;left:24px;right:24px;bottom:24px}
+.teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.teclas button{min-height:52px;border-radius:var(--rc);border:1px solid var(--border);background:var(--page);font:600 20px/1 inherit;color:var(--t1);cursor:pointer}
+.valor{font:700 40px/1 Fraunces,Georgia,serif;text-align:center;margin:4px 0;font-variant-numeric:tabular-nums}
+.onde{text-align:center;color:var(--t3);font-size:14px}
+
+/* 4 · O frigorífico */
+#frigo{background:var(--subtle);padding:18px 14px}
+.notas{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;align-items:start}
+.nota{margin:0;padding:14px 14px 10px;border-radius:4px;box-shadow:0 2px 6px rgba(16,18,29,.12);background:var(--surface);position:relative;transition:transform .3s}
+.nota:before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ac);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.nota.a{background:var(--warnBg)}.nota.b{background:var(--acBg)}.nota.c{background:var(--okBg)}
+.nota h4{margin:0 0 4px;font:600 16px/1.3 Fraunces,Georgia,serif}
+.nota p{margin:0;font-size:14px;color:var(--t2)}
+.nota small{display:block;margin-top:6px;font-size:12px;color:var(--t3)}
+.nota button{display:block;width:100%;min-height:44px;border:0;background:none;text-align:left;font:15px/1.3 inherit;color:var(--t1);padding:0;cursor:pointer}
+.nota button.f{text-decoration:line-through;color:var(--t3)}
+.nova{animation:cola .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cola{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.escrever{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px}
+.escrever input{flex:1;min-height:48px;border-radius:var(--rc);border:1px solid var(--border);background:var(--surface);color:var(--t1);font:15px inherit;padding:0 14px}
+.escrever .btn{width:auto;padding:0 18px;min-height:48px}
+
+/* 5 · Botões grandes */
+.estrelas{text-align:center;font:600 18px/1 Fraunces,Georgia,serif;margin:0 0 18px;color:var(--t2)}
+.estrelas b{color:var(--acFg);font-size:24px}
+.grandes{display:flex;flex-direction:column;gap:14px}
+.grande{display:flex;align-items:center;gap:18px;min-height:120px;padding:0 22px;border-radius:20px;border:2px solid var(--border);background:var(--surface);font:600 20px/1.2 inherit;color:var(--t1);cursor:pointer;text-align:left;transition:background .25s,border-color .25s}
+.grande svg{flex:0 0 auto}
+.grande .marca{margin-left:auto;width:40px;height:40px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;color:transparent;transition:all .25s}
+.grande.f{background:var(--acBg);border-color:var(--ac)}
+.grande.f .marca{background:var(--ac);border-color:var(--ac);color:#fff;transform:scale(1.15)}
+.espera{text-align:center;color:var(--t3);font-size:14px;margin-top:16px}
+
+.fecho{margin-top:64px;max-width:720px}
+.fecho h2{font:600 30px/1.2 Fraunces,Georgia,serif;margin:0 0 10px}
+.fecho p{color:var(--t2);font-size:16px;margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="pagina">
+<h1>Cinco ideias simples</h1>
+<p class="intro">Cada ecrã faz uma coisa só, e o resto fica escondido até ser preciso.</p>
+
+<div class="comando"><b>Esquema</b><span id="esquemas"></span><b>Aspeto</b><button data-aspeto="claro">Claro</button><button data-aspeto="escuro">Escuro</button></div>
+
+<div class="grelha">
+  <div class="ideia">
+    <h2><span>1</span>Uma frase</h2>
+    <p>O Início é um parágrafo, como um recado escrito à mão. As palavras sublinhadas resolvem-se com um toque.</p>
+    <div class="tel" data-t="Início" data-s="sexta, 04/12" data-q="Rita" data-on="0"><div class="corpo" id="frase"></div></div>
+  </div>
+  <div class="ideia">
+    <h2><span>2</span>Uma coisa de cada vez</h2>
+    <p>As tarefas não aparecem em lista. Mostra-se só a próxima: feita ou mais tarde.</p>
+    <div class="tel" data-t="Tarefas" data-s="5 para hoje" data-q="Tomás" data-on="2"><div class="corpo" id="uma"></div></div>
+  </div>
+  <div class="ideia">
+    <h2><span>3</span>Um número</h2>
+    <p>O dinheiro reduz-se à única pergunta que interessa: quanto ainda pode gastar hoje?</p>
+    <div class="tel" data-t="Dinheiro" data-s="dezembro" data-q="Rita" data-on="3"><div class="corpo" id="numero"></div></div>
+  </div>
+  <div class="ideia">
+    <h2><span>4</span>A porta do frigorífico</h2>
+    <p>A casa já se organiza com papéis no frigorífico. A app passa a ser essa porta.</p>
+    <div class="tel" data-t="A casa" data-s="a porta do frigorífico" data-q="Rita" data-on="4"><div class="corpo" id="frigo"></div></div>
+  </div>
+  <div class="ideia">
+    <h2><span>5</span>Botões grandes</h2>
+    <p>A Mia tem seis anos e ainda não lê bem: três desenhos, três toques.</p>
+    <div class="tel" data-t="Olá, Mia" data-s="sexta" data-q="Mia" data-on="2" data-crianca="1"><div class="corpo" id="grandes"></div></div>
+  </div>
+</div>
+
+<div class="fecho">
+  <h2>Se fosse só uma</h2>
+  <p><b>A frase.</b> Não acrescenta nada: tira. Substitui o painel do Início por três linhas que se leem em cinco segundos, e cada coisa a resolver resolve-se ali mesmo. As outras quatro podem vir depois, uma de cada vez.</p>
+</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const EUR = (n, dec = true) => { const [i, d] = Math.abs(n).toFixed(dec ? 2 : 0).split('.'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (dec ? ',' + d : '') + ' €'; };
+const MEMBROS = { Rita: '#8B4EE0', 'Tomás': '#2679C9', Mia: '#CC4285' };
+const IC = {
+  casa: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',
+  agenda: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  tarefas: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  dinheiro: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 14.5h2"/>',
+  mais: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+  cofre: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  visto: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+};
+const ic = (n, s = 22, w = 1.75) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+document.querySelectorAll('.tel').forEach(t => {
+  const cor = MEMBROS[t.dataset.q];
+  t.insertAdjacentHTML('afterbegin', `<header class="cab"><div><b>${t.dataset.t}</b><small>${t.dataset.s}</small></div><span class="av" style="background:${cor};color:#fff">${t.dataset.q[0]}</span></header>`);
+  const rod = t.dataset.crianca ? [['casa', 'Início'], ['agenda', 'Agenda'], ['tarefas', 'Tarefas'], ['cofre', 'Cofre']]
+    : [['casa', 'Início'], ['agenda', 'Agenda'], ['tarefas', 'Tarefas'], ['dinheiro', 'Dinheiro'], ['mais', 'Casa']];
+  t.insertAdjacentHTML('beforeend', `<nav class="rod">${rod.map(([i, n], k) => `<a class="${k == t.dataset.on ? 'on' : ''}">${ic(i)}<span>${n}</span></a>`).join('')}</nav>`);
+});
+const folha = (corpo, html) => {
+  let f = corpo.querySelector('.folha');
+  if (!f) { f = document.createElement('div'); f.className = 'folha'; corpo.appendChild(f); }
+  f.innerHTML = '<div class="pega"></div>' + html;
+  requestAnimationFrame(() => f.classList.add('on'));
+  return { el: f, fechar: () => f.classList.remove('on') };
+};
+
+// ── Esquemas ──
+const ESQ = [['Violeta', '#722ED1', '#8B4EE0', '#241239'], ['Cião', '#078286', '#13ADB3', '#0A5B60'], ['Céu', '#1B5FA8', '#2679C9', '#0C2A47'], ['Rosa', '#B5306E', '#CC4285', '#8A3A5A'], ['Menta', '#177D5E', '#1E9B75', '#2E6455'], ['Cinza', '#4B5563', '#5E6A7C', '#646F80']];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, p) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * p).toString(16).padStart(2, '0')).join('');
+let esq = 1, escuro = false;
+const aplicar = () => {
+  const [, ac, hv, ch] = ESQ[esq], r = document.documentElement.style;
+  r.setProperty('--ac', escuro ? hv : ac);
+  r.setProperty('--chrome', escuro ? mix(ch, '#000000', .35) : ch);
+  r.setProperty('--acBg', escuro ? mix(ac, '#1C1F26', .75) : mix(ac, '#FFFFFF', .9));
+  r.setProperty('--acBrd', escuro ? mix(hv, '#1C1F26', .35) : mix(ac, '#FFFFFF', .45));
+  r.setProperty('--acFg', escuro ? mix(hv, '#FFFFFF', .35) : mix(ac, '#000000', .18));
+  document.documentElement.dataset.aspeto = escuro ? 'escuro' : 'claro';
+  document.querySelectorAll('#esquemas button').forEach((b, i) => b.setAttribute('aria-pressed', i === esq));
+  document.querySelectorAll('[data-aspeto]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', (b.dataset.aspeto === 'escuro') === escuro); });
+};
+$('#esquemas').innerHTML = ESQ.map(e => `<button><span class="bola" style="background:${e[1]}"></span>${e[0]}</button>`).join(' ');
+document.querySelectorAll('#esquemas button').forEach((b, i) => b.onclick = () => { esq = i; aplicar(); });
+document.querySelectorAll('button[data-aspeto]').forEach(b => b.onclick = () => { escuro = b.dataset.aspeto === 'escuro'; aplicar(); });
+aplicar();
+
+// ── 1 · Uma frase ──
+(() => {
+  const c = $('#frase');
+  const est = { busca: null, agua: false, compras: 7 };
+  const desenhar = () => {
+    const busca = est.busca ? `e <a class="feito">${est.busca === 'Rita' ? 'a Rita vai' : 'o Tomás vai'} buscá-la às 18:00</a>` : `e <a data-k="busca">ninguém a vai buscar às 18:00</a>`;
+    const agua = est.agua ? `A <a class="feito">conta da água está paga</a>.` : `A <a data-k="agua">conta da água</a> vence segunda.`;
+    c.innerHTML = `<p class="data">Sexta, 4 de dezembro</p><p class="frase">Boa tarde, Rita. A Mia tem natação às 17:00 ${busca}. ${agua} Faltam <a data-k="compras">${est.compras} coisas</a> na lista de compras.</p>`;
+    c.querySelectorAll('a[data-k]').forEach(a => a.onclick = () => abrir(a.dataset.k));
+  };
+  const abrir = k => {
+    if (k === 'busca') {
+      const f = folha(c, `<h3>Quem vai buscar a Mia?</h3><p>Natação, às 18:00. A Rita está em reunião até às 19:00.</p><div class="duas"><button class="btn" data-q="Tomás">Tomás</button><button class="btn leve" data-q="Rita">Rita</button></div>`);
+      f.el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { est.busca = b.dataset.q; f.fechar(); desenhar(); });
+    } else if (k === 'agua') {
+      const f = folha(c, `<h3>Água — ${EUR(38.4)}</h3><p>Vence na segunda, 07/12.</p><div class="duas"><button class="btn" data-ok>Já está paga</button><button class="btn leve" data-x>Fechar</button></div>`);
+      f.el.querySelector('[data-ok]').onclick = () => { est.agua = true; f.fechar(); desenhar(); };
+      f.el.querySelector('[data-x]').onclick = f.fechar;
+    } else {
+      const f = folha(c, `<h3>Lista de compras</h3><p>Leite, pão, bananas, detergente, iogurtes, arroz e café.</p><div class="duas"><button class="btn" data-x>Fechar</button></div>`);
+      f.el.querySelector('[data-x]').onclick = f.fechar;
+    }
+  };
+  desenhar();
+})();
+
+// ── 2 · Uma coisa de cada vez ──
+(() => {
+  const c = $('#uma');
+  const T = [['Pôr a roupa a lavar', 'Leva 5 minutos'], ['Ligar ao canalizador', 'Antes das 18:00'], ['Comprar pilhas', 'Na ida às compras'], ['Pagar a água', 'Vence segunda'], ['Levar o carro à revisão', 'Até dia 10']];
+  let i = 0;
+  const desenhar = () => {
+    const pts = T.map((_, k) => `<i class="${k < i ? 'f' : ''}"></i>`).join('');
+    if (i >= T.length) { c.innerHTML = `<div class="pontos">${pts}</div><div class="fim"><div class="visto">${ic('visto', 44, 2.2)}</div><b>Por hoje, está feito.</b><span>Amanhã há três.</span><div style="margin-top:28px"><button class="btn leve" data-r>Recomeçar a demonstração</button></div></div>`; c.querySelector('[data-r]').onclick = () => { i = 0; desenhar(); }; return; }
+    c.innerHTML = `<div class="pontos">${pts}</div><div class="carta"><small>${i === 0 ? 'Agora' : 'A seguir'}</small><b>${T[i][0]}</b><span>${T[i][1]}</span></div><div class="acoes"><button class="btn" data-f>Feito</button><button class="btn leve" data-d>Mais tarde</button></div>`;
+    const sair = fim => { c.querySelector('.carta').classList.add('sai'); setTimeout(fim, 320); };
+    c.querySelector('[data-f]').onclick = () => sair(() => { i++; desenhar(); });
+    c.querySelector('[data-d]').onclick = () => sair(() => { T.push(T.splice(i, 1)[0]); desenhar(); });
+  };
+  desenhar();
+})();
+
+// ── 3 · Um número ──
+(() => {
+  const c = $('#numero');
+  let livre = 481.4, hoje = 0, dias = 28;
+  const desenhar = () => {
+    const resta = livre / dias - hoje;
+    const estado = !hoje ? '<span class="estado">Vai bem</span>'
+      : resta >= 0 ? `<span class="estado">Hoje já gastou ${EUR(hoje)}</span>`
+      : `<span class="estado" style="background:var(--warnBg);color:var(--warnTexto)">Passou ${EUR(-resta)}. A partir de amanhã: ${EUR((livre - hoje) / (dias - 1), false)} por dia</span>`;
+    c.innerHTML = `<div class="num"><small>Pode gastar hoje</small><b>${EUR(Math.max(0, resta), false)}</b><span>e o mesmo em cada dia, até ao fim do mês</span><br>${estado}</div><div class="baixo"><button class="btn" data-g>Registar uma despesa</button></div>`;
+    c.querySelector('[data-g]').onclick = teclado;
+  };
+  const teclado = () => {
+    let s = '';
+    const f = folha(c, `<div class="valor">0,00 €</div><p class="onde">Supermercado</p><div class="teclas">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '←'].map(k => k === '' ? '<span></span>' : `<button>${k}</button>`).join('')}</div><div class="duas"><button class="btn leve" data-x>Cancelar</button><button class="btn" data-ok>Guardar</button></div>`);
+    const v = () => (+s || 0) / 100;
+    f.el.querySelectorAll('.teclas button').forEach(b => b.onclick = () => { s = b.textContent === '←' ? s.slice(0, -1) : (s + b.textContent).slice(0, 6); f.el.querySelector('.valor').textContent = EUR(v()); });
+    f.el.querySelector('[data-x]').onclick = f.fechar;
+    f.el.querySelector('[data-ok]').onclick = () => { if (v()) { hoje += v(); f.fechar(); desenhar(); } };
+  };
+  desenhar();
+})();
+
+// ── 4 · O frigorífico ──
+(() => {
+  const c = $('#frigo');
+  const N = [
+    { k: 'a', h: 'Compras', itens: ['Leite', 'Pão', 'Bananas', 'Café'] },
+    { k: 'b', h: 'O canalizador vem amanhã às 9:00', s: 'Tomás · há 2 horas' },
+    { k: '', h: 'Léo', itens: ['Pôr o lixo'] },
+    { k: 'c', h: 'Água · ' + EUR(38.4), s: 'vence segunda' },
+    { k: '', h: 'Mia', itens: ['Regar as plantas'] },
+    { k: 'b', h: 'Anos da avó no sábado às 13:00', s: 'Rita · ontem' },
+  ];
+  const desenhar = nova => {
+    c.innerHTML = `<div class="notas">${N.map((n, i) => `<div class="nota ${n.k}${i === nova ? ' nova' : ''}" style="transform:rotate(${[-1.5, 1, -.5, 1.5, -1, .8][i % 6]}deg)"><h4>${n.h}</h4>${n.itens ? n.itens.map(t => `<button>${t}</button>`).join('') : ''}${n.s ? `<small>${n.s}</small>` : ''}</div>`).join('')}</div><div class="escrever"><input placeholder="Escrever uma nota…" aria-label="Nova nota"><button class="btn">Colar</button></div>`;
+    c.querySelectorAll('.nota button').forEach(b => b.onclick = () => b.classList.toggle('f'));
+    const inp = c.querySelector('input'), ok = () => { if (inp.value.trim()) { N.unshift({ k: 'b', h: inp.value.trim(), s: 'Rita · agora' }); desenhar(0); } };
+    c.querySelector('.escrever .btn').onclick = ok;
+    inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+  };
+  desenhar();
+})();
+
+// ── 5 · Botões grandes ──
+(() => {
+  const c = $('#grandes');
+  const D = {
+    planta: '<path d="M8 22h16l-2 10H10z"/><path d="M16 22v-8"/><path d="M16 16c-5 0-7-3-7-7 5 0 7 3 7 7zM16 14c0-5 3-7 7-7 0 5-3 7-7 7z"/>',
+    caixa: '<path d="M6 13l10-5 10 5v12l-10 5-10-5z"/><path d="M6 13l10 5 10-5M16 18v12"/>',
+    dentes: '<path d="M11 5c-4 0-6 3-6 7 0 4 2 7 3 11l1 4c.4 1.6 2.6 1.6 3 0l1.5-5c.4-1.3 2.6-1.3 3 0L18 27c.4 1.6 2.6 1.6 3 0l1-4c1-4 3-7 3-11 0-4-2-7-6-7-2 0-3 1-4 1s-2-1-4-1z"/>',
+  };
+  const T = [['planta', 'Regar as plantas'], ['caixa', 'Arrumar os brinquedos'], ['dentes', 'Lavar os dentes']];
+  const feitas = new Set();
+  const desenhar = () => {
+    c.innerHTML = `<p class="estrelas"><b>${feitas.size}</b> de 3 feitas</p><div class="grandes">${T.map(([d, t], i) => `<button class="grande${feitas.has(i) ? ' f' : ''}" data-i="${i}" aria-pressed="${feitas.has(i)}"><svg viewBox="0 0 32 32" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${D[d]}</svg>${t}<span class="marca">${ic('visto', 22, 2.4)}</span></button>`).join('')}</div><p class="espera">${feitas.size ? 'A mãe vai ver e confirmar.' : 'Toque no que já fez.'}</p>`;
+    c.querySelectorAll('.grande').forEach(b => b.onclick = () => { const i = +b.dataset.i; feitas.has(i) ? feitas.delete(i) : feitas.add(i); desenhar(); });
+  };
+  desenhar();
+})();
+</script>
+</body>
+</html>

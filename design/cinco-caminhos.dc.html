@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinco caminhos</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#FAFAFA;
+  --border:#D9D9D9; --divider:#F0F2F5; --fundo:#EEF0F3; --regua:#DADDE2;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#078286; --acFg:#056b6e; --acBg:#E6F4F4; --acBrd:#8FC9CB; --chrome:#0A5B60;
+  --ok:#52C41A; --okBg:#F6FFED; --okTexto:#237804;
+  --warn:#FAAD14; --warnBg:#FEFFD0; --warnTexto:#8F5600;
+  --err:#FF4D4F; --errBg:#FFF1F0; --errTexto:#CE0002;
+  --rc:8px; --rr:6px; --rp:100px;
+}
+:root[data-aspeto="escuro"]{
+  --page:#14161B; --card:#1C1F26; --surface:#1C1F26; --subtle:#22262E;
+  --border:#3A3F4A; --divider:#2A2E37; --fundo:#0E1014; --regua:#2A2E37;
+  --t1:#ECEEF2; --t2:#C9CDD5; --t3:#A3A9B6; --slate:#A6B0C8;
+  --okBg:#17251A; --okTexto:#95DE64; --warnBg:#2B2614; --warnTexto:#FFD666;
+  --errBg:#2C1618; --errTexto:#FF8A8C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);padding:26px;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:27px;letter-spacing:-.02em;margin:0 0 8px}
+p.intro{color:var(--t2);max-width:92ch;margin:0 0 6px;line-height:1.6}
+h2{font-size:20px;margin:44px 0 6px;letter-spacing:-.01em}
+h2 small{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);display:block;font-weight:600;margin-bottom:4px}
+.ideia{color:var(--t2);max-width:80ch;margin:0 0 18px;line-height:1.6}
+.comando{position:sticky;top:0;z-index:9;background:var(--fundo);padding:14px 0 12px;margin:18px 0 6px;border-bottom:1px solid var(--regua);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:0 4px 0 8px}
+.comando b:first-child{margin-left:0}
+.comando button{min-height:36px;padding:0 14px;border-radius:var(--rp);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px/1 inherit;display:inline-flex;align-items:center;gap:7px}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.comando .bola{width:12px;height:12px;border-radius:50%}
+.lado{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.notas{flex:1;min-width:280px;max-width:520px;display:flex;flex-direction:column;gap:14px}
+.notas h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:0 0 4px}
+.notas ul{margin:0;padding-left:18px;color:var(--t2);line-height:1.55;font-size:14px}
+.notas li{margin-bottom:4px}
+.custo{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:var(--rp);border:1px solid var(--border);color:var(--t2);background:var(--surface)}
+
+/* ── o telefone ───────────────────────────────────────── */
+.tel{width:402px;max-width:100%;height:760px;background:var(--page);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(16,18,29,.13),0 0 0 1px rgba(16,18,29,.07);position:relative}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab .tt{flex:1;min-width:0}
+.cab .tt b{display:block;font-size:18px;font-weight:600}
+.cab .tt small{display:block;font-size:12px;color:rgba(255,255,255,.8)}
+.cab .eu{width:44px;height:44px;display:grid;place-items:center}
+.cab .eu span{width:34px;height:34px;border-radius:50%;background:#F4D6E4;color:#262626;display:grid;place-items:center;font-weight:700;font-size:14px}
+.corpo{flex:1 1 auto;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.rod{flex:0 0 auto;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:5}
+.rod a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--t3);text-decoration:none}
+.rod a.on{color:var(--acFg);font-weight:600}
+.rod a svg{width:22px;height:22px}
+.rod a.mais span.ci{width:44px;height:44px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;margin-top:-18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+.titulo{font-size:13px;font-weight:600;color:var(--acFg);padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline}
+.titulo span{color:var(--t3);font-weight:400;font-size:12px}
+.lin{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--divider);padding:6px 0}
+.lin .n{flex:1;min-width:0}
+.lin .n b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lin .n small{display:block;font-size:12px;color:var(--t3)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none;color:#262626}
+.av.r{background:#F4D6E4}.av.t{background:#CFE3F7}.av.l{background:#FFE2A8}.av.m{background:#D3F0DF}
+.marca{width:44px;height:44px;display:grid;place-items:center;flex:none;cursor:pointer;border:0;background:none;padding:0}
+.marca i{width:22px;height:22px;border-radius:6px;border:2px solid var(--t3);display:block}
+.marca.f i{background:var(--ok);border-color:var(--ok)}
+.pts{font-size:12px;font-weight:600;color:var(--t3);white-space:nowrap}
+.eur{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.btn{min-height:44px;padding:0 14px;border-radius:var(--rr);border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:600 13.5px/1 inherit;cursor:pointer}
+.btn.sec{border-color:var(--border);background:var(--surface);color:var(--t2)}
+.btn.cheio{background:var(--ac);border-color:var(--ac);color:#fff}
+
+/* 1 · o dia */
+.linha-tempo{position:relative;padding-left:58px}
+.linha-tempo:before{content:"";position:absolute;left:46px;top:6px;bottom:6px;width:2px;background:var(--divider)}
+.mom{position:relative;min-height:52px;padding:6px 0 10px}
+.mom .h{position:absolute;left:-58px;top:9px;width:40px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--t3)}
+.mom .p{position:absolute;left:-16px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--t3)}
+.mom.ev .p{border-color:var(--ac);background:var(--ac)}
+.mom.ok .p{border-color:var(--ok);background:var(--ok)}
+.mom .c{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:8px 12px;display:flex;align-items:center;gap:10px}
+.mom .c .n{flex:1;min-width:0}
+.mom .c b{display:block;font-weight:500;font-size:14.5px}
+.mom .c small{display:block;font-size:12px;color:var(--t3)}
+.mom .tipo{font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.06em}
+.agora{position:relative;height:0;margin:2px 0 12px}
+.agora:before{content:"";position:absolute;left:-12px;right:0;top:0;border-top:2px solid var(--err)}
+.agora span{position:absolute;left:-58px;top:-9px;width:40px;text-align:right;font-size:11.5px;font-weight:700;color:var(--errTexto)}
+.passou{opacity:.55}
+
+/* 2 · por pessoa */
+.pessoas{display:flex;gap:4px;overflow-x:auto;margin:0 -4px}
+.pessoas button{border:0;background:none;cursor:pointer;min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px/1 inherit;color:var(--t3);padding:4px;border-radius:var(--rc)}
+.pessoas button .av{width:40px;height:40px;font-size:15px;outline:2px solid transparent;outline-offset:2px}
+.pessoas button[aria-pressed="true"]{color:var(--acFg);font-weight:700}
+.pessoas button[aria-pressed="true"] .av{outline-color:var(--ac)}
+.tijolos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tij{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:10px 12px}
+.tij small{display:block;font-size:12px;color:var(--slate);font-weight:600}
+.tij b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.tij span{font-size:12px;color:var(--t3)}
+
+/* 3 · precisa de si */
+.cartao{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:12px 14px;display:flex;flex-direction:column;gap:10px;transition:opacity .22s,transform .22s}
+.cartao.sai{opacity:0;transform:translateX(30px)}
+.cartao .q{display:flex;gap:10px;align-items:flex-start}
+.cartao .q .n{flex:1}
+.cartao .q b{display:block;font-weight:600;font-size:14.5px}
+.cartao .q small{display:block;font-size:12.5px;color:var(--t3);margin-top:2px}
+.cartao .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.cartao .area{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.vazio{text-align:center;color:var(--t3);padding:40px 12px;display:none}
+.vazio b{display:block;color:var(--t1);font-size:16px;margin-bottom:4px}
+
+/* 4 · captura */
+.campo{width:100%;min-height:48px;border:1px solid var(--acBrd);border-radius:var(--rc);padding:12px 14px;font:15px/1.4 inherit;color:var(--t1);background:var(--surface);outline:none}
+.campo:focus{box-shadow:0 0 0 3px var(--acBg)}
+.exemplos{display:flex;flex-wrap:wrap;gap:6px}
+.exemplos button{min-height:44px;padding:0 12px;border-radius:var(--rp);border:1px solid var(--border);background:var(--surface);color:var(--t2);font:500 13px/1 inherit;cursor:pointer}
+.previa{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.previa .vai{font-size:12px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.06em}
+.previa dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.previa dt{color:var(--t3)}
+.previa dd{margin:0;font-weight:500}
+.feito{font-size:13px;color:var(--okTexto);font-weight:600;min-height:20px}
+
+/* 5 · o quadro */
+.ecra-largo{width:900px;max-width:100%;overflow-x:auto;border-radius:14px;box-shadow:0 8px 24px rgba(16,18,29,.13),0 0 0 1px rgba(16,18,29,.07)}
+.quadro{width:900px;height:540px;background:var(--page);display:flex;flex-direction:column}
+.quadro .cab b{font-size:20px}
+.quadro .grelha{flex:1;display:grid;grid-template-columns:2.1fr 1fr 1fr;gap:12px;padding:14px;min-height:0}
+.col{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.col h4{margin:0;font-size:13px;color:var(--acFg)}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:1;min-height:0}
+.dia{border-radius:var(--rr);background:var(--subtle);padding:6px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;min-width:0}
+.dia.hoje{background:var(--acBg);outline:2px solid var(--acBrd)}
+.dia > b{font-size:12px;color:var(--t2)}
+.ev{background:var(--surface);border-left:3px solid var(--ac);border-radius:4px;padding:3px 5px;line-height:1.3;overflow:hidden}
+.ev small{display:block;color:var(--t3)}
+.crianca{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--divider)}
+.crianca .n{flex:1;font-size:14px}
+.rodape-quadro{flex:0 0 auto;background:var(--surface);border-top:1px solid var(--border);padding:8px 16px;font-size:12px;color:var(--t3);display:flex;justify-content:space-between}
+
+.escolha{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--ac);border-radius:0 var(--rc) var(--rc) 0;padding:18px 22px;max-width:92ch;margin-top:44px}
+.escolha h2{margin-top:0}
+.escolha p,.escolha li{color:var(--t2);line-height:1.6}
+.ordem{counter-reset:o;list-style:none;padding:0}
+.ordem li{counter-increment:o;padding-left:34px;position:relative;margin-bottom:8px}
+.ordem li:before{content:counter(o);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--acBg);color:var(--acFg);display:grid;place-items:center;font-weight:700;font-size:12.5px}
+@media (max-width:520px){body{padding:16px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-din" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 14.5h2"/></symbol>
+  <symbol id="i-tar" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-com" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.6"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></symbol>
+  <symbol id="i-age" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pess" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 2 4.9 5"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></symbol>
+</svg>
+
+<h1>Cinco caminhos</h1>
+<p class="intro">Se redesenhasse a Nossa Casa hoje, não começava pelas cores nem pelos tamanhos — isso foi a «Nossa Casa 2», em setembro. Começava pela <b>forma de a usar</b>. A app tem tudo o que uma casa precisa, mas pede que se vá procurar: cinco separadores, cada um com as suas folhas. Os cinco caminhos abaixo são cinco respostas diferentes a uma pergunta só — <i>o que é que a pessoa vem cá fazer, e quanto lhe custa chegar lá?</i></p>
+<p class="intro">Todos mantêm o que está decidido: português europeu, registo formal, o euro com espaço inquebrável, alvos de 44, nenhum emoji, a cor por perfil, cabeçalho e rodapé em todas as janelas, e quem vê o quê decidido no servidor. Os três do meio mexem-se: toque nas pessoas, nos botões, escreva no campo.</p>
+
+<div class="comando" id="comando">
+  <b>Esquema</b>
+  <span id="esquemas"></span>
+  <b>Aspeto</b>
+  <button data-aspeto="claro" aria-pressed="true">Claro</button>
+  <button data-aspeto="escuro" aria-pressed="false">Escuro</button>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ 1 -->
+<h2><small>Caminho 1</small>O Dia — o Início passa a ser uma linha do tempo</h2>
+<p class="ideia">Hoje o Início é um resumo de números e listas separadas. Aqui é o dia de hoje, por ordem da hora: os eventos, as tarefas com prazo, a conta que vence, a ida às compras, a toma de um medicamento — tudo na mesma linha, com o «agora» marcado. Uma pergunta só: <i>o que vem a seguir?</i></p>
+<div class="lado">
+  <div class="tel">
+    <div class="cab"><div class="tt"><b>Quinta, 3 de dezembro</b><small>Bom dia, Rita · 3 coisas até ao jantar</small></div><div class="eu"><span>R</span></div></div>
+    <div class="corpo">
+      <div class="linha-tempo">
+        <div class="mom ev passou"><span class="h">08:15</span><span class="p"></span><div class="c"><div class="n"><span class="tipo">Agenda</span><b>Levar a Mia à escola</b><small>Tomás</small></div></div></div>
+        <div class="mom ok passou"><span class="h">10:00</span><span class="p"></span><div class="c"><div class="n"><span class="tipo">Conta fixa</span><b>Luz · paga</b><small>Envelope Casa</small></div><span class="eur">64,20&nbsp;€</span></div></div>
+        <div class="agora"><span>11:42</span></div>
+        <div class="mom"><span class="h">13:00</span><span class="p"></span><div class="c"><div class="n"><span class="tipo">Saúde</span><b>Brufen · Mia</b><small>2.ª toma de 3</small></div><button class="marca" aria-label="Marcar a toma"><i></i></button></div></div>
+        <div class="mom"><span class="h">18:00</span><span class="p"></span><div class="c"><div class="n"><span class="tipo">Tarefa</span><b>Pôr o lixo</b><small>Léo · até às 18:00</small></div><span class="pts">2&nbsp;pt</span></div></div>
+        <div class="mom ev"><span class="h">18:30</span><span class="p"></span><div class="c"><div class="n"><span class="tipo">Agenda</span><b>Natação do Léo</b><small>Piscina municipal · Rita</small></div></div></div>
+        <div class="mom"><span class="h">19:30</span><span class="p"></span><div class="c"><div class="n"><span class="tipo">Compras</span><b>Continente · 12 artigos</b><small>Tomás · estimativa</small></div><span class="eur">47,85&nbsp;€</span></div></div>
+      </div>
+      <div class="titulo">Sem hora <span>2</span></div>
+      <div class="lin"><button class="marca" aria-label="Marcar"><i></i></button><div class="n"><b>Regar as plantas</b><small>Mia</small></div><span class="pts">1&nbsp;pt</span></div>
+      <div class="lin"><button class="marca" aria-label="Marcar"><i></i></button><div class="n"><b>Ligar ao canalizador</b><small>Rita · Só eu</small></div></div>
+    </div>
+    <nav class="rod">
+      <a class="on" href="#"><svg><use href="#i-casa"/></svg>Hoje</a>
+      <a href="#"><svg><use href="#i-din"/></svg>Dinheiro</a>
+      <a href="#"><svg><use href="#i-tar"/></svg>Tarefas</a>
+      <a href="#"><svg><use href="#i-com"/></svg>Compras</a>
+      <a href="#"><svg><use href="#i-age"/></svg>Agenda</a>
+    </nav>
+  </div>
+  <div class="notas">
+    <div><h3>O que ganha</h3><ul>
+      <li>Abre-se a app e sabe-se o que vem a seguir, sem passar por quatro separadores.</li>
+      <li>As tomas e as contas fixas — que hoje vivem fundo na Saúde e no Dinheiro — aparecem no dia em que contam.</li>
+      <li>O «agora» dá ritmo: o que já passou esbate-se, o que falta fica em cima.</li>
+    </ul></div>
+    <div><h3>O que custa</h3><ul>
+      <li>O Início deixa de mostrar o «Disponível» do mês logo à entrada — passa a viver só no Dinheiro.</li>
+      <li>Num dia cheio, a linha fica comprida; precisa de agrupar (manhã, tarde, noite).</li>
+    </ul></div>
+    <div><span class="custo">Esforço: médio — reescreve o Início; os outros ecrãs ficam</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ 2 -->
+<h2><small>Caminho 2</small>Por pessoa — a casa vista através de cada um</h2>
+<p class="ideia">A pergunta que mais se faz numa casa com crianças é «o que tem o Léo hoje?». Hoje a resposta está espalhada: as tarefas num separador, a natação noutro, o cofre noutro, a consulta na Saúde. Aqui toca-se na pessoa e vê-se tudo dela. O dinheiro da casa fica no Dinheiro — não é de ninguém.</p>
+<div class="lado">
+  <div class="tel">
+    <div class="cab"><div class="tt"><b>A Casa</b><small>Toque numa pessoa</small></div><div class="eu"><span>R</span></div></div>
+    <div class="corpo" id="pessoa-corpo">
+      <div class="pessoas" id="pessoas"></div>
+      <div id="pessoa-vista"></div>
+    </div>
+    <nav class="rod">
+      <a href="#"><svg><use href="#i-casa"/></svg>Início</a>
+      <a class="on" href="#"><svg><use href="#i-pess"/></svg>Pessoas</a>
+      <a href="#"><svg><use href="#i-din"/></svg>Dinheiro</a>
+      <a href="#"><svg><use href="#i-com"/></svg>Compras</a>
+      <a href="#"><svg><use href="#i-age"/></svg>Agenda</a>
+    </nav>
+  </div>
+  <div class="notas">
+    <div><h3>O que ganha</h3><ul>
+      <li>Responde à pergunta que a casa faz, e não à que a base de dados arruma.</li>
+      <li>As crianças ganham uma página que é delas — a mesma que veem no modo criança, vista por um adulto.</li>
+      <li>A saúde de cada um fica a um toque, e segue as regras que já existem: a ficha de um adulto só aparece a quem a tem partilhada.</li>
+    </ul></div>
+    <div><h3>O que custa</h3><ul>
+      <li>As Tarefas deixam de ter separador próprio (ficam por pessoa e no Início). Quem gere a lista toda perde um sítio.</li>
+      <li>O que é da casa toda — compras, contas, envelopes — não cabe numa pessoa e fica onde está.</li>
+    </ul></div>
+    <div><span class="custo">Esforço: médio — um ecrã novo que lê o que já existe</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ 3 -->
+<h2><small>Caminho 3</small>Precisa de si — uma caixa que se esvazia</h2>
+<p class="ideia">O «Precisa de Si» já existe, como uma lista no Início. Aqui passa a ser <b>o</b> ecrã: cada coisa à espera de um adulto é um cartão com a resposta lá dentro. Confirma-se a tarefa do Léo, acerta-se a conta, repõe-se o leite — sem abrir outro ecrã. Quando a caixa fica vazia, a app diz-lho, e pode fechar-se.</p>
+<div class="lado">
+  <div class="tel">
+    <div class="cab"><div class="tt"><b>Precisa de si</b><small id="caixa-conta">5 coisas</small></div><div class="eu"><span>R</span></div></div>
+    <div class="corpo" id="caixa">
+      <div class="cartao"><div class="q"><span class="av l">L</span><div class="n"><span class="area" style="color:var(--acFg)">Tarefas</span><b>O Léo marcou «Arrumar o quarto»</b><small>Hoje às 10:12 · 3 pt à espera</small></div></div>
+        <div class="acoes"><button class="btn" data-sai>Confirmar</button><button class="btn sec" data-sai>Não foi feita</button></div></div>
+      <div class="cartao"><div class="q"><span class="av t">T</span><div class="n"><span class="area" style="color:var(--acFg)">Dinheiro</span><b>O Tomás deve-lhe 83,67&nbsp;€</b><small>De 6 despesas desde 15/11</small></div></div>
+        <div class="acoes"><button class="btn" data-sai>Acertar tudo</button><button class="btn sec" data-sai>Metade</button><button class="btn sec" data-sai>Depois</button></div></div>
+      <div class="cartao"><div class="q"><div class="n"><span class="area" style="color:var(--acFg)">Compras</span><b>Leite meio-gordo ficou por comprar</b><small>Sem stock no Continente, a 30/11</small></div></div>
+        <div class="acoes"><button class="btn" data-sai>Voltar à lista</button><button class="btn sec" data-sai>Esquecer</button></div></div>
+      <div class="cartao"><div class="q"><span class="av m">M</span><div class="n"><span class="area" style="color:var(--acFg)">Saúde</span><b>Consulta da Mia, ontem — sem notas</b><small>Pediatria · Dr.ª Sousa</small></div></div>
+        <div class="acoes"><button class="btn" data-sai>Escrever as notas</button><button class="btn sec" data-sai>Não há notas</button></div></div>
+      <div class="cartao"><div class="q"><div class="n"><span class="area" style="color:var(--warnTexto)">Equipamentos</span><b>A garantia do frigorífico acaba a 20/12</b><small>Faltam 17 dias · comprado na Worten</small></div></div>
+        <div class="acoes"><button class="btn" data-sai>Ver o equipamento</button><button class="btn sec" data-sai>Já sei</button></div></div>
+      <div class="vazio" id="caixa-vazia"><b>Nada a precisar de si.</b>Bom dia. A próxima coisa é a natação do Léo, às 18:30.<br><br><button class="btn sec" id="caixa-repor">Repor os cartões</button></div>
+    </div>
+    <nav class="rod">
+      <a class="on" href="#"><svg><use href="#i-sino"/></svg>Si</a>
+      <a href="#"><svg><use href="#i-din"/></svg>Dinheiro</a>
+      <a href="#"><svg><use href="#i-tar"/></svg>Tarefas</a>
+      <a href="#"><svg><use href="#i-com"/></svg>Compras</a>
+      <a href="#"><svg><use href="#i-age"/></svg>Agenda</a>
+    </nav>
+  </div>
+  <div class="notas">
+    <div><h3>O que ganha</h3><ul>
+      <li>A app diz o que fazer, em vez de esperar que se vá ver. Cada cartão tem a resposta mais provável como botão.</li>
+      <li>Tem fim. «Nada a precisar de si» é uma recompensa — e é o resumo diário, finalmente com sentido: à hora escolhida, quantos cartões há.</li>
+      <li>Coisas que hoje se perdem (o sem stock da última ida, as notas por escrever) passam a voltar.</li>
+    </ul></div>
+    <div><h3>O que custa</h3><ul>
+      <li>Vive ou morre pelas regras do que entra. Cartões a mais e vira ruído; a mais de três dias, tem de se calar sozinho.</li>
+      <li>Cada cartão é uma regra nova a provar — e quem vê cada cartão decide-se no servidor, como tudo.</li>
+    </ul></div>
+    <div><span class="custo">Esforço: baixo a médio — o Início já tem metade disto</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ 4 -->
+<h2><small>Caminho 4</small>Um campo para tudo — escreve-se, a app arruma</h2>
+<p class="ideia">Acrescentar hoje custa: escolher o separador, abrir a folha, preencher os campos. Aqui há um botão ao centro do rodapé que abre um campo só. Escreve-se como se fala — «leite e pão», «consulta da Mia sexta às 10h» — e a app mostra, antes de guardar, para onde vai e o que percebeu. Nada se grava sem essa pré-visualização. Experimente:</p>
+<div class="lado">
+  <div class="tel">
+    <div class="cab"><div class="tt"><b>Acrescentar</b><small>Compras, tarefas, eventos, despesas</small></div><div class="eu"><span>R</span></div></div>
+    <div class="corpo">
+      <input class="campo" id="captura" placeholder="Escreva o que quer acrescentar" autocomplete="off">
+      <div class="exemplos" id="exemplos">
+        <button>leite e pão</button>
+        <button>consulta da Mia sexta às 10h</button>
+        <button>Léo arrumar o quarto até sábado 3 pt</button>
+        <button>gás 23,40 € casa</button>
+      </div>
+      <div class="previa" id="previa" hidden>
+        <span class="vai" id="previa-vai"></span>
+        <dl id="previa-dl"></dl>
+        <div class="acoes" style="display:flex;gap:8px"><button class="btn" id="previa-ok">Acrescentar</button><button class="btn sec" id="previa-abrir">Abrir a folha completa</button></div>
+      </div>
+      <div class="feito" id="feito" aria-live="polite"></div>
+    </div>
+    <nav class="rod">
+      <a href="#"><svg><use href="#i-casa"/></svg>Início</a>
+      <a href="#"><svg><use href="#i-din"/></svg>Dinheiro</a>
+      <a class="mais on" href="#" aria-label="Acrescentar"><span class="ci"><svg width="22" height="22"><use href="#i-mais"/></svg></span></a>
+      <a href="#"><svg><use href="#i-com"/></svg>Compras</a>
+      <a href="#"><svg><use href="#i-age"/></svg>Agenda</a>
+    </nav>
+  </div>
+  <div class="notas">
+    <div><h3>O que ganha</h3><ul>
+      <li>O caso mais comum — «falta leite» — passa de cinco toques a uma frase.</li>
+      <li>A pré-visualização é a rede: se percebeu mal, corrige-se ali, ou abre-se a folha completa já preenchida.</li>
+      <li>Não precisa de inteligência artificial nem de servidor: as frases de uma casa são poucas e repetem-se — nomes, dias da semana, «€», «pt», «às».</li>
+    </ul></div>
+    <div><h3>O que custa</h3><ul>
+      <li>As Tarefas perdem o lugar no rodapé para o botão (ficam no Início e por pessoa) — ou o rodapé passa a seis, apertado.</li>
+      <li>Um intérprete de frases é código com muitos casos; precisa de provas, frase a frase.</li>
+    </ul></div>
+    <div><span class="custo">Esforço: médio — um intérprete e uma folha; tudo o resto já existe</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ 5 -->
+<h2><small>Caminho 5</small>O quadro da cozinha — um ecrã para a casa toda</h2>
+<p class="ideia">Um tablet antigo na parede, ou o portátil em cima da bancada, com a app num modo próprio: a semana inteira, as tarefas das crianças com marcas grandes, e a lista de compras onde qualquer um acrescenta. É o quadro de cortiça da cozinha, mas atualizado. Mostra só o que é «A casa toda» — nada de dinheiro, nada de saúde, nada «Só eu».</p>
+<div class="ecra-largo">
+  <div class="quadro">
+    <div class="cab"><div class="tt"><b>Nossa Casa · semana de 30/11</b><small>Quinta, 3 de dezembro · 11:42</small></div></div>
+    <div class="grelha">
+      <div class="col"><h4>A semana</h4>
+        <div class="semana">
+          <div class="dia"><b>Seg 30</b><div class="ev">Reunião de pais<small>18:00</small></div></div>
+          <div class="dia"><b>Ter 1</b><div class="ev">Feriado</div></div>
+          <div class="dia"><b>Qua 2</b><div class="ev">Natação<small>18:30 · Léo</small></div></div>
+          <div class="dia hoje"><b>Qui 3</b><div class="ev">Escola<small>08:15 · Mia</small></div><div class="ev">Natação<small>18:30 · Léo</small></div></div>
+          <div class="dia"><b>Sex 4</b><div class="ev">Consulta<small>10:00 · Mia</small></div></div>
+          <div class="dia"><b>Sáb 5</b><div class="ev">Anos da avó<small>13:00</small></div></div>
+          <div class="dia"><b>Dom 6</b><div class="ev">Compras<small>10:30 · Tomás</small></div></div>
+        </div>
+      </div>
+      <div class="col"><h4>Hoje, as crianças</h4>
+        <div class="crianca"><span class="av l">L</span><span class="n">Pôr o lixo</span><button class="marca" aria-label="Marcar"><i></i></button></div>
+        <div class="crianca"><span class="av l">L</span><span class="n">Arrumar o quarto</span><button class="marca f" aria-label="Marcada"><i></i></button></div>
+        <div class="crianca"><span class="av m">M</span><span class="n">Regar as plantas</span><button class="marca" aria-label="Marcar"><i></i></button></div>
+        <div class="crianca"><span class="av m">M</span><span class="n">Pôr a mesa</span><button class="marca" aria-label="Marcar"><i></i></button></div>
+      </div>
+      <div class="col"><h4>Falta comprar · 12</h4>
+        <div class="crianca"><span class="n">Leite meio-gordo</span></div>
+        <div class="crianca"><span class="n">Pão de forma</span></div>
+        <div class="crianca"><span class="n">Iogurtes · 8</span></div>
+        <div class="crianca"><span class="n">Detergente</span></div>
+        <button class="btn" style="margin-top:auto">Acrescentar</button>
+      </div>
+    </div>
+    <div class="rodape-quadro"><span>Modo quadro · só o que é da casa toda</span><span>Sair pede o PIN de um adulto</span></div>
+  </div>
+</div>
+<div class="lado" style="margin-top:18px">
+  <div class="notas" style="max-width:none;flex-direction:row;flex-wrap:wrap;gap:28px">
+    <div style="flex:1;min-width:280px"><h3>O que ganha</h3><ul>
+      <li>A casa toda vê a semana sem ninguém pegar no telemóvel — e as crianças marcam as tarefas no quadro.</li>
+      <li>Dá vida a um aparelho que já está na gaveta.</li>
+    </ul></div>
+    <div style="flex:1;min-width:280px"><h3>O que custa</h3><ul>
+      <li>Um modo novo, com sessão própria e o que pode e não pode fazer decidido no servidor: uma criança marca, um adulto confirma no telemóvel.</li>
+      <li>É o maior dos cinco, e o que mais depende de a casa o querer na parede.</li>
+    </ul></div>
+    <div style="flex-basis:100%"><span class="custo">Esforço: alto — um modo e um papel novos no servidor</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="escolha">
+  <h2>O que eu faria</h2>
+  <p>Não escolhia um — juntava o <b>3</b> e o <b>4</b>, sobre a estrutura que já existe, e deixava os outros para depois.</p>
+  <ol class="ordem">
+    <li><b>Precisa de si (3)</b> primeiro. É o que mais muda o uso com menos obra: o Início já tem a lista, e dá finalmente sentido ao resumo diário — «tem 3 coisas à espera».</li>
+    <li><b>Um campo para tudo (4)</b> a seguir. Ataca o outro custo da app, que é acrescentar. Começava só pelas compras («leite e pão»), que são a maior parte, e alargava se pegar.</li>
+    <li><b>O Dia (1)</b> como evolução do Início, quando os dois primeiros estiverem assentes.</li>
+    <li><b>Por pessoa (2)</b> e <b>o quadro (5)</b> ficam para quando a casa os pedir — mexem na navegação que a família já aprendeu, ou pedem um aparelho na parede.</li>
+  </ol>
+  <p>Nada disto está construído: é desenho, para escolher antes de mexer.</p>
+</div>
+
+<script>
+// ── Esquemas e aspeto ─────────────────────────────────────────
+const ESQUEMAS = [
+  { nome: 'Violeta', ac: '#722ED1', hover: '#8B4EE0', chrome: '#241239' },
+  { nome: 'Cião',    ac: '#078286', hover: '#13ADB3', chrome: '#0A5B60' },
+  { nome: 'Céu',     ac: '#1B5FA8', hover: '#2679C9', chrome: '#0C2A47' },
+  { nome: 'Rosa',    ac: '#B5306E', hover: '#CC4285', chrome: '#8A3A5A' },
+  { nome: 'Menta',   ac: '#177D5E', hover: '#1E9B75', chrome: '#2E6455' },
+  { nome: 'Cinza',   ac: '#4B5563', hover: '#5E6A7C', chrome: '#646F80' },
+];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mistura = (a, b, p) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * p).toString(16).padStart(2, '0')).join('');
+let esquema = 1, escuro = false;
+const aplicar = () => {
+  const e = ESQUEMAS[esquema], r = document.documentElement.style;
+  r.setProperty('--ac', e.ac);
+  r.setProperty('--chrome', escuro ? mistura(e.chrome, '#000000', .35) : e.chrome);
+  r.setProperty('--acBg', escuro ? mistura(e.ac, '#1C1F26', .78) : mistura(e.ac, '#FFFFFF', .9));
+  r.setProperty('--acBrd', escuro ? mistura(e.hover, '#1C1F26', .35) : mistura(e.ac, '#FFFFFF', .45));
+  r.setProperty('--acFg', escuro ? mistura(e.hover, '#FFFFFF', .35) : mistura(e.ac, '#000000', .18));
+  document.documentElement.dataset.aspeto = escuro ? 'escuro' : 'claro';
+  document.querySelectorAll('#esquemas button').forEach((b, i) => b.setAttribute('aria-pressed', i === esquema));
+  document.querySelectorAll('[data-aspeto]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', (b.dataset.aspeto === 'escuro') === escuro); });
+};
+document.getElementById('esquemas').innerHTML = ESQUEMAS.map(e =>
+  `<button><span class="bola" style="background:${e.ac}"></span>${e.nome}</button>`).join(' ');
+document.querySelectorAll('#esquemas button').forEach((b, i) => b.onclick = () => { esquema = i; aplicar(); });
+document.querySelectorAll('button[data-aspeto]').forEach(b => b.onclick = () => { escuro = b.dataset.aspeto === 'escuro'; aplicar(); });
+aplicar();
+
+// ── 2 · Por pessoa ────────────────────────────────────────────
+const EUR = n => n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+const PESSOAS = {
+  Rita:  { c: 'r', sub: 'Adulta · administradora', tij: [['Tarefas hoje', '2', 'uma «Só eu»'], ['Próximo', '18:30', 'Natação do Léo']],
+           tarefas: [['Ligar ao canalizador', 'Só eu'], ['Pagar a água', 'até sexta']], agenda: [['Hoje 18:30', 'Natação do Léo'], ['Sáb 13:00', 'Anos da avó']], saude: 'A sua ficha · 1 receita ativa' },
+  'Tomás': { c: 't', sub: 'Adulto', tij: [['Tarefas hoje', '1', ''], ['Próximo', '19:30', 'Compras no Continente']],
+           tarefas: [['Levar o carro à revisão', 'até 10/12']], agenda: [['Hoje 19:30', 'Compras · Continente'], ['Dom 10:30', 'Compras']], saude: 'Ficha não partilhada consigo' },
+  'Léo':  { c: 'l', sub: '9 anos', tij: [['Pontos', '34 pt', 'faltam 16 para o objetivo'], ['Cofre', EUR(12.5), 'Bicicleta · 26 %']],
+           tarefas: [['Pôr o lixo', 'até às 18:00 · 2 pt'], ['Arrumar o quarto', 'à espera de confirmação · 3 pt']], agenda: [['Hoje 18:30', 'Natação'], ['Qua 18:30', 'Natação']], saude: 'Pediatria a 10/12 · vacinas em dia' },
+  Mia:   { c: 'm', sub: '6 anos', tij: [['Pontos', '21 pt', ''], ['Cofre', EUR(8), 'sem objetivo']],
+           tarefas: [['Regar as plantas', '1 pt'], ['Pôr a mesa', '1 pt']], agenda: [['Hoje 08:15', 'Escola'], ['Sex 10:00', 'Consulta · pediatria']], saude: 'Brufen · 2.ª toma às 13:00' },
+};
+let quem = 'Léo';
+const desenharPessoa = () => {
+  document.getElementById('pessoas').innerHTML = Object.entries(PESSOAS).map(([n, p]) =>
+    `<button aria-pressed="${n === quem}" data-n="${n}"><span class="av ${p.c}">${n[0]}</span>${n}</button>`).join('');
+  document.querySelectorAll('#pessoas button').forEach(b => b.onclick = () => { quem = b.dataset.n; desenharPessoa(); });
+  const p = PESSOAS[quem];
+  document.getElementById('pessoa-vista').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font-size:12.5px;color:var(--t3)">${quem} · ${p.sub}</div>
+      <div class="tijolos">${p.tij.map(([a, b, c]) => `<div class="tij"><small>${a}</small><b>${b}</b><span>${c || '&nbsp;'}</span></div>`).join('')}</div>
+      <div><div class="titulo">Tarefas <span>${p.tarefas.length}</span></div>
+        ${p.tarefas.map(([t, s]) => `<div class="lin"><button class="marca" aria-label="Marcar"><i></i></button><div class="n"><b>${t}</b><small>${s}</small></div></div>`).join('')}</div>
+      <div><div class="titulo">Agenda <span>próximos</span></div>
+        ${p.agenda.map(([h, t]) => `<div class="lin"><div class="n"><b>${t}</b><small>${h}</small></div></div>`).join('')}</div>
+      <div><div class="titulo">Saúde</div><div class="lin"><div class="n"><b>${p.saude}</b></div></div></div>
+    </div>`;
+};
+desenharPessoa();
+
+// ── 3 · Precisa de si ─────────────────────────────────────────
+const caixa = document.getElementById('caixa');
+const contar = () => {
+  const n = caixa.querySelectorAll('.cartao:not([hidden])').length;
+  document.getElementById('caixa-conta').textContent = n ? `${n} ${n === 1 ? 'coisa' : 'coisas'}` : 'Tudo em dia';
+  document.getElementById('caixa-vazia').style.display = n ? 'none' : 'block';
+};
+caixa.querySelectorAll('[data-sai]').forEach(b => b.onclick = () => {
+  const c = b.closest('.cartao'); c.classList.add('sai');
+  setTimeout(() => { c.hidden = true; contar(); }, 220);
+});
+document.getElementById('caixa-repor').onclick = () => {
+  caixa.querySelectorAll('.cartao').forEach(c => { c.hidden = false; c.classList.remove('sai'); }); contar();
+};
+
+// ── 4 · Um campo para tudo ────────────────────────────────────
+// Um intérprete de brincar — o suficiente para se sentir a ideia.
+const DIAS = { segunda: 'Seg 07/12', terça: 'Ter 08/12', terca: 'Ter 08/12', quarta: 'Qua 09/12', quinta: 'Qui 10/12', sexta: 'Sex 04/12', sábado: 'Sáb 05/12', sabado: 'Sáb 05/12', domingo: 'Dom 06/12', hoje: 'Hoje, 03/12', amanhã: 'Amanhã, 04/12', amanha: 'Amanhã, 04/12' };
+const MEMBROS = ['Rita', 'Tomás', 'Léo', 'Mia'];
+const ENVELOPES = ['casa', 'mercearia', 'lazer', 'transportes', 'saúde', 'escola'];
+const CORREDOR = { leite: 'Frescos', iogurte: 'Frescos', iogurtes: 'Frescos', queijo: 'Frescos', manteiga: 'Frescos', pão: 'Padaria', pao: 'Padaria', maçãs: 'Frutas & Legumes', bananas: 'Frutas & Legumes', massa: 'Mercearia', arroz: 'Mercearia', detergente: 'Limpeza' };
+const maiuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
+const interpretar = (txt) => {
+  const s = txt.trim(); if (!s) return null;
+  const b = s.toLowerCase();
+  const dia = Object.keys(DIAS).find(d => new RegExp(`\\b${d}\\b`).test(b));
+  const hora = (b.match(/(?:às|as)\s*(\d{1,2})(?:[:h](\d{2}))?h?/) || []);
+  const horaTxt = hora[1] ? `${hora[1].padStart(2, '0')}:${hora[2] || '00'}` : null;
+  const quem = MEMBROS.find(m => b.includes(m.toLowerCase()) || b.includes(m.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')));
+  const valor = b.match(/(\d+(?:[.,]\d{1,2})?)\s*€/);
+  const pts = b.match(/(\d+)\s*pt/);
+  if (valor) {
+    const env = ENVELOPES.find(e => b.includes(e));
+    const oque = s.replace(valor[0], '').replace(new RegExp(env || '$^', 'i'), '').trim();
+    return { vai: 'Dinheiro · despesa', campos: [['O quê', maiuscula(oque) || '—'], ['Valor', EUR(parseFloat(valor[1].replace(',', '.')))], ['Envelope', env ? maiuscula(env) : 'Por escolher'], ['Quem pagou', 'Rita']] };
+  }
+  if (/consulta|dentista|pediatr|médic|medic/.test(b)) {
+    return { vai: 'Saúde · consulta', campos: [['Quem', quem || 'Por escolher'], ['Dia', dia ? DIAS[dia] : 'Por escolher'], ['Hora', horaTxt || 'Por escolher'], ['Na agenda', 'Sim, com a especialidade']] };
+  }
+  if (pts || / até /.test(b)) {
+    const titulo = s.replace(/\s+at[ée]\s.*$/i, '').replace(new RegExp(quem || '$^', 'i'), '').replace(/\d+\s*pt/i, '').trim();
+    return { vai: 'Tarefas · nova', campos: [['Tarefa', maiuscula(titulo)], ['Quem', quem || 'Rita'], ['Concluir até', dia ? `${DIAS[dia]}, ${horaTxt || '18:00'}` : 'Sem prazo'], ['Pontos', pts ? `${pts[1]} pt` : '0']] };
+  }
+  if (dia || horaTxt) {
+    const titulo = s.replace(new RegExp(`\\b(${Object.keys(DIAS).join('|')})\\b`, 'i'), '').replace(/(?:às|as)\s*\d{1,2}(?:[:h]\d{2})?h?/i, '').trim();
+    return { vai: 'Agenda · evento', campos: [['Evento', maiuscula(titulo)], ['Dia', dia ? DIAS[dia] : 'Hoje, 03/12'], ['Hora', horaTxt || 'Todo o dia'], ['Quem vê', 'A casa toda']] };
+  }
+  const artigos = s.split(/\s*(?:,|\be\b)\s*/i).filter(Boolean);
+  return { vai: `Compras · ${artigos.length} ${artigos.length === 1 ? 'artigo' : 'artigos'}`,
+    campos: artigos.map(a => [maiuscula(a), CORREDOR[a.toLowerCase().split(' ')[0]] || '-']) };
+};
+const campo = document.getElementById('captura');
+const previa = document.getElementById('previa');
+const mostrar = () => {
+  document.getElementById('feito').textContent = '';
+  const r = interpretar(campo.value);
+  if (!r) { previa.hidden = true; return; }
+  previa.hidden = false;
+  document.getElementById('previa-vai').textContent = 'Vai para: ' + r.vai;
+  document.getElementById('previa-dl').innerHTML = r.campos.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+};
+campo.addEventListener('input', mostrar);
+document.querySelectorAll('#exemplos button').forEach(b => b.onclick = () => { campo.value = b.textContent; mostrar(); campo.focus(); });
+document.getElementById('previa-ok').onclick = () => {
+  const r = interpretar(campo.value); if (!r) return;
+  document.getElementById('feito').textContent = `Acrescentado — ${r.vai}.`;
+  campo.value = ''; previa.hidden = true;
+};
+document.getElementById('previa-abrir').onclick = () => {
+  document.getElementById('feito').textContent = 'Abriria a folha completa, já preenchida com isto.';
+};
+
+// As marcas fazem-se e desfazem-se, em todos os caminhos.
+document.addEventListener('click', e => { const m = e.target.closest('.marca'); if (m) m.classList.toggle('f'); });
+</script>
+</body>
+</html>

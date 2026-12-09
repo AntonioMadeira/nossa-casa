@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Dinheiro no desktop — três arranjos</title>
+<style>
+  :root { --acc:#6E2BD9; --accbg:#F1EAFD; --t1:#1F2430; --t2:#454B5A; --t3:#656C7C; --bd:#D9DCE3; --dv:#E9EBF0; --pg:#F5F6F8; --sf:#FFFFFF; --warn:#B45309; --err:#C2262E; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); }
+  .topo { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; }
+  .topo b { margin-right:16px; }
+  .topo button { min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--bd); background:#fff; font:inherit; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--acc); background:var(--accbg); font-weight:600; }
+  .nota { padding:16px 24px 0; max-width:1100px; color:var(--t2); font-size:15px; line-height:24px; }
+  .ecra { display:flex; margin:16px 24px 48px; background:var(--pg); border:1px solid var(--bd); border-radius:12px; overflow:hidden; min-height:760px; }
+  .menu { width:240px; background:#fff; border-right:1px solid var(--bd); padding:24px 16px; flex:none; }
+  .menu h1 { font-size:22px; font-weight:500; margin:0 0 2px 8px; } .menu small { color:var(--t3); margin-left:8px; display:block; margin-bottom:16px; }
+  .menu a { display:flex; justify-content:space-between; min-height:44px; align-items:center; padding:0 12px; border-radius:10px; color:var(--t1); text-decoration:none; }
+  .menu a.on { background:var(--accbg); color:var(--acc); font-weight:600; }
+  .corpo { flex:1; padding:24px 56px; min-width:0; }
+  .migalhas { font-size:14px; color:var(--t1); } .migalhas span { color:var(--acc); margin-right:12px; }
+  .cab { display:flex; justify-content:space-between; align-items:flex-end; margin:20px 0 24px; gap:16px; flex-wrap:wrap; }
+  .sobre { color:var(--acc); font-size:13px; font-weight:600; } .tit { font-size:30px; font-weight:500; margin-top:4px; }
+  .bts { display:flex; gap:8px; flex-wrap:wrap; }
+  .bt { min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; font-weight:500; display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:var(--t1); white-space:nowrap; }
+  .bt.pri { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .bt.lig { border:none; background:none; color:var(--acc); font-weight:600; padding:0 8px; }
+  .sec { display:flex; align-items:center; gap:8px; min-height:44px; }
+  .sec b { color:var(--acc); font-size:13px; font-weight:600; } .sec i { font-style:normal; color:var(--t3); font-size:13px; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .linha { min-height:48px; display:flex; align-items:center; gap:24px; border-bottom:1px solid var(--dv); font-size:15px; }
+  .linha .n { width:170px; } .linha .v { color:var(--t3); font-size:13px; width:150px; } .linha .r { font-weight:500; width:110px; text-align:right; }
+  .barra { flex:1; height:8px; background:var(--dv); border-radius:4px; position:relative; }
+  .barra .f { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--acc); }
+  .barra .m { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--t1); }
+  .fraco { color:var(--t3); font-size:14px; }
+  .kv { min-height:48px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--dv); font-size:15px; gap:16px; }
+  .kv span:last-child { color:var(--t3); font-size:14px; } .kv .seta { color:var(--t3); }
+  .colunas { display:flex; gap:48px; align-items:flex-start; } .col { flex:1; min-width:0; } .lat { flex:0 0 320px; }
+  .faixa { display:flex; align-items:center; gap:24px; flex-wrap:wrap; background:#fff; border:1px solid var(--bd); border-radius:12px; padding:8px 8px 8px 20px; margin-bottom:24px; font-size:14px; color:var(--t2); }
+  .faixa b { color:var(--t1); font-weight:500; } .faixa .esp { flex:1; }
+  .pares { display:flex; gap:8px; } .pares .bt { flex:1; justify-content:center; }
+  .porque { margin:0 24px; max-width:1100px; display:grid; grid-template-columns:1fr 1fr; gap:24px; font-size:14px; line-height:22px; color:var(--t2); }
+  .porque h3 { font-size:14px; margin:0 0 4px; color:var(--t1); }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Dinheiro no desktop — três arranjos</b>
+  <button data-v="a" class="on">A · O mês no cabeçalho</button>
+  <button data-v="b">B · Uma faixa do mês</button>
+  <button data-v="c">C · Duas colunas, «O Mês» à direita</button>
+</div>
+
+<!-- ───────────────────────── A ───────────────────────── -->
+<section data-p="a">
+  <p class="nota"><b>A · O mês no cabeçalho.</b> Fechar e abrir o mês são ações do ecrã, não informação:
+  sobem para o cabeçalho, ao lado das outras, num único botão que muda com o estado do mês
+  («Fechar Novembro» enquanto está aberto; «Abrir Dezembro» depois de fechado). A coluna lateral fica só
+  com o que se consulta, numa lista única com o valor à direita — sem um título por cada linha.</p>
+  <div class="ecra">
+    <nav class="menu"><h1>Nossa Casa</h1><small>Família Bengui</small><a>Início</a><a class="on">Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo">
+      <div class="migalhas"><span>Início ›</span>Dinheiro</div>
+      <div class="cab"><div><div class="sobre">Conta conjunta · Novembro de 2026</div><div class="tit">Dinheiro</div></div>
+        <div class="bts"><button class="bt">✓ Fechar Novembro</button><button class="bt">⇄ Mover entre envelopes</button><button class="bt pri">+ Registar despesa</button></div></div>
+      <div class="colunas">
+        <div class="col">
+          <div class="sec"><b>Envelopes</b><i>dia 9 de 31 · o traço é onde deviam estar hoje</i><hr></div>
+          <div class="linha"><span class="n">Mercearia</span><div class="barra"><div class="f" style="width:24%"></div><div class="m" style="left:29%"></div></div><span class="v">96,00 € de 400,00 €</span><span class="r">resta 304,00 €</span></div>
+          <div class="linha"><span class="n">Crianças &amp; escola</span><div class="barra"><div class="f" style="width:12%"></div><div class="m" style="left:29%"></div></div><span class="v">18,00 € de 150,00 €</span><span class="r">resta 132,00 €</span></div>
+          <div class="linha"><span class="n">Casa &amp; contas</span><div class="barra"><div class="f" style="width:41%"></div><div class="m" style="left:29%"></div></div><span class="v">246,00 € de 600,00 €</span><span class="r">resta 354,00 €</span></div>
+          <div class="linha"><span class="n">Sair &amp; lazer</span><div class="barra"><div class="f" style="width:8%"></div><div class="m" style="left:29%"></div></div><span class="v">8,00 € de 100,00 €</span><span class="r">resta 92,00 €</span></div>
+          <div style="height:24px"></div>
+          <div class="sec"><b>Contas Fixas</b><hr></div>
+          <p class="fraco">Sem contas fixas. <a class="bt lig" style="display:inline">Acrescentar a primeira</a></p>
+        </div>
+        <div class="lat">
+          <div class="sec"><b>Novembro</b><hr></div>
+          <div class="kv"><span>Contas entre nós</span><span>Tudo acertado</span></div>
+          <div class="kv"><span>Extracto</span><span>0 movimentos ›</span></div>
+          <div class="kv"><span>Metas</span><span>Sem metas ›</span></div>
+          <div class="kv"><span>Equipamentos</span><span>2 ›</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── B ───────────────────────── -->
+<section data-p="b" class="oculto">
+  <p class="nota"><b>B · Uma faixa do mês.</b> Por cima dos envelopes, uma faixa só diz em que ponto está o mês —
+  dia, gasto, acerto — e tem à direita os dois botões do mês, lado a lado. Sem coluna lateral: os envelopes
+  ganham a largura toda, e o extracto, as metas e os equipamentos passam a uma linha de ligações no fim.</p>
+  <div class="ecra">
+    <nav class="menu"><h1>Nossa Casa</h1><small>Família Bengui</small><a>Início</a><a class="on">Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo">
+      <div class="migalhas"><span>Início ›</span>Dinheiro</div>
+      <div class="cab"><div><div class="sobre">Conta conjunta · Novembro de 2026</div><div class="tit">Dinheiro</div></div>
+        <div class="bts"><button class="bt">⇄ Mover entre envelopes</button><button class="bt pri">+ Registar despesa</button></div></div>
+      <div class="faixa"><span>Dia <b>9 de 31</b></span><span>Gasto <b>368,00 € de 1 250,00 €</b></span><span>Contas entre nós <b>tudo acertado</b></span><span class="esp"></span>
+        <button class="bt">✓ Fechar Novembro</button><button class="bt">+ Abrir Dezembro</button></div>
+      <div class="sec"><b>Envelopes</b><i>o traço é onde deviam estar hoje</i><hr></div>
+      <div class="linha"><span class="n">Mercearia</span><div class="barra"><div class="f" style="width:24%"></div><div class="m" style="left:29%"></div></div><span class="v">96,00 € de 400,00 €</span><span class="r">resta 304,00 €</span></div>
+      <div class="linha"><span class="n">Crianças &amp; escola</span><div class="barra"><div class="f" style="width:12%"></div><div class="m" style="left:29%"></div></div><span class="v">18,00 € de 150,00 €</span><span class="r">resta 132,00 €</span></div>
+      <div class="linha"><span class="n">Casa &amp; contas</span><div class="barra"><div class="f" style="width:41%"></div><div class="m" style="left:29%"></div></div><span class="v">246,00 € de 600,00 €</span><span class="r">resta 354,00 €</span></div>
+      <div class="linha"><span class="n">Sair &amp; lazer</span><div class="barra"><div class="f" style="width:8%"></div><div class="m" style="left:29%"></div></div><span class="v">8,00 € de 100,00 €</span><span class="r">resta 92,00 €</span></div>
+      <div style="height:24px"></div>
+      <div class="sec"><b>Contas Fixas</b><hr></div>
+      <p class="fraco">Sem contas fixas. <a class="bt lig" style="display:inline">Acrescentar a primeira</a></p>
+      <div style="height:16px"></div>
+      <div style="display:flex; gap:8px; border-top:1px solid var(--dv); padding-top:8px">
+        <a class="bt lig">Extracto de Novembro · 0 movimentos</a><a class="bt lig">Metas</a><a class="bt lig">Equipamentos · 2</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── C ───────────────────────── -->
+<section data-p="c" class="oculto">
+  <p class="nota"><b>C · Duas colunas, «O Mês» à direita.</b> Fica a coluna lateral, mas como uma secção só,
+  «Novembro», com os números do mês em linhas de valor à direita — e no fundo dela os dois botões do mês
+  lado a lado, a meia largura cada um. Os equipamentos saem do Dinheiro (já estão no Início e na Gestão).</p>
+  <div class="ecra">
+    <nav class="menu"><h1>Nossa Casa</h1><small>Família Bengui</small><a>Início</a><a class="on">Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo">
+      <div class="migalhas"><span>Início ›</span>Dinheiro</div>
+      <div class="cab"><div><div class="sobre">Conta conjunta · Novembro de 2026</div><div class="tit">Dinheiro</div></div>
+        <div class="bts"><button class="bt">⇄ Mover entre envelopes</button><button class="bt pri">+ Registar despesa</button></div></div>
+      <div class="colunas">
+        <div class="col">
+          <div class="sec"><b>Envelopes</b><i>dia 9 de 31 · o traço é onde deviam estar hoje</i><hr></div>
+          <div class="linha"><span class="n">Mercearia</span><div class="barra"><div class="f" style="width:24%"></div><div class="m" style="left:29%"></div></div><span class="v">96,00 € de 400,00 €</span><span class="r">resta 304,00 €</span></div>
+          <div class="linha"><span class="n">Crianças &amp; escola</span><div class="barra"><div class="f" style="width:12%"></div><div class="m" style="left:29%"></div></div><span class="v">18,00 € de 150,00 €</span><span class="r">resta 132,00 €</span></div>
+          <div class="linha"><span class="n">Casa &amp; contas</span><div class="barra"><div class="f" style="width:41%"></div><div class="m" style="left:29%"></div></div><span class="v">246,00 € de 600,00 €</span><span class="r">resta 354,00 €</span></div>
+          <div class="linha"><span class="n">Sair &amp; lazer</span><div class="barra"><div class="f" style="width:8%"></div><div class="m" style="left:29%"></div></div><span class="v">8,00 € de 100,00 €</span><span class="r">resta 92,00 €</span></div>
+          <div style="height:24px"></div>
+          <div class="sec"><b>Contas Fixas</b><hr></div>
+          <p class="fraco">Sem contas fixas. <a class="bt lig" style="display:inline">Acrescentar a primeira</a></p>
+        </div>
+        <div class="lat">
+          <div class="sec"><b>Novembro</b><hr></div>
+          <div class="kv"><span>Gasto</span><span>368,00 € de 1 250,00 €</span></div>
+          <div class="kv"><span>Contas entre nós</span><span>Tudo acertado</span></div>
+          <div class="kv"><span>Extracto</span><span>0 movimentos ›</span></div>
+          <div class="kv"><span>Metas</span><span>Sem metas ›</span></div>
+          <div style="height:16px"></div>
+          <div class="pares"><button class="bt">✓ Fechar Novembro</button><button class="bt">+ Abrir Dezembro</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="porque">
+  <div><h3>O que muda nas três</h3>Os dois botões deixam de estar empilhados; as quatro secções de uma linha
+  da coluna lateral (cada uma com o seu título) passam a ser uma lista só. Os valores são de exemplo.</div>
+  <div><h3>Recomendação</h3>A — é a mais calma: as ações ficam todas no mesmo sítio (o cabeçalho), e um
+  botão que muda com o estado do mês evita mostrar «Abrir Dezembro» quando Novembro ainda não fechou.</div>
+</div>
+
+<script>
+  document.querySelectorAll('.topo button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.topo button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('section[data-p]').forEach(s => s.classList.toggle('oculto', s.dataset.p !== b.dataset.v));
+  });
+</script>
+</body>
+</html>

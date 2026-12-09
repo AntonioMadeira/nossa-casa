@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — cinco layouts para o desktop</title>
+<style>
+  :root{
+    --acc:#6E3AD6; --actBg:#EFE8FB; --actFg:#5B2CB8; --page:#F5F6F8; --surf:#FFFFFF;
+    --b:#E3E5EA; --div:#EEF0F3; --t1:#1E2230; --t2:#4A5060; --t3:#656C7C;
+    --ok:#1E7A46; --okBg:#E6F4EC; --warn:#8A5A00; --warnBg:#FFF4D6; --err:#B42318; --errBg:#FDECEA;
+    --rita:#6E3AD6; --tomas:#0E8A8A; --leo:#1E88E5; --mia:#14215A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E7E9EE;font-family:Roboto,"Segoe UI",system-ui,sans-serif;color:var(--t1);font-size:14px}
+  .doc{max-width:1320px;margin:0 auto;padding:40px 24px 8px}
+  .doc h1{font-size:28px;font-weight:500;margin:0 0 8px}
+  .doc p{color:var(--t2);margin:0 0 6px;max-width:900px;line-height:1.55}
+  .nav{position:sticky;top:0;z-index:5;background:#E7E9EEee;backdrop-filter:blur(6px);border-bottom:1px solid #D5D8DF}
+  .nav div{max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;gap:8px}
+  .nav a{padding:10px 14px;border-radius:12px;background:#fff;color:var(--t1);text-decoration:none;font-weight:500;border:1px solid var(--b)}
+  section{max-width:1320px;margin:0 auto;padding:36px 24px 8px}
+  section h2{font-size:22px;font-weight:500;margin:0 0 4px}
+  section h2 b{color:var(--acc);margin-right:10px}
+  .why{color:var(--t2);margin:0 0 16px;line-height:1.55;max-width:980px}
+  .pros{display:flex;gap:24px;font-size:13px;color:var(--t2);margin:14px 0 0;line-height:1.5}
+  .pros div{flex:1}.pros strong{display:block;color:var(--t1);margin-bottom:4px}
+  .outros{margin-top:12px;font-size:13px;color:var(--t2);line-height:1.6;background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px 16px}
+  .outros b{color:var(--t1)}
+  /* janela */
+  .win{background:var(--page);border:1px solid #C9CDD6;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(20,25,40,.08)}
+  .bar{height:30px;background:#DADDE4;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:11px;color:#666}
+  .bar i{width:9px;height:9px;border-radius:50%;background:#B9BDC7;display:inline-block;margin-right:4px}
+  .bar .u{flex:1;background:#F2F3F6;border-radius:6px;padding:3px 10px;margin-left:8px}
+  .app{display:flex;height:640px}
+  /* peças comuns */
+  .side{width:208px;background:var(--surf);border-right:1px solid var(--b);padding:20px 12px;display:flex;flex-direction:column;gap:2px;flex:none}
+  .brand{padding:0 10px 14px}.brand .n{font-size:18px;font-weight:500}.brand .f{font-size:11px;color:var(--t3);font-weight:600}
+  .it{height:38px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 10px;color:var(--t2)}
+  .it.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .ic{width:16px;height:16px;border:1.75px solid currentColor;border-radius:4px;flex:none;opacity:.85}
+  .main{flex:1;min-width:0;overflow:hidden;padding:20px 28px;display:flex;flex-direction:column;gap:14px}
+  .crumb{font-size:12px;color:var(--t3)}.crumb a{color:var(--actFg);font-weight:600}
+  .h{display:flex;align-items:flex-end;gap:12px}
+  .h .k{font-size:12px;color:var(--actFg);font-weight:600}
+  .h .t{font-size:24px;font-weight:500}
+  .sp{flex:1}
+  .btn{height:36px;border-radius:12px;border:1px solid var(--b);background:var(--surf);padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:13px;white-space:nowrap}
+  .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+  .card{background:var(--surf);border:1px solid var(--b);border-radius:16px;padding:14px 16px}
+  .ct{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:8px}
+  .ct .c{margin-left:auto;font-size:11px;color:var(--t3);background:var(--page);border-radius:99px;padding:2px 8px;font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid var(--div);font-size:13px}
+  .row:first-of-type{border-top:none}
+  .row .s{color:var(--t3);font-size:12px}
+  .row .r{margin-left:auto;color:var(--t2);font-size:12px;white-space:nowrap}
+  .av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .u1{background:var(--err);color:#fff}.u2{border:1.5px dashed var(--warn);color:var(--warn)}.u3{border:1.5px solid var(--t3);color:var(--t3)}
+  .num{width:20px;height:20px;border-radius:4px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .chk{width:16px;height:16px;border:1.75px solid var(--t3);border-radius:4px;flex:none}
+  .vazio{font-size:13px;color:var(--t3);padding:6px 0}
+  .kpi{display:flex;gap:12px}
+  .kpi .card{flex:1;padding:12px 16px}
+  .kpi .l{font-size:12px;color:var(--t3);font-weight:600}
+  .kpi .v{font-size:22px;font-weight:500;margin-top:2px}
+  .kpi .d{font-size:12px;color:var(--t3)}
+  .barra{height:6px;background:var(--actBg);border-radius:4px;overflow:hidden;margin-top:8px}.barra span{display:block;height:100%;background:var(--acc)}
+  .tag{font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px}
+  .tw{background:var(--warnBg);color:var(--warn)}.te{background:var(--errBg);color:var(--err)}.tok{background:var(--okBg);color:var(--ok)}.ta{background:var(--actBg);color:var(--actFg)}
+  .hora{width:44px;color:var(--t3);font-size:12px;flex:none}
+  .fio{border-left:2px solid var(--b);margin-left:6px;padding-left:14px}
+  .grid{display:grid;gap:12px}
+  .mini{font-size:12px;color:var(--t3)}
+  .link{color:var(--actFg);font-weight:500;font-size:13px}
+  .rail{width:300px;flex:none;border-left:1px solid var(--b);background:var(--surf);padding:18px 18px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+  .rail h4{margin:0 0 6px;font-size:12px;color:var(--actFg);font-weight:600;border-bottom:1px solid var(--b);padding-bottom:6px}
+  footer{max-width:1320px;margin:0 auto;padding:32px 24px 80px;color:var(--t2);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Cinco layouts para a versão desktop</h1>
+  <p>O mesmo Início em cinco desenhos, com a Família Bengui de demonstração. Debaixo de cada um, uma nota diz como ficariam o
+  Dinheiro, as Tarefas, as Compras e a Agenda. As cores são as do esquema Violeta, e os tokens, os alvos de 44 px e a regra
+  do acento cheio continuam a valer em todos.</p>
+  <p><b>O que as capturas de hoje mostram:</b> caixas cinzentas de «Nada…» com 200 px de altura; o cartão roxo a ocupar
+  um terço do ecrã para um número; colunas da direita meio vazias («Ida às compras», «Arquivo»); e, nas Compras, dois botões
+  tracejados repetidos no fundo — um defeito: vêm do ecrã do telemóvel, que se corrige seja qual for a escolha.</p>
+</div>
+<div class="nav"><div><a href="#A">A · Painel denso</a><a href="#B">B · Três colunas</a><a href="#C">C · Fio + lateral</a><a href="#D">D · Mosaico</a><a href="#E">E · A semana manda</a></div></div>
+
+<!-- ═════════════════════════ A ═════════════════════════ -->
+<section id="A">
+  <h2><b>A</b>Painel denso — números em cima, listas em baixo</h2>
+  <p class="why">Sai o cartão roxo e entra uma faixa de quatro números do mesmo peso. Por baixo ficam duas colunas de
+  listas compactas, com linhas de 40 px. Um vazio ocupa uma linha de texto e não uma caixa. Cabe três vezes mais
+  informação no mesmo ecrã.</p>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it on"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main">
+      <div class="h"><div><div class="k">Quarta, 09/12</div><div class="t">Boa tarde, Rita</div></div><div class="sp"></div><span class="btn">Pesquisar…</span><span class="btn p">+ Nova</span></div>
+      <div class="kpi">
+        <div class="card"><div class="l">Pode gastar hoje</div><div class="v">17,10 €</div><div class="d">até ao fim do mês · 23 dias</div></div>
+        <div class="card"><div class="l">Orçamento de Dezembro</div><div class="v">1387 € <span class="mini">de 1770 €</span></div><div class="barra"><span style="width:78%"></span></div></div>
+        <div class="card"><div class="l">Tarefas de hoje</div><div class="v">4 <span class="mini">por fazer · 2 urgentes</span></div></div>
+        <div class="card"><div class="l">Contas entre nós</div><div class="v">86,50 €</div><div class="d">o Tomás deve à Rita</div></div>
+      </div>
+      <div style="display:flex;gap:12px;flex:1;min-height:0">
+        <div class="card" style="flex:1.4">
+          <div class="ct">Precisa de si<span class="c">3</span></div>
+          <div class="row"><span class="tag te">Prazo</span>Pagar a natação do Léo<span class="r">hoje</span></div>
+          <div class="row"><span class="tag tw">Receita</span>Antibiótico da Mia acaba amanhã<span class="r">Saúde →</span></div>
+          <div class="row"><span class="tag ta">Contas</span>Acertar 86,50 € com o Tomás<span class="r">Acertar →</span></div>
+          <div class="ct" style="margin-top:14px">Tarefas de hoje<span class="c">4</span></div>
+          <div class="row"><span class="chk"></span><span class="num u1">1</span>Máquina de roupa + estender<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div>
+          <div class="row"><span class="chk"></span><span class="num u1">2</span>Pôr o lixo na rua<span class="r"><span class="av" style="background:var(--leo)">L</span></span></div>
+          <div class="row"><span class="chk"></span><span class="num u2">3</span>Arrumar a mochila da escola<span class="r"><span class="av" style="background:var(--leo)">L</span></span></div>
+          <div class="row"><span class="chk"></span><span class="num u3">4</span>Regar as plantas da varanda<span class="r"><span class="av" style="background:var(--mia)">M</span></span></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+          <div class="card"><div class="ct">Agenda de hoje<span class="c">2</span></div>
+            <div class="row"><span class="hora">08:40</span>Levar a Mia à escola<span class="r"><span class="av" style="background:var(--rita)">R</span></span></div>
+            <div class="row"><span class="hora">15:30</span>Ballet da Mia<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div></div>
+          <div class="card"><div class="ct">Compras<span class="c">12 artigos</span></div>
+            <div class="row">Ida marcada<span class="r">sábado, 13/12 · Continente</span></div>
+            <div class="row">Estimativa<span class="r">~ 64,20 €</span></div></div>
+          <div class="card"><div class="ct">Esta semana</div><div class="vazio">Sem contas fixas a vencer.</div></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Vê-se tudo sem rolar. O vazio deixa de pesar, e o desenho fica perto do atual, o que o torna a mudança mais barata.</div><div><strong>Contra</strong>É menos «bonito» do que o cartão roxo e lê-se como uma ferramenta.</div></div>
+  <div class="outros"><b>Dinheiro:</b> a faixa de números em cima (disponível, por atribuir, gasto, contas) e os envelopes numa tabela com barra, restante e limite, uma linha cada; o extracto, as contas fixas e as metas em três listas lado a lado.
+  <b>Tarefas:</b> igual ao de hoje, mas o «Quem» e o «Arquivo» passam a uma barra de filtros por cima da tabela, e a tabela ganha a largura toda.
+  <b>Compras:</b> lista por corredor a toda a largura, com a ida e o envelope numa faixa em cima.
+  <b>Agenda:</b> a semana em sete colunas com os eventos dentro, como em C e E.</div>
+</section>
+
+<!-- ═════════════════════════ B ═════════════════════════ -->
+<section id="B">
+  <h2><b>B</b>Três colunas — menu de ícones, lista, detalhe</h2>
+  <p class="why">O menu encolhe para uma faixa de ícones de 64 px. Cada área tem uma coluna de lista (os dias, os envelopes,
+  as pessoas) e uma área de detalhe que muda com a escolha, como num cliente de correio. O Início é a coluna «Hoje»
+  com o detalhe do item escolhido.</p>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side" style="width:64px;padding:16px 10px;align-items:center;gap:6px">
+      <div class="av" style="background:var(--acc);width:36px;height:36px;border-radius:12px;margin-bottom:14px">NC</div>
+      <div class="it on" style="width:44px;height:44px;justify-content:center;padding:0"><span class="ic"></span></div>
+      <div class="it" style="width:44px;height:44px;justify-content:center;padding:0"><span class="ic"></span></div>
+      <div class="it" style="width:44px;height:44px;justify-content:center;padding:0"><span class="ic"></span></div>
+      <div class="it" style="width:44px;height:44px;justify-content:center;padding:0"><span class="ic"></span></div>
+      <div class="it" style="width:44px;height:44px;justify-content:center;padding:0"><span class="ic"></span></div>
+    </div>
+    <div style="width:330px;flex:none;background:var(--surf);border-right:1px solid var(--b);padding:18px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+      <div class="h"><div><div class="k">Quarta, 09/12</div><div class="t" style="font-size:20px">Hoje</div></div><div class="sp"></div><span class="btn p">+</span></div>
+      <span class="btn" style="width:100%;color:var(--t3)">Pesquisar…</span>
+      <div class="mini" style="font-weight:600;margin-top:6px">PRECISA DE SI</div>
+      <div class="row" style="background:var(--actBg);border-radius:10px;padding:0 8px;border:none"><span class="tag te">Prazo</span>Natação do Léo<span class="r">hoje</span></div>
+      <div class="row" style="padding:0 8px"><span class="tag tw">Receita</span>Antibiótico da Mia<span class="r">amanhã</span></div>
+      <div class="row" style="padding:0 8px"><span class="tag ta">Contas</span>Acertar com o Tomás</div>
+      <div class="mini" style="font-weight:600;margin-top:8px">AGENDA</div>
+      <div class="row" style="padding:0 8px"><span class="hora">08:40</span>Levar a Mia à escola</div>
+      <div class="row" style="padding:0 8px"><span class="hora">15:30</span>Ballet da Mia</div>
+      <div class="mini" style="font-weight:600;margin-top:8px">TAREFAS</div>
+      <div class="row" style="padding:0 8px"><span class="num u1">1</span>Máquina de roupa</div>
+      <div class="row" style="padding:0 8px"><span class="num u1">2</span>Pôr o lixo na rua</div>
+      <div class="row" style="padding:0 8px"><span class="num u2">3</span>Arrumar a mochila</div>
+    </div>
+    <div class="main" style="padding:24px 32px">
+      <div class="crumb"><a>Início</a> › Pagar a natação do Léo</div>
+      <div class="t" style="font-size:24px;font-weight:500">Pagar a natação do Léo</div>
+      <div style="display:flex;gap:8px"><span class="tag te">Prazo hoje</span><span class="tag ta">Envelope Crianças & escola</span></div>
+      <div class="card" style="display:grid;grid-template-columns:140px 1fr;row-gap:10px;font-size:13px">
+        <span class="mini">Valor</span><span>42,00 €</span>
+        <span class="mini">Responsável</span><span><span class="av" style="background:var(--rita)">R</span> Rita</span>
+        <span class="mini">Repete</span><span>todos os meses, dia 9</span>
+        <span class="mini">Envelope</span><span>Crianças & escola · restam 22,00 €</span>
+      </div>
+      <div style="display:flex;gap:8px"><span class="btn p">Marcar como paga</span><span class="btn">Adiar</span><span class="btn">Editar</span></div>
+      <div class="card"><div class="ct">Este mês</div><div class="row">Setembro<span class="r">paga a 09/09</span></div><div class="row">Outubro<span class="r">paga a 08/10</span></div><div class="row">Novembro<span class="r">paga a 10/11</span></div></div>
+    </div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Nunca se abre uma folha por cima: o detalhe aparece ao lado. Muito rápido com o rato e o teclado, e a lista nunca se perde.</div><div><strong>Contra</strong>É a maior mudança. Os ícones sozinhos no menu leem-se pior, e as folhas atuais teriam de passar a painéis.</div></div>
+  <div class="outros"><b>Dinheiro:</b> lista dos envelopes → movimentos do envelope escolhido. <b>Tarefas:</b> lista por urgência → a tarefa com histórico e pontos.
+  <b>Compras:</b> corredores → artigos do corredor. <b>Agenda:</b> dias da semana → o dia escolhido em horas.</div>
+</section>
+
+<!-- ═════════════════════════ C ═════════════════════════ -->
+<section id="C">
+  <h2><b>C</b>Fio do dia ao centro, lateral fixa à direita</h2>
+  <p class="why">Uma coluna de leitura de 680 px ao centro, com o dia em fio: o «Agora», e depois as horas com os eventos,
+  as tarefas e os prazos no sítio onde caem. À direita fica uma lateral fixa de 300 px com o dinheiro, as contas
+  entre nós e as compras, sempre à vista e em qualquer separador.</p>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it on"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main" style="align-items:center">
+      <div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:14px">
+        <div class="h"><div><div class="k">Quarta, 09/12</div><div class="t">Boa tarde, Rita</div></div><div class="sp"></div><span class="btn p">+ Nova</span></div>
+        <div class="card" style="border-color:var(--acc);background:var(--actBg)">
+          <div class="mini" style="color:var(--actFg);font-weight:600">AGORA · 14:20</div>
+          <div style="font-size:16px;font-weight:500;margin-top:2px">Ballet da Mia às 15:30 — sai daqui a 50 min</div>
+          <div class="mini">Leva o Tomás · Academia, Rua das Flores</div>
+        </div>
+        <div class="fio">
+          <div class="row"><span class="hora">08:40</span><span style="color:var(--t3);text-decoration:line-through">Levar a Mia à escola</span><span class="r">feito</span></div>
+          <div class="row"><span class="hora">hoje</span><span class="tag te">Prazo</span>Pagar a natação do Léo · 42,00 €<span class="r link">Pagar →</span></div>
+          <div class="row"><span class="hora">15:30</span>Ballet da Mia<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div>
+          <div class="row"><span class="hora">18:00</span><span class="num u1">1</span>Máquina de roupa + estender<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div>
+          <div class="row"><span class="hora">20:00</span><span class="num u1">2</span>Pôr o lixo na rua<span class="r"><span class="av" style="background:var(--leo)">L</span></span></div>
+          <div class="row"><span class="hora">sem hora</span><span class="num u2">3</span>Arrumar a mochila da escola</div>
+          <div class="row"><span class="hora">amanhã</span><span class="tag tw">Receita</span>O antibiótico da Mia acaba</div>
+        </div>
+      </div>
+    </div>
+    <div class="rail">
+      <div><h4>Dinheiro de Dezembro</h4><div style="font-size:22px;font-weight:500">17,10 € <span class="mini">por dia</span></div><div class="barra"><span style="width:78%"></span></div><div class="mini" style="margin-top:6px">1387 € gastos de 1770 €</div></div>
+      <div><h4>Envelopes</h4>
+        <div class="row">Mercearia<span class="r">138,00 €</span></div><div class="row">Crianças & escola<span class="r">22,00 €</span></div><div class="row">Casa & contas<span class="r">214,00 €</span></div><div class="row">Sair & lazer<span class="r" style="color:var(--err)">9,00 €</span></div></div>
+      <div><h4>Contas entre nós</h4><div class="row">O Tomás deve à Rita<span class="r">86,50 €</span></div></div>
+      <div><h4>Compras</h4><div class="row">12 artigos · ~ 64,20 €<span class="r">sáb, 13/12</span></div></div>
+    </div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>É calmo e lê-se como um dia. O dinheiro fica sempre à vista sem ocupar o centro, e é o desenho do «Visual novo» do telemóvel levado ao ecrã grande.</div><div><strong>Contra</strong>Num monitor muito largo sobra margem dos lados, e a lateral fixa repete o que o Dinheiro já mostra.</div></div>
+  <div class="outros"><b>Dinheiro:</b> ao centro o extracto do mês em fio por dia; na lateral os envelopes. <b>Tarefas:</b> ao centro a lista por urgência; na lateral o «Quem» e os pontos.
+  <b>Compras:</b> ao centro a lista por corredor; na lateral a ida, o envelope e a partilha. <b>Agenda:</b> ao centro o dia em horas; na lateral um mês pequeno para escolher o dia.</div>
+</section>
+
+<!-- ═════════════════════════ D ═════════════════════════ -->
+<section id="D">
+  <h2><b>D</b>Mosaico — azulejos do tamanho do que têm</h2>
+  <p class="why">Uma grelha de 12 colunas onde cada azulejo ocupa o espaço do seu conteúdo: o que está vazio encolhe para
+  meia altura, e o que tem muito cresce. O acento cheio fica só no azulejo do dinheiro e é mais pequeno. Fica próximo
+  do desenho atual, mas sem as caixas de «Nada…».</p>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it on"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main">
+      <div class="h"><div><div class="k">Quarta, 09/12</div><div class="t">Boa tarde, Rita</div></div><div class="sp"></div><span class="btn">Pesquisar…</span></div>
+      <div class="grid" style="grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(60px,auto)">
+        <div class="card" style="grid-column:span 4;grid-row:span 2;background:var(--acc);border-color:var(--acc);color:#fff">
+          <div style="font-size:12px;font-weight:600;opacity:.85">Pode gastar hoje</div>
+          <div style="font-size:34px;font-weight:500">17,10 €</div>
+          <div style="font-size:12px;opacity:.85">até ao fim do mês · 23 dias</div>
+          <div style="height:6px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:14px"><div style="width:78%;height:100%;background:#fff;border-radius:4px"></div></div>
+          <div style="font-size:12px;opacity:.85;margin-top:6px">1387 € de 1770 € gastos</div>
+        </div>
+        <div class="card" style="grid-column:span 5;grid-row:span 2"><div class="ct">Precisa de si<span class="c">3</span></div>
+          <div class="row"><span class="tag te">Prazo</span>Pagar a natação do Léo</div>
+          <div class="row"><span class="tag tw">Receita</span>Antibiótico da Mia</div>
+          <div class="row"><span class="tag ta">Contas</span>Acertar com o Tomás</div></div>
+        <div class="card" style="grid-column:span 3"><div class="ct">Contas entre nós</div><div class="mini">O Tomás deve à Rita <b style="color:var(--t1)">86,50 €</b></div></div>
+        <div class="card" style="grid-column:span 3"><div class="ct">Compras<span class="c">12</span></div><div class="mini">Sábado, 13/12 · ~ 64,20 €</div></div>
+        <div class="card" style="grid-column:span 6"><div class="ct">Tarefas de hoje<span class="c">4 por fazer</span></div>
+          <div class="row"><span class="chk"></span><span class="num u1">1</span>Máquina de roupa + estender<span class="r"><span class="av" style="background:var(--tomas)">T</span></span></div>
+          <div class="row"><span class="chk"></span><span class="num u1">2</span>Pôr o lixo na rua<span class="r"><span class="av" style="background:var(--leo)">L</span></span></div>
+          <div class="row"><span class="chk"></span><span class="num u2">3</span>Arrumar a mochila<span class="r"><span class="av" style="background:var(--leo)">L</span></span></div></div>
+        <div class="card" style="grid-column:span 6"><div class="ct">Agenda de hoje<span class="c">2</span></div>
+          <div class="row"><span class="hora">08:40</span>Levar a Mia à escola</div>
+          <div class="row"><span class="hora">15:30</span>Ballet da Mia</div></div>
+        <div class="card" style="grid-column:span 4;padding:10px 16px"><div class="mini"><b style="color:var(--t1)">Contas fixas</b> · nenhuma a vencer esta semana</div></div>
+        <div class="card" style="grid-column:span 4;padding:10px 16px"><div class="mini"><b style="color:var(--t1)">Equipamentos</b> · 1 garantia a expirar</div></div>
+        <div class="card" style="grid-column:span 4;padding:10px 16px"><div class="mini"><b style="color:var(--t1)">Metas</b> · Férias no Algarve 64 €/mês</div></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>É a evolução do que já existe e mantém o aspeto «app». O vazio deixa de ser uma caixa grande e passa a uma linha.</div><div><strong>Contra</strong>A ordem dos azulejos muda com o conteúdo, e é preciso cuidar de que nada salte de sítio entre dias.</div></div>
+  <div class="outros"><b>Dinheiro:</b> envelopes em azulejos pequenos (4 por linha); o extracto, as contas fixas e as metas com a altura do que têm, e os vazios numa linha. <b>Tarefas:</b> tabela em 8 colunas e «Quem» + pontos em 4, sem o Arquivo vazio.
+  <b>Compras:</b> lista em 8 colunas; a ida, o envelope e a partilha em azulejos de meia altura em 4. <b>Agenda:</b> semana em cima e o dia escolhido por baixo.</div>
+</section>
+
+<!-- ═════════════════════════ E ═════════════════════════ -->
+<section id="E">
+  <h2><b>E</b>A semana manda — o Início é um calendário</h2>
+  <p class="why">Num ecrã grande, o que a família mais pergunta é «o que há esta semana?». O Início passa a ser a semana em
+  sete colunas, com os eventos, as tarefas e os prazos dentro de cada dia. Por cima fica uma faixa fina com os números
+  do dinheiro. A Agenda e o Início deixam de repetir-se.</p>
+  <div class="win"><div class="bar"><span><i></i><i></i><i></i></span><span class="u">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it on"><span class="ic"></span>Início</div><div class="it"><span class="ic"></span>Dinheiro</div><div class="it"><span class="ic"></span>Tarefas</div><div class="it"><span class="ic"></span>Compras</div><div class="it"><span class="ic"></span>Agenda</div></div>
+    <div class="main">
+      <div class="h"><div><div class="k">7 – 13 de dezembro</div><div class="t">Esta semana</div></div><div class="sp"></div><span class="btn">‹</span><span class="btn">Hoje</span><span class="btn">›</span><span class="btn p">+ Nova</span></div>
+      <div style="display:flex;gap:18px;font-size:13px;color:var(--t2);background:var(--surf);border:1px solid var(--b);border-radius:12px;padding:10px 16px">
+        <span>Pode gastar hoje <b style="color:var(--t1)">17,10 €</b></span><span>Orçamento <b style="color:var(--t1)">1387 / 1770 €</b></span><span>Contas entre nós <b style="color:var(--t1)">86,50 €</b></span><span>Compras <b style="color:var(--t1)">12 artigos · sáb</b></span><span style="margin-left:auto" class="link">3 coisas precisam de si →</span>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(7,1fr);flex:1;min-height:0">
+        <div class="card" style="padding:10px"><div class="mini">Seg</div><div style="font-size:18px;font-weight:500">7</div><div class="mini" style="margin-top:8px">—</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Ter</div><div style="font-size:18px;font-weight:500">8</div>
+          <div class="tag ta" style="display:block;border-radius:6px;margin-top:8px">18:30 Reunião escola</div></div>
+        <div class="card" style="padding:10px;border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)"><div class="mini" style="color:var(--actFg);font-weight:600">Qua · hoje</div><div style="font-size:18px;font-weight:500">9</div>
+          <div class="tag ta" style="display:block;border-radius:6px;margin-top:8px">08:40 Escola Mia</div>
+          <div class="tag ta" style="display:block;border-radius:6px;margin-top:4px">15:30 Ballet</div>
+          <div class="tag te" style="display:block;border-radius:6px;margin-top:4px">Natação Léo · 42 €</div>
+          <div style="margin-top:8px;font-size:12px"><span class="num u1">1</span> Roupa</div>
+          <div style="margin-top:4px;font-size:12px"><span class="num u1">2</span> Lixo</div>
+          <div style="margin-top:4px;font-size:12px"><span class="num u2">3</span> Mochila</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Qui</div><div style="font-size:18px;font-weight:500">10</div>
+          <div class="tag tw" style="display:block;border-radius:6px;margin-top:8px">Receita Mia acaba</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Sex</div><div style="font-size:18px;font-weight:500">11</div>
+          <div class="tag ta" style="display:block;border-radius:6px;margin-top:8px">Jantar avós</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Sáb</div><div style="font-size:18px;font-weight:500">12</div>
+          <div class="tag tok" style="display:block;border-radius:6px;margin-top:8px">Compras · 12 artigos</div></div>
+        <div class="card" style="padding:10px"><div class="mini">Dom</div><div style="font-size:18px;font-weight:500">13</div><div class="mini" style="margin-top:8px">—</div></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Responde à pergunta certa num ecrã grande. Junta a Agenda, as Tarefas e os prazos num sítio, e com sete colunas o espaço do monitor não se desperdiça.</div><div><strong>Contra</strong>O dinheiro passa a uma faixa fina, e com muitos eventos num dia a coluna enche.</div></div>
+  <div class="outros"><b>Dinheiro:</b> como em A. <b>Tarefas:</b> tabela a toda a largura, com o filtro de pessoas por cima. <b>Compras:</b> como em A.
+  <b>Agenda:</b> o mesmo calendário com a escolha semana ou mês, e um dia aberto ao lado.</div>
+</section>
+
+<footer>
+  <b>Recomendação:</b> a <b>A</b> para o Início, o Dinheiro e as Compras, que cura o vazio e o desperdício com menos risco,
+  e a semana em sete colunas da <b>E</b> na Agenda. Se preferir um ar mais calmo e próximo do «Visual novo», a <b>C</b>.
+  Seja qual for, os dois botões tracejados repetidos nas Compras são um defeito, e corrijo-os à parte.
+</footer>
+</body>
+</html>
