@@ -779,6 +779,16 @@ function Shell() {
   const vistaAberta = ficha ? 'ficha' : saude ? 'saude' : equip ? 'equip'
     : gestao ? 'gestao' : doc ? 'doc' : loja ? 'loja' : ida ? 'ida' : null;
   const V = vistaAberta ? vistas[vistaAberta] : null;
+  // As migalhas da versão desktop (09/12/2026, opção B de
+  // design/navegacao-desktop.dc.html). As vistas abertas empilham-se pela
+  // ordem inversa da do `vistaAberta` — os Equipamentos abertos da Gestão
+  // ficam por cima dela —, e tocar numa migalha fecha as que estão acima.
+  const pilhaDeVistas = ['ficha', 'saude', 'equip', 'gestao', 'doc', 'loja', 'ida']
+    .filter(k => ({ ficha, saude, equip, gestao, doc, loja, ida })[k]).reverse();
+  const caminhoDasVistas = pilhaDeVistas.map((k, i) => ({
+    chave: k, titulo: vistas[k].titulo,
+    ir: () => pilhaDeVistas.slice(i + 1).forEach(j => vistas[j].fechar()),
+  }));
 
   // No monitor, a coluna da app não se estica.
   //
@@ -913,7 +923,7 @@ function Shell() {
   // Só a partir de 1200 px no navegador. Abaixo disso, o de sempre, ao píxel.
   if (isDesktop) {
     return (
-      <DesktopShell t={t} user={user} tab={tab} vista={V} membros={MEMBERS} nomeDaCasa={nomeDaCasa}
+      <DesktopShell t={t} user={user} tab={tab} vista={V} caminho={caminhoDasVistas} membros={MEMBERS} nomeDaCasa={nomeDaCasa}
         irPara={(k) => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(k); }}
         onPerfil={() => setPerfil(true)}
         pesquisa={pesquisa} setPesquisa={(v) => setPesquisa(v || null)}

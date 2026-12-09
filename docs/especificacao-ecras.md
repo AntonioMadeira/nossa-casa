@@ -703,3 +703,7 @@ O que se afasta dela, e porquê:
 - **Tarefas, coluna «#»** (1.19.1): uma caixa de 24 × 24 com canto `R.sm` — urgente cheia em
   `errDeep` com o número a branco, normal tracejada em `warnTexto`, sem pressa com contorno `text3`.
 - **Histórico** (1.19.1): o «voltar» do navegador volta ao separador ou à vista anterior.
+- **Migalhas** (1.19.2): texto de 13 px em `actFg`, separadas por um `caretRight` de 14 em `text3`;
+  cada passo tocável com 44 × 44 de alvo e canto `R_INNER`; o último a `text1`, com
+  `aria-current="page"`. No topo de todas as páginas do desktop (a 16 px do cimo), e no topo de
+  cada folha, por cima do título.

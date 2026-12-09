@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — cinco formas de navegar no desktop</title>
+<style>
+  :root{
+    --acc:#6E3AD6; --actBg:#EFE8FB; --actFg:#5B2CB8; --page:#F5F6F8; --surf:#FFFFFF;
+    --b:#E3E5EA; --t1:#1E2230; --t2:#4A5060; --t3:#656C7C;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EBF0;font-family:Roboto,Segoe UI,system-ui,sans-serif;color:var(--t1)}
+  header.doc{max-width:1240px;margin:0 auto;padding:40px 24px 8px}
+  header.doc h1{font-size:28px;font-weight:500;margin:0 0 8px}
+  header.doc p{color:var(--t2);margin:0;max-width:820px;line-height:1.5}
+  section{max-width:1240px;margin:0 auto;padding:32px 24px 8px}
+  section h2{font-size:20px;font-weight:500;margin:0 0 4px}
+  section h2 b{color:var(--acc);margin-right:8px}
+  section .why{color:var(--t2);margin:0 0 16px;line-height:1.5;max-width:900px;font-size:14px}
+  .pros{display:flex;gap:24px;font-size:13px;color:var(--t2);margin:12px 0 0}
+  .pros div{flex:1}
+  .pros strong{display:block;color:var(--t1);margin-bottom:4px;font-weight:600}
+  /* janela */
+  .win{background:var(--page);border:1px solid #CDD1DA;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(20,25,40,.08)}
+  .chrome{height:34px;background:#DADDE4;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#555}
+  .chrome .dots span{display:inline-block;width:10px;height:10px;border-radius:50%;background:#B9BDC7;margin-right:5px}
+  .chrome .nav{color:#777;letter-spacing:6px}
+  .chrome .url{flex:1;background:#F2F3F6;border-radius:6px;padding:4px 10px}
+  .app{display:flex;height:470px}
+  .side{width:220px;background:var(--surf);border-right:1px solid var(--b);padding:20px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+  .brand{padding:0 12px 16px}
+  .brand .n{font-size:20px;font-weight:500}
+  .brand .f{font-size:11px;color:var(--t3);font-weight:600}
+  .it{height:40px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:14px;color:var(--t2)}
+  .it i{width:18px;height:18px;border:1.75px solid currentColor;border-radius:5px;flex:none}
+  .it.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .it.sub{height:36px;font-size:13px;padding-left:40px}
+  .it.sub i{display:none}
+  .grp{font-size:11px;font-weight:600;color:var(--t3);padding:14px 12px 4px}
+  .main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+  .content{padding:24px 32px;flex:1}
+  .kick{font-size:12px;color:var(--actFg);font-weight:600}
+  .title{font-size:26px;font-weight:500;margin:2px 0 16px}
+  .card{background:var(--surf);border:1px solid var(--b);border-radius:20px;padding:16px 20px}
+  .row{display:flex;align-items:center;gap:14px;height:52px;border-bottom:1px solid var(--b);font-size:14px}
+  .row:last-child{border-bottom:none}
+  .thumb{width:34px;height:34px;border-radius:8px;background:#DCD3F3}
+  .row .s{color:var(--t3);font-size:12px;margin-left:auto}
+  .back{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;border:1px solid var(--b);background:var(--surf);font-size:14px;color:var(--t1);font-weight:500}
+  .back .ar{font-size:18px;color:var(--actFg)}
+  .crumbs{font-size:13px;color:var(--t3);display:flex;gap:8px;align-items:center;height:44px}
+  .crumbs a{color:var(--actFg);text-decoration:none;font-weight:500;padding:12px 2px}
+  .crumbs .cur{color:var(--t1);font-weight:500}
+  .topbar{height:60px;background:var(--surf);border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px;padding:0 20px;flex:none}
+  .sq{width:44px;height:44px;border-radius:14px;border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--actFg);background:var(--surf)}
+  .sq.off{color:#B9BDC7}
+  .topbar .tt{font-size:16px;font-weight:500;margin-left:8px}
+  .search{margin-left:auto;width:260px;height:40px;border-radius:14px;background:var(--page);border:1px solid var(--b);font-size:13px;color:var(--t3);display:flex;align-items:center;padding:0 12px}
+  .hist{font-size:11px;color:var(--t3);margin-left:8px}
+  .tabs{display:flex;gap:4px;padding:0 32px;background:var(--surf);border-bottom:1px solid var(--b);flex:none}
+  .tab{height:48px;display:flex;align-items:center;padding:0 14px;font-size:14px;color:var(--t2);border-bottom:2px solid transparent}
+  .tab.on{color:var(--actFg);border-bottom-color:var(--acc);font-weight:500}
+  .topnav{height:64px;background:var(--surf);border-bottom:1px solid var(--b);display:flex;align-items:center;gap:4px;padding:0 24px;flex:none}
+  .topnav .brand{padding:0 20px 0 0}
+  .pill{height:40px;border-radius:14px;padding:0 14px;display:flex;align-items:center;font-size:14px;color:var(--t2)}
+  .pill.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .recent{margin-top:auto;border-top:1px solid var(--b);padding-top:10px}
+  .recent .it{height:36px;font-size:13px}
+  .kbd{font-size:11px;border:1px solid var(--b);border-radius:4px;padding:1px 5px;color:var(--t3);margin-left:auto;background:var(--page)}
+  .note{position:relative}
+  .tag{display:inline-block;background:#FFF3D6;color:#7A5200;font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle}
+  footer{max-width:1240px;margin:0 auto;padding:32px 24px 60px;color:var(--t2);font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Cinco formas de navegar na versão desktop</h1>
+  <p>O mesmo momento nas cinco: a Rita abriu os <b>Equipamentos</b> a partir da <b>Gestão da Casa</b>.
+  Hoje, nesse ponto, o menu lateral não marca nada (os Equipamentos não estão lá), e a única saída
+  é a seta pequena da vista ou o «voltar» do navegador. Cores do esquema Violeta, claro.
+  As opções podem combinar-se: a A ou a B juntam-se bem a qualquer uma das outras.</p>
+</header>
+
+<!-- A -->
+<section>
+  <h2><b>A</b>Botão «Voltar» com o nome de onde se veio</h2>
+  <p class="why">Um botão de 44 px no topo de cada vista, com o nome do ecrã anterior. É o «voltar»
+  do navegador, mas visível e com destino escrito. O menu lateral fica como está.</p>
+  <div class="win"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="nav">← →</span><span class="url">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><i></i>Início</div><div class="it"><i></i>Dinheiro</div><div class="it"><i></i>Tarefas</div><div class="it"><i></i>Compras</div><div class="it"><i></i>Agenda</div></div>
+    <div class="main"><div class="content">
+      <span class="back"><span class="ar">←</span>Gestão da Casa</span>
+      <div class="title" style="margin-top:16px">Equipamentos</div>
+      <div class="card"><div class="row"><span class="thumb"></span>Máquina de lavar roupa<span class="s">garantia até 03/2028</span></div><div class="row"><span class="thumb"></span>Frigorífico<span class="s">garantia até 11/2027</span></div><div class="row"><span class="thumb"></span>Esquentador<span class="s">revisão em 02/2027</span></div></div>
+    </div></div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Simples, uma só peça; diz para onde vai antes de se tocar.</div><div><strong>Contra</strong>Só mostra um passo atrás; o menu continua sem marcar onde se está.</div></div>
+</section>
+
+<!-- B -->
+<section>
+  <h2><b>B</b>Migalhas: o caminho inteiro, cada passo tocável</h2>
+  <p class="why">Por cima do título, «Início › Gestão da Casa › Equipamentos». Salta-se para qualquer
+  nível de uma vez. E o menu marca a área de origem (aqui, nenhuma das cinco — a Gestão vem do Perfil).</p>
+  <div class="win"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="nav">← →</span><span class="url">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it on"><i></i>Início</div><div class="it"><i></i>Dinheiro</div><div class="it"><i></i>Tarefas</div><div class="it"><i></i>Compras</div><div class="it"><i></i>Agenda</div></div>
+    <div class="main"><div class="content">
+      <div class="crumbs"><a>Início</a>›<a>Gestão da Casa</a>›<span class="cur">Equipamentos</span></div>
+      <div class="title" style="margin-top:4px">Equipamentos</div>
+      <div class="card"><div class="row"><span class="thumb"></span>Máquina de lavar roupa<span class="s">garantia até 03/2028</span></div><div class="row"><span class="thumb"></span>Frigorífico<span class="s">garantia até 11/2027</span></div><div class="row"><span class="thumb"></span>Esquentador<span class="s">revisão em 02/2027</span></div></div>
+    </div></div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Diz sempre onde se está e de onde se veio; padrão conhecido da web.</div><div><strong>Contra</strong>Texto pequeno; cada migalha tem de ter um alvo de 44 px.</div></div>
+</section>
+
+<!-- C -->
+<section>
+  <h2><b>C</b>Barra superior com ← → e o título</h2>
+  <p class="why">Uma barra fixa de 60 px por cima do conteúdo, com as setas «para trás» e «para a frente»
+  da própria app, o título do ecrã e a pesquisa. As setas ficam cinzentas quando não há para onde ir.</p>
+  <div class="win"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="nav">← →</span><span class="url">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><i></i>Início</div><div class="it"><i></i>Dinheiro</div><div class="it"><i></i>Tarefas</div><div class="it"><i></i>Compras</div><div class="it"><i></i>Agenda</div></div>
+    <div class="main">
+      <div class="topbar"><span class="sq">←</span><span class="sq off">→</span><span class="tt">Equipamentos</span><span class="hist">vindo da Gestão da Casa</span><span class="search">Procurar na casa…</span></div>
+      <div class="content">
+      <div class="card"><div class="row"><span class="thumb"></span>Máquina de lavar roupa<span class="s">garantia até 03/2028</span></div><div class="row"><span class="thumb"></span>Frigorífico<span class="s">garantia até 11/2027</span></div><div class="row"><span class="thumb"></span>Esquentador<span class="s">revisão em 02/2027</span></div></div>
+    </div></div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Igual em todos os ecrãs; a pesquisa fica sempre à mão.</div><div><strong>Contra</strong>Mais uma barra (60 px a menos de conteúdo); repete as setas do navegador.</div></div>
+</section>
+
+<!-- D -->
+<section>
+  <h2><b>D</b>Tudo no menu lateral: nunca é preciso «voltar»</h2>
+  <p class="why">Além dos cinco separadores, um grupo «A casa» com Saúde, Equipamentos, Gestão da Casa e
+  Documentação. Cada vista passa a ser um lugar com nome no menu, e fica marcada quando está aberta.
+  Vai-se de qualquer sítio para qualquer sítio com um clique.</p>
+  <div class="win"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="nav">← →</span><span class="url">anossacasa.app</span></div>
+  <div class="app">
+    <div class="side"><div class="brand"><div class="n">Nossa Casa</div><div class="f">Família Bengui</div></div>
+      <div class="it"><i></i>Início</div><div class="it"><i></i>Dinheiro</div><div class="it"><i></i>Tarefas</div><div class="it"><i></i>Compras</div><div class="it"><i></i>Agenda</div>
+      <div class="grp">A casa</div>
+      <div class="it"><i></i>Saúde</div><div class="it on"><i></i>Equipamentos</div><div class="it"><i></i>Gestão da Casa</div><div class="it"><i></i>Documentação</div></div>
+    <div class="main"><div class="content">
+      <div class="kick">A casa</div>
+      <div class="title">Equipamentos</div>
+      <div class="card"><div class="row"><span class="thumb"></span>Máquina de lavar roupa<span class="s">garantia até 03/2028</span></div><div class="row"><span class="thumb"></span>Frigorífico<span class="s">garantia até 11/2027</span></div><div class="row"><span class="thumb"></span>Esquentador<span class="s">revisão em 02/2027</span></div></div>
+    </div></div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>O menu diz sempre onde se está; o desktop tem espaço de sobra para isto.</div><div><strong>Contra</strong>Nove entradas em vez de cinco; afasta-se mais do telemóvel.</div></div>
+</section>
+
+<!-- E -->
+<section>
+  <h2><b>E</b>Navegação em cima, com separadores dentro de cada área</h2>
+  <p class="why">O menu lateral sai e os cinco separadores passam para uma barra no topo; cada área ganha
+  separadores próprios por baixo (aqui, a Gestão da Casa: Membros · Listas · Equipamentos · Saúde).
+  O conteúdo fica com a largura toda.</p>
+  <div class="win"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="nav">← →</span><span class="url">anossacasa.app</span></div>
+  <div class="app" style="flex-direction:column">
+    <div class="topnav"><div class="brand"><div class="n">Nossa Casa</div></div><span class="pill">Início</span><span class="pill">Dinheiro</span><span class="pill">Tarefas</span><span class="pill">Compras</span><span class="pill">Agenda</span><span class="pill on" style="margin-left:auto">Gestão da Casa</span></div>
+    <div class="tabs"><span class="tab">Membros</span><span class="tab">Listas</span><span class="tab on">Equipamentos</span><span class="tab">Saúde</span><span class="tab">Documentação</span></div>
+    <div class="content">
+      <div class="card"><div class="row"><span class="thumb"></span>Máquina de lavar roupa<span class="s">garantia até 03/2028</span></div><div class="row"><span class="thumb"></span>Frigorífico<span class="s">garantia até 11/2027</span></div><div class="row"><span class="thumb"></span>Esquentador<span class="s">revisão em 02/2027</span></div></div>
+    </div>
+  </div></div>
+  <div class="pros"><div><strong>A favor</strong>Dois níveis sempre visíveis; mais largura para tabelas.</div><div><strong>Contra</strong>Desfaz o menu lateral que a especificação pede; maior mudança das cinco.</div></div>
+</section>
+
+<footer>
+  <b>Recomendação:</b> a <b>D</b> com a <b>A</b>. Cada vista passa a ter lugar no menu, e o botão
+  «Voltar» com o nome cobre as folhas abertas a partir de outra vista (um equipamento a partir da
+  Gestão, por exemplo). O «voltar» do navegador continua a funcionar por baixo.
+</footer>
+</body>
+</html>

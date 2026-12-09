@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { S, R, FONT, elev, LARGURA_APP } from './theme';
 import Icon from './Icon';
 import { RAIO } from './visual-novo';
+import Migalhas, { CaminhoDaPagina } from './desktop/Migalhas';
 
 // ── O botão principal, fixo em baixo, vindo de DENTRO da folha ──────────────
 //
@@ -45,6 +46,14 @@ export default function Sheet({ t, title, sub, onClose, children, action, header
   const insets = useSafeAreaInsets();
   const [acaoDoFilho, setAcaoDoFilho] = React.useState(null);
   const acao = action || acaoDoFilho;
+  // Na versão desktop (09/12/2026), a folha continua o caminho da página por
+  // baixo: «Tarefas › Nova tarefa». Tocar num passo fecha a folha e vai lá; o
+  // passo da própria página só a fecha. Fora do desktop o contexto é `null`.
+  const daPagina = React.useContext(CaminhoDaPagina);
+  const migalhas = daPagina ? [
+    ...daPagina.map((p, i) => ({ ...p, ir: i === daPagina.length - 1 ? onClose : () => { onClose && onClose(); p.ir && p.ir(); } })),
+    ...(title ? [{ chave: 'folha', titulo: title }] : []),
+  ] : null;
   return (
     <Modal transparent animationType={ANIMACAO_DA_FOLHA} onRequestClose={onClose} statusBarTranslucent>
       {/* ⚠ A folha corre DENTRO da coluna da app.
@@ -63,6 +72,7 @@ export default function Sheet({ t, title, sub, onClose, children, action, header
           backgroundColor: t.surface, borderTopLeftRadius: t.novo ? RAIO : R.card, borderTopRightRadius: t.novo ? RAIO : R.card,
           maxHeight: '82%', paddingHorizontal: 16, paddingTop: 20, ...elev(2),
         }}>
+          {migalhas ? <View style={{ marginTop: -S.md, marginBottom: S.xs }}><Migalhas t={t} passos={migalhas} /></View> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: S.lg }}>
             {leading}
             <View style={{ flex: 1, gap: 2 }}>

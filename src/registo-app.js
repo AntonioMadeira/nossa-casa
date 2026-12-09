@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.19.1';
+export const APP_VERSION = '1.19.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,6 +161,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.19.2 ────────────────────────────────────────────────
+  { v: '1.19.2', d: '09/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o caminho no topo de todos os ecrãs, das vistas e das folhas — por exemplo «Início › Tarefas › Nova Tarefa» ou «Início › Tarefas › Saúde da Família › A minha ficha» —, e cada passo leva lá de uma vez. Substitui a seta de voltar; e o menu lateral continua a marcar o separador de onde se veio' },
   // ── 1.19.1 ────────────────────────────────────────────────
   { v: '1.19.1', d: '09/12/2026', k: 'corrigido', a: 'A App', t: 'Na versão desktop, o botão «voltar» do navegador volta ao ecrã anterior da app (e o «avançar» repete), em vez de sair da página' },
   { v: '1.19.1', d: '09/12/2026', k: 'corrigido', a: 'Tarefas', t: 'Na versão desktop, o número de cada tarefa leva a cor da urgência, como no telemóvel: cheio a vermelho nas urgentes, tracejado nas normais, só o contorno nas sem pressa' },

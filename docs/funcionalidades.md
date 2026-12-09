@@ -517,4 +517,12 @@ oferece o que ele recusaria.
   repõe-na. Só no desktop — no telemóvel o gesto de voltar é o da própria app.
 - Nas Tarefas, o número de cada linha leva a cor da urgência (1.19.1), com a mesma lista `URG`
   do telemóvel: cheio a vermelho, tracejado a âmbar, ou só o contorno.
+- As migalhas (1.19.2, opção B de `design/navegacao-desktop.dc.html`), em TODOS os ecrãs do
+  desktop: no topo de cada página o caminho desde o Início — «Início › Tarefas», «Início › Tarefas ›
+  Saúde da Família › A minha ficha» —, cada passo tocável menos o último. As folhas continuam o
+  caminho da página por baixo («Início › Tarefas › Nova Tarefa»): o `DesktopShell` passa-o pelo
+  contexto `CaminhoDaPagina` (`src/desktop/Migalhas.jsx`) e a `Sheet` acrescenta-lhe o título;
+  fora do desktop o contexto é `null` e a folha fica como sempre. As vistas abertas umas sobre as outras empilham-se pela ordem do
+  `vistaAberta`, e tocar num passo fecha as que estão acima dele. Substituem a seta de voltar.
+  O menu lateral marca o separador de onde se veio, também com uma vista aberta.
 - A app da criança continua a ser a do telemóvel em qualquer largura.

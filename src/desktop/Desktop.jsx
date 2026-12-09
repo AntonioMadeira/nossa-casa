@@ -8,6 +8,7 @@ import Icon from '../Icon';
 import { Avatar, avatarDe } from '../ui';
 import { podeGastarHoje, RAIO, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
+import Migalhas, { CaminhoDaPagina } from './Migalhas';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import ComprasMobile from '../screens/Compras';
@@ -209,6 +210,8 @@ const NAV = [
   { key: 'compras', label: 'Compras', icone: 'fileDone' },
   { key: 'agenda', label: 'Agenda', icone: 'calendar' },
 ];
+const rotuloDoSeparador = (k) => (NAV.find(n => n.key === k) || NAV[0]).label;
+
 function MenuLateral({ t, tab, vista, irPara, nomeDaCasa, membros, user, onPerfil }) {
   const [sobre, setSobre] = useState(null);
   return (
@@ -220,7 +223,9 @@ function MenuLateral({ t, tab, vista, irPara, nomeDaCasa, membros, user, onPerfi
       </View>
       <View style={{ gap: 4 }}>
         {NAV.map(n => {
-          const on = !vista && tab === n.key;
+          // Com uma vista aberta, marca o separador de onde se veio — o primeiro
+          // passo das migalhas (opção B, 09/12/2026).
+          const on = tab === n.key;
           return (
             <Pressable key={n.key} onPress={() => irPara(n.key)} onHoverIn={() => setSobre(n.key)} onHoverOut={() => setSobre(null)}
               accessibilityRole="tab" accessibilityLabel={n.label} accessibilityState={{ selected: on }} aria-selected={on}
@@ -727,7 +732,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial 
 // desenha-se no lugar do conteúdo, com a seta de voltar, até 760 de largura.
 // `resultados`: a pesquisa, quando há texto escrito no campo do Início.
 export default function DesktopShell(props) {
-  const { t, user, tab, irPara, vista, membros, nomeDaCasa, onPerfil, pesquisa, resultados, sobreposicoes } = props;
+  const { t, user, tab, irPara, vista, caminho, membros, nomeDaCasa, onPerfil, pesquisa, resultados, sobreposicoes } = props;
   const ecras = {
     inicio: () => <InicioDesktop {...props} go={irPara} />,
     dinheiro: () => <DinheiroDesktop {...props} />,
@@ -735,24 +740,26 @@ export default function DesktopShell(props) {
     compras: () => <ComprasDesktop {...props} go={irPara} />,
     agenda: () => <AgendaDesktop {...props} />,
   };
+  // O caminho desta página — o mesmo que as folhas abertas sobre ela continuam
+  // (`CaminhoDaPagina`, lido pela `Sheet`). O Início é a raiz de tudo.
+  const inicio = { chave: 'inicio', titulo: 'Início', ir: () => irPara('inicio') };
+  const separador = tab === 'inicio' ? [inicio] : [inicio, { chave: tab, titulo: rotuloDoSeparador(tab), ir: () => irPara(tab) }];
+  const passos = vista ? [...separador, ...(caminho || [])]
+    : tab === 'inicio' && pesquisa ? [inicio, { chave: 'pesquisa', titulo: `Pesquisa: «${pesquisa}»` }]
+    : separador;
   return (
+    <CaminhoDaPagina.Provider value={passos}>
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: t.page, height: '100vh' }}>
       <MenuLateral t={t} tab={tab} vista={!!vista} irPara={irPara} nomeDaCasa={nomeDaCasa} membros={membros}
         user={user} onPerfil={onPerfil} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 32, paddingHorizontal: 48, paddingBottom: 48 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 48, paddingBottom: 48 }}>
         <View style={{ width: '100%', maxWidth: 1120, alignSelf: 'center', gap: 24 }}>
+          <View style={{ marginBottom: -16 }}><Migalhas t={t} passos={passos} /></View>
           {vista ? (
             <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <Pressable onPress={vista.fechar} accessibilityRole="button" accessibilityLabel="Voltar"
-                  style={{ width: 44, height: 44, borderRadius: R.pill, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
-                    alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="arrowLeft" size={20} color={t.text1} />
-                </Pressable>
-                <View style={{ gap: 2 }}>
-                  <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
-                </View>
+              <View style={{ gap: 2 }}>
+                <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
               </View>
               <View style={{ width: '100%', maxWidth: 760, gap: 24 }}>{vista.render()}</View>
             </>
@@ -766,5 +773,6 @@ export default function DesktopShell(props) {
       </ScrollView>
       {sobreposicoes}
     </View>
+    </CaminhoDaPagina.Provider>
   );
 }

@@ -92,3 +92,44 @@ describe('o desktop usa as regras e os dados do telemóvel', () => {
     expect(d).not.toMatch(/R_PILL/);
   });
 });
+
+describe('a navegação do desktop (1.19.2, opção B de design/navegacao-desktop.dc.html)', () => {
+  const raiz = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(raiz, 'App.jsx'), 'utf8');
+  const desk = fs.readFileSync(path.join(raiz, 'src/desktop/Desktop.jsx'), 'utf8');
+  const mig = fs.readFileSync(path.join(raiz, 'src/desktop/Migalhas.jsx'), 'utf8');
+  it('as vistas abertas empilham-se e chegam ao desktop como caminho', () => {
+    expect(app).toMatch(/const pilhaDeVistas = \['ficha', 'saude', 'equip', 'gestao', 'doc', 'loja', 'ida'\]/);
+    expect(app).toMatch(/caminho=\{caminhoDasVistas\}/);
+  });
+  it('em TODAS as páginas do desktop: uma só Migalhas, fora dos ramos, e o caminho vai para as folhas', () => {
+    expect((desk.match(/<Migalhas /g) || []).length).toBe(1);
+    expect(desk).toMatch(/<CaminhoDaPagina\.Provider value=\{passos\}>/);
+  });
+  it('cada migalha tocável tem 44 px, e a última diz onde se está', () => {
+    expect(mig).toMatch(/minHeight: 44, minWidth: 44/);
+    expect(mig).toMatch(/aria-current=/);
+  });
+  it('o «voltar» do navegador continua no histórico', () => {
+    expect(app).toMatch(/window\.history\.pushState\(\{ nossaCasa: chaveDoHistorico \}/);
+  });
+
+  const Sheet = require('../src/Sheet').default;
+  const { CaminhoDaPagina } = require('../src/desktop/Migalhas');
+  const { buildTheme } = require('../src/theme');
+  const t = buildTheme(0, false);
+  const folha = (caminho) => {
+    let r;
+    const corpo = React.createElement(Sheet, { t, title: 'Nova tarefa', onClose: () => {} }, null);
+    const arvore = React.createElement(SafeAreaProvider, { initialMetrics: { frame: { x: 0, y: 0, width: 402, height: 874 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } } },
+      caminho ? React.createElement(CaminhoDaPagina.Provider, { value: caminho }, corpo) : corpo);
+    TestRenderer.act(() => { r = TestRenderer.create(arvore); });
+    return r.root.findAll(n => n.props && n.props['aria-label'] === 'Caminho' && typeof n.type === 'string' || (n.props && n.props['aria-label'] === 'Caminho' && n.props.accessibilityRole === 'navigation'));
+  };
+  it('no telemóvel e no tablet a folha não tem migalhas', () => {
+    expect(folha(null)).toHaveLength(0);
+  });
+  it('no desktop a folha continua o caminho da página', () => {
+    expect(folha([{ chave: 'inicio', titulo: 'Início', ir: () => {} }, { chave: 'tarefas', titulo: 'Tarefas' }]).length).toBeGreaterThan(0);
+  });
+});
