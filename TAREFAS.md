@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 09/12/2026 — versão 1.19.2
+## ★ Estado a 09/12/2026 — versão 1.19.3
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -29,6 +29,8 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   no número de cada tarefa.
 - **1.19.2** — no desktop, as migalhas no topo de todos os ecrãs, vistas e folhas (opção B de
   `design/navegacao-desktop.dc.html`), em vez da seta de voltar.
+- **1.19.3** — no desktop, os cartões de cada linha com a mesma altura, e os botões de um painel
+  passam à linha de baixo em vez de saírem do cartão.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

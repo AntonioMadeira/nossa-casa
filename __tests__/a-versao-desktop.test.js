@@ -133,3 +133,13 @@ describe('a navegação do desktop (1.19.2, opção B de design/navegacao-deskto
     expect(folha([{ chave: 'inicio', titulo: 'Início', ir: () => {} }, { chave: 'tarefas', titulo: 'Tarefas' }]).length).toBeGreaterThan(0);
   });
 });
+
+describe('as grelhas do desktop (1.19.3)', () => {
+  const desk = fs.readFileSync(path.join(__dirname, '..', 'src/desktop/Desktop.jsx'), 'utf8');
+  it('cada cartão de uma linha estica até à altura dela — «os cartões de baixo não estão alinhados»', () => {
+    expect(desk).toMatch(/React\.cloneElement\(c, \{ style: \[c\.props\.style, \{ flexGrow: 1 \}\] \}\)/);
+  });
+  it('a fila de ações de um Painel encolhe e parte, em vez de sair do cartão', () => {
+    expect(desk).toMatch(/flexWrap: 'wrap', flexShrink: 1, minWidth: 0 \}\}>\{acao\}/);
+  });
+});

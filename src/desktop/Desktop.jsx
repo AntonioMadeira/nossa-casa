@@ -99,7 +99,10 @@ const Painel = ({ t, icone, sucesso, titulo, contagem, children, acao, mais, min
     <View style={{ flex: 1 }}>{children}</View>
     {acao || mais ? (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 8, flexWrap: 'wrap' }}>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{acao}</View>
+        {/* `flexShrink` e `minWidth: 0`: sem eles a fila das ações não encolhe, e
+            dois botões largos («Fechar Novembro», «Abrir Dezembro») saíam pela
+            borda do cartão em vez de passarem para a linha de baixo. */}
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', flexShrink: 1, minWidth: 0 }}>{acao}</View>
         {mais || <View />}
       </View>
     ) : null}
@@ -163,7 +166,13 @@ const Grelha = ({ children, colunas = 3 }) => {
     <View style={{ gap: GAP }}>
       {linhas.map((l, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: GAP, alignItems: 'stretch' }}>
-          {l.map((c, k) => <View key={k} style={{ flex: 1, minWidth: 0 }}>{c}</View>)}
+          {/* ⚠ A casa estica até à altura da linha, mas o cartão lá dentro não
+              (09/12/2026: «os cartões de baixo não estão alinhados»): ficava
+              com a altura do seu conteúdo. O `flexGrow` leva-o até ao fundo da
+              casa, e o rodapé do Painel desce com ele. */}
+          {l.map((c, k) => <View key={k} style={{ flex: 1, minWidth: 0 }}>
+            {React.isValidElement(c) ? React.cloneElement(c, { style: [c.props.style, { flexGrow: 1 }] }) : c}
+          </View>)}
           {Array.from({ length: colunas - l.length }, (_, k) => <View key={`v${k}`} style={{ flex: 1 }} />)}
         </View>
       ))}
