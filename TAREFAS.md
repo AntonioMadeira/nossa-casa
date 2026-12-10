@@ -63,6 +63,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   faixa geral, o PALCO à largura toda com uma área de cada vez (o Dinheiro é o Painel 1.21.0:
   disponível, ritmo e envelopes), setas ← → e teclas, e sete círculos por baixo na cor do estado,
   ordenados pela urgência. A escolha guarda-se pela chave da área.
+- **1.22.1** — nas Tarefas do desktop, a caixa por marcar tem a cor do grupo de urgência.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

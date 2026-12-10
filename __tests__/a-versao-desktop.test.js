@@ -150,6 +150,11 @@ describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.
   it('as tarefas agrupam-se pela urgência (INVARIANTE #6), na cor dela', () => {
     expect(desk).toMatch(/\{ u: 0, titulo: 'Urgentes', cor: \(t\) => t\.state\.errTexto \}/);
   });
+  it('a caixa por marcar leva a cor do grupo onde está (1.22.1); marcada, o acento', () => {
+    expect(desk).toMatch(/borderColor: feita \? t\.accent : \(cor \|\| t\.text3\)/);
+    expect(desk).toMatch(/\{doGrupo\.map\(x => linha\(x, g\.cor\(t\)\)\)\}/);
+    expect(desk).toMatch(/<Marca t=\{t\} feita=\{feita\(x\)\} cor=\{cor\}/);
+  });
   it('o «Quem» do menu filtra as Tarefas e a Agenda', () => {
     expect(desk).toMatch(/const FILTRAM_POR_PESSOA = \['tarefas', 'agenda'\];/);
     expect(desk).toMatch(/<TarefasDesktop \{\.\.\.props\} quem=\{quem\} \/>/);

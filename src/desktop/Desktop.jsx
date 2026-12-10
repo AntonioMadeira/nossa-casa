@@ -193,10 +193,13 @@ const Pagina = ({ principal, lateral }) => {
     </View>
   );
 };
-const Marca = ({ t, feita, onPress, label }) => (
+// `cor` é a borda da caixa por marcar — nas Tarefas, a cor do grupo de
+// urgência onde a linha está (10/12/2026: «os retângulos devem ter a cor do
+// texto que os identifica»). Marcada, é o acento cheio, como sempre.
+const Marca = ({ t, feita, onPress, label, cor }) => (
   <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: feita }} aria-checked={feita} accessibilityLabel={label}
     style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginHorizontal: -S.md }}>
-    <View style={{ width: 20, height: 20, borderRadius: R.sm, borderWidth: 2, borderColor: feita ? t.accent : t.text3,
+    <View style={{ width: 20, height: 20, borderRadius: R.sm, borderWidth: 2, borderColor: feita ? t.accent : (cor || t.text3),
       backgroundColor: feita ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
       {feita ? <Icon name="check" size={14} color="#FFFFFF" /> : null}
     </View>
@@ -1080,9 +1083,9 @@ function TarefasDesktop({ t, user, abrirInicial, quem }) {
   const nArquivo = doFiltro(arquivadas).length;
   const semana = semanaDeHoje();
   const feita = (x) => !!s.done[x.id] || estadoDaTarefa(x).concluida;
-  const linha = (x) => (
+  const linha = (x, cor) => (
     <Linha key={x.id} t={t}>
-      <Marca t={t} feita={feita(x)} onPress={() => st.tapTask(x.id, false)} label={`Marcar ${x.title}`} />
+      <Marca t={t} feita={feita(x)} cor={cor} onPress={() => st.tapTask(x.id, false)} label={`Marcar ${x.title}`} />
       <Pressable onPress={() => abrirTarefa(x.id)} accessibilityRole="button" accessibilityLabel={`Gerir ${x.title}`}
         style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
         <Texto t={t} fraco={feita(x)} riscado={feita(x)}>{x.title}</Texto>
@@ -1104,13 +1107,13 @@ function TarefasDesktop({ t, user, abrirInicial, quem }) {
       {arquivo ? (
         <Seccao t={t} titulo="Arquivo" contagem={lista.length}
           acao={<Ligacao t={t} label="Voltar às tarefas" onPress={() => setArquivo(false)} />}>
-          {lista.map(linha)}
+          {lista.map(x => linha(x))}
         </Seccao>
       ) : GRUPOS.map(g => {
         const doGrupo = lista.filter(x => (URG[x.urgency] ? x.urgency : 1) === g.u);
         return (
           <Seccao key={g.u} t={t} titulo={g.titulo} cor={g.cor(t)} contagem={doGrupo.filter(x => !feita(x)).length}>
-            {doGrupo.map(linha)}
+            {doGrupo.map(x => linha(x, g.cor(t)))}
           </Seccao>
         );
       })}

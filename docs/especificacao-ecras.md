@@ -764,6 +764,9 @@ O que se afasta dela, e porquê:
   «Claro ou escuro» e «Cor do perfil» com o rótulo numa coluna de 140 à esquerda. Coluna de
   leitura: Aparência e Avisos; coluna lateral de 320: A Casa, A App, Sessão e Apagar Dados,
   com os dois botões empilhados.
+- **Tarefas, a caixa de marcar** (1.22.1): a borda de 2 da caixa por marcar tem a cor do título do
+  grupo onde a linha está — `errTexto` nas Urgentes, `warnTexto` nas Normais, `text3` nas Sem
+  Pressa (e no Arquivo). Marcada, é o acento cheio com o visto a branco, como antes.
 - **Tarefas, coluna «#»** (1.19.1, substituída na 1.20.0): uma caixa de 24 × 24 com canto `R.sm` — urgente cheia em
   `errDeep` com o número a branco, normal tracejada em `warnTexto`, sem pressa com contorno `text3`.
 - **Grelhas** (1.19.3, substituídas na 1.20.0): os cartões de uma linha têm a altura da linha (`flexGrow: 1` em cada um),
