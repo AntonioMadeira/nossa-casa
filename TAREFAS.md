@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 10/12/2026 — versão 1.20.8
+## ★ Estado a 10/12/2026 — versão 1.21.0
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -54,6 +54,10 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.20.8** — botões compactos no desktop (formas A + B + D de
   `design/botoes-desktop-cinco-formas.dc.html`): 36 à vista com a `Folga` a devolver os 44 ao
   alvo, à largura do rótulo, e a `Regua` no lugar das filas de `Choice`. Ver `src/densidade.js`.
+- **1.21.0** — o **Painel** do desktop (desenho D de `design/dashboard-cinco-desenhos.dc.html`),
+  entre o Início e o Dinheiro: o disponível, o ritmo do gasto (`src/desktop/GraficoDoRitmo.jsx`),
+  os envelopes com o total, as metas, as contas entre nós e o hoje. O gráfico só com despesas
+  datadas (servidor); a demonstração local mostra uma frase.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

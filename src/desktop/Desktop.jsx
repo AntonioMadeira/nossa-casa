@@ -11,6 +11,7 @@ import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
 import { lerEntradaRapida } from './entradaRapida';
+import GraficoDoRitmo from './GraficoDoRitmo';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import ComprasMobile from '../screens/Compras';
@@ -209,6 +210,7 @@ const diasDoMes = () => new Date(TODAY.y, TODAY.m + 1, 0).getDate();
 // ── O menu lateral ───────────────────────────────────────────────────────────
 const NAV = [
   { key: 'inicio', label: 'Início', icone: 'home' },
+  { key: 'painel', label: 'Painel', icone: 'painel' },
   { key: 'dinheiro', label: 'Dinheiro', icone: 'wallet' },
   { key: 'tarefas', label: 'Tarefas', icone: 'checkSquare' },
   { key: 'compras', label: 'Compras', icone: 'fileDone' },
@@ -524,6 +526,148 @@ function DinheiroDesktop({ t, user, onEquip }) {
   );
 }
 
+// ── O Painel ─────────────────────────────────────────────────────────────────
+//
+// 10/12/2026, 1.21.0: «implementa o D» — o desenho «O mês» de
+// `design/dashboard-cinco-desenhos.dc.html`, numa página nova do menu lateral,
+// entre o Início e o Dinheiro (decisão do dono da casa). Só no desktop: abaixo
+// dos 1200 px o separador `painel` cai no Dinheiro (ver `App.jsx`).
+//
+// O dinheiro do mês num relance: o disponível em grande, o ritmo do gasto, os
+// envelopes com o total, e ao lado as metas, as contas entre os dois e o que
+// é de hoje. Cada número é uma soma do que a página mostra: o total dos
+// envelopes é a soma das linhas por cima dele (`spent` e `budget` são-no).
+function PainelDesktop({ t, user, onAbrir }) {
+  const st = useStore();
+  const { s, envelopes, budget, spent, remaining, acerto, acertado, oNome, metas, isAdmin,
+          extractoDoMesAberto, allEvents, allTasks, membros } = st;
+  const [pedido, setPedido] = useState(null);
+  const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
+  const mes = s.monthName;
+  const admin = isAdmin(user);
+  const dias = diasDoMes();
+  const ritmo = TODAY.d / dias;
+  const corDoEnvelope = (f) => (f > 0.92 ? t.state.err : f > ritmo + 0.1 ? t.state.warn : t.accent);
+
+  // O gasto acumulado, dia a dia, das despesas DATADAS do extracto. Sem elas
+  // (sem servidor) não há gráfico — ver `GraficoDoRitmo`.
+  const prefixo = `${TODAY.y}-${String(TODAY.m + 1).padStart(2, '0')}-`;
+  const extracto = extractoDoMesAberto();
+  const despesas = (extracto ? extracto.movimentos : [])
+    .filter(m => m.especie === 'despesa' && String(m.data || '').startsWith(prefixo));
+  const porDia = Array(TODAY.d).fill(0);
+  despesas.forEach(m => {
+    const d = Number(String(m.data).slice(8, 10));
+    if (d >= 1 && d <= TODAY.d) porDia[d - 1] += -(Number(m.valor) || 0);
+  });
+  let soma = 0;
+  const serie = porDia.map(v => (soma = Math.round((soma + v) * 100) / 100));
+
+  const hojeEventos = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros))
+    .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const hojeTarefas = allTasks().filter(x => x.today && !st.estadoDaTarefa(x).arquivada
+    && !s.done[x.id] && !st.estadoDaTarefa(x).concluida);
+
+  return (
+    <>
+      <Cabecalho t={t} sobre={`Conta conjunta · ${mesComAno(mes)}`} titulo="Painel">
+        <BotaoFantasma t={t} label="Mover entre envelopes" icone="swap" onPress={() => pedir('mover')} />
+        <BotaoPrincipal t={t} label="Registar despesa" onPress={() => pedir('despesa')} />
+      </Cabecalho>
+      {!envelopes.length || !(budget > 0) ? (
+        <Calmo t={t} titulo="O mês ainda não tem dinheiro atribuído."
+          texto="Registe uma despesa, ou crie os envelopes em Gestão da Casa para dividir o que entra." />
+      ) : (
+        <Pagina
+          principal={<>
+            <View style={{ gap: S.xs }}>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>Disponível em {mes}</Text>
+              <Text style={{ fontFamily: FONT.display, fontSize: 44, fontWeight: '500', color: remaining < 0 ? t.state.errTexto : t.text1 }}>{EUR(remaining)}</Text>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>
+                gasto {EUR(spent)} de {EUR(budget)} · dia {TODAY.d} de {dias} · {plural(dias - TODAY.d, 'dia por andar', 'dias por andar')}
+              </Text>
+            </View>
+            <View>
+              <Sec t={t} titulo="O ritmo do gasto" />
+              {despesas.length ? (
+                <GraficoDoRitmo t={t} serie={serie} dias={dias} orcamento={budget} mes={TODAY.m} />
+              ) : (
+                <View style={{ paddingVertical: S.md }}>
+                  {/* Um `Text` que parte, e não a `Nota`: a `Nota` é de uma
+                      linha e cortava a frase a meio («…em cada envelope, ma…»). */}
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, lineHeight: 20, color: t.text3 }}>
+                    O ritmo dia a dia aparece com o servidor da casa ligado: sem ele, a app sabe quanto se gastou em cada envelope, mas não em que dia.
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Seccao t={t} titulo="Envelopes" contagem={`dia ${TODAY.d} de ${dias} · o traço é onde deviam estar hoje`}>
+              {envelopes.map(e => {
+                const f = e.limit > 0 ? e.used / e.limit : 0;
+                const resta = e.limit - e.used;
+                return (
+                  <Linha key={e.name} t={t}>
+                    <View style={{ width: 168 }}><Texto t={t}>{e.name}</Texto></View>
+                    <View style={{ flex: 1, minWidth: 96 }}><Barra t={t} cor={corDoEnvelope(f)} fracao={f} marca={ritmo} /></View>
+                    <View style={{ width: 176, alignItems: 'flex-end' }}><Nota t={t}>{EUR(e.used)} de {EUR(e.limit)}</Nota></View>
+                    <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
+                      color: f > 0.92 ? t.state.errTexto : t.text1 }}>{resta < 0 ? `excede ${EUR(-resta)}` : `resta ${EUR(resta)}`}</Text>
+                  </Linha>
+                );
+              })}
+              <Linha t={t}>
+                <View style={{ flex: 1 }}><Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text1 }}>Total</Text></View>
+                <Text style={{ width: 176, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(spent)} de {EUR(budget)}</Text>
+                <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
+                  color: remaining < 0 ? t.state.errTexto : t.text1 }}>{remaining < 0 ? `excede ${EUR(-remaining)}` : `resta ${EUR(remaining)}`}</Text>
+              </Linha>
+            </Seccao>
+          </>}
+          lateral={<>
+            <Seccao t={t} titulo="Metas"
+              acao={admin ? <Ligacao t={t} label="Nova meta" onPress={() => pedir('novaMeta')} /> : null}>
+              {metas.map(g => {
+                const junto = Number(g.at) || 0, alvo = Number(g.of) || 0;
+                return (
+                  <View key={g.id} style={{ paddingVertical: S.md, gap: S.sm, borderBottomWidth: 1, borderBottomColor: t.divider }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+                      <Texto t={t} flex>{g.name || g.nome}</Texto>
+                      <Nota t={t}>{EUR(junto)} de {EUR(alvo)}</Nota>
+                    </View>
+                    <Barra t={t} cor={t.accent} fracao={alvo > 0 ? junto / alvo : 0} />
+                  </View>
+                );
+              })}
+              {!metas.length ? (
+                <View style={{ paddingVertical: S.md }}><Nota t={t}>Sem metas.</Nota></View>
+              ) : null}
+            </Seccao>
+            <Seccao t={t} titulo="Contas entre nós">
+              <Valor t={t} rotulo={acertado ? 'Tudo acertado' : `${oNome(acerto.devedor)} deve`}
+                valor={acertado ? '' : EUR(acerto.valor)}
+                onPress={acertado ? null : () => pedir('settle')} acao="Acertar contas" />
+            </Seccao>
+            <Seccao t={t} titulo="Hoje">
+              {hojeTarefas.map(x => (
+                <Linha key={x.id} t={t} onPress={() => onAbrir('tarefas', x.id)} label={`Abrir ${x.title}`}>
+                  <Pessoa t={t} nome={x.who} membros={membros} />
+                  <Texto t={t} flex>{x.title}</Texto>
+                </Linha>
+              ))}
+              {hojeEventos.map(e => (
+                <Linha key={e.id} t={t} onPress={() => onAbrir('agenda', e.id)} label={`Abrir ${e.title}`}>
+                  <Text style={{ width: 44, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
+                  <Texto t={t} flex>{e.title}</Texto>
+                </Linha>
+              ))}
+            </Seccao>
+          </>} />
+      )}
+      <DinheiroMobile t={t} user={user} soFolhas pedido={pedido} />
+    </>
+  );
+}
+
 // ── Tarefas ──────────────────────────────────────────────────────────────────
 // Os grupos de urgência são títulos, na cor da urgência (INVARIANTE #6: a
 // urgência manda na ordem). Sem páginas: o ecrã é largo e a lista é da casa.
@@ -790,6 +934,7 @@ export default function DesktopShell(props) {
   const [quem, setQuem] = useState(null);
   const ecras = {
     inicio: () => <InicioDesktop {...props} go={irPara} />,
+    painel: () => <PainelDesktop {...props} />,
     dinheiro: () => <DinheiroDesktop {...props} />,
     tarefas: () => <TarefasDesktop {...props} quem={quem} />,
     compras: () => <ComprasDesktop {...props} go={irPara} />,

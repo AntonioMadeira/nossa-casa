@@ -248,7 +248,8 @@ describe('o Início do desktop nunca fica com a coluna principal em branco (1.20
 
 describe('o Dinheiro do desktop com o mês no cabeçalho (1.20.2, opção A)', () => {
   const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
-  const dinheiro = fonte.slice(fonte.indexOf('function DinheiroDesktop'), fonte.indexOf('// ── Tarefas ──'));
+  // Até ao Painel (1.21.0), que nasceu logo a seguir ao Dinheiro.
+  const dinheiro = fonte.slice(fonte.indexOf('function DinheiroDesktop'), fonte.indexOf('// ── O Painel ──'));
   it('UM botão do mês, que muda com o estado, só para quem administra', () => {
     expect(dinheiro).toMatch(/\{admin \? \(mesAberto\s+\? <BotaoFantasma t=\{t\} label=\{`Fechar \$\{mes\}`\}[^\n]*\s+: <BotaoFantasma t=\{t\} label=\{`Abrir \$\{mesSeguinte\(mes\)\}`\}/);
   });
@@ -279,5 +280,44 @@ describe('a marca de água no desktop (1.20.5)', () => {
   it('a MESMA do telemóvel, primeiro filho, atrás do scroll do conteúdo', () => {
     expect(fonte).toMatch(/import \{[^}]*MarcaDeAgua[^}]*\} from '\.\.\/ui';/);
     expect(fonte).toMatch(/<View style=\{\{ flex: 1 \}\}>\s*<MarcaDeAgua t=\{t\} tamanho=\{\d+\} \/>\s*<ScrollView/);
+  });
+});
+
+// ── O Painel (10/12/2026, 1.21.0) ──────────────────────────────────────────
+// O desenho D de `design/dashboard-cinco-desenhos.dc.html`, numa página nova
+// entre o Início e o Dinheiro. Só no desktop.
+describe('o Painel do desktop (1.21.0, desenho D)', () => {
+  const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'desktop', 'Desktop.jsx'), 'utf8');
+  const painel = fonte.slice(fonte.indexOf('function PainelDesktop'), fonte.indexOf('// ── Tarefas ──'));
+  const grafico = fs.readFileSync(path.join(__dirname, '..', 'src', 'desktop', 'GraficoDoRitmo.jsx'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'App.jsx'), 'utf8');
+
+  it('é um item do menu, entre o Início e o Dinheiro, com o ícone próprio', () => {
+    expect(fonte).toMatch(/\{ key: 'inicio'[^\n]*\n\s*\{ key: 'painel', label: 'Painel', icone: 'painel' \},\n\s*\{ key: 'dinheiro'/);
+    expect(fonte).toMatch(/painel: \(\) => <PainelDesktop \{\.\.\.props\} \/>/);
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'Icon.jsx'), 'utf8')).toMatch(/\n  painel: '/);
+  });
+
+  it('abaixo dos 1200 px o separador cai no Dinheiro — o telemóvel não tem Painel', () => {
+    expect(app).toMatch(/if \(!isDesktop && tab === 'painel'\) setTab\('dinheiro'\);/);
+  });
+
+  it('o total dos envelopes é a soma das linhas (spent e budget), nunca um número à parte', () => {
+    expect(painel).toMatch(/>Total<\/Text>[\s\S]*?\{EUR\(spent\)\} de \{EUR\(budget\)\}/);
+  });
+
+  it('o gráfico só se desenha com despesas DATADAS — sem servidor, uma frase', () => {
+    expect(painel).toMatch(/m\.especie === 'despesa'/);
+    expect(painel).toMatch(/despesas\.length \? \(\s*<GraficoDoRitmo/);
+    expect(painel).toMatch(/O ritmo dia a dia aparece com o servidor da casa ligado/);
+  });
+
+  it('o gráfico tem uma série, um eixo, a legenda e a tabela', () => {
+    expect((grafico.match(/<Polyline /g) || []).length).toBe(1);
+    expect(grafico).toMatch(/strokeDasharray="5 4"/);
+    expect(grafico).toMatch(/Gasto acumulado/);
+    expect(grafico).toMatch(/'Ver em tabela'/);
+    // Cor de objeto gráfico: o `titulo` (3:1 nos doze temas), não o acento.
+    expect(grafico).toMatch(/stroke=\{t\.titulo\}/);
   });
 });

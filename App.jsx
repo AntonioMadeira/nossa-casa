@@ -152,6 +152,12 @@ function Shell() {
   // A versão desktop (08/12/2026): navegador com 1200 px ou mais. É um hook, e
   // vive aqui em cima, antes de qualquer `return` antecipado (classe 48).
   const isDesktop = useIsDesktop();
+  // O Painel (1.21.0) só existe no desktop. Ao estreitar a janela abaixo dos
+  // 1200 px com ele aberto, o telemóvel não tinha ecrã para o separador e
+  // ficava em branco: cai no Dinheiro, que é onde vive o mesmo dinheiro.
+  useEffect(() => {
+    if (!isDesktop && tab === 'painel') setTab('dinheiro');
+  }, [isDesktop, tab]);
 
   // ── O «voltar» do navegador, na versão desktop (09/12/2026) ──────────────
   // «Nos ecrãs maiores não há navegação»: a app mudava de ecrã sem o navegador
@@ -585,11 +591,17 @@ function Shell() {
       onLogout={() => { servidor.auth.sair(); setUser(null); }} />;
   }
 
-  const meta = TABS.find(x => x.key === tab);
+  // ⚠ O separador `painel` só existe no desktop. O efeito lá em cima passa-o
+  // ao Dinheiro, mas corre DEPOIS do primeiro desenho estreito — e esse
+  // rebentava em «Cannot read properties of undefined (reading 'icon')», com
+  // a app em branco. Medido no navegador ao estreitar a janela. O desenho
+  // estreito lê já o Dinheiro; o efeito acerta o estado a seguir.
+  const tabDoEcra = !isDesktop && tab === 'painel' ? 'dinheiro' : tab;
+  const meta = TABS.find(x => x.key === tabDoEcra);
   const ctxSub = { semana: semanaDeHoje(), mes: s.monthName,
     casa: nomeDaCasa, nMembros: Object.keys(MEMBERS).length,
     nAdultos: Object.values(MEMBERS).filter(m => !m.kid).length };
-  const Screen = { dinheiro: Dinheiro, tarefas: Tarefas, compras: Compras, agenda: Agenda }[tab];
+  const Screen = { dinheiro: Dinheiro, tarefas: Tarefas, compras: Compras, agenda: Agenda }[tabDoEcra];
 
   // Header dinâmico para Início; fixo para outros ecrãs.
   //

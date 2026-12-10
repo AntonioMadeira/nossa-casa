@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Painel da casa — cinco desenhos</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actFg:#6425B8;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --warn:#FAAD14; --warnTx:#8F5600; --warnBg:#FFF7E0; --err:#FF4D4F; --errTx:#CE0002; --errBg:#FFF0F0; --ok:#52C41A; --okTx:#237804;
+    --rita:#722ED1; --tomas:#08979C; --leo:#1890FF; --mia:#011B58;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .topo { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .topo b { margin-right:16px; }
+  .topo button { min-height:44px; padding:0 16px; border-radius:6px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--actFg); background:var(--accbg); font-weight:600; }
+  .nota { padding:16px 24px 0; max-width:1240px; color:var(--t2); line-height:24px; margin:0; }
+  .nota b { color:var(--t1); }
+  .ecra { display:flex; margin:16px 24px 48px; background:var(--pg); border:1px solid var(--bd); border-radius:12px; overflow:hidden; min-height:900px; position:relative; }
+  .menu { width:240px; background:#fff; border-right:1px solid var(--bd); padding:24px 16px; flex:none; }
+  .logo { display:flex; gap:8px; align-items:center; margin:0 0 16px 4px; } .logo i { width:40px; height:40px; border-radius:10px; background:#001529; display:block; }
+  .logo b { display:block; font-size:19px; font-weight:500; } .logo small { color:var(--t3); font-size:12px; font-weight:600; }
+  .menu a { display:flex; min-height:44px; align-items:center; padding:0 12px; border-radius:10px; color:var(--t1); font-size:15px; justify-content:space-between; }
+  .menu a.on { background:var(--accbg); color:var(--actFg); font-weight:500; }
+  .menu a small { color:var(--t3); font-size:12px; }
+  .corpo { flex:1; padding:24px 48px 48px; min-width:0; }
+  .mig { font-size:14px; color:var(--t3); } .mig span { color:var(--actFg); }
+  h1 { font-size:28px; font-weight:500; margin:12px 0 2px; } .sub { color:var(--t3); font-size:13px; margin-bottom:24px; }
+
+  .sec { display:flex; align-items:center; gap:8px; min-height:40px; } .sec b { color:var(--actFg); font-size:13px; font-weight:600; white-space:nowrap; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; } .sec a { color:var(--actFg); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .linha { min-height:48px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--dv); font-size:14.5px; }
+  .linha .tx { flex:1; min-width:0; } .linha .tx small { display:block; color:var(--t3); font-size:12.5px; }
+  .linha .v { color:var(--t2); font-size:13.5px; white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .bola { width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .bola.g { width:40px; height:40px; font-size:15px; }
+  .pill { font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; border:1px solid; white-space:nowrap; }
+  .pill.warn { color:var(--warnTx); background:var(--warnBg); border-color:#F5D58A; }
+  .pill.err { color:var(--errTx); background:var(--errBg); border-color:#F8B4B5; }
+  .pill.urg { color:var(--errTx); background:var(--errBg); border-color:#F8B4B5; }
+  .num { font-variant-numeric: tabular-nums; }
+  .grelha { display:grid; gap:24px; }
+  .cartao { background:var(--sf); border:1px solid var(--dv); border-radius:12px; padding:16px; }
+  .kpi small { display:block; color:var(--t3); font-size:12.5px; font-weight:600; }
+  .kpi b { display:block; font-size:24px; font-weight:500; margin-top:4px; }
+  .kpi span { font-size:12.5px; color:var(--t3); }
+  .barra { height:8px; background:#EEF0F3; border-radius:4px; position:relative; }
+  .barra i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+  .barra .marca { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--t1); border-radius:1px; }
+  .dica { position:absolute; pointer-events:none; background:#1F2430; color:#fff; font-size:12.5px; line-height:18px; padding:6px 10px; border-radius:6px; white-space:nowrap; z-index:30; display:none; box-shadow:0 4px 12px rgba(0,0,0,.18); }
+  .dica b { font-weight:600; }
+  svg text { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+  .calmo p { font-size:18px; line-height:30px; color:var(--t2); margin:0 0 8px; max-width:760px; }
+  .calmo p b { color:var(--t1); font-weight:500; }
+  .calmo a { color:var(--actFg); font-weight:600; cursor:pointer; }
+  .tl { position:relative; }
+  .tl .h { display:flex; align-items:flex-start; gap:16px; min-height:44px; border-top:1px solid var(--dv); }
+  .tl .h > small { width:44px; color:var(--t3); font-size:12px; padding-top:4px; font-variant-numeric: tabular-nums; }
+  .ev { flex:1; border-left:3px solid; border-radius:4px; padding:6px 10px; margin:4px 0; background:var(--sf); font-size:14px; }
+  .ev small { display:block; color:var(--t3); font-size:12px; }
+  .agora { position:absolute; left:52px; right:0; height:2px; background:var(--err); }
+  .agora::before { content:""; position:absolute; left:-4px; top:-3px; width:8px; height:8px; border-radius:50%; background:var(--err); }
+  .col { background:var(--sf); border:1px solid var(--dv); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:4px; }
+  .col h3 { margin:0; font-size:16px; font-weight:500; display:flex; align-items:center; gap:8px; }
+  .col .lbl { font-size:12px; color:var(--t3); font-weight:600; margin-top:12px; }
+  .col .it { font-size:14px; padding:6px 0; border-bottom:1px solid var(--dv); display:flex; justify-content:space-between; gap:8px; }
+  .col .it:last-child { border-bottom:none; }
+  .col .it .pill { align-self:flex-start; flex:none; }
+  .heroi b { font-size:44px; font-weight:500; letter-spacing:-0.5px; }
+  .heroi small { display:block; font-size:14px; color:var(--t3); }
+  .legenda { display:flex; gap:16px; font-size:12.5px; color:var(--t2); align-items:center; flex-wrap:wrap; }
+  .legenda i { display:inline-block; width:16px; height:0; border-top:2px solid; vertical-align:middle; margin-right:6px; }
+  .legenda i.tr { border-top-style:dashed; }
+  details { margin-top:8px; font-size:13px; color:var(--t3); } details table { border-collapse:collapse; margin-top:8px; } details td, details th { padding:2px 12px 2px 0; text-align:right; font-variant-numeric: tabular-nums; } details th { color:var(--t2); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Painel da casa</b>
+  <button data-v="0" class="on">A · Números</button>
+  <button data-v="1">B · O dia</button>
+  <button data-v="2">C · Por pessoa</button>
+  <button data-v="3">D · O mês</button>
+  <button data-v="4">E · Em frases</button>
+</div>
+<p class="nota" id="nota"></p>
+<div class="ecra" id="ecra">
+  <div class="menu">
+    <div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div>
+    <a class="on">Painel</a><a>Dinheiro</a><a>Tarefas <small>4</small></a><a>Compras <small>13</small></a><a>Agenda <small>2</small></a>
+  </div>
+  <div class="corpo" id="corpo"></div>
+  <div class="dica" id="dica"></div>
+</div>
+
+<script>
+// ── Os dados: os da demonstração da app, quarta-feira, 10/12/2026, 16:40 ──
+const NBSP = ' ', NNBSP = ' ';
+const EUR = v => { const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP) + ',' + d + NBSP + '€'; };
+const COR = { Rita:'var(--rita)', Tomás:'var(--tomas)', Léo:'var(--leo)', Mia:'var(--mia)' };
+const ENV = [
+  { n:'Mercearia', g:412, o:550 }, { n:'Crianças & escola', g:318, o:340 },
+  { n:'Casa & contas', g:486, o:700 }, { n:'Sair & lazer', g:171, o:180 },
+];
+const GASTO = ENV.reduce((s, e) => s + e.g, 0);       // 1387 — a soma do que se mostra
+const ORC = ENV.reduce((s, e) => s + e.o, 0);         // 1770
+const DIA = 10, DIAS = 31;
+// O gasto acumulado do mês, dia a dia — a soma dos movimentos até esse dia.
+const ACUM = [520, 560, 610, 700, 840, 905, 1010, 1120, 1240, 1387];
+const TAREFAS = [
+  { t:'Pagar a mensalidade da escola', q:'Tomás', u:true, p:'hoje, 18:00' },
+  { t:'Arrumar o quarto', q:'Léo', u:true, p:'hoje' },
+  { t:'Levar o lixo à rua', q:'Léo', u:false, p:'amanhã' },
+  { t:'Pôr a mesa do jantar', q:'Mia', u:false, p:'hoje, 20:00' },
+];
+const AGENDA = [
+  { h:'18:00', f:'19:00', t:'Natação do Léo', q:['Léo','Tomás'], ini:18, dur:1 },
+  { h:'20:30', f:'22:00', t:'Jantar com os avós', q:['Rita','Tomás','Léo','Mia'], ini:20.5, dur:1.5 },
+];
+const METAS = [ { n:'Férias no Algarve', v:1920, o:3000 }, { n:'Carro novo', v:6600, o:30000 } ];
+const COFRES = [ { q:'Léo', v:23.5, pts:120 }, { q:'Mia', v:41, pts:85 } ];
+const ESTADO = (e) => e.g / e.o >= 0.95 ? 'err' : e.g / e.o > DIA / DIAS ? 'warn' : 'ok';
+
+const sec = (titulo, acao) => `<div class="sec"><b>${titulo}</b><hr>${acao ? `<a>${acao}</a>` : ''}</div>`;
+const bola = (q, g) => `<span class="bola ${g ? 'g' : ''}" style="background:${COR[q]}">${q[0]}</span>`;
+const barraEnv = (e) => {
+  const st = ESTADO(e), cor = st === 'err' ? 'var(--err)' : st === 'warn' ? 'var(--warn)' : 'var(--ok)';
+  return `<div class="barra" data-dica="<b>${e.n}</b><br>${EUR(e.g)} de ${EUR(e.o)} · resta ${EUR(e.o - e.g)}"><i style="width:${Math.min(100, e.g / e.o * 100)}%;background:${cor}"></i><span class="marca" style="left:${DIA / DIAS * 100}%"></span></div>`;
+};
+const linhaEnv = (e) => `<div class="linha"><div class="tx" style="flex:0 0 160px">${e.n}</div><div style="flex:1">${barraEnv(e)}</div><div class="v" style="width:150px;text-align:right">${EUR(e.g)} de ${EUR(e.o)}</div><div class="v" style="width:110px;text-align:right;${ESTADO(e) === 'err' ? 'color:var(--errTx)' : ''}">resta ${EUR(e.o - e.g)}</div></div>`;
+const linhaTarefa = (x, comQuem = true) => `<div class="linha">${comQuem ? bola(x.q) : ''}<div class="tx">${x.t}<small>${comQuem ? x.q + ' · ' : ''}${x.p}</small></div>${x.u ? '<span class="pill urg">urgente</span>' : ''}</div>`;
+
+// O gráfico do ritmo: o gasto acumulado contra o ritmo uniforme do orçamento.
+// Uma série, um eixo; a linha do ritmo é referência (tracejada, cinzenta).
+function grafRitmo(larg = 640, alt = 220) {
+  const m = { l: 56, r: 16, t: 12, b: 28 }, W = larg - m.l - m.r, H = alt - m.t - m.b;
+  const x = d => m.l + (d - 1) / (DIAS - 1) * W, y = v => m.t + H - v / ORC * H;
+  const pts = ACUM.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ');
+  const grelha = [0, 500, 1000, 1500].map(v => `<line x1="${m.l}" x2="${m.l + W}" y1="${y(v)}" y2="${y(v)}" stroke="#ECEDF0"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#656C7C">${EUR(v).replace(',00', '')}</text>`).join('');
+  const dias = [1, 8, 15, 22, 29].map(d => `<text x="${x(d)}" y="${alt - 8}" text-anchor="middle" font-size="11" fill="#656C7C">${d}/12</text>`).join('');
+  return `<svg id="ritmo" width="100%" viewBox="0 0 ${larg} ${alt}" style="max-width:${larg}px;display:block;overflow:visible">
+    ${grelha}${dias}
+    <line x1="${x(1)}" y1="${y(ORC / DIAS)}" x2="${x(DIAS)}" y2="${y(ORC)}" stroke="#9AA1AE" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="${m.l}" x2="${m.l + W}" y1="${y(ORC)}" y2="${y(ORC)}" stroke="#9AA1AE" stroke-width="1"/>
+    <text x="${m.l + W}" y="${y(ORC) - 6}" text-anchor="end" font-size="11" fill="#434343">orçamento ${EUR(ORC)}</text>
+    <polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${x(DIA)}" cy="${y(GASTO)}" r="4" fill="var(--acc)" stroke="#fff" stroke-width="2"/>
+    <text x="${x(DIA) + 8}" y="${y(GASTO) - 8}" font-size="12" font-weight="600" fill="#262626">${EUR(GASTO)}</text>
+    <line id="mira" x1="0" x2="0" y1="${m.t}" y2="${m.t + H}" stroke="#262626" stroke-width="1" opacity="0"/>
+    <rect id="zona" x="${m.l}" y="${m.t}" width="${W}" height="${H}" fill="transparent" data-m='${JSON.stringify({ l: m.l, W, larg })}'/>
+  </svg>
+  <div class="legenda" style="margin-top:8px"><span><i style="border-color:var(--acc)"></i>Gasto acumulado</span><span><i class="tr" style="border-color:#9AA1AE"></i>Ritmo do orçamento (o que se gastaria por igual até 31/12)</span></div>
+  <details><summary>Ver em tabela</summary><table><tr><th>Dia</th>${ACUM.map((_, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>Gasto</th>${ACUM.map(v => `<td>${EUR(v)}</td>`).join('')}</tr></table></details>`;
+}
+
+// As tarefas por pessoa: barras horizontais, uma cor por pessoa, com o nome.
+function grafPessoas() {
+  const pessoas = ['Rita', 'Tomás', 'Léo', 'Mia'];
+  const n = q => TAREFAS.filter(x => x.q === q).length;
+  const max = 3;
+  return pessoas.map(q => `<div class="linha" style="min-height:40px">${bola(q)}<div style="width:56px;font-size:14px">${q}</div>
+    <div style="flex:1;height:10px;position:relative" data-dica="<b>${q}</b><br>${n(q) === 1 ? '1 tarefa' : n(q) + ' tarefas'} por fazer">
+      ${n(q) ? `<i style="position:absolute;left:0;top:0;bottom:0;width:${n(q) / max * 100}%;background:${COR[q]};border-radius:0 4px 4px 0"></i>` : ''}</div>
+    <div class="v" style="width:24px;text-align:right">${n(q)}</div></div>`).join('');
+}
+
+const V = [
+  { nota: '<b>A · Números.</b> Uma fila de quatro números no topo — o disponível, o gasto do mês, as tarefas e as compras — e por baixo, em duas colunas, os envelopes com o traço de hoje e o ritmo do gasto. É o painel clássico: tudo à vista de uma vez, para quem gosta de ver a casa num relance.',
+    html: () => `
+      <div class="grelha" style="grid-template-columns:repeat(4,1fr)">
+        <div class="cartao kpi"><small>Disponível</small><b class="num">${EUR(ORC - GASTO)}</b><span>de ${EUR(ORC)} no mês</span></div>
+        <div class="cartao kpi"><small>Gasto em dezembro</small><b class="num">${EUR(GASTO)}</b><span>ao dia 10 de 31</span></div>
+        <div class="cartao kpi"><small>Tarefas por fazer</small><b class="num">${TAREFAS.length}</b><span>${TAREFAS.filter(x => x.u).length} urgentes</span></div>
+        <div class="cartao kpi"><small>Lista de compras</small><b class="num">13</b><span>artigos · cerca de ${EUR(64.3)}</span></div>
+      </div>
+      <div class="grelha" style="grid-template-columns:1.4fr 1fr;margin-top:24px">
+        <div>${sec('Envelopes', 'Ver o Dinheiro')}${ENV.map(e => `<div class="linha"><div class="tx" style="flex:0 0 150px">${e.n}</div><div style="flex:1">${barraEnv(e)}</div><div class="v" style="width:110px;text-align:right">resta ${EUR(e.o - e.g)}</div></div>`).join('')}
+          <div style="margin-top:24px">${sec('O ritmo do mês')}${grafRitmo(600, 200)}</div></div>
+        <div>${sec('Tarefas por pessoa', 'Ver tarefas')}${grafPessoas()}
+          <div style="margin-top:24px">${sec('A precisar de atenção')}
+            <div class="linha"><div class="tx">O Tomás deve à Rita<small>Contas entre nós</small></div><div class="v">${EUR(86.5)}</div></div>
+            <div class="linha"><div class="tx">Receita a expirar<small>Saúde da Família</small></div><span class="pill warn">até 14/12</span></div>
+            <div class="linha"><div class="tx">Garantia da máquina de lavar<small>Equipamentos</small></div><span class="pill warn">até 03/01/2027</span></div>
+          </div></div>
+      </div>` },
+
+  { nota: '<b>B · O dia.</b> O painel é o dia de hoje: à esquerda, a agenda numa régua de horas com uma linha vermelha no «agora»; à direita, o que tem de estar feito hoje e o que vem amanhã. O dinheiro fica reduzido a uma linha no fundo. É o painel de quem abre a app de manhã para saber o que o dia pede.',
+    html: () => {
+      const horas = [16, 17, 18, 19, 20, 21, 22];
+      const agoraTop = (16 + 40 / 60 - 16) * 44;
+      return `
+      <div class="grelha" style="grid-template-columns:1fr 1fr">
+        <div>${sec('Hoje, quarta-feira, 10/12', 'Ver agenda')}
+          <div class="tl">${horas.map(h => {
+            const evs = AGENDA.filter(e => Math.floor(e.ini) === h);
+            return `<div class="h" style="min-height:44px"><small>${h}:00</small><div style="flex:1">${evs.map(e => `<div class="ev" style="border-color:${COR[e.q[0]]};min-height:${e.dur * 44 - 8}px">${e.t}<small>${e.h}–${e.f} · ${e.q.join(', ')}</small></div>`).join('')}</div></div>`;
+          }).join('')}
+          <div class="agora" style="top:${agoraTop}px" title="Agora, 16:40"></div></div>
+        </div>
+        <div>${sec('Para hoje', 'Ver tarefas')}${TAREFAS.filter(x => x.p.startsWith('hoje')).map(x => linhaTarefa(x)).join('')}
+          <div style="margin-top:24px">${sec('Amanhã')}${TAREFAS.filter(x => x.p === 'amanhã').map(x => linhaTarefa(x)).join('')}
+            <div class="linha">${bola('Mia')}<div class="tx">Mia — consulta<small>sexta-feira, 12/12, 10:00</small></div></div></div>
+          <div style="margin-top:24px">${sec('Antes de sair')}
+            <div class="linha"><div class="tx">13 artigos na lista de compras<small>cerca de ${EUR(64.3)}</small></div><a style="color:var(--actFg);font-weight:600;font-size:13px">Abrir a lista</a></div></div>
+        </div>
+      </div>
+      <div style="margin-top:32px;font-size:14px;color:var(--t2)">Dezembro: <b class="num" style="font-weight:500;color:var(--t1)">${EUR(ORC - GASTO)}</b> disponíveis · Sair & lazer no limite · o Tomás deve ${EUR(86.5)} à Rita.</div>` } },
+
+  { nota: '<b>C · Por pessoa.</b> Uma coluna por membro da casa, com a cor dele: as tarefas, os compromissos de hoje e, nas crianças, o cofre e os pontos. É a casa vista como família e não como contas — responde a «o que tem cada um de fazer?». O dinheiro dos envelopes não entra; fica no Dinheiro.',
+    html: () => `
+      <div class="grelha" style="grid-template-columns:repeat(4,1fr);gap:16px">
+        ${['Rita', 'Tomás', 'Léo', 'Mia'].map(q => {
+          const ts = TAREFAS.filter(x => x.q === q), evs = AGENDA.filter(e => e.q.includes(q)), c = COFRES.find(x => x.q === q);
+          return `<div class="col" style="border-top:3px solid ${COR[q]}">
+            <h3>${bola(q, true)}${q}</h3>
+            <div class="lbl">Tarefas</div>${ts.length ? ts.map(x => `<div class="it"><span>${x.t}</span>${x.u ? '<span class="pill urg">urgente</span>' : ''}</div>`).join('') : '<div class="it" style="color:var(--t3)">Nada por fazer</div>'}
+            <div class="lbl">Hoje</div>${evs.length ? evs.map(e => `<div class="it"><span>${e.t}</span><span class="num" style="color:var(--t3)">${e.h}</span></div>`).join('') : '<div class="it" style="color:var(--t3)">Sem compromissos</div>'}
+            ${c ? `<div class="lbl">Cofre</div><div class="it"><span>Poupado</span><b class="num" style="font-weight:500">${EUR(c.v)}</b></div><div class="it"><span>Pontos</span><b class="num" style="font-weight:500">${c.pts}</b></div>` : ''}
+            ${q === 'Tomás' ? `<div class="lbl">Contas entre nós</div><div class="it"><span>Deve à Rita</span><b class="num" style="font-weight:500">${EUR(86.5)}</b></div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="margin-top:32px">${sec('Esta semana na casa')}
+        <div class="linha"><div class="tx">Mia — consulta<small>sexta-feira, 12/12, 10:00</small></div></div>
+        <div class="linha"><div class="tx">Receita a expirar<small>Saúde da Família</small></div><span class="pill warn">até 14/12</span></div>
+      </div>` },
+
+  { nota: '<b>D · O mês.</b> O painel é o dinheiro do mês: um número grande — o que ainda há para gastar —, o ritmo do gasto contra o ritmo do orçamento (passe o rato sobre a linha), os envelopes com o traço de hoje e as metas. As tarefas e a agenda ficam numa coluna estreita. É o painel do fecho do mês.',
+    html: () => `
+      <div class="grelha" style="grid-template-columns:1fr 300px;gap:48px">
+        <div>
+          <div class="heroi"><small>Disponível em dezembro</small><b class="num">${EUR(ORC - GASTO)}</b><small>gasto ${EUR(GASTO)} de ${EUR(ORC)} · dia 10 de 31 · 21 dias por andar</small></div>
+          <div style="margin-top:24px">${sec('O ritmo do gasto')}${grafRitmo(700, 240)}</div>
+          <div style="margin-top:24px">${sec('Envelopes', 'Mover entre envelopes')}${ENV.map(linhaEnv).join('')}
+            <div class="linha" style="font-weight:500"><div class="tx" style="flex:0 0 160px">Total</div><div style="flex:1"></div><div class="v" style="width:150px;text-align:right;color:var(--t1)">${EUR(GASTO)} de ${EUR(ORC)}</div><div class="v" style="width:110px;text-align:right;color:var(--t1)">resta ${EUR(ORC - GASTO)}</div></div></div>
+        </div>
+        <div>
+          ${sec('Metas', 'Nova meta')}${METAS.map(m => `<div class="linha" style="flex-wrap:wrap;padding:8px 0"><div class="tx">${m.n}</div><div class="v">${EUR(m.v)} de ${EUR(m.o)}</div><div style="flex-basis:100%">${`<div class="barra" data-dica="<b>${m.n}</b><br>faltam ${EUR(m.o - m.v)}"><i style="width:${m.v / m.o * 100}%;background:var(--acc)"></i></div>`}</div></div>`).join('')}
+          <div style="margin-top:24px">${sec('Contas entre nós')}<div class="linha"><div class="tx">O Tomás deve à Rita</div><div class="v">${EUR(86.5)}</div></div></div>
+          <div style="margin-top:24px">${sec('Hoje')}${TAREFAS.filter(x => x.u).map(x => linhaTarefa(x)).join('')}${AGENDA.map(e => `<div class="linha"><div class="tx">${e.t}<small>${e.h}</small></div></div>`).join('')}</div>
+        </div>
+      </div>` },
+
+  { nota: '<b>E · Em frases.</b> Sem números soltos nem gráficos: a casa contada em três parágrafos — hoje, esta semana, este mês —, cada um com as ligações para onde se age. É o desenho calmo levado ao fim, o mesmo espírito do Início de hoje; lê-se em dez segundos e não pede para ser decifrado.',
+    html: () => `
+      <div class="calmo">
+        ${sec('Hoje')}
+        <p>Há <b>duas coisas urgentes</b>: o Tomás tem de <b>pagar a mensalidade da escola</b> até às 18:00, e o Léo tem de <b>arrumar o quarto</b>. A Mia põe a mesa para o <b>jantar com os avós</b>, às 20:30. Antes disso, o Léo tem <b>natação</b> às 18:00. <a>Ver tarefas</a></p>
+        <div style="height:16px"></div>${sec('Esta semana')}
+        <p>A <b>Mia tem consulta</b> na sexta-feira, às 10:00. Uma <b>receita acaba a 14/12</b>. A lista de compras tem <b>13 artigos</b>, cerca de ${EUR(64.3)}. <a>Abrir a lista</a></p>
+        <div style="height:16px"></div>${sec('Este mês')}
+        <p>Gastaram-se <b>${EUR(GASTO)}</b> de ${EUR(ORC)}, e ficam <b>${EUR(ORC - GASTO)}</b> para 21 dias. O <b>Sair & lazer</b> está no limite — restam ${EUR(9)} — e as <b>Crianças & escola</b> quase. O Tomás deve <b>${EUR(86.5)}</b> à Rita. As férias no Algarve vão em ${EUR(1920)} de ${EUR(3000)}. <a>Ver o Dinheiro</a></p>
+      </div>` },
+];
+
+const dica = document.getElementById('dica'), ecra = document.getElementById('ecra');
+function mostrar(ev, html) {
+  const r = ecra.getBoundingClientRect();
+  dica.innerHTML = html; dica.style.display = 'block';
+  dica.style.left = (ev.clientX - r.left + 14) + 'px'; dica.style.top = (ev.clientY - r.top + 14) + 'px';
+}
+function ligarDicas() {
+  document.querySelectorAll('[data-dica]').forEach(el => {
+    el.style.cursor = 'default';
+    // O alvo é a linha inteira, maior do que a barra.
+    const alvo = el.closest('.linha') || el;
+    alvo.addEventListener('mousemove', e => mostrar(e, el.dataset.dica));
+    alvo.addEventListener('mouseleave', () => dica.style.display = 'none');
+  });
+  const zona = document.getElementById('zona');
+  if (zona) {
+    const svg = document.getElementById('ritmo'), mira = document.getElementById('mira');
+    const m = JSON.parse(zona.dataset.m);
+    zona.addEventListener('mousemove', e => {
+      const rr = svg.getBoundingClientRect(), esc = m.larg / rr.width;
+      const px = (e.clientX - rr.left) * esc;
+      const d = Math.max(1, Math.min(DIAS, Math.round(1 + (px - m.l) / m.W * (DIAS - 1))));
+      const x = m.l + (d - 1) / (DIAS - 1) * m.W;
+      mira.setAttribute('x1', x); mira.setAttribute('x2', x); mira.setAttribute('opacity', 0.35);
+      const ritmo = ORC * d / DIAS;
+      mostrar(e, `<b>${d}/12</b><br>${d <= DIA ? 'Gasto: ' + EUR(ACUM[d - 1]) + '<br>' : 'Ainda não chegou<br>'}Ritmo: ${EUR(ritmo)}`);
+    });
+    zona.addEventListener('mouseleave', () => { mira.setAttribute('opacity', 0); dica.style.display = 'none'; });
+  }
+}
+function desenhar(i) {
+  document.querySelectorAll('.topo button').forEach(b => b.classList.toggle('on', +b.dataset.v === i));
+  document.getElementById('nota').innerHTML = V[i].nota;
+  document.getElementById('corpo').innerHTML = `<div class="mig"><span>Início</span> › Painel</div><h1>Painel da casa</h1><div class="sub">Quarta-feira, 10/12/2026 · dados de demonstração</div>` + V[i].html();
+  ligarDicas();
+}
+document.querySelectorAll('.topo button').forEach(b => b.onclick = () => desenhar(+b.dataset.v));
+desenhar(0);
+</script>
+</body>
+</html>

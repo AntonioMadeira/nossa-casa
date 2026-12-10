@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.8';
+export const APP_VERSION = '1.21.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -53,6 +53,7 @@ export const AREAS = [
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
       'O extracto de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
+      'No computador, o Painel mostra o mês num relance: o disponível, o ritmo do gasto dia a dia (com o servidor da casa ligado), os envelopes, as metas e o que é de hoje',
     ] },
 
   { area: 'Tarefas', icon: 'checkSquare',
@@ -162,6 +163,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.21.0 ──────────────────────────────────────────────────────────────
+  { v: '1.21.0', d: '10/12/2026', k: 'novo', a: 'Dinheiro', t: 'Na versão desktop, uma página nova «Painel», entre o Início e o Dinheiro: o que ainda há para gastar em grande, o ritmo do gasto dia a dia contra o ritmo do orçamento, os envelopes com o total, e ao lado as metas, as contas entre nós e o que é de hoje' },
   // ── 1.20.8 ──────────────────────────────────────────────────────────────
   { v: '1.20.8', d: '10/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, os botões ficam mais pequenos: 36 px à vista em vez de 44, com a mesma área de clique, e à largura do texto em vez de esticarem — o «Repor Demonstração» e o «Começar de Zero» encostam-se à direita' },
   { v: '1.20.8', d: '10/12/2026', k: 'alterado', a: 'Perfil', t: 'Na versão desktop, as horas dos avisos das tarefas passam a uma régua junta em vez de seis caixas soltas' },

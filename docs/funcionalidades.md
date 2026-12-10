@@ -522,6 +522,12 @@ oferece o que ele recusaria.
 - O Dinheiro no desktop (1.20.2): fechar e abrir o mês são um só botão no cabeçalho, que muda
   com o estado do mês; a coluna da direita é uma lista com o nome do mês (contas entre nós,
   extracto, metas, equipamentos).
+- O Painel (1.21.0) é uma página só do desktop, entre o Início e o Dinheiro (desenho D de
+  `design/dashboard-cinco-desenhos.dc.html`): o disponível do mês em grande, o ritmo do gasto
+  (`GraficoDoRitmo`: o gasto acumulado dia a dia contra o ritmo uniforme do orçamento, com as
+  despesas datadas do extracto — sem servidor, uma frase em vez do gráfico), os envelopes com o
+  total, e na coluna lateral as metas, as contas entre nós e o que é de hoje. Abaixo de 1200 px
+  o separador cai no Dinheiro.
 - O Perfil no desktop (1.20.6) é uma só coluna: quem é (com «Terminar sessão»), a aparência,
   os avisos, a casa e a app, e o apagar dados no fim, numa caixa de borda vermelha.
 - O desenho calmo (1.20.0): os cinco ecrãs deixaram os cartões e os painéis. Cada um é uma coluna
