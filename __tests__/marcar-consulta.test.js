@@ -51,7 +51,9 @@ const abrir = (user) => {
 const junta = (n) => {
   if (n === null || n === undefined || n === false) return '';
   if (typeof n === 'string' || typeof n === 'number') return String(n);
-  if (Array.isArray(n)) return n.map(junta).join(' ');
+  // ⚠ Sem os vazios: no desktop os botões levam uma `Folga` antes do rótulo
+  // (`{compacto ? <Folga /> : null}`), e o `null` dava « Resolvida».
+  if (Array.isArray(n)) return n.map(junta).filter(Boolean).join(' ');
   return junta(n.children || (n.props && n.props.children) || null);
 };
 

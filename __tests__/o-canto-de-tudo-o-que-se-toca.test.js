@@ -318,7 +318,9 @@ describe('⚠ nenhum RETÂNGULO TOCÁVEL leva pílula', () => {
     for (const nome of ['Primary', 'Choice', 'Opcao']) {
       const i = ui.indexOf(`export const ${nome} =`);
       expect(i).toBeGreaterThan(0);
-      const bloco = ui.slice(i, i + 700);
+      // 900 e não 700: no desktop (1.20.8) o `Primary` e a `Choice` leem a
+      // densidade antes do `return`, e a linha do raio desceu.
+      const bloco = ui.slice(i, i + 900);
       // O raio do PRÓPRIO tocável: a linha que também tem o `minHeight`.
       const linha = bloco.split('\n').find(l => /minHeight/.test(l) && /borderRadius/.test(l));
       expect(linha).toBeTruthy();

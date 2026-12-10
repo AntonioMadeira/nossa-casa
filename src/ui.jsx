@@ -5,6 +5,7 @@ import { EUR } from './format';
 import Icon, { Marca } from './Icon';
 import Figura from './Avatares';
 import { RAIO, RAIO_LINHA } from './visual-novo';
+import { useCompacto, FOLGA, VISIVEL } from './densidade';
 
 // ── O visual novo (04/12/2026) ───────────────────────────────────────────────
 // Quem o liga no Perfil recebe um tema com `t.novo`, e os componentes daqui
@@ -284,22 +285,82 @@ export const Opcao = ({ t, titulo, detalhe, selected, onPress, disabled }) => (
   </Pressable>
 );
 
+// ── A folga: o alvo de 44 à volta de um botão desenhado com 36 ─────────────
+//
+// Só no desktop (`useCompacto()`), forma A de
+// `design/botoes-desktop-cinco-formas.dc.html`. Um filho absoluto, sem cor,
+// que sai 4 px para cima e para baixo do botão: o clique nele sobe ao
+// `Pressable` como o de qualquer outro filho. `lados` estende-o também para
+// os lados — para os botões só de ícone, que têm 36 de largura.
+//
+// ⚠ O pai não pode ter `overflow: 'hidden'`, senão a folga é cortada e o
+// alvo volta a ter 36. É por isso que a `Regua` e o `Segmented` compactos
+// arredondam os segmentos das pontas em vez de cortarem o grupo.
+// ⚠ MAIS UM pixel do que a `FOLGA` (medido no navegador, 10/12/2026): um
+// filho absoluto conta a partir de DENTRO do contorno, e num botão com borda
+// de 1 px a folga de 4 só lhe dava 3 — o «Terminar sessão» tinha 42 de alvo.
+// Com +1, o botão com contorno chega aos 44, o sem contorno aos 46, e o
+// segmento de uma régua (34 dentro do contorno do grupo) aos 44.
+export const Folga = ({ lados }) => (
+  <View style={{ position: 'absolute', top: -FOLGA - 1, bottom: -FOLGA - 1,
+    left: lados ? -FOLGA - 1 : 0, right: lados ? -FOLGA - 1 : 0 }} />
+);
+
+// ── A régua: várias escolhas juntas numa só peça ────────────────────────────
+//
+// Forma D de `design/botoes-desktop-cinco-formas.dc.html`: onde havia uma fila
+// de `Choice` soltas — as horas dos avisos —, uma régua de segmentos colados,
+// que pode ter VÁRIOS escolhidos (o `Segmented` só tem um). Usa-se no desktop;
+// no telemóvel as `Choice` continuam, porque partem para a linha seguinte
+// quando não cabem e uma régua não parte.
+export const Regua = ({ t, opcoes }) => {
+  const raio = novo(t) ? RAIO_LINHA : R.row;
+  return (
+    <View style={{ flexDirection: 'row', alignSelf: 'flex-start', borderWidth: 1, borderColor: t.border,
+      borderRadius: raio, backgroundColor: t.surface }}>
+      {opcoes.map((o, i) => {
+        const primeira = i === 0, ultima = i === opcoes.length - 1;
+        return (
+          <Pressable key={o.chave} onPress={o.onPress} accessibilityRole="button"
+            accessibilityLabel={o.label} accessibilityState={{ selected: !!o.on }} aria-pressed={!!o.on}
+            style={({ pressed }) => ({
+              minHeight: VISIVEL - 2, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: o.on ? t.accent : 'transparent',
+              borderLeftWidth: primeira ? 0 : 1, borderLeftColor: t.border,
+              borderTopLeftRadius: primeira ? raio - 1 : 0, borderBottomLeftRadius: primeira ? raio - 1 : 0,
+              borderTopRightRadius: ultima ? raio - 1 : 0, borderBottomRightRadius: ultima ? raio - 1 : 0,
+              opacity: pressed ? 0.85 : 1,
+            })}>
+            <Folga />
+            <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: o.on ? '600' : '400',
+              color: o.on ? '#FFFFFF' : t.text2 }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
+
 // Chip de escolha: tocável, 44 de alvo, cor de ação lida do tema.
 // Só fora de linhas tocáveis — uma linha, um destino.
-export const Choice = ({ t, label, selected, onPress }) => (
+export const Choice = ({ t, label, selected, onPress }) => {
+  const compacto = useCompacto();
+  return (
   <Pressable onPress={onPress} accessibilityRole="button"
     accessibilityLabel={label} accessibilityState={{ selected: !!selected }} aria-pressed={!!selected}
     style={({ pressed }) => ({
-      minHeight: 44, paddingHorizontal: S.lg, borderRadius: novo(t) ? RAIO_LINHA : R.row, borderWidth: 1,
+      minHeight: compacto ? VISIVEL : 44, paddingHorizontal: compacto ? 14 : S.lg, borderRadius: novo(t) ? RAIO_LINHA : R.row, borderWidth: 1,
       alignItems: 'center', justifyContent: 'center',
       backgroundColor: selected ? t.accent : t.card,
       borderColor: selected ? t.accent : t.border,
       opacity: pressed ? 0.85 : 1,
     })}>
+    {compacto ? <Folga /> : null}
     <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600',
       color: selected ? '#FFFFFF' : t.text2 }}>{label}</Text>
   </Pressable>
-);
+  );
+};
 
 // ⚠ Escolher uma PESSOA saiu deste ficheiro (15/09/2026). A `PastilhaMembro`
 // daqui — ponto de cor, nome, marca redonda ou quadrada — era a quarta forma de
@@ -433,13 +494,24 @@ export const Row = ({ t, icon, iconColor, leading, title, sub, value, onPress, l
 // Controlo segmentado: um contorno para o grupo, divisórias por dentro
 // Aceita ['Uma vez', ...] ou [{value, label}, ...]. Passar strings cruas dava
 // três segmentos em branco, todos «selecionados» por undefined === undefined.
-export const Segmented = ({ t, options, value, onChange, small }) => (
+export const Segmented = ({ t, options, value, onChange, small }) => {
+  // No desktop desenha-se com 36 e a `Folga` devolve os 44 ao alvo — mas a
+  // folga sai do grupo, e o `overflow: 'hidden'` cortava-a. Lá, em vez de
+  // cortar, arredondam-se os segmentos das pontas.
+  const compacto = useCompacto();
+  const raio = novo(t) ? RAIO_LINHA : R.row;
+  const ultimo = options.length - 1;
+  return (
   <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.border,
-    borderRadius: novo(t) ? RAIO_LINHA : R.row, overflow: 'hidden',
+    borderRadius: raio, ...(compacto ? {} : { overflow: 'hidden' }),
     ...(novo(t) ? { backgroundColor: t.surface } : {}) }}>
     {options.map((raw, i) => {
       const o = typeof raw === 'string' ? { value: raw, label: raw } : raw;
       const on = value === o.value;
+      const pontas = compacto ? {
+        borderTopLeftRadius: i === 0 ? raio - 1 : 0, borderBottomLeftRadius: i === 0 ? raio - 1 : 0,
+        borderTopRightRadius: i === ultimo ? raio - 1 : 0, borderBottomRightRadius: i === ultimo ? raio - 1 : 0,
+      } : {};
       return (
         <Pressable key={o.value} onPress={() => onChange(o.value)}
           accessibilityRole="button" accessibilityLabel={o.label}
@@ -453,7 +525,7 @@ export const Segmented = ({ t, options, value, onChange, small }) => (
           // ler-se como mais leve, e a mão continua a ter 44 onde tocar. É a
           // mesma decisão do interruptor — o alvo cresce, o desenho não.
           style={{
-            flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center',
+            flex: 1, minHeight: compacto ? VISIVEL - 2 : 44, alignItems: 'center', justifyContent: 'center', ...pontas,
             // ⚠ O escolhido leva o ACENTO, como a `Choice`. Levava o `chrome` —
             // a cor do cabeçalho, quase preta no Violeta — e o dono da casa viu
             // «Urgente» e «Léo» a preto ao lado de pastilhas em violeta e
@@ -462,13 +534,15 @@ export const Segmented = ({ t, options, value, onChange, small }) => (
             backgroundColor: on ? t.accent : 'transparent',
             borderLeftWidth: i === 0 ? 0 : 1, borderLeftColor: t.border,
           }}>
+          {compacto ? <Folga /> : null}
           <Text style={{ fontFamily: FONT.ui, fontSize: small ? 12 : 13,
             fontWeight: on ? '600' : '400', color: on ? '#FFFFFF' : t.text2 }}>{o.label}</Text>
         </Pressable>
       );
     })}
   </View>
-);
+  );
+};
 
 // ⚠ O alvo tem 44 de altura; o desenho continua a ter 27.
 //
@@ -546,7 +620,12 @@ export const Toggle = ({ t, on, onPress, label }) => (
 const rotuloDo = (t, { disabled, comum }) =>
   (disabled || comum ? t.actFg : '#FFFFFF');
 
-export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => (
+// No desktop (formas A + B): 36 à vista com a `Folga` a dar o alvo de 44, e
+// à largura do rótulo — encostado à esquerda — em vez de esticar a página.
+// Com `sub` tem duas linhas e fica nos 48, que já passam dos 44.
+export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => {
+  const compacto = useCompacto();
+  return (
   // ⚠ A prop `disabled` do `Pressable`, e não um `aria-disabled` à mão: na web
   // é o próprio `Pressable` que escreve o `aria-disabled` a partir dela (e
   // sobrepõe-se a qualquer um que lhe passem), e é ela que tira o botão da
@@ -555,7 +634,8 @@ export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => (
     accessibilityLabel={sub ? `${label} — ${sub}` : label}
     accessibilityState={{ disabled: !!disabled }}
     style={({ pressed }) => ({
-      minHeight: sub ? 56 : 48, borderRadius: novo(t) ? RAIO_LINHA : R.row, flexDirection: 'row',
+      minHeight: sub ? (compacto ? 48 : 56) : (compacto ? VISIVEL : 48), borderRadius: novo(t) ? RAIO_LINHA : R.row, flexDirection: 'row',
+      ...(compacto ? { alignSelf: 'flex-start', paddingHorizontal: S.lg } : {}),
       alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: disabled || comum ? t.actBg : t.accent,
       // A borda é o que separa o botão em tinta da folha onde está: a tinta a
@@ -567,9 +647,10 @@ export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => (
       borderStyle: disabled ? 'dashed' : 'solid',
       opacity: pressed ? 0.9 : 1, ...(disabled ? {} : elev(3)),
     })}>
-    {icon ? <Icon name={icon} size={20} color={rotuloDo(t, { disabled, comum })} /> : null}
+    {compacto && !sub ? <Folga /> : null}
+    {icon ? <Icon name={icon} size={compacto ? 16 : 20} color={rotuloDo(t, { disabled, comum })} /> : null}
     <View style={{ alignItems: 'center', gap: 1 }}>
-      <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '700',
+      <Text style={{ fontFamily: FONT.display, fontSize: compacto ? 14 : 15, fontWeight: '700',
         color: rotuloDo(t, { disabled, comum }), letterSpacing: 0.4 }}>{label}</Text>
       {sub ? (
         // O alfa afasta a consequência do rótulo sem lhe mudar a cor. ⚠ Mas
@@ -580,7 +661,8 @@ export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => (
       ) : null}
     </View>
   </Pressable>
-);
+  );
+};
 
 // ── Botão compacto: 44 de alvo, três pesos ──────────────────────────────────
 //
@@ -610,6 +692,9 @@ export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => (
 // dois sítios quebrou uma prova que existia justamente para isso — e a prova
 // tinha razão.
 export function BotaoCompacto({ t, label, etiqueta, tom = 'contorno', disabled, onPress, largura }) {
+  // No desktop: 36 à vista, alvo de 44 pela `Folga`, e à largura do rótulo
+  // — as metades de um par deixam de esticar (forma B).
+  const compacto = useCompacto();
   // O comum em TINTA do esquema, como o `Primary` — os mesmos três tokens do
   // protótipo, senão um botão compacto preto ao lado de um principal em tinta
   // parecia de outra app.
@@ -627,8 +712,8 @@ export function BotaoCompacto({ t, label, etiqueta, tom = 'contorno', disabled, 
         // ⚠ O `flex: 1` é o comportamento por omissão porque o primeiro uso era
         // um par de metades. Quem o quiser ajustado ao rótulo — um «Guardar» ao
         // lado de um campo — passa `largura="conteudo"`.
-        ...(largura === 'conteudo' ? { paddingHorizontal: 14 } : { flex: 1 }),
-        minHeight: 44,                       // INVARIANTE #5
+        ...(largura === 'conteudo' || compacto ? { paddingHorizontal: 14 } : { flex: 1 }),
+        minHeight: compacto ? VISIVEL : 44,  // INVARIANTE #5 — no desktop pela `Folga`
         borderRadius: R.row,                 // o canto de tudo o que se toca
         borderWidth: tom === 'contorno' ? 1 : 0,
         borderColor: t.border,
@@ -640,6 +725,7 @@ export function BotaoCompacto({ t, label, etiqueta, tom = 'contorno', disabled, 
           de metade da largura útil; «Fechar Fevereiro» é o pior caso e cabe
           também. Sem isto, um mês longo partia o botão em dois e a coluna dos
           dois deixava de ter a mesma altura. */}
+      {compacto ? <Folga /> : null}
       <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13,
         fontWeight: '700', color: cor, paddingHorizontal: 8 }}>{label}</Text>
     </Pressable>

@@ -74,7 +74,10 @@ describe('Contratos dos componentes partilhados', () => {
     // um motivo que não era o dela.
     const i = ui.indexOf('export const Choice');
     const choice = ui.slice(i, ui.indexOf('\n\n', i));
-    expect(choice).toMatch(/minHeight: 44/);
+    // No desktop desenha-se com `VISIVEL` (36) e a `Folga` devolve os 44 —
+    // ver `botoes-compactos-no-desktop`. Fora dele, 44 literais.
+    expect(choice).toMatch(/minHeight: compacto \? VISIVEL : 44/);
+    expect(choice).toMatch(/<Folga \/>/);
     expect(choice).toMatch(/t\.accent/);          // cor de ação lida do tema
     expect(choice).not.toMatch(/#[0-9a-fA-F]{6}(?!')/); // sem literais de cor de ação
   });

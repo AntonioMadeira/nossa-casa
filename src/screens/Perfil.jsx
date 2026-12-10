@@ -5,7 +5,8 @@ import { useStore } from '../store';
 import { SCHEMES, S, R, FONT, buildTheme } from '../theme';
 import { plural } from '../format';
 import { FEM } from '../data';
-import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice } from '../ui';
+import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice, Regua, Folga } from '../ui';
+import { VISIVEL } from '../densidade';
 import Icon from '../Icon';
 import { nomeDaFigura } from '../Avatares';
 import Sheet from '../Sheet';
@@ -138,6 +139,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
   // design/perfil-cinco-arranjos.dc.html): a única caixa da página, e de
   // propósito — é o que não se desfaz. Fundo de superfície, e não o `errBg`:
   // sobre ele o texto do escuro não se lia.
+  const apagarBotao = comoPagina ? { minHeight: VISIVEL, paddingHorizontal: S.lg } : { flex: 1, minHeight: 44 };
   const caixaDePerigo = (style, filhos) => (comoPagina
     ? <View style={[style, { borderWidth: 1, borderColor: t.state.err, borderRadius: R.card,
         backgroundColor: t.surface, padding: S.lg }]}>{filhos}</View>
@@ -327,20 +329,37 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               agenda Google dele, e é a app do Google Calendar que avisa. */}
           <View style={{ gap: S.sm, borderTopWidth: 1, borderTopColor: t.divider, paddingTop: S.md }}>
             <Label t={t}>Avisos das tarefas</Label>
-            <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
-              {AVISOS.map(([min, rotulo]) => {
-                const escolhidos = Array.isArray(s.notif.avisos) ? s.notif.avisos : [60];
-                const ligado = escolhidos.includes(min);
+            {(() => {
+              const escolhidos = Array.isArray(s.notif.avisos) ? s.notif.avisos : [60];
+              const alternar = (min, ligado) => {
+                const novos = ligado ? escolhidos.filter(m => m !== min)
+                  : [...escolhidos, min].sort((a, b) => a - b).slice(-5);
+                mudarPreferencia(user, { notif: { avisos: novos } });
+              };
+              // No desktop, uma RÉGUA junta em vez de seis caixas soltas
+              // (10/12/2026, forma D de `design/botoes-desktop-cinco-formas`).
+              // No telemóvel as `Choice` ficam: partem para a linha seguinte
+              // quando não cabem nos 355 px, e uma régua não parte.
+              if (comoPagina) {
                 return (
-                  <Choice key={min} t={t} label={rotulo} selected={ligado}
-                    onPress={() => {
-                      const novos = ligado ? escolhidos.filter(m => m !== min)
-                        : [...escolhidos, min].sort((a, b) => a - b).slice(-5);
-                      mudarPreferencia(user, { notif: { avisos: novos } });
-                    }} />
+                  <Regua t={t} opcoes={AVISOS.map(([min, rotulo]) => {
+                    const ligado = escolhidos.includes(min);
+                    return { chave: min, label: rotulo, on: ligado, onPress: () => alternar(min, ligado) };
+                  })} />
                 );
-              })}
-            </View>
+              }
+              return (
+                <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
+                  {AVISOS.map(([min, rotulo]) => {
+                    const ligado = escolhidos.includes(min);
+                    return (
+                      <Choice key={min} t={t} label={rotulo} selected={ligado}
+                        onPress={() => alternar(min, ligado)} />
+                    );
+                  })}
+                </View>
+              );
+            })()}
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
               {(() => {
                 const escolhidos = Array.isArray(s.notif.avisos) ? s.notif.avisos : [60];
@@ -421,11 +440,16 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
                 irreversíveis; o que as protege é a confirmação dos
                 administradores, que nenhuma delas dispensa — e é por isso que
                 aproximá-las é aceitável. Sem essa porta não o seria. */}
-            <View style={{ flexDirection: 'row', gap: S.md }}>
+            {/* ⚠ No desktop (10/12/2026, formas A + B): à largura do rótulo e
+                encostados à direita, como num diálogo de computador — eram
+                dois de 440 px para duas palavras —, e com 36 à vista e o alvo
+                de 44 pela `Folga`. */}
+            <View style={{ flexDirection: 'row', gap: S.md, ...(comoPagina ? { justifyContent: 'flex-end' } : {}) }}>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('repor'); }}
                 accessibilityRole="button" accessibilityLabel="Repor dados de demonstração"
-                style={{ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ ...apagarBotao, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                {comoPagina ? <Folga /> : null}
                 <Icon name="refresh" size={18} color={t.state.errTexto} />
                 <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '500', color: t.state.errTexto }}>
                   Repor Demonstração
@@ -433,8 +457,9 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </Pressable>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('zero'); }}
                 accessibilityRole="button" accessibilityLabel="Começar de zero, casa nova"
-                style={{ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ ...apagarBotao, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                {comoPagina ? <Folga /> : null}
                 <Icon name="trash" size={18} color={t.state.errTexto} />
                 <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '500', color: t.state.errTexto }}>
                   Começar de Zero
@@ -518,10 +543,11 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </Text>
             </View>
             <Pressable onPress={onSignOut} accessibilityRole="button" accessibilityLabel="Terminar sessão"
-              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: R.row, borderWidth: 1,
-                borderColor: t.border, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: S.md,
+              style={({ pressed }) => ({ minHeight: VISIVEL, paddingHorizontal: 14, borderRadius: R.row, borderWidth: 1,
+                borderColor: t.border, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: S.sm,
                 opacity: pressed ? 0.7 : 1 })}>
-              <Icon name="logout" size={18} color={t.text2} />
+              <Folga />
+              <Icon name="logout" size={16} color={t.text2} />
               <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>Terminar sessão</Text>
             </Pressable>
           </View>

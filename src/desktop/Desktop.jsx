@@ -5,7 +5,8 @@ import { FONT, R, S, corDoMembro } from '../theme';
 import { EUR, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
          dkey, WD_SHORT, warrantyDaysLeft, agoraNaApp } from '../format';
 import Icon, { Marca as Logotipo } from '../Icon';
-import { Avatar, avatarDe, MarcaDeAgua } from '../ui';
+import { Avatar, avatarDe, MarcaDeAgua, Folga } from '../ui';
+import { Compacto, VISIVEL } from '../densidade';
 import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
@@ -124,17 +125,19 @@ const Calmo = ({ t, titulo, texto, children }) => (
 // último à direita). Ver `o-acento-e-reservado`.
 const BotaoPrincipal = ({ t, label, icone = 'plus', onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: R_INNER, backgroundColor: t.accent,
-      flexDirection: 'row', alignItems: 'center', gap: S.md, opacity: pressed ? 0.88 : 1 })}>
-    {icone ? <Icon name={icone} size={18} color="#FFFFFF" /> : null}
-    <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: '#FFFFFF' }}>{label}</Text>
+    style={({ pressed }) => ({ minHeight: VISIVEL, paddingHorizontal: S.lg, borderRadius: R_INNER, backgroundColor: t.accent,
+      flexDirection: 'row', alignItems: 'center', gap: S.sm, opacity: pressed ? 0.88 : 1 })}>
+    <Folga />
+    {icone ? <Icon name={icone} size={16} color="#FFFFFF" /> : null}
+    <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: '#FFFFFF' }}>{label}</Text>
   </Pressable>
 );
 const BotaoFantasma = ({ t, label, icone = 'plus', onPress, so }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: so ? 0 : S.lg, borderRadius: R_INNER,
+    style={({ pressed }) => ({ minHeight: VISIVEL, minWidth: VISIVEL, paddingHorizontal: so ? 0 : 14, borderRadius: R_INNER,
       backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, flexDirection: 'row', alignItems: 'center',
-      justifyContent: 'center', gap: S.md, opacity: pressed ? 0.7 : 1 })}>
+      justifyContent: 'center', gap: S.sm, opacity: pressed ? 0.7 : 1 })}>
+    <Folga lados={so} />
     {icone ? <Icon name={icone} size={16} color={t.text1} /> : null}
     {so ? null : <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{label}</Text>}
   </Pressable>
@@ -815,6 +818,10 @@ export default function DesktopShell(props) {
     : separador;
   return (
     <CaminhoDaPagina.Provider value={passos}>
+    {/* Os botões compactos (10/12/2026): tudo o que está dentro desta casca —
+        páginas, folhas, diálogos — desenha os botões com 36 e o alvo de 44.
+        Ver `src/densidade.js`. */}
+    <Compacto.Provider value>
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: t.page, height: '100vh' }}>
       <MenuLateral t={t} tab={tab} irPara={irPara} nomeDaCasa={nomeDaCasa} membros={membros}
         user={user} onPerfil={onPerfil} contagens={contagens} pessoas={pessoas} quem={quem} setQuem={setQuem} />
@@ -846,6 +853,7 @@ export default function DesktopShell(props) {
       </View>
       {sobreposicoes}
     </View>
+    </Compacto.Provider>
     </CaminhoDaPagina.Provider>
   );
 }

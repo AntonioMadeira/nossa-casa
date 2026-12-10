@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.7';
+export const APP_VERSION = '1.20.8';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -162,6 +162,9 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.8 ──────────────────────────────────────────────────────────────
+  { v: '1.20.8', d: '10/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, os botões ficam mais pequenos: 36 px à vista em vez de 44, com a mesma área de clique, e à largura do texto em vez de esticarem — o «Repor Demonstração» e o «Começar de Zero» encostam-se à direita' },
+  { v: '1.20.8', d: '10/12/2026', k: 'alterado', a: 'Perfil', t: 'Na versão desktop, as horas dos avisos das tarefas passam a uma régua junta em vez de seis caixas soltas' },
   // ── 1.20.7 ──────────────────────────────────────────────────────────────
   { v: '1.20.7', d: '10/12/2026', k: 'corrigido', a: 'Perfil', t: 'Na versão desktop, o Perfil ocupa a largura toda, como as outras páginas — estava limitado a 720 px e encostado à esquerda' },
   // ── 1.20.6 ──────────────────────────────────────────────────────────────

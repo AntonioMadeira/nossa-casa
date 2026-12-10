@@ -200,6 +200,11 @@ deles com o carrinho na mão. A linha do talão tem dois alvos e mais nenhum: o
 nome, que ocupa a largura toda e marca, e o preço, encostado à direita. Um alvo
 largo de 48 acerta-se melhor do que um de 64 dividido em duas zonas. O mínimo
 de 44 continua a valer para tudo, sem excepção.
+⚠ **No desktop (1.20.8) um botão desenha-se com 36 e o ALVO continua a ter 44**: a `Folga`
+(`src/ui.jsx`) estende-o 5 px para cima e para baixo. Quem usar `VISIVEL` põe uma `<Folga />` no
+mesmo botão, e o grupo à volta não pode ter `overflow: 'hidden'`. Guarda:
+`botoes-compactos-no-desktop`; e mede-se no navegador com `elementFromPoint` — a primeira
+versão dava 42 e só a medição o viu.
 Um ícone de 20 px vive dentro de um alvo de 44. Isto falhou repetidamente ao comprimir
 espaçamentos — **verifique depois de mexer em qualquer gap**.
 

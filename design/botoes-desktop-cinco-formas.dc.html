@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Botões no desktop — cinco formas</title>
+<style>
+  :root { --acc:#6E2BD9; --accbg:#F1EAFD; --t1:#1F2430; --t2:#454B5A; --t3:#656C7C; --bd:#D9DCE3; --dv:#E9EBF0; --pg:#F5F6F8; --sf:#FFFFFF; --err:#C2262E; --errbg:#FDECEC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .topo { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .topo b { margin-right:16px; }
+  .topo button { min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--acc); background:var(--accbg); font-weight:600; }
+  .topo label { margin-left:auto; font-size:14px; color:var(--t2); display:flex; gap:8px; align-items:center; cursor:pointer; }
+  .nota { padding:16px 24px 0; max-width:1200px; color:var(--t2); line-height:24px; margin:0; }
+  .nota b { color:var(--t1); }
+  .ecra { display:flex; margin:16px 24px 48px; background:var(--pg); border:1px solid var(--bd); border-radius:12px; overflow:hidden; }
+  .menu { width:240px; background:#fff; border-right:1px solid var(--bd); padding:24px 16px; flex:none; }
+  .logo { display:flex; gap:8px; align-items:center; margin:0 0 16px 4px; } .logo i { width:40px; height:40px; border-radius:10px; background:#001529; display:block; }
+  .logo b { display:block; font-size:19px; font-weight:500; } .logo small { color:var(--t3); font-size:12px; font-weight:600; }
+  .menu a { display:flex; min-height:44px; align-items:center; padding:0 12px; border-radius:10px; color:var(--t1); }
+  .corpo { flex:1; padding:24px 56px 40px; min-width:0; }
+  .mig { font-size:14px; } .mig span { color:var(--acc); margin-right:12px; }
+  h1 { font-size:30px; font-weight:500; margin:16px 0 2px; } .sub { color:var(--t3); font-size:14px; margin-bottom:24px; }
+  .cab { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+  .av { width:56px; height:56px; border-radius:50%; background:#6E2BD9; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:22px; flex:none; }
+  .cab .tx { flex:1; } .cab .tx div:last-child { color:var(--t3); font-size:13px; }
+  .sec { display:flex; align-items:center; gap:8px; min-height:44px; margin-top:16px; } .sec b { color:var(--acc); font-size:13px; font-weight:600; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .linha { min-height:56px; display:flex; align-items:center; gap:16px; border-bottom:1px solid var(--dv); }
+  .rot { width:140px; font-size:13px; color:var(--t2); flex:none; }
+  .tog { width:52px; height:30px; border-radius:15px; background:var(--acc); position:relative; flex:none; margin-left:auto; } .tog::after { content:""; position:absolute; left:25px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; }
+  .pq { font-size:13px; color:var(--t3); line-height:20px; margin:8px 0 0; }
+  .perigo { border:1px solid var(--err); border-radius:12px; background:var(--sf); padding:16px; }
+  .perigo p { margin:0 0 16px; font-size:14px; color:var(--t2); }
+
+  /* — o botão, em cinco medidas — */
+  .b { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--bd); background:var(--sf); color:var(--t1); border-radius:10px; font:inherit; cursor:pointer; white-space:nowrap; position:relative; }
+  .b:hover { background:var(--pg); }
+  .b.on { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  .b.err { color:var(--err); border-color:var(--err); }
+  .b svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.75; }
+  .alvo::before { content:""; position:absolute; inset:-4px -0px; }
+  .mostra-alvo .alvo::before { outline:1px dashed #E0457B; }
+  .mostra-alvo .b:not(.alvo) { outline:1px dashed #E0457B; outline-offset:0; }
+  .lig { color:var(--acc); background:none; border:none; font:inherit; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 4px; }
+  .lig.err { color:var(--err); }
+  .lig:hover { text-decoration:underline; }
+  .lig svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.75; }
+  .seg { display:inline-flex; border:1px solid var(--bd); border-radius:8px; overflow:hidden; background:var(--sf); position:relative; }
+  .seg span { display:flex; align-items:center; border-right:1px solid var(--bd); cursor:pointer; }
+  .seg span:last-child { border-right:none; } .seg span.on { background:var(--accbg); color:var(--acc); font-weight:600; }
+  .mostra-alvo .seg { outline:1px dashed #E0457B; }
+  .medida { display:inline-block; font-size:11px; font-weight:600; color:#E0457B; margin-left:8px; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Botões no desktop</b>
+  <button data-v="0" class="on">Hoje</button>
+  <button data-v="1">A · 36 com alvo de 44</button>
+  <button data-v="2">B · do tamanho do texto</button>
+  <button data-v="3">C · ligações</button>
+  <button data-v="4">D · segmentado compacto</button>
+  <button data-v="5">E · densidade de rato</button>
+  <label><input type="checkbox" id="alvos"> Mostrar os alvos</label>
+</div>
+<p class="nota" id="nota"></p>
+<div class="ecra" id="ecra">
+  <div class="menu">
+    <div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Madeira</small></div></div>
+    <a>Início</a><a>Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a>
+  </div>
+  <div class="corpo" id="corpo"></div>
+</div>
+
+<script>
+const ICO = {
+  sair: '<svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l-4 4 4 4M10 12h10"/></svg>',
+  repor: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>',
+  lixo: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  sol: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>',
+  lua: '<svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>',
+  ecran: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>',
+};
+const HORAS = ['1 h','2 h','3 h','6 h','12 h','1 dia'];
+
+// Cada variante: o botão (altura, enchimento, letra), o alvo, as horas, e o «Apagar».
+const V = [
+  { nome:'Hoje',
+    nota:'<b>Hoje.</b> Todos os botões medem 44 px de altura, como no telemóvel, e os dois do «Apagar Dados» esticam até à largura toda — 440 px cada num ecrã de 1280. No telemóvel os 44 são o dedo; num rato, são o dobro do que é preciso.',
+    h:44, px:16, fs:14, alvo:false, horas:'caixas', hh:44, apagar:'esticados', sair:'botao' },
+  { nome:'A',
+    nota:'<b>A · 36 à vista, alvo de 44.</b> O botão desenha-se com 36 px e letra de 13, mas a zona que recebe o clique continua a ter 44 — 4 px invisíveis em cima e em baixo. O invariante #5 fica cumprido à letra. Os do «Apagar» deixam de esticar. Mexe-se num só sítio (os componentes do desktop) e chega a toda a app web.',
+    h:36, px:14, fs:13, alvo:true, horas:'caixas', hh:36, apagar:'naturais', sair:'botao' },
+  { nome:'B',
+    nota:'<b>B · do tamanho do texto.</b> A altura fica nos 44, mas nenhum botão estica: cada um mede o seu rótulo mais 16 de cada lado, e os do «Apagar» encostam-se à direita, como num diálogo de computador. O que parecia grande era sobretudo a largura — dois botões de 440 px para duas palavras.',
+    h:44, px:16, fs:14, alvo:false, horas:'caixas', hh:44, apagar:'direita', sair:'botao' },
+  { nome:'C',
+    nota:'<b>C · as ações secundárias passam a ligações.</b> «Terminar sessão», «Repor Demonstração» e «Começar de Zero» deixam de ter caixa: são texto com ícone, com a mesma área de clique de 44. Caixa só para o que é a ação principal de uma página. O «Apagar» fica a vermelho, sem moldura à volta de cada botão.',
+    h:44, px:16, fs:14, alvo:false, horas:'caixas', hh:44, apagar:'ligacoes', sair:'ligacao' },
+  { nome:'D',
+    nota:'<b>D · as filas de caixas passam a um controlo segmentado.</b> As seis horas dos avisos e o claro/escuro deixam de ser seis botões separados e passam a uma só régua de 36, juntinha. Os botões soltos descem a 36 com alvo de 44 (como em A). Onde há várias escolhas lado a lado, a régua poupa o espaço entre caixas.',
+    h:36, px:14, fs:13, alvo:true, horas:'seg', hh:36, apagar:'naturais', sair:'botao' },
+  { nome:'E',
+    nota:'<b>E · densidade de rato.</b> Quando o navegador diz que há rato (<code>pointer: fine</code>), toda a app web passa a uma medida compacta: botões de 32, letra de 13, régua de 32. Num ecrã tátil grande volta aos 44. É a mudança mais visível — e a única que <b>quebra o invariante #5</b> com rato, que diz «nunca abaixo de 44, sem excepção». Precisa da sua decisão.',
+    h:32, px:12, fs:13, alvo:false, horas:'seg', hh:32, apagar:'naturais', sair:'botao' },
+];
+
+function botao(v, rotulo, ico, extra='') {
+  return `<button class="b ${v.alvo?'alvo':''} ${extra}" style="height:${v.h}px;padding:0 ${v.px}px;font-size:${v.fs}px">${ico||''}${rotulo}</button>`;
+}
+
+function desenhar(i) {
+  const v = V[i];
+  document.getElementById('nota').innerHTML = v.nota;
+  document.querySelectorAll('.topo button').forEach(b => b.classList.toggle('on', +b.dataset.v === i));
+
+  const sair = v.sair === 'ligacao'
+    ? `<button class="lig" style="color:var(--t1)">${ICO.sair}Terminar sessão</button>`
+    : botao(v, 'Terminar sessão', ICO.sair);
+
+  const aspeto = v.horas === 'seg'
+    ? `<span class="seg">${[['Claro',ICO.sol],['Escuro',ICO.lua],['Sistema',ICO.ecran]].map(([r],k)=>`<span class="${k?'':'on'}" style="height:${v.hh}px;padding:0 ${v.px}px;font-size:${v.fs}px">${r}</span>`).join('')}</span>`
+    : [['Claro',ICO.sol],['Escuro',ICO.lua],['Sistema',ICO.ecran]].map(([r,ic],k)=>botao(v, r, ic, k?'':'on')).join(' ');
+
+  const horas = v.horas === 'seg'
+    ? `<span class="seg">${HORAS.map((h,k)=>`<span class="${k?'':'on'}" style="height:${v.hh}px;padding:0 ${v.px}px;font-size:${v.fs}px">${h}</span>`).join('')}</span>`
+    : `<div style="display:flex;gap:8px">${HORAS.map((h,k)=>botao(v, h, '', k?'':'on')).join('')}</div>`;
+
+  let apagar;
+  if (v.apagar === 'esticados') apagar = `<div style="display:flex;gap:8px"><div style="flex:1;display:flex">${botao(v,'Repor Demonstração',ICO.repor,'err').replace('class="b','style="flex:1" class="b')}</div><div style="flex:1;display:flex">${botao(v,'Começar de Zero',ICO.lixo,'err').replace('class="b','style="flex:1" class="b')}</div></div>`;
+  else if (v.apagar === 'direita') apagar = `<div style="display:flex;gap:8px;justify-content:flex-end">${botao(v,'Repor Demonstração',ICO.repor,'err')}${botao(v,'Começar de Zero',ICO.lixo,'err')}</div>`;
+  else if (v.apagar === 'ligacoes') apagar = `<div style="display:flex;gap:24px"><button class="lig err">${ICO.repor}Repor Demonstração</button><button class="lig err">${ICO.lixo}Começar de Zero</button></div>`;
+  else apagar = `<div style="display:flex;gap:8px">${botao(v,'Repor Demonstração',ICO.repor,'err')}${botao(v,'Começar de Zero',ICO.lixo,'err')}</div>`;
+
+  const caixa = v.apagar === 'ligacoes'
+    ? `<p class="pq" style="margin:0 0 4px">As duas acções não se desfazem, e nenhuma acontece ao toque: pedem a confirmação dos 2 administradores desta casa.</p>${apagar}`
+    : `<div class="perigo"><p>As duas acções não se desfazem, e nenhuma acontece ao toque: pedem a confirmação dos 2 administradores desta casa.</p>${apagar}</div>`;
+
+  const medida = `<span class="medida">${v.h} px${v.alvo?' · alvo 44':''}</span>`;
+
+  document.getElementById('corpo').innerHTML = `
+    <div class="mig"><span>Início</span> › António Madeira</div>
+    <h1>António Madeira</h1><div class="sub">Perfil e ajustes</div>
+    <div class="cab"><div class="av">A</div><div class="tx"><div>tojomadeira@gmail.com</div><div>Administrador</div></div>${sair}</div>
+    <div class="sec"><b>Aparência</b><hr></div>
+    <div class="linha"><div class="rot">Claro ou escuro</div><div style="display:flex;gap:8px;align-items:center">${aspeto}${medida}</div></div>
+    <div class="sec"><b>Avisos</b><hr></div>
+    <div class="linha"><div>Um resumo por dia às 20:00, avisando 1 dia antes de cada prazo.</div><div class="tog"></div></div>
+    <div style="margin-top:16px;font-size:13px;color:var(--t2);margin-bottom:8px">Avisos das tarefas</div>
+    ${horas}
+    <p class="pq">Avisa 1 h antes do prazo das tarefas que criar. Chegam pela app do Google Calendar.</p>
+    <div class="sec"><b>Apagar Dados</b><hr></div>
+    ${caixa}`;
+}
+
+document.querySelectorAll('.topo button').forEach(b => b.onclick = () => desenhar(+b.dataset.v));
+document.getElementById('alvos').onchange = e => document.getElementById('ecra').classList.toggle('mostra-alvo', e.target.checked);
+desenhar(0);
+</script>
+</body>
+</html>

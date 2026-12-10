@@ -717,6 +717,15 @@ O que se afasta dela, e porquê:
   `mesAberto`, «Abrir {mês seguinte}» sem ele. A coluna lateral é UMA secção com o nome do mês,
   em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extracto,
   metas (cada uma com o valor; «Sem metas» abre a nova meta) e equipamentos.
+- **Botões compactos** (1.20.8): dentro da casca do desktop (`Compacto.Provider` em
+  `Desktop.jsx`, `src/densidade.js`) o `Primary`, a `Choice`, o `Segmented`, o `BotaoCompacto`,
+  o `BotaoPrincipal` e o `BotaoFantasma` desenham-se com 36 (`VISIVEL`), letra de 13–14 e ícone de
+  16; o alvo continua a ter 44 pela `Folga` — um filho absoluto que sai 5 px para cima e para baixo
+  (4 mais o pixel do contorno), e para os lados nos botões só de ícone. O `Primary` e o
+  `BotaoCompacto` deixam de esticar (`alignSelf: 'flex-start'`, enchimento lateral de 16/14). As
+  horas dos avisos do Perfil são uma `Regua` (segmentos de 34 dentro do contorno, vários
+  escolhidos). O «Terminar sessão» e os dois do «Apagar Dados» também a 36, estes à largura do
+  rótulo e encostados à direita. No telemóvel nada muda.
 - **Perfil no desktop, uma coluna** (1.20.6, substitui as duas colunas da 1.20.1): uma coluna
   com a largura toda da vista (1120; tinha 720 até à 1.20.7); em cima o avatar de 56 (abre a escolha), o email a 15 e o papel a 13/`text3`, e o botão
   «Terminar sessão» (44, borda `border`, ícone `logout`); depois Aparência, Avisos, A Casa, A App
