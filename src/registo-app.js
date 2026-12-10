@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.4';
+export const APP_VERSION = '1.20.5';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -162,6 +162,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.5 ──────────────────────────────────────────────────────────────
+  { v: '1.20.5', d: '10/12/2026', k: 'novo', a: 'A App', t: 'Na versão desktop, o logotipo da app como marca de água, transparente, ao centro da área de conteúdo — como no telemóvel' },
   // ── 1.20.4 ──────────────────────────────────────────────────────────────
   { v: '1.20.4', d: '09/12/2026', k: 'corrigido', a: 'Saúde', t: 'Quando todas as consultas estavam no arquivo, o arquivo também desaparecia do ecrã — uma consulta passada sozinha ao arquivo deixava de se ver. Não se perdia nada; agora vê-se em «Arquivadas»' },
   // ── 1.20.3 ──────────────────────────────────────────────────────────────

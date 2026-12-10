@@ -706,6 +706,9 @@ O que se afasta dela, e porquê:
   `divider`; uma linha de resumo de 14 px («rótulo **valor**»); a coluna lateral de 320, a 48 da
   principal; barras de 8 com o traço do ritmo de 2 px em `text1`; a entrada rápida das Compras
   com 48 de altura e borda de 1,5 em `actBrd`. O menu lateral: contagens de 12/500 à direita.
+- **Marca de água no desktop** (1.20.5): a `MarcaDeAgua` do telemóvel (opacidade
+  `OPACIDADE_DA_MARCA`, 0,05), com 440 px, primeiro filho de uma `View` à volta do scroll do
+  conteúdo — fica parada ao centro, por trás, e não apanha toque.
 - **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto `RAIO_LINHA`
   e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
   «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.

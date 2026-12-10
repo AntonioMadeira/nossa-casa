@@ -268,3 +268,11 @@ describe('o logotipo no menu lateral (1.20.2)', () => {
     expect(menu).toMatch(/<Logotipo size=\{32\} \/>/);
   });
 });
+
+describe('a marca de água no desktop (1.20.5)', () => {
+  const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
+  it('a MESMA do telemóvel, primeiro filho, atrás do scroll do conteúdo', () => {
+    expect(fonte).toMatch(/import \{[^}]*MarcaDeAgua[^}]*\} from '\.\.\/ui';/);
+    expect(fonte).toMatch(/<View style=\{\{ flex: 1 \}\}>\s*<MarcaDeAgua t=\{t\} tamanho=\{\d+\} \/>\s*<ScrollView/);
+  });
+});

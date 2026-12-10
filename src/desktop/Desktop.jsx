@@ -5,7 +5,7 @@ import { FONT, R, S, corDoMembro } from '../theme';
 import { EUR, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
          dkey, WD_SHORT, warrantyDaysLeft, agoraNaApp } from '../format';
 import Icon, { Marca as Logotipo } from '../Icon';
-import { Avatar, avatarDe } from '../ui';
+import { Avatar, avatarDe, MarcaDeAgua } from '../ui';
 import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
@@ -818,25 +818,32 @@ export default function DesktopShell(props) {
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: t.page, height: '100vh' }}>
       <MenuLateral t={t} tab={tab} irPara={irPara} nomeDaCasa={nomeDaCasa} membros={membros}
         user={user} onPerfil={onPerfil} contagens={contagens} pessoas={pessoas} quem={quem} setQuem={setQuem} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: S.lg, paddingHorizontal: S.xl * 2, paddingBottom: S.xl * 2 }}>
-        <View style={{ width: '100%', maxWidth: 1120, alignSelf: 'center', gap: S.xl }}>
-          <View style={{ marginBottom: -S.lg }}><Migalhas t={t} passos={passos} /></View>
-          {vista ? (
-            <>
-              <View style={{ gap: 2 }}>
-                <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
-                <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
-              </View>
-              <View style={{ width: '100%', maxWidth: vista.largo ? 1120 : 760, gap: S.xl }}>{vista.render()}</View>
-            </>
-          ) : tab === 'inicio' && pesquisa ? (
-            <>
-              {ecras.inicio()}
-              <View style={{ maxWidth: 760, gap: S.lg }}>{resultados}</View>
-            </>
-          ) : (ecras[tab] || ecras.inicio)()}
-        </View>
-      </ScrollView>
+      {/* A marca de água (10/12/2026, «põe o logo no background com
+          transparência»): a mesma do telemóvel — `MarcaDeAgua`, a 5 %, a cores
+          e com o telhado na tinta do texto —, maior, ao centro da área de
+          conteúdo e PARADA atrás do scroll. É o primeiro filho, sem toque. */}
+      <View style={{ flex: 1 }}>
+        <MarcaDeAgua t={t} tamanho={440} />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: S.lg, paddingHorizontal: S.xl * 2, paddingBottom: S.xl * 2 }}>
+          <View style={{ width: '100%', maxWidth: 1120, alignSelf: 'center', gap: S.xl }}>
+            <View style={{ marginBottom: -S.lg }}><Migalhas t={t} passos={passos} /></View>
+            {vista ? (
+              <>
+                <View style={{ gap: 2 }}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
+                </View>
+                <View style={{ width: '100%', maxWidth: vista.largo ? 1120 : 760, gap: S.xl }}>{vista.render()}</View>
+              </>
+            ) : tab === 'inicio' && pesquisa ? (
+              <>
+                {ecras.inicio()}
+                <View style={{ maxWidth: 760, gap: S.lg }}>{resultados}</View>
+              </>
+            ) : (ecras[tab] || ecras.inicio)()}
+          </View>
+        </ScrollView>
+      </View>
       {sobreposicoes}
     </View>
     </CaminhoDaPagina.Provider>
