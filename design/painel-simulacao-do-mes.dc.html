@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Painel 1.22.0 — um mês simulado, com dados fictícios</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actBrd:#B58CEB; --actFg:#6425B8;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --ok:#52C41A; --okTx:#237804; --warn:#FAAD14; --warnTx:#8F5600; --err:#FF4D4F; --errTx:#CE0002;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Roboto, "Segoe UI", system-ui, sans-serif; background:var(--pg); color:var(--t1); font-size:15px; }
+  /* A barra da simulação — não faz parte da app */
+  .sim { position:sticky; top:0; z-index:30; background:#1F1F2E; color:#fff; padding:10px 24px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .sim b { font-size:14px; } .sim small { color:#B9BCC8; font-size:12px; }
+  .sim input[type=range] { width:340px; accent-color:#B58CEB; }
+  .sim button { min-height:40px; padding:0 14px; border-radius:6px; border:1px solid #4A4A63; background:#2C2C40; color:#fff; font:inherit; font-size:13px; cursor:pointer; }
+  .sim button:hover { background:#3A3A55; }
+  .sim .dia { font-size:20px; font-weight:500; min-width:150px; }
+  .app { display:flex; min-height:calc(100vh - 60px); }
+  /* O menu lateral, como na app */
+  .menu { width:248px; flex:none; background:var(--sf); border-right:1px solid var(--bd); padding:24px 16px; display:flex; flex-direction:column; gap:2px; }
+  .marca { display:flex; gap:12px; align-items:center; padding:0 8px 16px; }
+  .marca .ic { width:40px; height:40px; border-radius:6px; background:#001529; }
+  .marca b { display:block; font-size:20px; font-weight:500; } .marca small { color:var(--t3); font-size:12px; font-weight:600; }
+  .item { min-height:44px; padding:0 12px; border-radius:6px; display:flex; align-items:center; gap:12px; color:var(--t2); font-size:15px; }
+  .item.on { background:var(--accbg); color:var(--actFg); font-weight:500; }
+  .item svg { width:20px; height:20px; } .item span { flex:1; } .item i { font-style:normal; font-size:12px; color:var(--t3); }
+  .vista { flex:1; min-width:0; padding:28px 48px 48px; }
+  .conteudo { max-width:1120px; margin:0 auto; display:flex; flex-direction:column; gap:24px; }
+  .migalhas { font-size:13px; color:var(--t2); } .migalhas a { color:var(--actFg); font-weight:600; text-decoration:none; }
+  .cab { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+  .cab small { color:var(--actFg); font-size:13px; font-weight:600; } .cab h1 { margin:4px 0 0; font-size:30px; font-weight:500; }
+  .cab .bts { display:flex; gap:8px; }
+  .bt { min-height:36px; padding:0 16px; border-radius:6px; border:1px solid var(--bd); background:var(--sf); font:inherit; font-size:14px; font-weight:500; display:inline-flex; align-items:center; gap:8px; }
+  .bt.p { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .faixa { min-height:44px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:500; padding:0 16px; }
+  .palco { min-height:600px; background:var(--sf); border:1px solid var(--dv); border-radius:6px; padding:16px 24px; display:flex; flex-direction:column; gap:16px; }
+  .tit { display:flex; align-items:center; gap:8px; } .tit b { font-size:20px; font-weight:500; } .tit .f { color:var(--t3); font-size:14px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sec { display:flex; align-items:center; gap:8px; min-height:44px; } .sec b { color:var(--actFg); font-size:13px; font-weight:600; white-space:nowrap; } .sec em { font-style:normal; color:var(--t3); font-size:13px; font-weight:500; white-space:nowrap; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .linha { min-height:48px; display:flex; align-items:center; gap:24px; border-bottom:1px solid var(--dv); }
+  .linha .n { width:168px; flex:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .linha .fl { flex:1; min-width:0; }
+  .linha .nota { color:var(--t3); font-size:13px; white-space:nowrap; } .linha .v { font-size:14px; font-weight:500; white-space:nowrap; text-align:right; }
+  .linha.toca { cursor:pointer; } .linha.toca:hover { background:var(--pg); }
+  .seta-d { color:var(--t3); }
+  .barra { height:8px; border-radius:4px; background:var(--dv); position:relative; overflow:visible; }
+  .barra i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+  .barra .m { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--t1); }
+  .heroi { display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; } .heroi b { font-size:40px; font-weight:500; } .heroi small { color:var(--t3); font-size:14px; }
+  .bola { width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .past { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:100px; white-space:nowrap; }
+  .rodar { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:-12px; }
+  .seta { width:44px; height:44px; border-radius:100px; border:1px solid var(--actBrd); background:var(--accbg); color:var(--actFg); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .seta:hover { border-color:var(--actFg); }
+  .seta svg { width:20px; height:20px; }
+  .onde { min-width:200px; text-align:center; font-size:14px; color:var(--t2); }
+  .pontos { display:flex; gap:6px; justify-content:center; margin-top:8px; } .pontos i { width:6px; height:6px; border-radius:100px; background:var(--bd); } .pontos i.on { width:18px; background:var(--acc); }
+  .luzes { display:flex; gap:8px; }
+  .luzes button { flex:1; min-width:0; min-height:44px; padding:16px 4px; border-radius:6px; background:var(--sf); border:2px solid var(--dv); font:inherit; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; }
+  .luzes button:hover { border-color:var(--bd); } .luzes button.on { border-color:var(--acc); } .luzes button.on b { font-weight:600; }
+  .luzes b { font-size:14px; font-weight:500; white-space:nowrap; }
+  .luz { border-radius:100px; display:flex; align-items:center; justify-content:center; border:3px solid; flex:none; }
+  .grafico svg { display:block; width:100%; }
+  .leitura { font-size:13px; color:var(--t2); min-height:20px; } .leitura b { color:var(--t1); font-weight:500; }
+  .legenda { display:flex; gap:24px; font-size:12px; color:var(--t3); margin-top:4px; } .legenda span { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; } .legenda svg { width:20px; flex:none; }
+  .agenda { position:relative; margin-top:8px; }
+  .ev { position:absolute; min-height:44px; min-width:220px; max-width:40%; padding:0 8px; border-radius:6px; background:var(--accbg); border-left:4px solid; display:flex; align-items:center; gap:8px; font-size:14px; white-space:nowrap; overflow:hidden; cursor:pointer; }
+  .ev:hover { opacity:.8; }
+  .calmo { text-align:center; padding:48px 0; } .calmo b { display:block; font-size:17px; font-weight:500; } .calmo span { color:var(--t3); }
+  .nota-sim { font-size:12.5px; color:var(--t3); text-align:center; }
+</style>
+</head>
+<body>
+<div class="sim">
+  <b>Simulação</b><small>Família Ferreira · Dezembro de 2026 · dados fictícios</small>
+  <span class="dia" id="rotDia"></span>
+  <input type="range" id="dia" min="1" max="31" value="10" aria-label="Dia do mês">
+  <button id="menos">← Dia anterior</button><button id="mais">Dia seguinte →</button>
+  <button id="play">▶ Correr o mês</button>
+</div>
+<div class="app">
+  <nav class="menu" id="menu"></nav>
+  <main class="vista"><div class="conteudo" id="painel"></div></main>
+</div>
+
+<script>
+// ── Formatos (iguais ao src/format.js) ──────────────────────────────────────
+const NBSP = ' ', NNBSP = ' ';
+const EUR = v => { const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP) + ',' + d + NBSP + '€'; };
+const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
+const WD = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const wd = d => new Date(2026, 11, d).getDay();
+const ICO = {
+  home:'M4 11l8-7 8 7M6 10v10h12V10', painel:'M4 4v16h16M7.5 15.5l3.5-4 3 2.5 5-6', wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12.5h2',
+  checkSquare:'M4 5h16v14H4zM8 12l2.6 2.6L16 9', fileDone:'M6 3h8l4 4v14H6zM9 14l2.2 2.2L15 12', calendar:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  heartPulse:'M12 20S3.8 14.9 3.8 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.2 2.4C20.2 14.9 12 20 12 20zM7 12h3l1.5-2 2 4 1.5-2h2', houseGear:'M4 11l8-7 8 7M6 10v10h12V10M12 13v4M10 15h4',
+  bank:'M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5', esq:'M15 5l-7 7 7 7', dir:'M9 5l7 7-7 7', caret:'M9 6l6 6-6 6', swap:'M4 8h14l-3-3M20 16H6l3 3', plus:'M12 5v14M5 12h14',
+};
+const ico = (k, cor, t = 20) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k].split('M').filter(Boolean).map(p => 'M' + p).join('')}"/></svg>`;
+const EST = { ok:['var(--ok)', 'var(--okTx)', 'Tudo bem', 'rgba(82,196,26,.12)'], warn:['var(--warn)', 'var(--warnTx)', 'Atenção', 'rgba(250,173,20,.12)'], err:['var(--err)', 'var(--errTx)', 'Urgente', 'rgba(255,77,79,.12)'] };
+const past = e => `<span class="past" style="background:${EST[e][3]};color:${EST[e][1]}">${EST[e][2]}</span>`;
+const luz = (e, i, t = 56) => `<span class="luz" style="width:${t}px;height:${t}px;border-color:${EST[e][0]};background:${EST[e][3]}">${ico(i, EST[e][1], t > 44 ? 24 : 20)}</span>`;
+const sec = (t, em = '') => `<div class="sec"><b>${t}</b>${em ? `<em>${em}</em>` : ''}<hr></div>`;
+const barra = (f, cor, m) => `<div class="barra"><i style="width:${Math.max(0, Math.min(1, f)) * 100}%;background:${cor}"></i>${m != null ? `<span class="m" style="left:${m * 100}%"></span>` : ''}</div>`;
+const COR = { Ana:'#722ED1', Rui:'#08979C', Tiago:'#1890FF', Sofia:'#C41D7F' };
+const bola = p => `<span class="bola" style="background:${COR[p]}">${p[0]}</span>`;
+
+// ── A família e o mês, inventados — e determinísticos (a mesma semente) ─────
+let semente = 7;
+const acaso = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+const ENV = [['Mercearia', 560], ['Crianças & escola', 320], ['Casa & contas', 760], ['Sair & lazer', 200]];
+const DESPESAS = [];
+for (let d = 1; d <= 31; d++) {
+  const s = wd(d);
+  DESPESAS.push({ d, env:0, v: Math.round((s === 6 ? 70 + acaso() * 40 : 6 + acaso() * 14) * 100) / 100 });           // mercearia: o sábado é o grosso
+  if (acaso() < 0.28) DESPESAS.push({ d, env:1, v: Math.round((8 + acaso() * 30) * 100) / 100 });                     // escola, explicações
+  if (s === 5 || s === 6) DESPESAS.push({ d, env:3, v: Math.round((12 + acaso() * (d > 18 ? 45 : 22)) * 100) / 100 }); // fim de semana — e o Natal pesa
+}
+DESPESAS.push({ d:1, env:2, v:450, txt:'Renda' }, { d:12, env:2, v:74.3, txt:'Luz' }, { d:20, env:2, v:36.9, txt:'Internet' }, { d:23, env:2, v:58, txt:'Gás' });
+const CONTAS = [['Luz', 12, 74.3], ['Internet', 20, 36.9], ['Gás', 23, 58]];
+const TAREFAS = [
+  // [título, quem, dia em que aparece, dias que dura por fazer, urgente]
+  ['Pagar a explicação de Matemática', 'Ana', 3, 3, true], ['Levar o carro à revisão', 'Rui', 5, 6, false], ['Arrumar o quarto', 'Tiago', 1, 2, false],
+  ['Pôr a mesa ao jantar', 'Sofia', 1, 31, false], ['Tirar o lixo', 'Tiago', 1, 31, false], ['Comprar as prendas da escola', 'Ana', 9, 5, true],
+  ['Marcar o dentista da Sofia', 'Rui', 8, 4, false], ['Montar a árvore de Natal', 'Rui', 6, 2, false], ['Entregar a ficha da visita de estudo', 'Ana', 14, 2, true],
+  ['Limpar o frigorífico', 'Rui', 17, 3, false], ['Embrulhar as prendas', 'Ana', 21, 3, true], ['Fazer os bilhetes de Natal', 'Sofia', 19, 4, false],
+  ['Encomendar o bacalhau', 'Rui', 18, 3, true], ['Lavar a loiça da consoada', 'Tiago', 25, 1, false], ['Arrumar as decorações', 'Sofia', 28, 4, false],
+];
+const EVENTOS = d => {
+  const s = wd(d), l = [];
+  if (s >= 1 && s <= 5 && !(d >= 21)) l.push(['08:30', 'Levar a Sofia e o Tiago à escola', 'Rui']);
+  if (s === 2 || s === 4) l.push(['18:00', 'Natação do Tiago', 'Ana']);
+  if (s === 3) l.push(['17:30', 'Ballet da Sofia', 'Rui']);
+  if (d === 12) l.push(['10:00', 'Consulta da Sofia — pediatria', 'Ana']);
+  if (d === 15) l.push(['20:00', 'Jantar de Natal da empresa', 'Ana'], ['21:00', 'Reunião de condomínio', 'Rui']);
+  if (d === 18) l.push(['15:00', 'Festa de Natal da escola', 'Ana']);
+  if (d === 22) l.push(['09:30', 'Vacina do Tiago', 'Rui']);
+  if (d === 24) l.push(['', 'Consoada em casa dos avós', 'Ana']);
+  if (d === 31) l.push(['', 'Passagem de ano', 'Rui'], ['22:00', 'Jantar com os amigos', 'Ana']);
+  return l.sort((a, b) => (a[0] || '').localeCompare(b[0] || ''));
+};
+const SAUDE = [['Consulta', 'pediatria', 'Sofia', 12, '10:00'], ['Consulta', 'vacina', 'Tiago', 22, '09:30']];
+const RECEITAS = [['Rui', 'Anti-histamínico', 18]];
+const GARANTIAS = [['Frigorífico Bosch', '2027-01-08'], ['Máquina de lavar roupa', '2027-07-20'], ['Portátil da Ana', '2028-05-02'], ['Aspirador sem fio', '2026-12-27']];
+const CONTRATOS = [['Seguro da casa', 'Fidelidade', 28]];
+const COFRES = [['Tiago', 'Bicicleta', 80, 31], ['Sofia', 'Patins', 50, 22]];
+const CORREDORES = ['Frutas & Legumes', 'Frescos', 'Mercearia', 'Limpeza', 'Padaria'];
+const LISTA = d => { // a lista cresce durante a semana e esvazia-se ao sábado, dia de compras
+  const desdeSabado = (wd(d) + 1) % 7; let base = 3 + desdeSabado * 3 + (d >= 19 && d <= 23 ? 9 : 0);
+  return CORREDORES.map((c, i) => [c, Math.max(0, Math.round(base * [0.28, 0.24, 0.26, 0.12, 0.1][i]))]).filter(x => x[1]);
+};
+const diasEntre = (d, iso) => Math.round((new Date(iso) - new Date(2026, 11, d)) / 86400000);
+
+// ── O que a app calcularia neste dia ────────────────────────────────────────
+function estadoDoDia(d) {
+  const ritmo = d / 31;
+  const env = ENV.map(([n, o], i) => ({ n, o, g: DESPESAS.filter(x => x.env === i && x.d <= d).reduce((s, x) => s + x.v, 0) }));
+  const orc = ENV.reduce((s, e) => s + e[1], 0), gasto = env.reduce((s, e) => s + e.g, 0), resta = orc - gasto;
+  const serie = []; let soma = 0;
+  for (let k = 1; k <= d; k++) { soma += DESPESAS.filter(x => x.d === k).reduce((s, x) => s + x.v, 0); serie.push(Math.round(soma * 100) / 100); }
+  const contas = CONTAS.filter(([, dia]) => dia >= d && dia - d <= 2).map(([n, dia, v]) => ({ n, dias: dia - d, v }));
+  const tarefas = TAREFAS.filter(([, , ini, dur]) => d >= ini && d < ini + dur).map(([t, q, , , u]) => ({ t, q, u }));
+  const hoje = EVENTOS(d);
+  const consultas = SAUDE.filter(s => s[3] >= d && s[3] - d <= 7).map(s => ({ q: s[2], texto: `Consulta · ${s[1]}`, dias: s[3] - d, quando: s[3] === d ? `hoje às ${s[4]}` : s[3] - d === 1 ? `amanhã às ${s[4]}` : `${s[3]}/12 às ${s[4]}` }));
+  const receitas = RECEITAS.filter(r => r[2] - d <= 30 && r[2] - d >= -3).map(r => ({ q: r[0], texto: `Receita · ${r[1]}`, dias: r[2] - d, quando: r[2] - d < 0 ? `expirou há ${plural(d - r[2], 'dia', 'dias')}` : r[2] === d ? 'expira hoje' : `expira em ${plural(r[2] - d, 'dia', 'dias')}` }));
+  const saude = [...consultas, ...receitas].sort((a, b) => a.dias - b.dias);
+  const garantias = GARANTIAS.map(([n, iso]) => ({ n, dias: diasEntre(d, iso) })).filter(g => g.dias > 0).sort((a, b) => a.dias - b.dias);
+  const renovar = CONTRATOS.filter(c => c[2] - d <= 30 && c[2] - d >= -5).map(([n, f, dia]) => ({ n, f, dias: dia - d }));
+  const lista = LISTA(d), nLista = lista.reduce((s, x) => s + x[1], 0);
+  const cofres = COFRES.map(([p, obj, alvo, base]) => ({ p, obj, alvo, v: base + [...Array(d)].filter((_, k) => wd(k + 1) === 6).length * (p === 'Tiago' ? 5 : 4) }));
+  const excede = env.filter(e => e.g > e.o), limite = env.filter(e => e.g <= e.o && e.g / e.o > 0.92);
+  const urg = tarefas.filter(x => x.u);
+  const aExpirar = garantias.filter(g => g.dias <= 90);
+  const areas = [
+    { k:'dinheiro', n:'Dinheiro', i:'wallet', est: resta < 0 || excede.length ? 'err' : limite.length || contas.length ? 'warn' : 'ok',
+      f: excede.length ? `${excede.map(e => e.n).join(' e ')} acima do limite` : limite.length ? `${limite[0].n} no limite` : contas.length ? `${contas[0].n} vence ${contas[0].dias === 0 ? 'hoje' : `em ${plural(contas[0].dias, 'dia', 'dias')}`}` : `${EUR(resta)} disponíveis` },
+    { k:'tarefas', n:'Tarefas', i:'checkSquare', est: urg.length ? 'err' : 'ok', f: urg.length ? `${plural(urg.length, 'urgente', 'urgentes')} de ${tarefas.length}` : tarefas.length ? `${tarefas.length} por fazer` : 'Nada por fazer' },
+    { k:'saude', n:'Saúde', i:'heartPulse', est: saude.some(s => s.dias <= 1) ? 'err' : saude.length ? 'warn' : 'ok', f: saude.length ? `${saude[0].texto.split(' · ')[0]} ${saude[0].q === 'Sofia' ? 'da' : 'do'} ${saude[0].q} · ${saude[0].quando}` : 'Nada marcado' },
+    { k:'compras', n:'Compras', i:'fileDone', est: nLista > 20 ? 'warn' : 'ok', f: nLista ? plural(nLista, 'artigo na lista', 'artigos na lista') : 'A lista está vazia' },
+    { k:'agenda', n:'Agenda', i:'calendar', est: hoje.length > 3 ? 'warn' : 'ok', f: hoje.length ? `${hoje.length} hoje` : 'Nada marcado hoje' },
+    { k:'equip', n:'Equipamentos', i:'houseGear', est: renovar.some(c => c.dias < 0) ? 'err' : aExpirar.length || renovar.length ? 'warn' : 'ok',
+      f: renovar.length ? `${renovar[0].n} ${renovar[0].dias < 0 ? 'por renovar' : 'renova em breve'}` : aExpirar.length ? `Garantia a acabar · ${aExpirar[0].n}` : 'Garantias em dia' },
+    { k:'cofres', n:'Cofres', i:'bank', est:'ok', f: cofres.map(c => `${c.p} ${EUR(c.v)}`).join(' · ') },
+  ].sort((a, b) => ({ err:0, warn:1, ok:2 })[a.est] - ({ err:0, warn:1, ok:2 })[b.est]);
+  return { d, ritmo, env, orc, gasto, resta, serie, tarefas, hoje, saude, garantias, renovar, lista, nLista, cofres, areas };
+}
+
+// ── O palco, área a área (o desenho do src/desktop/Desktop.jsx) ─────────────
+const linha = (conteudo, toca) => `<div class="linha${toca ? ' toca' : ''}">${conteudo}${toca ? `<span class="seta-d">${ico('caret', 'var(--t3)', 16)}</span>` : ''}</div>`;
+const calmo = (t, s) => `<div class="calmo"><b>${t}</b><span>${s}</span></div>`;
+const PALCO = {
+  dinheiro(e) {
+    const cor = f => f > 0.92 ? 'var(--err)' : f > e.ritmo + 0.1 ? 'var(--warn)' : 'var(--acc)';
+    return `<div class="heroi"><b style="${e.resta < 0 ? 'color:var(--errTx)' : ''}">${EUR(e.resta)}</b><small>disponível em Dezembro · gasto ${EUR(e.gasto)} de ${EUR(e.orc)} · dia ${e.d} de 31</small></div>
+      <div>${sec('O ritmo do gasto')}<div class="grafico" id="grafico"></div></div>
+      <div>${sec('Envelopes', `dia ${e.d} de 31 · o traço é onde deviam estar hoje`)}
+      ${e.env.map(x => { const f = x.g / x.o; return linha(`<span class="n">${x.n}</span><div class="fl">${barra(f, cor(f), e.ritmo)}</div><span class="nota" style="width:176px;text-align:right">${EUR(x.g)} de ${EUR(x.o)}</span><span class="v" style="width:128px;${f > 0.92 ? 'color:var(--errTx)' : ''}">${x.o - x.g < 0 ? 'excede ' + EUR(x.g - x.o) : 'resta ' + EUR(x.o - x.g)}</span>`); }).join('')}
+      ${linha(`<span class="fl" style="font-weight:500">Total</span><span class="v" style="width:176px">${EUR(e.gasto)} de ${EUR(e.orc)}</span><span class="v" style="width:128px;${e.resta < 0 ? 'color:var(--errTx)' : ''}">${e.resta < 0 ? 'excede ' + EUR(-e.resta) : 'resta ' + EUR(e.resta)}</span>`)}</div>`;
+  },
+  tarefas(e) {
+    if (!e.tarefas.length) return calmo('Nada por fazer.', 'Quando houver tarefas por fazer, aparecem aqui por pessoa.');
+    const ps = Object.keys(COR).map(p => ({ p, tot: e.tarefas.filter(x => x.q === p).length, u: e.tarefas.filter(x => x.q === p && x.u).length })).filter(x => x.tot);
+    const max = Math.max(...ps.map(x => x.tot));
+    return `<div>${sec('Por fazer, por pessoa')}${ps.map(x => linha(`<span class="n" style="display:flex;gap:8px;align-items:center">${bola(x.p)}${x.p}</span><div class="fl"><div class="barra" style="overflow:hidden;display:flex"><i style="position:static;width:${x.u / max * 100}%;background:var(--err);border-radius:0"></i><i style="position:static;width:${(x.tot - x.u) / max * 100}%;background:var(--acc);border-radius:0"></i></div></div><span class="v" style="width:176px">${plural(x.tot, 'tarefa', 'tarefas')}${x.u ? ' · ' + plural(x.u, 'urgente', 'urgentes') : ''}</span>`)).join('')}</div>
+      <div>${sec('Primeiro as urgentes', e.tarefas.length > 8 ? `8 de ${e.tarefas.length}` : '')}${[...e.tarefas].sort((a, b) => b.u - a.u).slice(0, 8).map(x => linha(`${bola(x.q)}<span class="fl">${x.t}</span>${x.u ? past('err') : ''}`, true)).join('')}</div>`;
+  },
+  saude(e) {
+    if (!e.saude.length) return calmo('Nada marcado.', 'Nenhuma consulta nos próximos dias e nenhuma receita a expirar.');
+    const X = dd => Math.max(0, Math.min(1, dd / 30)) * 100;
+    return `<div>${sec('Os próximos 30 dias')}
+      <div style="position:relative;height:132px;margin:8px 0">
+        <div style="position:absolute;left:0;right:0;top:58px;height:2px;background:var(--dv)"></div>
+        <span style="position:absolute;left:0;top:72px;font-size:12px;color:var(--t3)">hoje</span><span style="position:absolute;left:50%;top:72px;transform:translateX(-50%);font-size:12px;color:var(--t3)">+15 dias</span><span style="position:absolute;right:0;top:72px;font-size:12px;color:var(--t3)">+30 dias</span>
+        ${e.saude.map((s, i) => `<span style="position:absolute;left:${X(s.dias)}%;top:52px;width:14px;height:14px;margin-left:-7px;border-radius:100px;background:${s.dias <= 1 ? 'var(--err)' : 'var(--warn)'}"></span>
+          <div style="position:absolute;left:${X(s.dias)}%;top:${i % 2 ? 90 : 0}px;width:200px;margin-left:-100px;text-align:center">${bola(s.q)}<div style="font-size:13px;white-space:nowrap">${s.texto}</div></div>`).join('')}
+      </div></div>
+      <div>${sec('A lista')}${e.saude.map(s => linha(`${bola(s.q)}<span class="fl">${s.texto}</span><span class="nota">${s.quando}</span>${past(s.dias <= 1 ? 'err' : 'warn')}`, true)).join('')}</div>`;
+  },
+  compras(e) {
+    if (!e.nLista) return calmo('A lista está vazia.', 'O que se acrescentar à lista de compras aparece aqui, por corredor.');
+    const max = Math.max(...e.lista.map(x => x[1]));
+    return `<div class="heroi"><b>${e.nLista}</b><small>${e.nLista === 1 ? 'artigo na lista' : 'artigos na lista'}</small></div>
+      <div>${sec('Por corredor')}${e.lista.map(([c, n]) => linha(`<span class="n">${c}</span><div class="fl">${barra(n / max, 'var(--acc)')}</div><span class="v" style="width:128px">${plural(n, 'artigo', 'artigos')}</span>`)).join('')}</div>`;
+  },
+  agenda(e) {
+    if (!e.hoje.length) return calmo('Nada marcado hoje.', 'Os eventos de hoje aparecem aqui, na hora a que estão marcados.');
+    const comH = e.hoje.filter(x => x[0]), semH = e.hoje.filter(x => !x[0]);
+    const X = h => { const [a, b] = h.split(':'); return Math.max(0, Math.min(1, (+a + b / 60 - 7) / 16)); };
+    return `${semH.length ? `<div>${sec('O dia todo')}${semH.map(x => linha(`${bola(x[2])}<span class="fl">${x[1]}</span>`, true)).join('')}</div>` : ''}
+      ${comH.length ? `<div>${sec('Hoje, das 7 às 23')}<div class="agenda" style="height:${comH.length * 52 + 32}px">
+        ${[7, 10, 13, 16, 19, 22].map(h => `<div style="position:absolute;left:${X(h + ':00') * 100}%;top:0;bottom:24px;width:1px;background:var(--dv)"></div><span style="position:absolute;left:${X(h + ':00') * 100}%;bottom:0;font-size:12px;color:var(--t3)">${h}:00</span>`).join('')}
+        ${comH.map((x, i) => `<div class="ev" style="left:${Math.min(X(x[0]), 0.8) * 100}%;top:${i * 52 + 2}px;border-left-color:${COR[x[2]]}"><b style="font-size:13px;font-weight:600">${x[0]}</b><span style="overflow:hidden;text-overflow:ellipsis">${x[1]}</span></div>`).join('')}
+      </div></div>` : ''}`;
+  },
+  equip(e) {
+    return `<div>${sec('Garantias · o tempo que falta', 'a barra cheia são dois anos')}${e.garantias.map(g => linha(`<span class="n" style="width:280px">${g.n}</span><div class="fl">${barra(g.dias / 730, g.dias <= 90 ? 'var(--warn)' : 'var(--ok)')}</div><span class="v" style="width:128px;${g.dias <= 90 ? 'color:var(--warnTx)' : ''}">${g.dias < 31 ? plural(g.dias, 'dia', 'dias') : plural(Math.round(g.dias / 30), 'mês', 'meses')}</span>`, true)).join('')}</div>
+      ${e.renovar.length ? `<div>${sec('Contratos a renovar')}${e.renovar.map(c => linha(`<span class="fl">${c.n} · ${c.f}</span><span class="nota">${c.dias < 0 ? `passou há ${plural(-c.dias, 'dia', 'dias')}` : c.dias === 0 ? 'renova hoje' : `renova em ${plural(c.dias, 'dia', 'dias')}`}</span>${past(c.dias < 0 ? 'err' : 'warn')}`, true)).join('')}</div>` : ''}`;
+  },
+  cofres(e) {
+    return `<div>${sec('A caminho do objetivo')}${e.cofres.map(c => linha(`<span class="n" style="width:200px;display:flex;gap:8px;align-items:center">${bola(c.p)}${c.p} · ${c.obj}</span><div class="fl">${barra(c.v / c.alvo, 'var(--acc)')}</div><span class="v" style="width:176px">${EUR(c.v)} de ${EUR(c.alvo)}</span>`)).join('')}</div>`;
+  },
+};
+
+// ── O gráfico do ritmo (o GraficoDoRitmo, com o rato) ───────────────────────
+function grafico(e) {
+  const el = document.getElementById('grafico'); if (!el) return;
+  const W = Math.max(400, el.clientWidth), H = 220, M = { l:64, r:16, t:16, b:28 };
+  const top = Math.max(e.orc, ...e.serie) * 1.08, passo = [100, 200, 250, 500].find(p => top / p <= 4) || 500;
+  const x = d => M.l + (d - 1) / 30 * (W - M.l - M.r), y = v => M.t + (1 - v / top) * (H - M.t - M.b);
+  let foco = null;
+  const desenhar = () => {
+    const d = foco || e.d, g = e.serie[d - 1], r = e.orc * d / 31;
+    el.innerHTML = `<div class="leitura">${foco ? `${foco}/12` : 'Hoje'}: gasto acumulado <b>${EUR(g)}</b> · ritmo do orçamento <b>${EUR(r)}</b> · ${g > r ? `<b style="color:var(--errTx)">${EUR(g - r)} acima</b>` : `<b style="color:var(--okTx)">${EUR(r - g)} abaixo</b>`}</div>
+      <svg viewBox="0 0 ${W} ${H}" height="${H}">
+        ${[...Array(Math.floor(top / passo) + 1)].map((_, k) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(k * passo)}" y2="${y(k * passo)}" stroke="var(--dv)"/><text x="${M.l - 8}" y="${y(k * passo) + 4}" font-size="11" fill="var(--t3)" text-anchor="end">${EUR(k * passo)}</text>`).join('')}
+        <line x1="${M.l}" x2="${W - M.r}" y1="${y(e.orc)}" y2="${y(e.orc)}" stroke="var(--t3)"/><text x="${W - M.r}" y="${y(e.orc) - 6}" font-size="11" fill="var(--t2)" text-anchor="end">orçamento ${EUR(e.orc)}</text>
+        <line x1="${x(1)}" y1="${y(e.orc / 31)}" x2="${x(31)}" y2="${y(e.orc)}" stroke="var(--t3)" stroke-width="2" stroke-dasharray="5 4"/>
+        <polyline points="${e.serie.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>
+        ${foco ? `<line x1="${x(foco)}" x2="${x(foco)}" y1="${M.t}" y2="${H - M.b}" stroke="var(--bd)"/>` : ''}
+        <circle cx="${x(d)}" cy="${y(g)}" r="4.5" fill="var(--acc)" stroke="#fff" stroke-width="2"/>
+        ${[1, 8, 15, 22, 31].map(k => `<text x="${x(k)}" y="${H - 8}" font-size="11" fill="var(--t3)" text-anchor="middle">${k}/12</text>`).join('')}
+        ${e.serie.map((_, i) => `<rect x="${x(i + 1) - (W - M.l - M.r) / 60}" y="${M.t}" width="${(W - M.l - M.r) / 30}" height="${H - M.t - M.b}" fill="transparent" data-d="${i + 1}"/>`).join('')}
+      </svg>
+      <div class="legenda"><span><svg width="20" height="4"><line x1="0" x2="20" y1="2" y2="2" stroke="var(--acc)" stroke-width="2"/></svg>Gasto acumulado</span><span><svg width="20" height="4"><line x1="0" x2="20" y1="2" y2="2" stroke="var(--t3)" stroke-width="2" stroke-dasharray="5 4"/></svg>Ritmo do orçamento</span></div>`;
+    el.querySelectorAll('rect[data-d]').forEach(r => { r.onmouseenter = () => { foco = +r.dataset.d; desenhar(); }; });
+    el.querySelector('svg').onmouseleave = () => { foco = null; desenhar(); };
+  };
+  desenhar();
+}
+
+// ── A página ────────────────────────────────────────────────────────────────
+let dia = 10, escolha = null, tempo = null;
+function desenhar() {
+  const e = estadoDoDia(dia), as = e.areas;
+  let i = as.findIndex(a => a.k === escolha); if (i < 0) i = 0; const a = as[i];
+  const nErr = as.filter(x => x.est === 'err').length, nWarn = as.filter(x => x.est === 'warn').length, g = EST[nErr ? 'err' : nWarn ? 'warn' : 'ok'];
+  document.getElementById('dia').value = dia;
+  document.getElementById('rotDia').textContent = `${WD[wd(dia)]}, ${String(dia).padStart(2, '0')}/12`;
+  const urgT = e.tarefas.length;
+  document.getElementById('menu').innerHTML = `<div class="marca"><span class="ic"></span><div><b>Nossa Casa</b><small>Família Ferreira</small></div></div>
+    ${[['home', 'Início', ''], ['painel', 'Painel', '', true], ['wallet', 'Dinheiro', ''], ['checkSquare', 'Tarefas', urgT || ''], ['fileDone', 'Compras', e.nLista || ''], ['calendar', 'Agenda', e.hoje.length || '']]
+      .map(([ic, n, c, on]) => `<div class="item${on ? ' on' : ''}">${ico(ic, on ? 'var(--actFg)' : 'var(--t2)')}<span>${n}</span><i>${c}</i></div>`).join('')}`;
+  document.getElementById('painel').innerHTML = `
+    <div class="migalhas"><a href="#">Início</a> › Painel</div>
+    <div class="cab"><div><small>${WD[wd(dia)]}, ${String(dia).padStart(2, '0')}/12</small><h1>Painel</h1></div>
+      <div class="bts"><span class="bt">${ico('swap', 'var(--t1)', 16)}Mover entre envelopes</span><span class="bt p">${ico('plus', '#fff', 16)}Registar despesa</span></div></div>
+    <div class="faixa" style="background:${g[3]};color:${g[1]}">${!nErr && !nWarn ? 'Está tudo bem na casa.' : [nErr ? plural(nErr, 'área urgente', 'áreas urgentes') : '', nWarn ? `${nWarn} a pedir atenção` : ''].filter(Boolean).join(' · ')}</div>
+    <div class="palco">
+      <div class="tit">${luz(a.est, a.i, 40)}<b>${a.n}</b>${past(a.est)}<span class="f">${a.f}</span></div>
+      ${PALCO[a.k](e)}
+    </div>
+    <div class="rodar">
+      <button class="seta" id="ant" aria-label="Área anterior">${ico('esq', 'var(--actFg)')}</button>
+      <div class="onde">${a.n} · ${i + 1} de ${as.length}<div class="pontos">${as.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</div></div>
+      <button class="seta" id="seg" aria-label="Área seguinte">${ico('dir', 'var(--actFg)')}</button>
+    </div>
+    <div class="luzes">${as.map((x, n) => `<button data-k="${x.k}" class="${n === i ? 'on' : ''}">${luz(x.est, x.i)}<b>${x.n}</b>${past(x.est)}</button>`).join('')}</div>
+    <p class="nota-sim">Simulação com dados fictícios — a Família Ferreira não existe. Mexa no dia lá em cima: os estados, a ordem dos círculos e o palco seguem o mês.</p>`;
+  const mover = dd => { escolha = as[(i + dd + as.length) % as.length].k; desenhar(); };
+  document.getElementById('ant').onclick = () => mover(-1);
+  document.getElementById('seg').onclick = () => mover(1);
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { escolha = b.dataset.k; desenhar(); });
+  window.__mover = mover;
+  if (a.k === 'dinheiro') grafico(e);
+}
+document.addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (ev.key === 'ArrowLeft') window.__mover(-1); if (ev.key === 'ArrowRight') window.__mover(1); });
+document.getElementById('dia').oninput = ev => { dia = +ev.target.value; desenhar(); };
+document.getElementById('menos').onclick = () => { dia = Math.max(1, dia - 1); desenhar(); };
+document.getElementById('mais').onclick = () => { dia = Math.min(31, dia + 1); desenhar(); };
+document.getElementById('play').onclick = ev => {
+  if (tempo) { clearInterval(tempo); tempo = null; ev.target.textContent = '▶ Correr o mês'; return; }
+  if (dia >= 31) dia = 1;
+  ev.target.textContent = '❚❚ Parar';
+  tempo = setInterval(() => { dia++; desenhar(); if (dia >= 31) { clearInterval(tempo); tempo = null; ev.target.textContent = '▶ Correr o mês'; } }, 900);
+};
+window.addEventListener('resize', () => desenhar());
+desenhar();
+</script>
+</body>
+</html>
