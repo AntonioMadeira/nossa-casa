@@ -717,19 +717,34 @@ O que se afasta dela, e porquê:
   `mesAberto`, «Abrir {mês seguinte}» sem ele. A coluna lateral é UMA secção com o nome do mês,
   em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extracto,
   metas (cada uma com o valor; «Sem metas» abre a nova meta) e equipamentos.
-- **Painel** (1.21.0, desenho D de `design/dashboard-cinco-desenhos.dc.html`): item do menu
-  entre Início e Dinheiro, ícone `painel` (eixos e uma linha a subir, significado exclusivo).
-  `Cabecalho` «Conta conjunta · {mês}» / «Painel», com «Mover entre envelopes» (fantasma) e
-  «Registar despesa» (principal). Coluna de leitura: «Disponível em {mês}» a 14/`text3`, o valor
-  a 44/500 (`errTexto` se negativo), e «gasto X de Y · dia d de N · n dias por andar» a 14/`text3`;
-  «O ritmo do gasto»: `GraficoDoRitmo` com 220 de altura — grelha `divider` de passo redondo
-  (no máximo cinco linhas), régua do orçamento em `text3` com o valor a 11/`text2`, o ritmo
-  tracejado 5/4 a 2 px em `text3`, o gasto acumulado a 2 px em `titulo` com o ponto de hoje e o
-  valor a 12/600; a linha de cima diz o dia (hoje, ou o do rato — uma coluna de foco por dia) e
-  «Ver em tabela» abre os valores. Sem despesas datadas, uma frase a 13/`text3`. «Envelopes» como
-  no Dinheiro, com uma linha «Total» (a soma das de cima). Coluna lateral: «Metas» (nome, valor
-  e uma `Barra` em acento), «Contas entre nós» (um `Valor` que abre o acerto) e «Hoje» (tarefas
-  por fazer e eventos, cada linha abre o seu).
+- **Painel** (1.22.0, o Semáforo de `design/painel-cinco-visuais.dc.html` com o palco de
+  `design/painel-rotativo.dc.html`; era o desenho D de 1.21.0, só o dinheiro): item do menu
+  entre Início e Dinheiro, ícone `painel`. `Cabecalho` «{dia}» / «Painel», com «Mover entre
+  envelopes» (fantasma) e «Registar despesa» (principal). Por baixo, de cima para baixo:
+  - a **faixa geral**, 44 de altura, fundo do estado mais grave a 12 % e o texto em `xTexto`:
+    «N áreas urgentes · M a pedir atenção», ou «Está tudo bem na casa.»;
+  - o **palco**, `surface` com borda `divider`, raio `R.card`, altura mínima 600 (os círculos
+    não saltam): uma linha de título (luz de 40, nome a 20/500, pastilha do estado e a frase a
+    14/`text3`) e o pormenor da área — Dinheiro: o disponível a 40/500, o `GraficoDoRitmo` (220,
+    sem despesas datadas uma frase) e os envelopes com o Total; Tarefas: uma barra por pessoa
+    (urgentes a `err`, o resto em acento) e a lista, urgentes primeiro, até oito; Saúde: uma linha
+    do tempo de 30 dias e a lista (cada linha abre a ficha); Compras: o total a 40/500 e uma barra
+    por corredor; Agenda: o dia das 7 às 23 com cada evento na sua hora (blocos `actBg` com a
+    borda esquerda na cor do dono) e «O dia todo» por cima; Equipamentos: o tempo que falta a cada
+    garantia (a barra cheia são dois anos, âmbar abaixo de 90 dias) e os contratos a renovar;
+    Cofres: o juntado de cada criança contra o objetivo;
+  - as **setas**: dois círculos de 44 (`actBg`, borda `actBrd`, `actFg` ao passar), «{área} ·
+    i de 7» a 14/`text2` e os pontos (o atual a 18 × 6 em acento); dão a volta, e as teclas ← →
+    fazem o mesmo fora de um campo;
+  - os **sete círculos**, numa fila de partes iguais: luz de 56 (anel de 3 na cor do estado,
+    fundo do estado a 12 %, ícone de 24 em `xTexto`), o nome a 14 e a pastilha. O escolhido leva
+    uma borda de 2 em acento. Ordem: urgente, atenção, tudo bem; o palco abre no primeiro.
+  Os estados: Dinheiro urgente com um envelope acima do limite ou uma conta fixa vencida, atenção
+  com um acima de 92 % ou uma conta a vencer em dois dias; Tarefas urgente com uma urgente, atenção
+  com uma a confirmar; Saúde urgente com uma consulta ou receita hoje ou amanhã, atenção com
+  qualquer uma (só o que este membro pode ver); Compras atenção acima de 20 artigos; Agenda atenção
+  acima de 3 eventos hoje; Equipamentos urgente com um contrato por renovar, atenção com uma
+  garantia a acabar em 90 dias ou um contrato a renovar em 30; Cofres está sempre bem.
 - **Botões compactos** (1.20.8): dentro da casca do desktop (`Compacto.Provider` em
   `Desktop.jsx`, `src/densidade.js`) o `Primary`, a `Choice`, o `Segmented`, o `BotaoCompacto`,
   o `BotaoPrincipal` e o `BotaoFantasma` desenham-se com 36 (`VISIVEL`), letra de 13–14 e ícone de

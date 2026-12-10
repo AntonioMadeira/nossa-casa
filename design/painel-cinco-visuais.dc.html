@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Painel — cinco alternativas visuais</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actFg:#6425B8;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --ok:#52C41A; --okTx:#237804; --okBg:#EEF9E8; --warn:#FAAD14; --warnTx:#8F5600; --warnBg:#FFF6DE; --err:#FF4D4F; --errTx:#CE0002; --errBg:#FFEDED;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .topo { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .topo b { margin-right:12px; }
+  .topo button { min-height:44px; padding:0 16px; border-radius:6px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--actFg); background:var(--accbg); font-weight:600; }
+  .nota { padding:12px 24px 0; color:var(--t2); margin:0; font-size:14px; }
+  .ecra { display:flex; margin:12px 24px 48px; background:var(--pg); border:1px solid var(--bd); border-radius:12px; overflow:hidden; min-height:820px; }
+  .menu { width:248px; background:#fff; border-right:1px solid var(--bd); padding:24px 16px; flex:none; display:flex; flex-direction:column; }
+  .logo { display:flex; gap:8px; align-items:center; margin:0 0 16px 4px; } .logo i { width:40px; height:40px; border-radius:10px; background:#001529; display:block; }
+  .logo b { display:block; font-size:19px; font-weight:500; } .logo small { color:var(--t3); font-size:12px; font-weight:600; }
+  .menu a { display:flex; min-height:44px; align-items:center; gap:12px; padding:0 12px; border-radius:16px; color:var(--t1); }
+  .menu a.on { background:var(--accbg); color:var(--actFg); font-weight:500; }
+  .menu svg { width:20px; height:20px; flex:none; }
+  .menu .rot { margin:24px 12px 8px; font-size:12px; color:var(--t3); font-weight:600; }
+  .pes { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 12px; }
+  .eu { margin-top:auto; display:flex; gap:12px; align-items:center; padding:8px 4px; } .eu small { display:block; color:var(--t3); font-size:12px; }
+  .corpo { flex:1; padding:24px 56px 48px; min-width:0; }
+  .mig { font-size:14px; } .mig span { color:var(--actFg); margin-right:8px; }
+  .cab { margin:20px 0 28px; } .cab small { display:block; color:var(--actFg); font-size:13px; font-weight:600; } .cab h1 { font-size:30px; font-weight:500; margin:4px 0 0; }
+  .bola { width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .clic { cursor:pointer; transition:transform .12s; } .clic:hover { transform:translateY(-2px); }
+  .dica { position:fixed; pointer-events:none; background:#1F2430; color:#fff; font-size:13px; padding:6px 10px; border-radius:6px; display:none; z-index:50; }
+
+  /* A — anéis */
+  .aneis { display:grid; grid-template-columns:repeat(3, 1fr); gap:40px 24px; justify-items:center; }
+  .anel { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+  .anel b { font-size:15px; font-weight:500; } .anel span { font-size:13px; color:var(--t3); }
+
+  /* C — bolhas */
+  .bolhas { position:relative; height:560px; }
+  .bolha { position:absolute; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--t1); border:2px solid; }
+  .bolha b { font-size:28px; font-weight:500; line-height:1.1; } .bolha span { font-size:13px; }
+  .bolha svg { width:22px; height:22px; margin-bottom:4px; }
+
+  /* D — semana */
+  .semana { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; }
+  .dia { background:var(--sf); border:1px solid var(--dv); border-radius:12px; min-height:360px; padding:10px 8px; display:flex; flex-direction:column; gap:6px; }
+  .dia.hoje { border:2px solid var(--acc); }
+  .dia h4 { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--t2); display:flex; justify-content:space-between; }
+  .dia.hoje h4 { color:var(--actFg); }
+  .dia.passado { opacity:.55; }
+  .chip { font-size:12.5px; line-height:16px; padding:6px 8px; border-radius:8px; background:var(--pg); border-left:3px solid; display:flex; gap:6px; align-items:flex-start; }
+  .chip svg { width:14px; height:14px; flex:none; margin-top:1px; }
+  .chip.feito { text-decoration:line-through; color:var(--t3); }
+  .dinheirosemana { display:flex; gap:24px; align-items:center; margin-top:24px; font-size:14px; color:var(--t2); }
+  .barra { height:10px; background:var(--dv); border-radius:5px; position:relative; flex:1; }
+  .barra i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; }
+  .barra .marca { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--t1); }
+
+  /* E — semáforo */
+  .estados { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .estado { background:var(--sf); border-radius:20px; padding:24px; display:flex; gap:20px; align-items:center; border:1px solid var(--dv); }
+  .luz { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .luz svg { width:30px; height:30px; }
+  .estado b { display:block; font-size:17px; font-weight:500; } .estado span { display:block; font-size:14px; color:var(--t2); margin-top:2px; }
+  .estado em { display:inline-block; font-style:normal; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Painel</b>
+  <button data-v="0" class="on">A · Anéis</button>
+  <button data-v="1">B · A casa</button>
+  <button data-v="2">C · Bolhas</button>
+  <button data-v="3">D · A semana</button>
+  <button data-v="4">E · Semáforo</button>
+</div>
+<p class="nota" id="nota"></p>
+<div class="ecra">
+  <div class="menu">
+    <div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div>
+    <div id="nav"></div>
+    <div class="rot">Quem</div><div id="quem"></div>
+    <div class="eu"><span class="bola" style="background:#722ED1;width:32px;height:32px">R</span><div>Rita<small>Perfil e ajustes</small></div></div>
+  </div>
+  <div class="corpo" id="corpo"></div>
+</div>
+<div class="dica" id="dica"></div>
+
+<script>
+const NBSP = ' ', NNBSP = ' ';
+const EUR = v => { const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP) + ',' + d + NBSP + '€'; };
+const COR = { Rita:'#722ED1', Tomás:'#08979C', Léo:'#1890FF', Mia:'#011B58', Casa:'#9AA1AE' };
+const bola = q => `<span class="bola" style="background:${COR[q]}">${q[0]}</span>`;
+const ICO = {
+  home:'M4 11l8-7 8 7v9H4z', painel:'M4 4v16h16M7.5 15.5l3.5-4 3 2.5 5-6', wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12.5h2',
+  tarefas:'M4 5h16v14H4zM8 12l2.6 2.6L16 9', compras:'M6 3h8l4 4v14H6zM9 14l2.2 2.2L15 12', agenda:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  saude:'M12 20S3.8 14.9 3.8 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.2 2.4C20.2 14.9 12 20 12 20z', equip:'M4 7h16v12H4zM9 7V4h6v3',
+  cofre:'M5 8h14v11H5zM9 8V6a3 3 0 0 1 6 0v2', meta:'M5 21V4M5 4h11l-2 4 2 4H5',
+};
+const ico = (k, cor = 'currentColor') => `<svg viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></svg>`;
+const ESTADO = { ok:['var(--ok)', 'var(--okTx)', 'var(--okBg)', 'Tudo bem'], warn:['var(--warn)', 'var(--warnTx)', 'var(--warnBg)', 'Atenção'], err:['var(--err)', 'var(--errTx)', 'var(--errBg)', 'Urgente'] };
+
+// ── A casa de demonstração, quarta-feira 10/12/2026, 16:40 ──────────────────
+const ORC = 1770, GASTO = 1387, DIA = 10, DIAS = 31;
+const AREAS = [
+  { k:'dinheiro', n:'Dinheiro', i:'wallet', est:'warn', grande:EUR(ORC - GASTO), peq:'por gastar', linha:'Sair & lazer no limite', f:GASTO / ORC, peso:3 },
+  { k:'tarefas', n:'Tarefas', i:'tarefas', est:'err', grande:'4', peq:'por fazer', linha:'1 urgente até às 18:00', f:2 / 6, peso:4 },
+  { k:'compras', n:'Compras', i:'compras', est:'ok', grande:'13', peq:'na lista', linha:`cerca de ${EUR(64.3)}`, f:7 / 20, peso:5 },
+  { k:'agenda', n:'Agenda', i:'agenda', est:'ok', grande:'2', peq:'hoje', linha:'15:30 Ballet da Mia', f:1 / 2, peso:2 },
+  { k:'saude', n:'Saúde', i:'saude', est:'warn', grande:'1', peq:'consulta esta semana', linha:'Uma receita acaba a 14/12', f:0, peso:2 },
+  { k:'equip', n:'Equipamentos', i:'equip', est:'warn', grande:'4', peq:'aparelhos', linha:'Uma garantia acaba a 03/01', f:0, peso:1 },
+  { k:'cofres', n:'Cofres', i:'cofre', est:'ok', grande:EUR(64.5), peq:'poupados', linha:'Léo 23,50 € · Mia 41,00 €', f:0, peso:1.5 },
+];
+const A = k => AREAS.find(a => a.k === k);
+
+// ── A · Anéis: um anel por área, cheio à medida do que já está feito ────────
+function anel(f, cor, rot, centro, tam = 150) {
+  const r = tam / 2 - 10, c = 2 * Math.PI * r;
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}">
+    <circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" fill="none" stroke="var(--dv)" stroke-width="12"/>
+    <circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" fill="none" stroke="${cor}" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="${Math.max(0.001, f) * c} ${c}" transform="rotate(-90 ${tam / 2} ${tam / 2})"/>
+    <g transform="translate(${tam / 2 - 12} ${tam / 2 - 30})">${ico(centro, 'var(--t3)').replace('<svg ', '<svg width="24" height="24" ')}</g>
+    <text x="${tam / 2}" y="${tam / 2 + 16}" text-anchor="middle" font-size="${rot.length > 6 ? 17 : 24}" font-weight="500" fill="var(--t1)" font-family="Inter, Segoe UI">${rot}</text>
+  </svg>`;
+}
+function vA() {
+  const it = [
+    [A('dinheiro'), GASTO / ORC, ESTADO.warn[0], EUR(ORC - GASTO), `por gastar · ${EUR(GASTO)} já gastos`],
+    [A('tarefas'), 2 / 6, 'var(--acc)', '2 de 6', 'feitas hoje · 1 urgente'],
+    [A('compras'), 7 / 20, 'var(--acc)', '7 de 20', 'artigos já no carrinho'],
+    [A('agenda'), 1 / 2, 'var(--acc)', '1 de 2', 'eventos de hoje já passaram'],
+    [{ n:'Férias no Algarve', i:'meta' }, 1920 / 3000, 'var(--ok)', EUR(1920), `de ${EUR(3000)} juntos`],
+    [A('cofres'), 64.5 / 100, 'var(--ok)', EUR(64.5), 'nos cofres do Léo e da Mia'],
+  ];
+  return `<div class="aneis">${it.map(([a, f, cor, rot, sub]) => `<div class="anel clic">${anel(f, cor, rot, a.i, 170)}<b>${a.n}</b><span>${sub}</span></div>`).join('')}</div>`;
+}
+
+// ── B · A casa: cada divisão é uma área, pintada pelo estado ───────────────
+function vB() {
+  const W = 900, H = 560, x0 = 60, y0 = 170, cw = 260, ch = 180, g = 10;
+  const quartos = [
+    ['dinheiro', 'Escritório'], ['compras', 'Cozinha'], ['agenda', 'Sala'],
+    ['tarefas', 'Quartos'], ['saude', 'Casa de banho'], ['equip', 'Garagem'],
+  ];
+  const sala = (k, nome, i) => {
+    const a = A(k), e = ESTADO[a.est], x = x0 + (i % 3) * (cw + g), y = y0 + Math.floor(i / 3) * (ch + g);
+    return `<g class="clic" data-dica="${a.n}: ${a.linha}">
+      <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="10" fill="${e[2]}" stroke="${e[0]}" stroke-width="2"/>
+      <g transform="translate(${x + 18} ${y + 18})">${ico(a.i, e[1]).replace('<svg ', '<svg width="22" height="22" ')}</g>
+      <text x="${x + 48}" y="${y + 35}" font-size="14" fill="var(--t2)" font-family="Inter, Segoe UI">${nome} · ${a.n}</text>
+      <text x="${x + 18}" y="${y + 96}" font-size="38" font-weight="500" fill="var(--t1)" font-family="Inter, Segoe UI">${a.grande}</text>
+      <text x="${x + 18}" y="${y + 122}" font-size="14" fill="var(--t3)" font-family="Inter, Segoe UI">${a.peq}</text>
+      <text x="${x + 18}" y="${y + ch - 18}" font-size="13" font-weight="600" fill="${e[1]}" font-family="Inter, Segoe UI">${e[3]} — ${a.linha}</text>
+    </g>`;
+  };
+  const largura = 3 * cw + 2 * g;
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="max-width:${W}px;display:block">
+    <path d="M${x0 - 20} ${y0 - 6} L${x0 + largura / 2} ${y0 - 140} L${x0 + largura + 20} ${y0 - 6}" fill="none" stroke="var(--t2)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="${x0 + largura / 2}" y="${y0 - 48}" text-anchor="middle" font-size="15" fill="var(--t2)" font-family="Inter, Segoe UI">Família Bengui</text>
+    ${quartos.map(([k, n], i) => sala(k, n, i)).join('')}
+  </svg>`;
+}
+
+// ── C · Bolhas: o tamanho é o que há para fazer; a cor é o estado ──────────
+function vC() {
+  const pos = [[200, 200], [480, 180], [740, 220], [330, 450], [580, 430], [820, 460], [960, 140]];
+  const ordem = [...AREAS].sort((a, b) => b.peso - a.peso);
+  return `<div class="bolhas">${ordem.map((a, i) => {
+    const d = 110 + a.peso * 30, [cx, cy] = pos[i], e = ESTADO[a.est];
+    return `<div class="bolha clic" data-dica="${a.n}: ${a.linha}" style="left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px;background:${e[2]};border-color:${e[0]}">
+      ${ico(a.i, e[1])}<b>${a.grande}</b><span>${a.peq}</span><span style="color:${e[1]};font-weight:600;font-size:12px;margin-top:4px">${e[3]}</span></div>`;
+  }).join('')}</div>`;
+}
+
+// ── D · A semana: sete colunas, cada coisa da casa no seu dia ──────────────
+function vD() {
+  const DIAS_S = [['Seg', 8], ['Ter', 9], ['Qua', 10], ['Qui', 11], ['Sex', 12], ['Sáb', 13], ['Dom', 14]];
+  const C = {
+    8: [['wallet', 'Renda paga', 'Casa', 1]],
+    9: [['compras', 'Compras feitas', 'Rita', 1], ['tarefas', 'Aspirar a sala', 'Tomás', 1]],
+    10: [['agenda', '08:40 Escola do Léo', 'Tomás', 1], ['agenda', '15:30 Ballet', 'Mia'], ['tarefas', '18:00 Máquina de roupa', 'Tomás'], ['tarefas', 'Pôr o lixo na rua', 'Léo'], ['tarefas', 'Arrumar a mochila', 'Léo']],
+    11: [['agenda', '18:00 Natação', 'Léo'], ['compras', 'Ida ao mercado', 'Rita']],
+    12: [['saude', '10:00 Consulta', 'Mia'], ['tarefas', 'Pôr a mesa', 'Mia']],
+    13: [['cofre', 'Semanadas', 'Casa'], ['agenda', '20:30 Jantar com os avós', 'Rita']],
+    14: [['saude', 'Receita acaba', 'Léo']],
+  };
+  return `<div class="semana">${DIAS_S.map(([n, d]) => `<div class="dia ${d === DIA ? 'hoje' : ''} ${d < DIA ? 'passado' : ''}">
+      <h4><span>${n}</span><span>${d}</span></h4>
+      ${(C[d] || []).map(([i, t, q, feito]) => `<div class="chip clic ${feito ? 'feito' : ''}" style="border-left-color:${COR[q]}" data-dica="${q === 'Casa' ? 'A casa' : q}">${ico(i, 'var(--t3)')}<span>${t}</span></div>`).join('')}
+    </div>`).join('')}</div>
+    <div class="dinheirosemana">${ico('wallet', 'var(--t3)').replace('<svg ', '<svg width="20" height="20" ')}
+      <span style="width:200px">Dezembro: <b style="color:var(--t1);font-weight:500">${EUR(ORC - GASTO)}</b> por gastar</span>
+      <div class="barra"><i style="width:${GASTO / ORC * 100}%;background:var(--warn)"></i><span class="marca" style="left:${DIA / DIAS * 100}%"></span></div>
+      <span>${EUR(GASTO)} de ${EUR(ORC)}</span></div>
+    <div style="display:flex;gap:16px;margin-top:16px;font-size:13px;color:var(--t2)">${['Rita', 'Tomás', 'Léo', 'Mia', 'Casa'].map(q => `<span style="display:flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:${COR[q]};display:inline-block"></i>${q === 'Casa' ? 'A casa' : q}</span>`).join('')}</div>`;
+}
+
+// ── E · Semáforo: uma luz por área, e uma frase ────────────────────────────
+function vE() {
+  const ordem = [...AREAS].sort((a, b) => ({ err:0, warn:1, ok:2 })[a.est] - ({ err:0, warn:1, ok:2 })[b.est]);
+  return `<div class="estados">${ordem.map(a => { const e = ESTADO[a.est];
+    return `<div class="estado clic"><div class="luz" style="background:${e[2]};border:3px solid ${e[0]}">${ico(a.i, e[1])}</div>
+      <div><b>${a.n}</b><span>${a.linha}</span><em style="background:${e[2]};color:${e[1]}">${e[3]}</em></div></div>`; }).join('')}</div>`;
+}
+
+const V = [
+  ['Cada área é um anel que enche à medida do que já está feito ou gasto. Lê-se como os anéis de atividade de um relógio: cheio é fechado.', vA],
+  ['A casa desenhada, e cada divisão é uma área: o escritório é o dinheiro, a cozinha as compras, os quartos as tarefas. A cor da divisão diz o estado — verde, âmbar ou vermelho, sempre com a palavra.', vB],
+  ['Uma bolha por área. Quanto maior, mais há para fazer; a cor diz se é urgente. O olho vai direito à bolha que pesa.', vC],
+  ['A semana de toda a casa num quadro: cada tarefa, evento, consulta, conta e semanada no seu dia, com a cor de quem é. O dinheiro do mês numa barra por baixo.', vD],
+  ['Uma luz por área, ordenada do vermelho para o verde, e uma frase. Responde só a «está tudo bem?».', vE],
+];
+function desenhar(i) {
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', +b.dataset.v === i));
+  document.getElementById('nota').textContent = V[i][0];
+  document.getElementById('nav').innerHTML = [['home', 'Início'], ['painel', 'Painel'], ['wallet', 'Dinheiro'], ['tarefas', 'Tarefas'], ['compras', 'Compras'], ['agenda', 'Agenda']]
+    .map(([k, n]) => `<a class="${n === 'Painel' ? 'on' : ''}">${ico(k)}${n}</a>`).join('');
+  document.getElementById('quem').innerHTML = ['Rita', 'Tomás', 'Léo', 'Mia'].map(q => `<div class="pes">${bola(q)}${q}</div>`).join('');
+  document.getElementById('corpo').innerHTML = `<div class="mig"><span>Início</span>›&nbsp; Painel</div>
+    <div class="cab"><small>Quarta-feira, 10/12/2026</small><h1>Painel</h1></div>${V[i][1]()}`;
+  const dica = document.getElementById('dica');
+  document.querySelectorAll('[data-dica]').forEach(el => {
+    el.onmousemove = e => { dica.textContent = el.dataset.dica; dica.style.display = 'block'; dica.style.left = e.clientX + 14 + 'px'; dica.style.top = e.clientY + 14 + 'px'; };
+    el.onmouseleave = () => dica.style.display = 'none';
+  });
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => desenhar(+b.dataset.v));
+desenhar(0);
+</script>
+</body>
+</html>

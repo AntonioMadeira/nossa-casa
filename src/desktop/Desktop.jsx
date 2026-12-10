@@ -528,31 +528,50 @@ function DinheiroDesktop({ t, user, onEquip }) {
 
 // ── O Painel ─────────────────────────────────────────────────────────────────
 //
-// 10/12/2026, 1.21.0: «implementa o D» — o desenho «O mês» de
-// `design/dashboard-cinco-desenhos.dc.html`, numa página nova do menu lateral,
-// entre o Início e o Dinheiro (decisão do dono da casa). Só no desktop: abaixo
-// dos 1200 px o separador `painel` cai no Dinheiro (ver `App.jsx`).
+// 10/12/2026, 1.22.0: «põe o gráfico e os envelopes a ocupar a largura toda e
+// os círculos por baixo. O que aparece no gráfico vai rodando entre as
+// diferentes partes, clicando numa seta ou no círculo» — o Semáforo (E) de
+// `design/painel-cinco-visuais.dc.html`, com o PALCO de
+// `design/painel-rotativo.dc.html`. Era (1.21.0) só o dinheiro do mês.
 //
-// O dinheiro do mês num relance: o disponível em grande, o ritmo do gasto, os
-// envelopes com o total, e ao lado as metas, as contas entre os dois e o que
-// é de hoje. Cada número é uma soma do que a página mostra: o total dos
-// envelopes é a soma das linhas por cima dele (`spent` e `budget` são-no).
-function PainelDesktop({ t, user, onAbrir }) {
-  const st = useStore();
-  const { s, envelopes, budget, spent, remaining, acerto, acertado, oNome, metas, isAdmin,
-          extractoDoMesAberto, allEvents, allTasks, membros } = st;
-  const [pedido, setPedido] = useState(null);
-  const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
-  const mes = s.monthName;
-  const admin = isAdmin(user);
-  const dias = diasDoMes();
-  const ritmo = TODAY.d / dias;
-  const corDoEnvelope = (f) => (f > 0.92 ? t.state.err : f > ritmo + 0.1 ? t.state.warn : t.accent);
+// Três andares, de cima para baixo:
+//   1. a faixa geral — quantas áreas estão urgentes e quantas pedem atenção;
+//   2. o PALCO, à largura toda, com UMA área de cada vez (o Dinheiro é o
+//      disponível, o ritmo do gasto e os envelopes com o total — o que era o
+//      Painel 1.21.0 inteiro);
+//   3. as setas (← →, e as teclas), e por baixo os sete CÍRCULOS, um por área,
+//      na cor do estado. Tocar num círculo leva-o ao palco.
+//
+// A ordem dos círculos é a da urgência (vermelho, âmbar, verde), e o palco
+// abre no primeiro: abre no que precisa de si. A escolha guarda-se pela CHAVE
+// da área e não pela posição — quando os dados mudam e a ordem se refaz, o
+// palco não salta para outra área.
+//
+// ⚠ O estado de cada área sai das MESMAS funções da loja que o «Precisa de Si»
+// usa (`garantiasAExpirar`, `receitasAExpirar`, `consultasProximas`,
+// `contasAVencer`, `contratosARenovar`). A saúde passa pelo `viewer`
+// (INVARIANTE #3): a lista não contém o que este membro não pode ver.
+// ⚠ O palco tem uma altura MÍNIMA fixa, para os círculos não saltarem de sítio
+// ao mudar de área.
+// Só no desktop: abaixo dos 1200 px o separador `painel` cai no Dinheiro (ver
+// `App.jsx`).
+const ALTURA_DO_PALCO = 600;
+const ORDEM_DO_ESTADO = { err: 0, warn: 1, ok: 2 };
+const PALAVRA_DO_ESTADO = { err: 'Urgente', warn: 'Atenção', ok: 'Tudo bem' };
+// O estado em três papéis, como no resto do tema: o anel (objeto gráfico), o
+// texto e o fundo — um tom do próprio estado sobre a superfície, que serve nos
+// dois aspetos (o `warnBg` do tema é opaco e claro, e no escuro acendia-se).
+const corDoEstado = (t, est) => ({
+  anel: t.state[est],
+  texto: t.state[`${est}Texto`],
+  fundo: `${t.state[est]}1F`,
+});
 
-  // O gasto acumulado, dia a dia, das despesas DATADAS do extracto. Sem elas
-  // (sem servidor) não há gráfico — ver `GraficoDoRitmo`.
+// O gasto acumulado do mês, dia a dia, das despesas DATADAS do extracto. Sem
+// elas (sem servidor) não há gráfico — ver `GraficoDoRitmo`.
+function ritmoDoMes(st) {
   const prefixo = `${TODAY.y}-${String(TODAY.m + 1).padStart(2, '0')}-`;
-  const extracto = extractoDoMesAberto();
+  const extracto = st.extractoDoMesAberto();
   const despesas = (extracto ? extracto.movimentos : [])
     .filter(m => m.especie === 'despesa' && String(m.data || '').startsWith(prefixo));
   const porDia = Array(TODAY.d).fill(0);
@@ -561,108 +580,478 @@ function PainelDesktop({ t, user, onAbrir }) {
     if (d >= 1 && d <= TODAY.d) porDia[d - 1] += -(Number(m.valor) || 0);
   });
   let soma = 0;
-  const serie = porDia.map(v => (soma = Math.round((soma + v) * 100) / 100));
+  return { n: despesas.length, serie: porDia.map(v => (soma = Math.round((soma + v) * 100) / 100)) };
+}
 
-  const hojeEventos = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros))
-    .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  const hojeTarefas = allTasks().filter(x => x.today && !st.estadoDaTarefa(x).arquivada
-    && !s.done[x.id] && !st.estadoDaTarefa(x).concluida);
+// As sete áreas: o estado de cada uma e a frase que o explica.
+function areasDoPainel(st, user) {
+  const { s, envelopes, remaining, allTasks, allEvents, allItems, allEquip, membros, criancas, vaultOf,
+          contasAVencer, garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas } = st;
+  // Dinheiro: um envelope acima do limite, ou uma conta fixa vencida, é
+  // urgente; um envelope a passar dos 92 % (a cor da barra) ou uma conta a
+  // vencer em dois dias pede atenção.
+  const excede = envelopes.filter(e => e.limit > 0 && e.used > e.limit);
+  const limite = envelopes.filter(e => e.limit > 0 && e.used <= e.limit && e.used / e.limit > 0.92);
+  const contas = contasAVencer(2);
+  const vencidas = contas.filter(c => c.dias < 0);
+  const dinheiro = remaining < 0 || excede.length || vencidas.length ? 'err' : limite.length || contas.length ? 'warn' : 'ok';
+  // Tarefas: as que estão por fazer. Uma urgente é urgente.
+  const tarefas = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada && !s.done[x.id] && !st.estadoDaTarefa(x).concluida);
+  const urgentes = tarefas.filter(x => x.urgency === 0);
+  const aConfirmar = tarefas.filter(x => s.pending[x.id] || st.estadoDaTarefa(x).aguarda);
+  // Saúde — o que ESTE membro pode ver, e mais nada.
+  const consultas = consultasProximas(user);
+  const receitas = receitasAExpirar(user);
+  const saude = consultas.some(c => c.dias <= 1) || receitas.some(d => d.dias <= 1) ? 'err'
+    : consultas.length || receitas.length ? 'warn' : 'ok';
+  const porComprar = allItems().filter(i => (s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done');
+  const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros));
+  const garantias = garantiasAExpirar();
+  const renovar = contratosARenovar(30);
+  const equipamentos = renovar.some(c => c.dias < 0) ? 'err' : garantias.length || renovar.length ? 'warn' : 'ok';
+  const objetivos = s.objetivosCofre || {};
+  return [
+    { k: 'dinheiro', n: 'Dinheiro', icone: 'wallet', est: dinheiro,
+      frase: excede.length ? `${excede.map(e => e.name).join(' e ')} acima do limite`
+        : vencidas.length ? `${vencidas[0].nome} por pagar`
+        : limite.length ? `${limite[0].name} no limite`
+        : contas.length ? `${contas[0].nome} vence ${contas[0].dias === 0 ? 'hoje' : `em ${plural(contas[0].dias, 'dia', 'dias')}`}`
+        : `${EUR(remaining)} disponíveis` },
+    { k: 'tarefas', n: 'Tarefas', icone: 'checkSquare', est: urgentes.length ? 'err' : aConfirmar.length ? 'warn' : 'ok',
+      frase: urgentes.length ? `${plural(urgentes.length, 'urgente', 'urgentes')} de ${tarefas.length}`
+        : aConfirmar.length ? plural(aConfirmar.length, 'a confirmar', 'a confirmar')
+        : tarefas.length ? `${tarefas.length} por fazer` : 'Nada por fazer', dados: { tarefas } },
+    { k: 'saude', n: 'Saúde', icone: 'heartPulse', est: saude,
+      frase: consultas.length ? `Consulta ${artigoDe(st, consultas[0].member)} ${consultas[0].member} ${quandoEm(consultas[0].dias)}`
+        : receitas.length ? `Receita ${artigoDe(st, receitas[0].member)} ${receitas[0].member} a expirar` : 'Nada marcado',
+      dados: { consultas, receitas } },
+    { k: 'compras', n: 'Compras', icone: 'fileDone', est: porComprar.length > 20 ? 'warn' : 'ok',
+      frase: porComprar.length ? plural(porComprar.length, 'artigo na lista', 'artigos na lista') : 'A lista está vazia',
+      dados: { porComprar } },
+    { k: 'agenda', n: 'Agenda', icone: 'calendar', est: hoje.length > 3 ? 'warn' : 'ok',
+      frase: hoje.length ? `${hoje.length} hoje` : 'Nada marcado hoje', dados: { hoje } },
+    { k: 'equip', n: 'Equipamentos', icone: 'houseGear', est: equipamentos,
+      frase: renovar.length ? `${renovar[0].nome} ${renovar[0].dias < 0 ? 'por renovar' : 'renova em breve'}`
+        : garantias.length ? `Garantia a acabar · ${garantias[0].name}`
+        : allEquip().length ? 'Garantias em dia' : 'Sem equipamentos', dados: { garantias, renovar } },
+    { k: 'cofres', n: 'Cofres', icone: 'bank', est: 'ok',
+      frase: criancas.length ? criancas.map(c => `${c} ${EUR(vaultOf(c))}`).join(' · ') : 'Sem crianças na casa',
+      dados: { objetivos } },
+  ].sort((a, b) => ORDEM_DO_ESTADO[a.est] - ORDEM_DO_ESTADO[b.est]);
+}
+// «da Mia», «do Léo».
+const artigoDe = (st, nome) => `d${st.artigo(nome)}`;
+const quandoEm = (dias) => (dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${plural(dias, 'dia', 'dias')}`);
 
+// O círculo de uma área: o anel na cor do estado, o ícone dentro.
+const Luz = ({ t, est, icone, tamanho = 56 }) => {
+  const c = corDoEstado(t, est);
+  return (
+    <View style={{ width: tamanho, height: tamanho, borderRadius: R.pill, borderWidth: 3, borderColor: c.anel,
+      backgroundColor: c.fundo, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icone} size={tamanho > 44 ? 24 : 20} color={c.texto} />
+    </View>
+  );
+};
+const Pastilha = ({ t, est }) => {
+  const c = corDoEstado(t, est);
+  return (
+    <View style={{ paddingHorizontal: S.md, paddingVertical: 2, borderRadius: R.pill, backgroundColor: c.fundo }}>
+      <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: c.texto }}>{PALAVRA_DO_ESTADO[est]}</Text>
+    </View>
+  );
+};
+
+// ── O que o palco mostra, área a área ──
+function PalcoDinheiro({ t, st }) {
+  const { s, envelopes, budget, spent, remaining } = st;
+  const dias = diasDoMes();
+  const ritmo = TODAY.d / dias;
+  const corDoEnvelope = (f) => (f > 0.92 ? t.state.err : f > ritmo + 0.1 ? t.state.warn : t.accent);
+  const { n, serie } = ritmoDoMes(st);
+  if (!envelopes.length || !(budget > 0)) {
+    return <Calmo t={t} titulo="O mês ainda não tem dinheiro atribuído."
+      texto="Registe uma despesa, ou crie os envelopes em Gestão da Casa para dividir o que entra." />;
+  }
   return (
     <>
-      <Cabecalho t={t} sobre={`Conta conjunta · ${mesComAno(mes)}`} titulo="Painel">
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: S.lg }}>
+        <Text style={{ fontFamily: FONT.display, fontSize: 40, fontWeight: '500', color: remaining < 0 ? t.state.errTexto : t.text1 }}>{EUR(remaining)}</Text>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>
+          disponível em {s.monthName} · gasto {EUR(spent)} de {EUR(budget)} · dia {TODAY.d} de {dias}
+        </Text>
+      </View>
+      <View>
+        <Sec t={t} titulo="O ritmo do gasto" />
+        {n ? (
+          <GraficoDoRitmo t={t} serie={serie} dias={dias} orcamento={budget} mes={TODAY.m} />
+        ) : (
+          <View style={{ paddingVertical: S.md }}>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 13, lineHeight: 20, color: t.text3 }}>
+              O ritmo dia a dia aparece com o servidor da casa ligado: sem ele, a app sabe quanto se gastou em cada envelope, mas não em que dia.
+            </Text>
+          </View>
+        )}
+      </View>
+      <Seccao t={t} titulo="Envelopes" contagem={`dia ${TODAY.d} de ${dias} · o traço é onde deviam estar hoje`}>
+        {envelopes.map(e => {
+          const f = e.limit > 0 ? e.used / e.limit : 0;
+          const resta = e.limit - e.used;
+          return (
+            <Linha key={e.name} t={t}>
+              <View style={{ width: 168 }}><Texto t={t}>{e.name}</Texto></View>
+              <View style={{ flex: 1, minWidth: 96 }}><Barra t={t} cor={corDoEnvelope(f)} fracao={f} marca={ritmo} /></View>
+              <View style={{ width: 176, alignItems: 'flex-end' }}><Nota t={t}>{EUR(e.used)} de {EUR(e.limit)}</Nota></View>
+              <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
+                color: f > 0.92 ? t.state.errTexto : t.text1 }}>{resta < 0 ? `excede ${EUR(-resta)}` : `resta ${EUR(resta)}`}</Text>
+            </Linha>
+          );
+        })}
+        <Linha t={t}>
+          <View style={{ flex: 1 }}><Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text1 }}>Total</Text></View>
+          <Text style={{ width: 176, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(spent)} de {EUR(budget)}</Text>
+          <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
+            color: remaining < 0 ? t.state.errTexto : t.text1 }}>{remaining < 0 ? `excede ${EUR(-remaining)}` : `resta ${EUR(remaining)}`}</Text>
+        </Linha>
+      </Seccao>
+    </>
+  );
+}
+
+function PalcoTarefas({ t, st, dados, onAbrir }) {
+  const { tarefas } = dados;
+  const { membros } = st;
+  if (!tarefas.length) return <Calmo t={t} titulo="Nada por fazer." texto="Quando houver tarefas por fazer, aparecem aqui por pessoa." />;
+  const pessoas = Object.keys(membros).map(nome => {
+    const delas = tarefas.filter(x => x.who === nome);
+    return { nome, total: delas.length, urg: delas.filter(x => x.urgency === 0).length };
+  }).filter(p => p.total);
+  const max = Math.max(1, ...pessoas.map(p => p.total));
+  const lista = [...tarefas].sort((a, b) => a.urgency - b.urgency).slice(0, 8);
+  return (
+    <>
+      <Seccao t={t} titulo="Por fazer, por pessoa">
+        {pessoas.map(p => (
+          <Linha key={p.nome} t={t}>
+            <View style={{ width: 168, flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+              <Pessoa t={t} nome={p.nome} membros={membros} /><Texto t={t}>{p.nome}</Texto>
+            </View>
+            {/* A barra é o total; a parte vermelha, as urgentes dentro dele. */}
+            <View style={{ flex: 1, minWidth: 96 }}>
+              <View style={{ height: S.md, borderRadius: R.sm, backgroundColor: t.divider, overflow: 'hidden', flexDirection: 'row' }}>
+                <View style={{ flex: p.urg / max, backgroundColor: t.state.err }} />
+                <View style={{ flex: (p.total - p.urg) / max, backgroundColor: t.accent }} />
+                <View style={{ flex: 1 - p.total / max }} />
+              </View>
+            </View>
+            <Text style={{ width: 176, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>
+              {plural(p.total, 'tarefa', 'tarefas')}{p.urg ? ` · ${plural(p.urg, 'urgente', 'urgentes')}` : ''}
+            </Text>
+          </Linha>
+        ))}
+      </Seccao>
+      <Seccao t={t} titulo="Primeiro as urgentes" contagem={tarefas.length > lista.length ? `${lista.length} de ${tarefas.length}` : null}>
+        {lista.map(x => (
+          <Linha key={x.id} t={t} onPress={() => onAbrir('tarefas', x.id)} label={`Abrir ${x.title}`}>
+            <Pessoa t={t} nome={x.who} membros={membros} />
+            <Texto t={t} flex>{x.title}</Texto>
+            {x.urgency === 0 ? <Pastilha t={t} est="err" /> : null}
+            <Icon name="caretRight" size={16} color={t.text3} />
+          </Linha>
+        ))}
+      </Seccao>
+    </>
+  );
+}
+
+// Uma linha do tempo, da esquerda para a direita: marcas em `fracao` (0 a 1).
+const LinhaDoTempo = ({ t, marcas, rotulos }) => (
+  <View style={{ height: 132, marginVertical: S.md }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, top: 58, height: 2, backgroundColor: t.divider }} />
+    {rotulos.map(([f, texto]) => (
+      <Text key={texto} style={{ position: 'absolute', left: `${f * 100}%`, top: 72, transform: [{ translateX: f === 0 ? 0 : f === 1 ? -64 : -32 }],
+        width: 64, textAlign: f === 0 ? 'left' : f === 1 ? 'right' : 'center', fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{texto}</Text>
+    ))}
+    {marcas.map((m, i) => (
+      <React.Fragment key={i}>
+        <View style={{ position: 'absolute', left: `${m.fracao * 100}%`, top: 52, width: 14, height: 14, marginLeft: -7,
+          borderRadius: R.pill, backgroundColor: m.cor }} />
+        <View style={{ position: 'absolute', left: `${m.fracao * 100}%`, top: i % 2 ? 90 : 0, width: 200, marginLeft: -100,
+          alignItems: 'center', gap: 2 }}>
+          {m.pessoa}
+          <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text1 }}>{m.texto}</Text>
+        </View>
+      </React.Fragment>
+    ))}
+  </View>
+);
+
+function PalcoSaude({ t, st, dados, onFicha, onSaude }) {
+  const { consultas, receitas } = dados;
+  const { membros } = st;
+  const abrir = (quem) => (onFicha ? onFicha(quem) : onSaude && onSaude());
+  const itens = [
+    ...consultas.map(c => ({ quem: c.member, dias: c.dias, texto: `Consulta · ${c.specialty}`,
+      quando: `${dayLabel(c.day).replace('Hoje · ', 'hoje, ')}${c.time ? ` às ${c.time}` : ''}` })),
+    ...receitas.map(d => ({ quem: d.member, dias: d.dias, texto: `Receita · ${d.title}`,
+      quando: d.dias < 0 ? `expirou há ${plural(-d.dias, 'dia', 'dias')}` : d.dias === 0 ? 'expira hoje' : `expira em ${plural(d.dias, 'dia', 'dias')}` })),
+  ].sort((a, b) => a.dias - b.dias);
+  if (!itens.length) return <Calmo t={t} titulo="Nada marcado." texto="Nenhuma consulta nos próximos dias e nenhuma receita a expirar." />;
+  const JANELA = 30;
+  return (
+    <>
+      <Sec t={t} titulo={`Os próximos ${JANELA} dias`} />
+      <LinhaDoTempo t={t} rotulos={[[0, 'hoje'], [0.5, `+${JANELA / 2} dias`], [1, `+${JANELA} dias`]]}
+        marcas={itens.map(p => ({ fracao: Math.max(0, Math.min(1, p.dias / JANELA)), cor: p.dias <= 1 ? t.state.err : t.state.warn,
+          texto: p.texto, pessoa: <Pessoa t={t} nome={p.quem} membros={membros} /> }))} />
+      <Seccao t={t} titulo="A lista">
+        {itens.map((p, n) => (
+          <Linha key={n} t={t} onPress={() => abrir(p.quem)} label={`Abrir a ficha de ${p.quem}`}>
+            <Pessoa t={t} nome={p.quem} membros={membros} />
+            <Texto t={t} flex>{p.texto}</Texto>
+            <Nota t={t}>{p.quando}</Nota>
+            <Pastilha t={t} est={p.dias <= 1 ? 'err' : 'warn'} />
+            <Icon name="caretRight" size={16} color={t.text3} />
+          </Linha>
+        ))}
+      </Seccao>
+    </>
+  );
+}
+
+function PalcoCompras({ t, st, dados, go }) {
+  const { porComprar } = dados;
+  const { corredores } = st;
+  if (!porComprar.length) return <Calmo t={t} titulo="A lista está vazia." texto="O que se acrescentar à lista de compras aparece aqui, por corredor." />;
+  const grupos = [...corredores.map(c => [c, porComprar.filter(i => i.s === c).length]),
+    ['Sem corredor', porComprar.filter(i => !corredores.includes(i.s)).length]].filter(([, n]) => n);
+  const max = Math.max(...grupos.map(([, n]) => n));
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.lg }}>
+        <Text style={{ fontFamily: FONT.display, fontSize: 40, fontWeight: '500', color: t.text1 }}>{porComprar.length}</Text>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>{porComprar.length === 1 ? 'artigo na lista' : 'artigos na lista'}</Text>
+      </View>
+      <Seccao t={t} titulo="Por corredor" acao={<Ligacao t={t} label="Ver a lista" onPress={() => go('compras')} />}>
+        {grupos.map(([c, n]) => (
+          <Linha key={c} t={t}>
+            <View style={{ width: 168 }}><Texto t={t}>{c}</Texto></View>
+            <View style={{ flex: 1, minWidth: 96 }}><Barra t={t} cor={t.accent} fracao={n / max} /></View>
+            <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>
+              {plural(n, 'artigo', 'artigos')}
+            </Text>
+          </Linha>
+        ))}
+      </Seccao>
+    </>
+  );
+}
+
+function PalcoAgenda({ t, st, dados, onAbrir }) {
+  const { membros } = st;
+  const hoje = [...dados.hoje].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  if (!hoje.length) return <Calmo t={t} titulo="Nada marcado hoje." texto="Os eventos de hoje aparecem aqui, na hora a que estão marcados." />;
+  const H0 = 7, H1 = 23;
+  const hora = (e) => { const [h, m] = String(e.time || '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
+  const comHora = hoje.filter(e => hora(e) !== null);
+  const semHora = hoje.filter(e => hora(e) === null);
+  const X = (h) => Math.max(0, Math.min(1, (h - H0) / (H1 - H0)));
+  return (
+    <>
+      {semHora.length ? (
+        <Seccao t={t} titulo="O dia todo">
+          {semHora.map(e => (
+            <Linha key={e.id} t={t} onPress={() => onAbrir('agenda', e.id)} label={`Abrir ${e.title}`}>
+              <Pessoa t={t} nome={e.owner} membros={membros} /><Texto t={t} flex>{e.title}</Texto>
+              <Icon name="caretRight" size={16} color={t.text3} />
+            </Linha>
+          ))}
+        </Seccao>
+      ) : null}
+      {comHora.length ? (
+        <View>
+          <Sec t={t} titulo={`Hoje, das ${H0} às ${H1}`} />
+          <View style={{ height: comHora.length * 52 + 32, marginTop: S.sm }}>
+            {[7, 10, 13, 16, 19, 22].map(h => (
+              <React.Fragment key={h}>
+                <View style={{ position: 'absolute', left: `${X(h) * 100}%`, top: 0, bottom: 24, width: 1, backgroundColor: t.divider }} />
+                <Text style={{ position: 'absolute', left: `${X(h) * 100}%`, bottom: 0, fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{h}:00</Text>
+              </React.Fragment>
+            ))}
+            {comHora.map((e, i) => {
+              const cor = e.owner ? corDoMembro(e.owner, (membros[e.owner] || {}).cor) : t.text3;
+              return (
+                <Pressable key={e.id} onPress={() => onAbrir('agenda', e.id)} accessibilityRole="button" accessibilityLabel={`Abrir ${e.title}`}
+                  style={({ hovered }) => ({ position: 'absolute', left: `${Math.min(X(hora(e)), 0.8) * 100}%`, top: i * 52 + 2, minHeight: 44,
+                    minWidth: 220, maxWidth: '40%', paddingHorizontal: S.md, borderRadius: R_INNER, borderLeftWidth: 4, borderLeftColor: cor,
+                    backgroundColor: t.actBg, opacity: hovered ? 0.8 : 1, flexDirection: 'row', alignItems: 'center', gap: S.sm })}>
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text1 }}>{evTime(e.time)}</Text>
+                  <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>{e.title}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+function PalcoEquipamentos({ t, st, dados, onEquip }) {
+  const { allEquip } = st;
+  const { renovar } = dados;
+  const comGarantia = allEquip().map(e => ({ ...e, dias: warrantyDaysLeft(e) }))
+    .filter(e => e.dias > 0).sort((a, b) => a.dias - b.dias).slice(0, 8);
+  if (!comGarantia.length && !renovar.length) {
+    return <Calmo t={t} titulo="Nada a acabar." texto="As garantias e os contratos a renovar aparecem aqui, pelo tempo que lhes falta." />;
+  }
+  const DOIS_ANOS = 730;
+  return (
+    <>
+      <Seccao t={t} titulo="Garantias · o tempo que falta" contagem="a barra cheia são dois anos">
+        {comGarantia.map(e => (
+          <Linha key={e.id} t={t} onPress={() => onEquip(e.id)} label={`Abrir ${e.name}`}>
+            <View style={{ width: 280 }}><Texto t={t}>{e.name}</Texto></View>
+            <View style={{ flex: 1, minWidth: 96 }}>
+              <Barra t={t} cor={e.dias <= 90 ? t.state.warn : t.state.ok} fracao={e.dias / DOIS_ANOS} />
+            </View>
+            <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
+              color: e.dias <= 90 ? t.state.warnTexto : t.text1 }}>
+              {e.dias < 31 ? plural(e.dias, 'dia', 'dias') : plural(Math.round(e.dias / 30), 'mês', 'meses')}
+            </Text>
+            <Icon name="caretRight" size={16} color={t.text3} />
+          </Linha>
+        ))}
+      </Seccao>
+      <Seccao t={t} titulo="Contratos a renovar">
+        {renovar.map(c => (
+          <Linha key={c.id} t={t} onPress={() => onEquip(`contrato:${c.id}`)} label={`Abrir ${c.nome}`}>
+            <Texto t={t} flex>{c.nome}{c.fornecedor ? ` · ${c.fornecedor}` : ''}</Texto>
+            <Nota t={t}>{c.dias < 0 ? `passou há ${plural(-c.dias, 'dia', 'dias')}` : c.dias === 0 ? 'renova hoje' : `renova em ${plural(c.dias, 'dia', 'dias')}`}</Nota>
+            <Pastilha t={t} est={c.dias < 0 ? 'err' : 'warn'} />
+            <Icon name="caretRight" size={16} color={t.text3} />
+          </Linha>
+        ))}
+      </Seccao>
+    </>
+  );
+}
+
+function PalcoCofres({ t, st, dados }) {
+  const { criancas, vaultOf, membros } = st;
+  const { objetivos } = dados;
+  if (!criancas.length) return <Calmo t={t} titulo="Sem crianças na casa." texto="Os cofres das crianças aparecem aqui." />;
+  return (
+    <Seccao t={t} titulo="A caminho do objetivo">
+      {criancas.map(c => {
+        const junto = vaultOf(c);
+        const o = objetivos[c];
+        const alvo = o ? Number(o.alvo) || 0 : 0;
+        return (
+          <Linha key={c} t={t}>
+            <View style={{ width: 200, flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+              <Pessoa t={t} nome={c} membros={membros} />
+              <Texto t={t}>{o ? `${c} · ${o.nome}` : c}</Texto>
+            </View>
+            <View style={{ flex: 1, minWidth: 96 }}>
+              {alvo > 0 ? <Barra t={t} cor={t.accent} fracao={junto / alvo} /> : <Nota t={t}>Sem objetivo</Nota>}
+            </View>
+            <Text style={{ width: 176, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>
+              {alvo > 0 ? `${EUR(junto)} de ${EUR(alvo)}` : EUR(junto)}
+            </Text>
+          </Linha>
+        );
+      })}
+    </Seccao>
+  );
+}
+
+const PALCOS = { dinheiro: PalcoDinheiro, tarefas: PalcoTarefas, saude: PalcoSaude, compras: PalcoCompras,
+  agenda: PalcoAgenda, equip: PalcoEquipamentos, cofres: PalcoCofres };
+
+// Uma seta redonda, de 44 — o alvo inteiro (INVARIANTE #5).
+const Seta = ({ t, icone, label, onPress }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+    style={({ pressed, hovered }) => ({ width: 44, height: 44, borderRadius: R.pill, borderWidth: 1,
+      borderColor: hovered || pressed ? t.actFg : t.actBrd, backgroundColor: t.actBg, alignItems: 'center', justifyContent: 'center' })}>
+    <Icon name={icone} size={20} color={t.actFg} />
+  </Pressable>
+);
+
+function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude }) {
+  const st = useStore();
+  const [pedido, setPedido] = useState(null);
+  const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
+  const areas = areasDoPainel(st, user);
+  const [escolha, setEscolha] = useState(null);
+  const i = Math.max(0, areas.findIndex(a => a.k === escolha));
+  const a = areas[i];
+  const mover = (d) => setEscolha(areas[(i + d + areas.length) % areas.length].k);
+  // As teclas ← e →, como as setas. Só quando o foco não está num campo.
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const tecla = (ev) => {
+      const alvo = ev.target && ev.target.tagName;
+      if (alvo === 'INPUT' || alvo === 'TEXTAREA') return;
+      if (ev.key === 'ArrowLeft') mover(-1);
+      if (ev.key === 'ArrowRight') mover(1);
+    };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  });
+  const nErr = areas.filter(x => x.est === 'err').length;
+  const nWarn = areas.filter(x => x.est === 'warn').length;
+  const geral = corDoEstado(t, nErr ? 'err' : nWarn ? 'warn' : 'ok');
+  const Palco = PALCOS[a.k];
+  return (
+    <>
+      <Cabecalho t={t} sobre={dayLabel(TODAY_KEY).replace('Hoje · ', '')} titulo="Painel">
         <BotaoFantasma t={t} label="Mover entre envelopes" icone="swap" onPress={() => pedir('mover')} />
         <BotaoPrincipal t={t} label="Registar despesa" onPress={() => pedir('despesa')} />
       </Cabecalho>
-      {!envelopes.length || !(budget > 0) ? (
-        <Calmo t={t} titulo="O mês ainda não tem dinheiro atribuído."
-          texto="Registe uma despesa, ou crie os envelopes em Gestão da Casa para dividir o que entra." />
-      ) : (
-        <Pagina
-          principal={<>
-            <View style={{ gap: S.xs }}>
-              <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>Disponível em {mes}</Text>
-              <Text style={{ fontFamily: FONT.display, fontSize: 44, fontWeight: '500', color: remaining < 0 ? t.state.errTexto : t.text1 }}>{EUR(remaining)}</Text>
-              <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>
-                gasto {EUR(spent)} de {EUR(budget)} · dia {TODAY.d} de {dias} · {plural(dias - TODAY.d, 'dia por andar', 'dias por andar')}
-              </Text>
-            </View>
-            <View>
-              <Sec t={t} titulo="O ritmo do gasto" />
-              {despesas.length ? (
-                <GraficoDoRitmo t={t} serie={serie} dias={dias} orcamento={budget} mes={TODAY.m} />
-              ) : (
-                <View style={{ paddingVertical: S.md }}>
-                  {/* Um `Text` que parte, e não a `Nota`: a `Nota` é de uma
-                      linha e cortava a frase a meio («…em cada envelope, ma…»). */}
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, lineHeight: 20, color: t.text3 }}>
-                    O ritmo dia a dia aparece com o servidor da casa ligado: sem ele, a app sabe quanto se gastou em cada envelope, mas não em que dia.
-                  </Text>
-                </View>
-              )}
-            </View>
-            <Seccao t={t} titulo="Envelopes" contagem={`dia ${TODAY.d} de ${dias} · o traço é onde deviam estar hoje`}>
-              {envelopes.map(e => {
-                const f = e.limit > 0 ? e.used / e.limit : 0;
-                const resta = e.limit - e.used;
-                return (
-                  <Linha key={e.name} t={t}>
-                    <View style={{ width: 168 }}><Texto t={t}>{e.name}</Texto></View>
-                    <View style={{ flex: 1, minWidth: 96 }}><Barra t={t} cor={corDoEnvelope(f)} fracao={f} marca={ritmo} /></View>
-                    <View style={{ width: 176, alignItems: 'flex-end' }}><Nota t={t}>{EUR(e.used)} de {EUR(e.limit)}</Nota></View>
-                    <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
-                      color: f > 0.92 ? t.state.errTexto : t.text1 }}>{resta < 0 ? `excede ${EUR(-resta)}` : `resta ${EUR(resta)}`}</Text>
-                  </Linha>
-                );
-              })}
-              <Linha t={t}>
-                <View style={{ flex: 1 }}><Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text1 }}>Total</Text></View>
-                <Text style={{ width: 176, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{EUR(spent)} de {EUR(budget)}</Text>
-                <Text style={{ width: 128, textAlign: 'right', fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
-                  color: remaining < 0 ? t.state.errTexto : t.text1 }}>{remaining < 0 ? `excede ${EUR(-remaining)}` : `resta ${EUR(remaining)}`}</Text>
-              </Linha>
-            </Seccao>
-          </>}
-          lateral={<>
-            <Seccao t={t} titulo="Metas"
-              acao={admin ? <Ligacao t={t} label="Nova meta" onPress={() => pedir('novaMeta')} /> : null}>
-              {metas.map(g => {
-                const junto = Number(g.at) || 0, alvo = Number(g.of) || 0;
-                return (
-                  <View key={g.id} style={{ paddingVertical: S.md, gap: S.sm, borderBottomWidth: 1, borderBottomColor: t.divider }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-                      <Texto t={t} flex>{g.name || g.nome}</Texto>
-                      <Nota t={t}>{EUR(junto)} de {EUR(alvo)}</Nota>
-                    </View>
-                    <Barra t={t} cor={t.accent} fracao={alvo > 0 ? junto / alvo : 0} />
-                  </View>
-                );
-              })}
-              {!metas.length ? (
-                <View style={{ paddingVertical: S.md }}><Nota t={t}>Sem metas.</Nota></View>
-              ) : null}
-            </Seccao>
-            <Seccao t={t} titulo="Contas entre nós">
-              <Valor t={t} rotulo={acertado ? 'Tudo acertado' : `${oNome(acerto.devedor)} deve`}
-                valor={acertado ? '' : EUR(acerto.valor)}
-                onPress={acertado ? null : () => pedir('settle')} acao="Acertar contas" />
-            </Seccao>
-            <Seccao t={t} titulo="Hoje">
-              {hojeTarefas.map(x => (
-                <Linha key={x.id} t={t} onPress={() => onAbrir('tarefas', x.id)} label={`Abrir ${x.title}`}>
-                  <Pessoa t={t} nome={x.who} membros={membros} />
-                  <Texto t={t} flex>{x.title}</Texto>
-                </Linha>
+      <View accessibilityRole="summary" style={{ minHeight: 44, borderRadius: R_INNER, backgroundColor: geral.fundo, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.lg }}>
+        <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: geral.texto }}>
+          {!nErr && !nWarn ? 'Está tudo bem na casa.'
+            : [nErr ? plural(nErr, 'área urgente', 'áreas urgentes') : '', nWarn ? `${nWarn} a pedir atenção` : ''].filter(Boolean).join(' · ')}
+        </Text>
+      </View>
+      <View>
+        <View style={{ minHeight: ALTURA_DO_PALCO, backgroundColor: t.surface, borderRadius: R_INNER, borderWidth: 1, borderColor: t.divider,
+          paddingHorizontal: S.xl, paddingTop: S.lg, paddingBottom: S.lg, gap: S.lg }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+            <Luz t={t} est={a.est} icone={a.icone} tamanho={40} />
+            <Text style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '500', color: t.text1 }}>{a.n}</Text>
+            <Pastilha t={t} est={a.est} />
+            <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 14, color: t.text3 }}>{a.frase}</Text>
+          </View>
+          <Palco t={t} st={st} dados={a.dados || {}} onAbrir={onAbrir} go={irPara} onEquip={onEquip} onFicha={onFicha} onSaude={onSaude} />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.lg, marginTop: S.md }}>
+          <Seta t={t} icone="caretLeft" label="Área anterior" onPress={() => mover(-1)} />
+          <View style={{ minWidth: 200, alignItems: 'center', gap: S.sm }}>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text2 }}>{a.n} · {i + 1} de {areas.length}</Text>
+            <View style={{ flexDirection: 'row', gap: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {areas.map((x, n) => (
+                <View key={x.k} style={{ width: n === i ? 18 : 6, height: 6, borderRadius: R.pill, backgroundColor: n === i ? t.accent : t.border }} />
               ))}
-              {hojeEventos.map(e => (
-                <Linha key={e.id} t={t} onPress={() => onAbrir('agenda', e.id)} label={`Abrir ${e.title}`}>
-                  <Text style={{ width: 44, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
-                  <Texto t={t} flex>{e.title}</Texto>
-                </Linha>
-              ))}
-            </Seccao>
-          </>} />
-      )}
+            </View>
+          </View>
+          <Seta t={t} icone="caretRight" label="Área seguinte" onPress={() => mover(1)} />
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: S.md }}>
+        {areas.map((x, n) => (
+          <Pressable key={x.k} onPress={() => setEscolha(x.k)} accessibilityRole="tab" accessibilityLabel={`${x.n}, ${PALAVRA_DO_ESTADO[x.est]}`}
+            accessibilityState={{ selected: n === i }} aria-selected={n === i}
+            style={({ hovered }) => ({ flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', gap: S.sm, paddingVertical: S.lg, paddingHorizontal: S.xs,
+              borderRadius: R_INNER, backgroundColor: t.surface, borderWidth: 2,
+              borderColor: n === i ? t.accent : hovered ? t.border : t.divider })}>
+            <Luz t={t} est={x.est} icone={x.icone} />
+            <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: n === i ? '600' : '500', color: t.text1 }}>{x.n}</Text>
+            <Pastilha t={t} est={x.est} />
+          </Pressable>
+        ))}
+      </View>
       <DinheiroMobile t={t} user={user} soFolhas pedido={pedido} />
     </>
   );

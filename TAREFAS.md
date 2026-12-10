@@ -58,6 +58,11 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   entre o Início e o Dinheiro: o disponível, o ritmo do gasto (`src/desktop/GraficoDoRitmo.jsx`),
   os envelopes com o total, as metas, as contas entre nós e o hoje. O gráfico só com despesas
   datadas (servidor); a demonstração local mostra uma frase.
+- **1.22.0** — o Painel passa a ser **a casa toda**: o Semáforo (E de
+  `design/painel-cinco-visuais.dc.html`) com o palco de `design/painel-rotativo.dc.html`. Uma
+  faixa geral, o PALCO à largura toda com uma área de cada vez (o Dinheiro é o Painel 1.21.0:
+  disponível, ritmo e envelopes), setas ← → e teclas, e sete círculos por baixo na cor do estado,
+  ordenados pela urgência. A escolha guarda-se pela chave da área.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

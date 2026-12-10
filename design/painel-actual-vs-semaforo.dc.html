@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Painel — o actual contra o Semáforo</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actFg:#6425B8;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --ok:#52C41A; --okTx:#237804; --okBg:#EEF9E8; --warn:#FAAD14; --warnTx:#8F5600; --warnBg:#FFF6DE; --err:#FF4D4F; --errTx:#CE0002; --errBg:#FFEDED;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .topo { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .topo b { margin-right:8px; } .topo small { color:var(--t3); font-size:12px; font-weight:600; margin-right:4px; }
+  .topo button { min-height:44px; padding:0 14px; border-radius:6px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--actFg); background:var(--accbg); font-weight:600; }
+  .lado { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 24px; }
+  .moldura { background:var(--pg); border:1px solid var(--bd); border-radius:12px; padding:24px 32px 32px; min-width:0; }
+  .moldura > .et { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--t3); letter-spacing:.4px; text-transform:uppercase; margin-bottom:16px; }
+  .cab small { display:block; color:var(--actFg); font-size:13px; font-weight:600; } .cab h1 { font-size:26px; font-weight:500; margin:2px 0 20px; }
+  .sec { display:flex; align-items:center; gap:8px; min-height:40px; margin-top:16px; } .sec b { color:var(--actFg); font-size:13px; font-weight:600; white-space:nowrap; } .sec .n { color:var(--t3); font-size:12.5px; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .linha { min-height:44px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--dv); font-size:14px; }
+  .linha .tx { flex:1; min-width:0; } .linha .v { color:var(--t3); font-size:12.5px; white-space:nowrap; } .linha .vv { font-size:13.5px; font-weight:500; white-space:nowrap; width:118px; text-align:right; }
+  .barra { height:8px; background:var(--dv); border-radius:4px; position:relative; flex:1; min-width:60px; }
+  .barra i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+  .barra .marca { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--t1); }
+  .heroi small { display:block; color:var(--t3); font-size:13px; } .heroi b { font-size:38px; font-weight:500; }
+  .bola { width:22px; height:22px; border-radius:50%; color:#fff; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .estados { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .estado { background:var(--sf); border-radius:18px; padding:18px; display:flex; gap:16px; align-items:center; border:1px solid var(--dv); transition:all .25s; }
+  .luz { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; transition:all .25s; }
+  .luz svg { width:24px; height:24px; }
+  .estado b { display:block; font-size:16px; font-weight:500; } .estado span { display:block; font-size:13px; color:var(--t2); margin-top:2px; }
+  .estado em { display:inline-block; font-style:normal; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; margin-top:6px; }
+  .tudo { text-align:center; padding:12px; border-radius:14px; margin-bottom:16px; font-weight:500; }
+  .comparar { margin:0 24px 48px; background:#fff; border:1px solid var(--bd); border-radius:12px; padding:20px 24px; }
+  .comparar h2 { font-size:17px; font-weight:500; margin:0 0 12px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--dv); vertical-align:top; }
+  th { color:var(--t3); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+  td:first-child { color:var(--t2); width:24%; }
+  .ganha { color:var(--okTx); font-weight:600; }
+  .medida { font-size:12.5px; color:var(--t3); font-weight:400; text-transform:none; letter-spacing:0; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Simular</b><small>O dia da casa</small>
+  <button data-c="0" class="on">Hoje, 10/12</button>
+  <button data-c="1">Um dia calmo</button>
+  <button data-c="2">Fim do mês apertado</button>
+  <button data-c="3">Um dia cheio</button>
+</div>
+<div class="lado">
+  <div class="moldura" id="actual"></div>
+  <div class="moldura" id="semaforo"></div>
+</div>
+<div class="comparar" id="comparar"></div>
+
+<script>
+const NBSP = ' ', NNBSP = ' ';
+const EUR = v => { const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP) + ',' + d + NBSP + '€'; };
+const COR = { Rita:'#722ED1', Tomás:'#08979C', Léo:'#1890FF', Mia:'#011B58' };
+const ICO = {
+  wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12.5h2', tarefas:'M4 5h16v14H4zM8 12l2.6 2.6L16 9',
+  compras:'M6 3h8l4 4v14H6zM9 14l2.2 2.2L15 12', agenda:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  saude:'M12 20S3.8 14.9 3.8 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.2 2.4C20.2 14.9 12 20 12 20z', equip:'M4 7h16v12H4zM9 7V4h6v3', cofre:'M5 8h14v11H5zM9 8V6a3 3 0 0 1 6 0v2',
+};
+const ico = (k, cor) => `<svg viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></svg>`;
+const ESTADO = { ok:['var(--ok)', 'var(--okTx)', 'var(--okBg)', 'Tudo bem'], warn:['var(--warn)', 'var(--warnTx)', 'var(--warnBg)', 'Atenção'], err:['var(--err)', 'var(--errTx)', 'var(--errBg)', 'Urgente'] };
+
+// ── Os quatro dias. Os DOIS painéis leem os mesmos dados. ───────────────────
+const CENARIOS = [
+  { nome:'Hoje, 10/12', dia:10,
+    env:[['Mercearia', 412, 550], ['Crianças & escola', 318, 340], ['Casa & contas', 486, 700], ['Sair & lazer', 171, 180]],
+    serie:[520, 560, 610, 700, 840, 905, 1010, 1120, 1240, 1387],
+    tarefas:[['Máquina de roupa', 'Tomás', true], ['Pôr o lixo na rua', 'Léo'], ['Arrumar a mochila', 'Léo']],
+    eventos:[['08:40', 'Levar o Léo à escola'], ['15:30', 'Ballet da Mia']],
+    compras:13, consulta:'Consulta da Mia na sexta', receita:'Uma receita acaba a 14/12', garantia:'Uma garantia acaba a 03/01', deve:86.5 },
+  { nome:'Um dia calmo', dia:6,
+    env:[['Mercearia', 180, 550], ['Crianças & escola', 90, 340], ['Casa & contas', 470, 700], ['Sair & lazer', 40, 180]],
+    serie:[460, 480, 560, 640, 700, 780],
+    tarefas:[['Pôr o lixo na rua', 'Léo']], eventos:[['18:00', 'Natação do Léo']],
+    compras:4, consulta:null, receita:null, garantia:null, deve:0 },
+  { nome:'Fim do mês apertado', dia:28,
+    env:[['Mercearia', 590, 550], ['Crianças & escola', 338, 340], ['Casa & contas', 700, 700], ['Sair & lazer', 205, 180]],
+    serie:[520, 560, 610, 700, 840, 905, 1010, 1120, 1240, 1387, 1400, 1430, 1470, 1500, 1540, 1580, 1600, 1640, 1680, 1700, 1720, 1740, 1760, 1780, 1800, 1810, 1820, 1833],
+    tarefas:[['Pagar a luz', 'Rita', true], ['Ir ao mercado', 'Tomás']], eventos:[],
+    compras:22, consulta:null, receita:null, garantia:null, deve:212.4 },
+  { nome:'Um dia cheio', dia:15,
+    env:[['Mercearia', 300, 550], ['Crianças & escola', 260, 340], ['Casa & contas', 690, 700], ['Sair & lazer', 120, 180]],
+    serie:[520, 560, 610, 700, 840, 905, 1010, 1080, 1120, 1180, 1220, 1260, 1300, 1340, 1370],
+    tarefas:[['Máquina de roupa', 'Tomás', true], ['Pagar a escola', 'Rita', true], ['Pôr o lixo na rua', 'Léo'], ['Arrumar o quarto', 'Léo', true], ['Pôr a mesa', 'Mia'], ['Aspirar a sala', 'Tomás']],
+    eventos:[['08:40', 'Escola'], ['10:00', 'Consulta da Mia'], ['18:00', 'Natação do Léo'], ['20:30', 'Jantar com os avós']],
+    compras:9, consulta:'Consulta da Mia hoje às 10:00', receita:'Uma receita acaba amanhã', garantia:'A garantia da máquina acabou ontem', deve:40 },
+];
+
+// ── O painel ACTUAL (1.21.0): o dinheiro do mês ─────────────────────────────
+function actual(c) {
+  const orc = c.env.reduce((s, e) => s + e[2], 0), gasto = c.env.reduce((s, e) => s + e[1], 0), resta = orc - gasto, ritmo = c.dia / 31;
+  const W = 560, H = 150, x = d => 50 + (d - 1) / 30 * (W - 60), top = Math.max(orc, gasto) * 1.1, y = v => 10 + (1 - v / top) * (H - 30);
+  const cor = f => f > 0.92 ? 'var(--err)' : f > ritmo + 0.1 ? 'var(--warn)' : 'var(--acc)';
+  return `<div class="et"><span>O actual · 1.21.0</span><span>dinheiro do mês</span></div>
+    <div class="cab"><small>Conta conjunta · Dezembro de 2026</small><h1>Painel</h1></div>
+    <div class="heroi"><small>Disponível em Dezembro</small><b style="${resta < 0 ? 'color:var(--errTx)' : ''}">${EUR(resta)}</b><small>gasto ${EUR(gasto)} de ${EUR(orc)} · dia ${c.dia} de 31</small></div>
+    <div class="sec"><b>O ritmo do gasto</b><hr></div>
+    <svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block">
+      <line x1="50" x2="${W - 10}" y1="${y(orc)}" y2="${y(orc)}" stroke="#9AA1AE"/>
+      <line x1="${x(1)}" y1="${y(orc / 31)}" x2="${x(31)}" y2="${y(orc)}" stroke="#9AA1AE" stroke-width="2" stroke-dasharray="5 4"/>
+      <polyline points="${c.serie.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>
+      <circle cx="${x(c.dia)}" cy="${y(c.serie[c.serie.length - 1])}" r="4" fill="var(--acc)" stroke="#fff" stroke-width="2"/>
+      <text x="${x(c.dia) + 8}" y="${y(c.serie[c.serie.length - 1]) - 6}" font-size="11" font-weight="600" fill="#262626">${EUR(c.serie[c.serie.length - 1])}</text>
+    </svg>
+    <div class="sec"><b>Envelopes</b><hr></div>
+    ${c.env.map(([n, g, o]) => `<div class="linha"><span class="tx" style="flex:0 0 130px">${n}</span><div class="barra"><i style="width:${Math.min(100, g / o * 100)}%;background:${cor(g / o)}"></i><span class="marca" style="left:${ritmo * 100}%"></span></div><span class="vv" style="${g / o > 0.92 ? 'color:var(--errTx)' : ''}">${o - g < 0 ? 'excede ' + EUR(g - o) : 'resta ' + EUR(o - g)}</span></div>`).join('')}
+    <div class="linha" style="font-weight:500"><span class="tx">Total</span><span class="vv">${resta < 0 ? 'excede ' + EUR(-resta) : 'resta ' + EUR(resta)}</span></div>
+    <div class="sec"><b>Contas entre nós</b><hr></div>
+    <div class="linha"><span class="tx">${c.deve ? 'O Tomás deve' : 'Tudo acertado'}</span><span class="v">${c.deve ? EUR(c.deve) : ''}</span></div>
+    <div class="sec"><b>Hoje</b><hr></div>
+    ${c.tarefas.map(([t, q]) => `<div class="linha"><span class="bola" style="background:${COR[q]}">${q[0]}</span><span class="tx">${t}</span></div>`).join('')}
+    ${c.eventos.map(([h, t]) => `<div class="linha"><span class="v" style="width:40px">${h}</span><span class="tx">${t}</span></div>`).join('')}
+    <p style="font-size:12.5px;color:var(--t3);margin:12px 0 0">Saúde, compras, equipamentos e cofres não aparecem aqui.</p>`;
+}
+
+// ── E · Semáforo: uma luz por área, calculada dos mesmos dados ──────────────
+function areasDe(c) {
+  const orc = c.env.reduce((s, e) => s + e[2], 0), gasto = c.env.reduce((s, e) => s + e[1], 0);
+  const excede = c.env.filter(e => e[1] > e[2]), limite = c.env.filter(e => e[1] / e[2] > 0.92 && e[1] <= e[2]);
+  const urg = c.tarefas.filter(t => t[2]);
+  return [
+    { n:'Dinheiro', i:'wallet', est: gasto > orc || excede.length ? 'err' : limite.length ? 'warn' : 'ok',
+      f: excede.length ? `${excede.map(e => e[0]).join(' e ')} ${excede.length > 1 ? 'excedem' : 'excede'}` : limite.length ? `${limite[0][0]} no limite` : `${EUR(orc - gasto)} por gastar` },
+    { n:'Tarefas', i:'tarefas', est: urg.length ? 'err' : c.tarefas.length > 3 ? 'warn' : 'ok',
+      f: urg.length ? `${urg.length} ${urg.length > 1 ? 'urgentes' : 'urgente'} de ${c.tarefas.length}` : `${c.tarefas.length} por fazer` },
+    { n:'Saúde', i:'saude', est: /hoje|amanhã/.test((c.consulta || '') + (c.receita || '')) ? 'err' : c.consulta || c.receita ? 'warn' : 'ok',
+      f: c.consulta || c.receita || 'Nada marcado' },
+    { n:'Compras', i:'compras', est: c.compras > 20 ? 'warn' : 'ok', f: `${c.compras} artigos na lista` },
+    { n:'Agenda', i:'agenda', est: c.eventos.length > 3 ? 'warn' : 'ok', f: c.eventos.length ? `${c.eventos.length} hoje · ${c.eventos[0][0]} ${c.eventos[0][1]}` : 'Nada marcado hoje' },
+    { n:'Equipamentos', i:'equip', est: /acabou/.test(c.garantia || '') ? 'err' : c.garantia ? 'warn' : 'ok', f: c.garantia || 'Garantias em dia' },
+    { n:'Cofres', i:'cofre', est:'ok', f:`Léo ${EUR(23.5)} · Mia ${EUR(41)}` },
+  ];
+}
+function semaforo(c) {
+  const as = areasDe(c).sort((a, b) => ({ err:0, warn:1, ok:2 })[a.est] - ({ err:0, warn:1, ok:2 })[b.est]);
+  const n = { err:as.filter(a => a.est === 'err').length, warn:as.filter(a => a.est === 'warn').length };
+  const geral = n.err ? 'err' : n.warn ? 'warn' : 'ok', g = ESTADO[geral];
+  return `<div class="et"><span>Proposta · E · Semáforo</span><span>todas as áreas</span></div>
+    <div class="cab"><small>${c.dia}/12/2026</small><h1>Painel</h1></div>
+    <div class="tudo" style="background:${g[2]};color:${g[1]}">${geral === 'ok' ? 'Está tudo bem na casa.' : `${n.err ? `${n.err} ${n.err > 1 ? 'áreas urgentes' : 'área urgente'}` : ''}${n.err && n.warn ? ' · ' : ''}${n.warn ? `${n.warn} a pedir atenção` : ''}`}</div>
+    <div class="estados">${as.map(a => { const e = ESTADO[a.est];
+      return `<div class="estado"><div class="luz" style="background:${e[2]};border:3px solid ${e[0]}">${ico(a.i, e[1])}</div>
+        <div><b>${a.n}</b><span>${a.f}</span><em style="background:${e[2]};color:${e[1]}">${e[3]}</em></div></div>`; }).join('')}</div>`;
+}
+
+function comparar(c) {
+  const as = areasDe(c), alerta = as.filter(a => a.est !== 'ok').map(a => a.n);
+  return `<h2>O que cada um diz neste dia <span class="medida">— ${c.nome}</span></h2>
+  <table>
+    <tr><th></th><th>O actual (1.21.0)</th><th>E · Semáforo</th></tr>
+    <tr><td>Áreas que mostra</td><td>2 de 7 — dinheiro e o hoje (tarefas, agenda)</td><td class="ganha">7 de 7</td></tr>
+    <tr><td>O que precisa de si</td><td>Tem de se ler: as barras vermelhas, a linha acima do tracejado</td><td class="ganha">${alerta.length ? alerta.join(', ') : 'nada'} — em cima, a cor e a palavra</td></tr>
+    <tr><td>Dinheiro</td><td class="ganha">Tudo: o disponível, o ritmo dia a dia, cada envelope em euros</td><td>Uma frase: «${as[0].f}»</td></tr>
+    <tr><td>Saúde, compras, equipamentos</td><td>Não aparecem</td><td class="ganha">Uma luz cada uma</td></tr>
+    <tr><td>Para que serve</td><td>Fechar o mês e decidir onde cortar</td><td>Saber, num segundo, se está tudo bem</td></tr>
+    <tr><td>Quem o usa</td><td>Quem trata do dinheiro</td><td>Toda a casa (adultos)</td></tr>
+  </table>
+  <p style="font-size:14px;color:var(--t2);margin:16px 0 0">Não são rivais: o Semáforo diz <b>onde</b> olhar, e o actual é o que se abre ao tocar na luz do Dinheiro. Uma saída possível é o Semáforo ser o Painel e o actual passar a ser a parte de cima do Dinheiro.</p>`;
+}
+
+function desenhar(i) {
+  document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', +b.dataset.c === i));
+  const c = CENARIOS[i];
+  document.getElementById('actual').innerHTML = actual(c);
+  document.getElementById('semaforo').innerHTML = semaforo(c);
+  document.getElementById('comparar').innerHTML = comparar(c);
+}
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => desenhar(+b.dataset.c));
+desenhar(0);
+</script>
+</body>
+</html>

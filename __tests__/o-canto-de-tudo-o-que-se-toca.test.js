@@ -136,7 +136,13 @@ const FICAM_REDONDOS = {
   // da criança (10/09/2026). É uma amostra de cor, como as do avatar.
   'src/EsquemaDeCor.jsx': ['bola do esquema de cor — é uma amostra de cor'],
   // O desenho calmo (1.20.0) tirou as pastilhas e o ponto de cada evento.
-  'src/desktop/Desktop.jsx': ['ponto da cor da pessoa na legenda dos calendários — é uma amostra de cor'],
+  'src/desktop/Desktop.jsx': ['ponto da cor da pessoa na legenda dos calendários — é uma amostra de cor',
+    // O Painel (1.22.0): o semáforo é feito de círculos, por desenho.
+    'a pastilha do estado de uma área no Painel — uma etiqueta, não um alvo',
+    'a luz de uma área no Painel — um círculo de estado, desenho e não alvo (o alvo é o cartão)',
+    'a seta do Painel — um alvo redondo de 44 × 44, igual em largura e altura',
+    'o ponto de um prazo na linha do tempo da saúde — uma marca de 14, não um alvo',
+    'os pontos da posição por baixo do palco — indicadores de 6, escondidos do leitor de ecrã'],
   'src/sheets/FichaEquipamento.jsx': ['círculo da câmara numa casa vazia da galeria — desenho, não um alvo (o alvo é a casa inteira)'],
   'App.jsx': ['a forma do ecrã de arranque'],
 };

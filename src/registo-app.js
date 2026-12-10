@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.21.0';
+export const APP_VERSION = '1.22.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -53,7 +53,6 @@ export const AREAS = [
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
       'O extracto de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
-      'No computador, o Painel mostra o mês num relance: o disponível, o ritmo do gasto dia a dia (com o servidor da casa ligado), os envelopes, as metas e o que é de hoje',
     ] },
 
   { area: 'Tarefas', icon: 'checkSquare',
@@ -149,6 +148,7 @@ export const AREAS = [
     faz: [
       'No telemóvel e no tablet, o cabeçalho e o rodapé aparecem sempre, mesmo com folhas e diálogos abertos',
       'Num ecrã de 1200 px ou mais, no navegador, a app passa à versão desktop: um menu lateral fixo, o conteúdo ao centro, e os cinco ecrãs em listas calmas, com uma coluna de consulta à direita e o filtro «Quem» no menu — com os mesmos números e as mesmas ações do telemóvel',
+      'No computador, o Painel mostra a casa toda num relance: um círculo por área na cor do seu estado, e por cima o pormenor de uma de cada vez — o dinheiro do mês com o ritmo do gasto, as tarefas por pessoa, a saúde dos próximos dias, a lista por corredor, o dia na agenda, as garantias e os cofres',
       'Seis esquemas de cor e dois aspetos, por membro e não por casa',
       'Sem ligação, a app continua a funcionar: o que se escreve fica em fila e sobe depois',
     ] },
@@ -163,6 +163,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.22.0 ──────────────────────────────────────────────────────────────
+  { v: '1.22.0', d: '10/12/2026', k: 'alterado', a: 'A App', t: 'Na versão desktop, o Painel passa a mostrar a casa toda: um círculo por área (dinheiro, tarefas, saúde, compras, agenda, equipamentos e cofres) na cor do seu estado — urgente, atenção ou tudo bem — e por cima, à largura toda, o pormenor de uma área de cada vez. As setas, as teclas ← → ou um toque no círculo mudam de área; abre na mais urgente' },
   // ── 1.21.0 ──────────────────────────────────────────────────────────────
   { v: '1.21.0', d: '10/12/2026', k: 'novo', a: 'Dinheiro', t: 'Na versão desktop, uma página nova «Painel», entre o Início e o Dinheiro: o que ainda há para gastar em grande, o ritmo do gasto dia a dia contra o ritmo do orçamento, os envelopes com o total, e ao lado as metas, as contas entre nós e o que é de hoje' },
   // ── 1.20.8 ──────────────────────────────────────────────────────────────

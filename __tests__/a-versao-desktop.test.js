@@ -286,9 +286,10 @@ describe('a marca de água no desktop (1.20.5)', () => {
 // ── O Painel (10/12/2026, 1.21.0) ──────────────────────────────────────────
 // O desenho D de `design/dashboard-cinco-desenhos.dc.html`, numa página nova
 // entre o Início e o Dinheiro. Só no desktop.
-describe('o Painel do desktop (1.21.0, desenho D)', () => {
+describe('o Painel do desktop (1.22.0, o palco que roda entre as áreas)', () => {
   const fonte = fs.readFileSync(path.join(__dirname, '..', 'src', 'desktop', 'Desktop.jsx'), 'utf8');
-  const painel = fonte.slice(fonte.indexOf('function PainelDesktop'), fonte.indexOf('// ── Tarefas ──'));
+  const painel = fonte.slice(fonte.indexOf('// ── O Painel ──'), fonte.indexOf('// ── Tarefas ──'));
+  const principal = painel.slice(painel.indexOf('function PainelDesktop'));
   const grafico = fs.readFileSync(path.join(__dirname, '..', 'src', 'desktop', 'GraficoDoRitmo.jsx'), 'utf8');
   const app = fs.readFileSync(path.join(__dirname, '..', 'App.jsx'), 'utf8');
 
@@ -308,8 +309,36 @@ describe('o Painel do desktop (1.21.0, desenho D)', () => {
 
   it('o gráfico só se desenha com despesas DATADAS — sem servidor, uma frase', () => {
     expect(painel).toMatch(/m\.especie === 'despesa'/);
-    expect(painel).toMatch(/despesas\.length \? \(\s*<GraficoDoRitmo/);
+    expect(painel).toMatch(/\{n \? \(\s*<GraficoDoRitmo/);
     expect(painel).toMatch(/O ritmo dia a dia aparece com o servidor da casa ligado/);
+  });
+
+  it('sete áreas, ordenadas pela urgência — o palco abre no que precisa de si', () => {
+    for (const k of ['dinheiro', 'tarefas', 'saude', 'compras', 'agenda', 'equip', 'cofres']) {
+      expect(painel).toMatch(new RegExp(`\\{ k: '${k}'`));
+      expect(painel).toMatch(new RegExp(`\\b${k}: Palco\\w+`));
+    }
+    expect(painel).toMatch(/\.sort\(\(a, b\) => ORDEM_DO_ESTADO\[a\.est\] - ORDEM_DO_ESTADO\[b\.est\]\)/);
+  });
+
+  it('a escolha guarda-se pela CHAVE — refazer a ordem não muda a área do palco', () => {
+    expect(principal).toMatch(/areas\.findIndex\(a => a\.k === escolha\)/);
+    expect(principal).toMatch(/setEscolha\(x\.k\)/);
+    expect(principal).toMatch(/setEscolha\(areas\[\(i \+ d \+ areas\.length\) % areas\.length\]\.k\)/);
+  });
+
+  it('as setas e os círculos são alvos de 44 (INVARIANTE #5)', () => {
+    expect(painel).toMatch(/const Seta = [\s\S]*?width: 44, height: 44/);
+    expect(principal).toMatch(/accessibilityRole="tab"[\s\S]*?minHeight: 44/);
+  });
+
+  it('a saúde só traz o que ESTE membro pode ver (INVARIANTE #3)', () => {
+    expect(painel).toMatch(/consultasProximas\(user\)/);
+    expect(painel).toMatch(/receitasAExpirar\(user\)/);
+  });
+
+  it('o palco tem uma altura mínima, para os círculos não saltarem', () => {
+    expect(principal).toMatch(/minHeight: ALTURA_DO_PALCO/);
   });
 
   it('o gráfico tem uma série, um eixo, a legenda e a tabela', () => {

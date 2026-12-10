@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Painel — o gráfico que roda entre as áreas</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actFg:#6425B8;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --ok:#52C41A; --okTx:#237804; --okBg:#EEF9E8; --warn:#FAAD14; --warnTx:#8F5600; --warnBg:#FFF6DE; --err:#FF4D4F; --errTx:#CE0002; --errBg:#FFEDED;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .topo { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .topo b { margin-right:8px; } .topo small { color:var(--t3); font-size:12px; font-weight:600; margin-right:4px; }
+  .topo button { min-height:44px; padding:0 14px; border-radius:6px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--actFg); background:var(--accbg); font-weight:600; }
+  .moldura { background:var(--pg); border:1px solid var(--bd); border-radius:12px; padding:24px 40px 32px; margin:16px 24px 48px; max-width:1240px; }
+  .cab small { display:block; color:var(--actFg); font-size:13px; font-weight:600; } .cab h1 { font-size:26px; font-weight:500; margin:2px 0 16px; }
+  .tudo { text-align:center; padding:12px; border-radius:14px; margin-bottom:16px; font-weight:500; }
+
+  /* O palco: o que está escolhido, à largura toda */
+  .palco { background:var(--sf); border:1px solid var(--dv); border-radius:18px; padding:20px 28px 8px; min-height:640px; }
+  .palco .tit { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .palco .tit .luz { width:40px; height:40px; } .palco .tit .luz svg { width:20px; height:20px; }
+  .palco .tit b { font-size:19px; font-weight:500; } .palco .tit em { margin-left:auto; }
+  .sec { display:flex; align-items:center; gap:8px; min-height:40px; margin-top:8px; } .sec b { color:var(--actFg); font-size:13px; font-weight:600; white-space:nowrap; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .linha { min-height:44px; display:flex; align-items:center; gap:16px; border-bottom:1px solid var(--dv); font-size:14px; }
+  .linha:last-child { border-bottom:none; }
+  .linha .tx { flex:0 0 190px; } .linha .vv { font-size:13.5px; font-weight:500; white-space:nowrap; width:150px; text-align:right; }
+  .linha .v { color:var(--t3); font-size:13px; white-space:nowrap; }
+  .barra { height:10px; background:var(--dv); border-radius:5px; position:relative; flex:1; }
+  .barra i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; }
+  .barra .marca { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--t1); }
+  .heroi { display:flex; align-items:baseline; gap:16px; } .heroi b { font-size:38px; font-weight:500; } .heroi small { color:var(--t3); font-size:13px; }
+  .bola { width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  em.est { display:inline-block; font-style:normal; font-size:11.5px; font-weight:600; padding:2px 10px; border-radius:999px; }
+
+  /* As setas e a posição */
+  .rodar { display:flex; align-items:center; justify-content:center; gap:16px; margin:12px 0 20px; }
+  .rodar button { width:44px; height:44px; border-radius:50%; border:1px solid var(--acc); background:var(--accbg); color:var(--actFg); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .rodar button:hover { background:#E6D9FB; }
+  .rodar button svg { width:20px; height:20px; }
+  .rodar .onde { min-width:200px; text-align:center; font-size:14px; color:var(--t2); }
+  .rodar .pontos { display:flex; gap:6px; justify-content:center; margin-top:6px; }
+  .rodar .pontos i { width:6px; height:6px; border-radius:50%; background:var(--bd); }
+  .rodar .pontos i.on { background:var(--acc); width:18px; border-radius:3px; }
+
+  /* Os círculos, por baixo */
+  .luzes { display:grid; grid-template-columns:repeat(7, 1fr); gap:12px; }
+  .luzes button { background:var(--sf); border:1px solid var(--dv); border-radius:18px; padding:16px 8px 14px; cursor:pointer; font:inherit; display:flex; flex-direction:column; align-items:center; gap:8px; transition:all .2s; min-height:44px; }
+  .luzes button:hover { border-color:var(--bd); }
+  .luzes button.on { border:2px solid var(--acc); padding:15px 7px 13px; box-shadow:0 4px 14px rgba(114,46,209,.12); }
+  .luzes button b { font-size:14px; font-weight:500; } .luzes button.on b { font-weight:600; }
+  .luz { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .luz svg { width:24px; height:24px; }
+  .nota { font-size:13px; color:var(--t3); margin:20px 0 0; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Simular</b><small>O dia da casa</small>
+  <button data-c="0" class="on">Hoje, 10/12</button>
+  <button data-c="1">Um dia calmo</button>
+  <button data-c="2">Fim do mês apertado</button>
+  <button data-c="3">Um dia cheio</button>
+</div>
+<div class="moldura" id="painel"></div>
+
+<script>
+const NBSP = ' ', NNBSP = ' ';
+const EUR = v => { const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP) + ',' + d + NBSP + '€'; };
+const COR = { Rita:'#722ED1', Tomás:'#08979C', Léo:'#1890FF', Mia:'#011B58' };
+const ICO = {
+  wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12.5h2', tarefas:'M4 5h16v14H4zM8 12l2.6 2.6L16 9',
+  compras:'M6 3h8l4 4v14H6zM9 14l2.2 2.2L15 12', agenda:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  saude:'M12 20S3.8 14.9 3.8 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.2 2.4C20.2 14.9 12 20 12 20z', equip:'M4 7h16v12H4zM9 7V4h6v3', cofre:'M5 8h14v11H5zM9 8V6a3 3 0 0 1 6 0v2',
+  esq:'M15 5l-7 7 7 7', dir:'M9 5l7 7-7 7',
+};
+const ico = (k, cor) => `<svg viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></svg>`;
+const ESTADO = { ok:['var(--ok)', 'var(--okTx)', 'var(--okBg)', 'Tudo bem'], warn:['var(--warn)', 'var(--warnTx)', 'var(--warnBg)', 'Atenção'], err:['var(--err)', 'var(--errTx)', 'var(--errBg)', 'Urgente'] };
+const pastilha = est => { const e = ESTADO[est]; return `<em class="est" style="background:${e[2]};color:${e[1]}">${e[3]}</em>`; };
+const sec = t => `<div class="sec"><b>${t}</b><hr></div>`;
+const barra = (f, cor, marca) => `<div class="barra"><i style="width:${Math.max(0, Math.min(100, f * 100))}%;background:${cor}"></i>${marca != null ? `<span class="marca" style="left:${marca * 100}%"></span>` : ''}</div>`;
+
+// ── Os quatro dias ───────────────────────────────────────────────────────────
+const CENARIOS = [
+  { nome:'Hoje, 10/12', dia:10,
+    env:[['Mercearia', 412, 550], ['Crianças & escola', 318, 340], ['Casa & contas', 486, 700], ['Sair & lazer', 171, 180]],
+    serie:[520, 560, 610, 700, 840, 905, 1010, 1120, 1240, 1387],
+    tarefas:[['Máquina de roupa', 'Tomás', true], ['Pôr o lixo na rua', 'Léo'], ['Arrumar a mochila', 'Léo']],
+    eventos:[['08:40', 60, 'Levar o Léo à escola', 'Rita'], ['15:30', 90, 'Ballet da Mia', 'Tomás']],
+    compras:[['Frescos', 5], ['Mercearia', 4], ['Limpeza', 2], ['Padaria', 2]],
+    saude:[['Consulta da Mia', 'sexta, 12/12', 2, 'Mia'], ['Receita do Léo acaba', '14/12', 4, 'Léo']],
+    garantias:[['Máquina de lavar', 0.8], ['Frigorífico', 14], ['Portátil', 22]],
+    cofres:[['Léo', 23.5, 60, 'Bicicleta'], ['Mia', 41, 50, 'Patins']] },
+  { nome:'Um dia calmo', dia:6,
+    env:[['Mercearia', 180, 550], ['Crianças & escola', 90, 340], ['Casa & contas', 470, 700], ['Sair & lazer', 40, 180]],
+    serie:[460, 480, 560, 640, 700, 780],
+    tarefas:[['Pôr o lixo na rua', 'Léo']], eventos:[['18:00', 60, 'Natação do Léo', 'Tomás']],
+    compras:[['Frescos', 2], ['Padaria', 2]], saude:[], garantias:[['Frigorífico', 14], ['Portátil', 22]],
+    cofres:[['Léo', 18, 60, 'Bicicleta'], ['Mia', 35, 50, 'Patins']] },
+  { nome:'Fim do mês apertado', dia:28,
+    env:[['Mercearia', 590, 550], ['Crianças & escola', 338, 340], ['Casa & contas', 700, 700], ['Sair & lazer', 205, 180]],
+    serie:[520, 560, 610, 700, 840, 905, 1010, 1120, 1240, 1387, 1400, 1430, 1470, 1500, 1540, 1580, 1600, 1640, 1680, 1700, 1720, 1740, 1760, 1780, 1800, 1810, 1820, 1833],
+    tarefas:[['Pagar a luz', 'Rita', true], ['Ir ao mercado', 'Tomás']], eventos:[],
+    compras:[['Frescos', 8], ['Mercearia', 7], ['Limpeza', 4], ['Padaria', 3]], saude:[], garantias:[['Frigorífico', 13], ['Portátil', 21]],
+    cofres:[['Léo', 31, 60, 'Bicicleta'], ['Mia', 48, 50, 'Patins']] },
+  { nome:'Um dia cheio', dia:15,
+    env:[['Mercearia', 300, 550], ['Crianças & escola', 260, 340], ['Casa & contas', 690, 700], ['Sair & lazer', 120, 180]],
+    serie:[520, 560, 610, 700, 840, 905, 1010, 1080, 1120, 1180, 1220, 1260, 1300, 1340, 1370],
+    tarefas:[['Máquina de roupa', 'Tomás', true], ['Pagar a escola', 'Rita', true], ['Pôr o lixo na rua', 'Léo'], ['Arrumar o quarto', 'Léo', true], ['Pôr a mesa', 'Mia'], ['Aspirar a sala', 'Tomás']],
+    eventos:[['08:40', 60, 'Escola', 'Rita'], ['10:00', 60, 'Consulta da Mia', 'Rita'], ['18:00', 60, 'Natação do Léo', 'Tomás'], ['20:30', 120, 'Jantar com os avós', 'Tomás']],
+    compras:[['Frescos', 4], ['Mercearia', 3], ['Limpeza', 2]],
+    saude:[['Consulta da Mia', 'hoje, 10:00', 0, 'Mia'], ['Receita do Léo acaba', 'amanhã', 1, 'Léo']],
+    garantias:[['Máquina de lavar', -0.1], ['Frigorífico', 13], ['Portátil', 21]],
+    cofres:[['Léo', 23.5, 60, 'Bicicleta'], ['Mia', 41, 50, 'Patins']] },
+];
+
+// ── O estado de cada área (o mesmo do Semáforo) ─────────────────────────────
+function areasDe(c) {
+  const orc = c.env.reduce((s, e) => s + e[2], 0), gasto = c.env.reduce((s, e) => s + e[1], 0);
+  const excede = c.env.filter(e => e[1] > e[2]), limite = c.env.filter(e => e[1] / e[2] > 0.92 && e[1] <= e[2]);
+  const urg = c.tarefas.filter(t => t[2]), nCompras = c.compras.reduce((s, x) => s + x[1], 0);
+  const gAcabou = c.garantias.some(g => g[1] < 0), gPerto = c.garantias.some(g => g[1] >= 0 && g[1] < 2);
+  return [
+    { k:'dinheiro', n:'Dinheiro', i:'wallet', est: gasto > orc || excede.length ? 'err' : limite.length ? 'warn' : 'ok',
+      f: excede.length ? `${excede.map(e => e[0]).join(' e ')} ${excede.length > 1 ? 'excedem' : 'excede'}` : limite.length ? `${limite[0][0]} no limite` : `${EUR(orc - gasto)} por gastar` },
+    { k:'tarefas', n:'Tarefas', i:'tarefas', est: urg.length ? 'err' : c.tarefas.length > 3 ? 'warn' : 'ok' },
+    { k:'saude', n:'Saúde', i:'saude', est: c.saude.some(s => s[2] <= 1) ? 'err' : c.saude.length ? 'warn' : 'ok' },
+    { k:'compras', n:'Compras', i:'compras', est: nCompras > 20 ? 'warn' : 'ok' },
+    { k:'agenda', n:'Agenda', i:'agenda', est: c.eventos.length > 3 ? 'warn' : 'ok' },
+    { k:'equip', n:'Equipamentos', i:'equip', est: gAcabou ? 'err' : gPerto ? 'warn' : 'ok' },
+    { k:'cofres', n:'Cofres', i:'cofre', est:'ok' },
+  ].sort((a, b) => ({ err:0, warn:1, ok:2 })[a.est] - ({ err:0, warn:1, ok:2 })[b.est]);
+}
+
+// ── O que o palco mostra, área a área ───────────────────────────────────────
+const VISTA = {
+  dinheiro(c) {
+    const orc = c.env.reduce((s, e) => s + e[2], 0), gasto = c.env.reduce((s, e) => s + e[1], 0), resta = orc - gasto, ritmo = c.dia / 31;
+    const W = 1100, H = 190, L = 70, x = d => L + (d - 1) / 30 * (W - L - 16), top = Math.max(orc, gasto) * 1.1, y = v => 10 + (1 - v / top) * (H - 34);
+    const ult = c.serie[c.serie.length - 1];
+    const cor = f => f > 0.92 ? 'var(--err)' : f > ritmo + 0.1 ? 'var(--warn)' : 'var(--acc)';
+    return `<div class="heroi"><b style="${resta < 0 ? 'color:var(--errTx)' : ''}">${EUR(resta)}</b><small>disponível · gasto ${EUR(gasto)} de ${EUR(orc)} · dia ${c.dia} de 31</small></div>
+      ${sec('O ritmo do gasto')}
+      <svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block">
+        ${[0, 0.5, 1].map(f => `<text x="${L - 8}" y="${y(orc * f) + 4}" font-size="11" fill="#656C7C" text-anchor="end">${EUR(orc * f)}</text>`).join('')}
+        <line x1="${L}" x2="${W - 16}" y1="${y(orc)}" y2="${y(orc)}" stroke="#9AA1AE"/>
+        <line x1="${x(1)}" y1="${y(orc / 31)}" x2="${x(31)}" y2="${y(orc)}" stroke="#9AA1AE" stroke-width="2" stroke-dasharray="5 4"/>
+        <polyline points="${c.serie.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+        <circle cx="${x(c.dia)}" cy="${y(ult)}" r="4.5" fill="var(--acc)" stroke="#fff" stroke-width="2"/>
+        <text x="${x(c.dia) + 10}" y="${y(ult) - 6}" font-size="12" font-weight="600" fill="#262626">${EUR(ult)}</text>
+        ${[1, 8, 15, 22, 31].map(d => `<text x="${x(d)}" y="${H - 6}" font-size="11" fill="#656C7C" text-anchor="middle">${d}/12</text>`).join('')}
+      </svg>
+      ${sec('Envelopes')}
+      ${c.env.map(([n, g, o]) => `<div class="linha"><span class="tx">${n}</span>${barra(g / o, cor(g / o), ritmo)}<span class="vv" style="${g / o > 0.92 ? 'color:var(--errTx)' : ''}">${o - g < 0 ? 'excede ' + EUR(g - o) : 'resta ' + EUR(o - g)}</span></div>`).join('')}
+      <div class="linha" style="font-weight:500"><span class="tx">Total</span>${barra(gasto / orc, 'var(--t3)', ritmo)}<span class="vv">${resta < 0 ? 'excede ' + EUR(-resta) : 'resta ' + EUR(resta)}</span></div>`;
+  },
+  tarefas(c) {
+    const quem = ['Rita', 'Tomás', 'Léo', 'Mia'].map(p => ({ p, ts: c.tarefas.filter(t => t[1] === p) })), max = Math.max(1, ...quem.map(q => q.ts.length));
+    return `${sec('Por fazer, por pessoa')}
+      ${quem.map(({ p, ts }) => { const u = ts.filter(t => t[2]).length;
+        return `<div class="linha"><span class="tx" style="display:flex;gap:8px;align-items:center"><span class="bola" style="background:${COR[p]}">${p[0]}</span>${p}</span>
+          <div class="barra" style="height:14px;border-radius:7px"><i style="width:${ts.length / max * 100}%;background:var(--acc);border-radius:7px"></i><i style="width:${u / max * 100}%;background:var(--err);border-radius:7px"></i></div>
+          <span class="vv">${ts.length ? `${ts.length} ${ts.length > 1 ? 'tarefas' : 'tarefa'}${u ? ` · ${u} urg.` : ''}` : 'nada'}</span></div>`; }).join('')}
+      ${sec('A lista')}
+      ${[...c.tarefas].sort((a, b) => !!b[2] - !!a[2]).map(([t, q, u]) => `<div class="linha"><span class="bola" style="background:${COR[q]}">${q[0]}</span><span style="flex:1">${t}</span>${u ? pastilha('err') : ''}</div>`).join('')}`;
+  },
+  saude(c) {
+    if (!c.saude.length) return `${sec('Os próximos 14 dias')}<p style="color:var(--t2)">Nada marcado. Nenhuma receita a acabar.</p>`;
+    const X = d => 6 + d / 14 * 88;
+    return `${sec('Os próximos 14 dias')}
+      <div style="position:relative;height:120px;margin:16px 0 8px">
+        <div style="position:absolute;left:6%;right:6%;top:58px;border-top:2px solid var(--dv)"></div>
+        ${[0, 7, 14].map(d => `<span style="position:absolute;left:${X(d)}%;top:68px;transform:translateX(-50%);font-size:11px;color:var(--t3)">${d === 0 ? 'hoje' : '+' + d + ' dias'}</span>`).join('')}
+        ${c.saude.map(([t, q, d, p], i) => `<div style="position:absolute;left:${X(d)}%;top:${i % 2 ? 84 : 0}px;transform:translateX(-50%);text-align:center;white-space:nowrap">
+          <span class="bola" style="background:${COR[p]}">${p[0]}</span><div style="font-size:13px">${t}</div></div>
+          <span style="position:absolute;left:${X(d)}%;top:52px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:${d <= 1 ? 'var(--err)' : 'var(--warn)'}"></span>`).join('')}
+      </div>
+      ${c.saude.map(([t, q, d, p]) => `<div class="linha"><span class="bola" style="background:${COR[p]}">${p[0]}</span><span style="flex:1">${t}</span><span class="v">${q}</span>${pastilha(d <= 1 ? 'err' : 'warn')}</div>`).join('')}`;
+  },
+  compras(c) {
+    const n = c.compras.reduce((s, x) => s + x[1], 0), max = Math.max(...c.compras.map(x => x[1]));
+    return `<div class="heroi"><b>${n}</b><small>artigos na lista</small></div>
+      ${sec('Por corredor')}
+      ${c.compras.map(([k, v]) => `<div class="linha"><span class="tx">${k}</span>${barra(v / max, 'var(--acc)')}<span class="vv">${v} ${v > 1 ? 'artigos' : 'artigo'}</span></div>`).join('')}`;
+  },
+  agenda(c) {
+    const H0 = 7, H1 = 23, X = h => (h - H0) / (H1 - H0) * 100, hm = s => { const [a, b] = s.split(':'); return +a + b / 60; };
+    return `${sec('Hoje, das 7 às 23')}
+      <div style="position:relative;height:${Math.max(1, c.eventos.length) * 48 + 32}px;margin-top:8px">
+        ${[7, 10, 13, 16, 19, 22].map(h => `<div style="position:absolute;left:${X(h)}%;top:0;bottom:22px;border-left:1px dashed var(--dv)"></div><span style="position:absolute;left:${X(h)}%;bottom:0;transform:translateX(-50%);font-size:11px;color:var(--t3)">${h}:00</span>`).join('')}
+        ${c.eventos.map(([h, dur, t, p], i) => `<div style="position:absolute;left:${X(hm(h))}%;width:max(${dur / 60 / (H1 - H0) * 100}%, 220px);top:${i * 48 + 4}px;height:40px;background:var(--accbg);border-left:4px solid ${COR[p]};border-radius:6px;padding:4px 10px;font-size:13px;white-space:nowrap"><b style="font-weight:600">${h}</b> ${t}</div>`).join('')}
+        ${c.eventos.length ? '' : '<p style="color:var(--t2);margin:0">Nada marcado hoje.</p>'}
+      </div>`;
+  },
+  equip(c) {
+    return `${sec('Garantias — meses que faltam')}
+      ${c.garantias.map(([n, m]) => `<div class="linha"><span class="tx">${n}</span>${barra(Math.max(0, m) / 24, m < 0 ? 'var(--err)' : m < 2 ? 'var(--warn)' : 'var(--ok)')}<span class="vv" style="${m < 0 ? 'color:var(--errTx)' : ''}">${m < 0 ? 'acabou' : m < 1 ? 'acaba este mês' : Math.round(m) + ' meses'}</span></div>`).join('')}`;
+  },
+  cofres(c) {
+    return `${sec('A caminho do objetivo')}
+      ${c.cofres.map(([p, v, alvo, obj]) => `<div class="linha" style="min-height:64px"><span class="tx" style="display:flex;gap:8px;align-items:center"><span class="bola" style="background:${COR[p]}">${p[0]}</span>${p} · ${obj}</span>${barra(v / alvo, 'var(--acc)')}<span class="vv">${EUR(v)} de ${EUR(alvo)}</span></div>`).join('')}`;
+  },
+};
+
+// ── O painel ────────────────────────────────────────────────────────────────
+let cen = 0, sel = 0;
+function desenhar() {
+  document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', +b.dataset.c === cen));
+  const c = CENARIOS[cen], as = areasDe(c), a = as[sel];
+  const n = { err:as.filter(x => x.est === 'err').length, warn:as.filter(x => x.est === 'warn').length };
+  const geral = n.err ? 'err' : n.warn ? 'warn' : 'ok', g = ESTADO[geral], e = ESTADO[a.est];
+  document.getElementById('painel').innerHTML = `
+    <div class="cab"><small>${c.dia}/12/2026</small><h1>Painel</h1></div>
+    <div class="tudo" style="background:${g[2]};color:${g[1]}">${geral === 'ok' ? 'Está tudo bem na casa.' : `${n.err ? `${n.err} ${n.err > 1 ? 'áreas urgentes' : 'área urgente'}` : ''}${n.err && n.warn ? ' · ' : ''}${n.warn ? `${n.warn} a pedir atenção` : ''}`}</div>
+    <div class="palco">
+      <div class="tit"><div class="luz" style="background:${e[2]};border:3px solid ${e[0]}">${ico(a.i, e[1])}</div><b>${a.n}</b>${pastilha(a.est)}</div>
+      ${VISTA[a.k](c)}
+    </div>
+    <div class="rodar">
+      <button id="ant" aria-label="Área anterior">${ico('esq', 'currentColor')}</button>
+      <div class="onde"><div>${a.n} · ${sel + 1} de ${as.length}</div><div class="pontos">${as.map((_, i) => `<i class="${i === sel ? 'on' : ''}"></i>`).join('')}</div></div>
+      <button id="seg" aria-label="Área seguinte">${ico('dir', 'currentColor')}</button>
+    </div>
+    <div class="luzes">${as.map((x, i) => { const s = ESTADO[x.est];
+      return `<button data-i="${i}" class="${i === sel ? 'on' : ''}"><div class="luz" style="background:${s[2]};border:3px solid ${s[0]}">${ico(x.i, s[1])}</div><b>${x.n}</b>${pastilha(x.est)}</button>`; }).join('')}</div>
+    <p class="nota">Os círculos estão ordenados pela urgência e o palco abre no primeiro. As setas (e as teclas ← →) dão a volta: depois dos Cofres vem outra vez o primeiro.</p>`;
+  document.getElementById('ant').onclick = () => mover(-1);
+  document.getElementById('seg').onclick = () => mover(1);
+  document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { sel = +b.dataset.i; desenhar(); });
+}
+const mover = d => { sel = (sel + d + 7) % 7; desenhar(); };
+document.addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft') mover(-1); if (ev.key === 'ArrowRight') mover(1); });
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cen = +b.dataset.c; sel = 0; desenhar(); });
+desenhar();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Painel dinâmico — a casa num relance</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actFg:#6425B8;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --warn:#FAAD14; --warnTx:#8F5600; --err:#FF4D4F; --errTx:#CE0002;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .nota { padding:16px 24px 0; color:var(--t2); margin:0; font-size:14px; }
+  .ecra { display:flex; margin:16px 24px 48px; background:var(--pg); border:1px solid var(--bd); border-radius:12px; overflow:hidden; min-height:860px; }
+
+  /* — o menu lateral da app — */
+  .menu { width:248px; background:#fff; border-right:1px solid var(--bd); padding:24px 16px; flex:none; display:flex; flex-direction:column; }
+  .logo { display:flex; gap:8px; align-items:center; margin:0 0 16px 4px; } .logo i { width:40px; height:40px; border-radius:10px; background:#001529; display:block; }
+  .logo b { display:block; font-size:19px; font-weight:500; } .logo small { color:var(--t3); font-size:12px; font-weight:600; }
+  .menu a { display:flex; min-height:44px; align-items:center; gap:12px; padding:0 12px; border-radius:16px; color:var(--t1); }
+  .menu a.on { background:var(--accbg); color:var(--actFg); font-weight:500; }
+  .menu svg { width:20px; height:20px; flex:none; }
+  .menu .rot { margin:24px 12px 8px; font-size:12px; color:var(--t3); font-weight:600; }
+  .pes { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 12px; border-radius:16px; cursor:pointer; }
+  .pes.on { background:var(--accbg); color:var(--actFg); font-weight:500; }
+  .eu { margin-top:auto; display:flex; gap:12px; align-items:center; padding:8px 4px; } .eu small { display:block; color:var(--t3); font-size:12px; }
+
+  .corpo { flex:1; padding:24px 56px 48px; min-width:0; }
+  .mig { font-size:14px; } .mig span { color:var(--actFg); margin-right:8px; }
+  .cab { display:flex; justify-content:space-between; align-items:flex-end; margin:20px 0 28px; }
+  .cab small { display:block; color:var(--actFg); font-size:13px; font-weight:600; }
+  .cab h1 { font-size:30px; font-weight:500; margin:4px 0 0; }
+  .seg { display:inline-flex; border:1px solid var(--bd); border-radius:16px; background:var(--sf); }
+  .seg button { min-height:36px; padding:0 16px; border:none; background:none; font:inherit; font-size:13px; color:var(--t2); cursor:pointer; border-radius:15px; position:relative; }
+  .seg button::before { content:""; position:absolute; inset:-5px 0; }
+  .seg button.on { background:var(--acc); color:#fff; font-weight:600; }
+
+  /* — «Agora»: no máximo três, numa fila — */
+  .agora { display:flex; gap:12px; margin-bottom:32px; flex-wrap:wrap; }
+  .alerta { flex:1 1 220px; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 16px; background:var(--sf); border:1px solid var(--dv); border-left:3px solid var(--err); border-radius:12px; cursor:pointer; font-size:14px; }
+  .alerta.warn { border-left-color:var(--warn); }
+  .alerta small { color:var(--t3); font-size:12.5px; display:block; }
+
+  /* — os mosaicos: um número grande por área — */
+  .grelha { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+  .mos { background:var(--sf); border:1px solid var(--dv); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; cursor:pointer; min-height:172px; transition:border-color .12s; }
+  .mos:hover { border-color:var(--acc); }
+  .mos.largo { grid-column:span 2; }
+  .mos .topo { display:flex; align-items:center; gap:8px; color:var(--t2); font-size:13px; font-weight:600; }
+  .mos .topo svg { width:18px; height:18px; color:var(--acc); }
+  .mos .topo .ir { margin-left:auto; color:var(--t3); font-weight:400; }
+  .num { font-size:34px; font-weight:500; line-height:38px; font-variant-numeric:tabular-nums; }
+  .num small { font-size:14px; color:var(--t3); font-weight:400; margin-left:6px; }
+  .rodape { margin-top:auto; font-size:13px; color:var(--t2); display:flex; align-items:center; gap:8px; }
+  .ponto { width:8px; height:8px; border-radius:50%; flex:none; }
+  .barra { height:8px; background:var(--dv); border-radius:4px; position:relative; }
+  .barra i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+  .barra .marca { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--t1); }
+  .envs { display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; }
+  .env { font-size:13px; color:var(--t2); display:flex; flex-direction:column; gap:6px; }
+  .env span { display:flex; justify-content:space-between; } .env b { font-weight:500; color:var(--t1); }
+  .bolas { display:flex; gap:12px; }
+  .bolas span { display:flex; align-items:center; gap:6px; font-size:14px; }
+  .bola { width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .apagado { opacity:.35; }
+</style>
+</head>
+<body>
+<p class="nota">A casa num relance: um número por área, e o que precisa de si em cima. Toque numa pessoa (à esquerda) ou mude o período para ver o painel mudar.</p>
+<div class="ecra">
+  <div class="menu">
+    <div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div>
+    <div id="nav"></div>
+    <div class="rot">Quem</div>
+    <div id="quem"></div>
+    <div class="eu"><span class="bola" style="background:#722ED1;width:32px;height:32px">R</span><div>Rita<small>Perfil e ajustes</small></div></div>
+  </div>
+  <div class="corpo" id="corpo"></div>
+</div>
+
+<script>
+const NBSP = ' ', NNBSP = ' ';
+const EUR = v => { const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP) + ',' + d + NBSP + '€'; };
+const COR = { Rita:'#722ED1', Tomás:'#08979C', Léo:'#1890FF', Mia:'#011B58' };
+const PESSOAS = Object.keys(COR);
+const bola = q => `<span class="bola" style="background:${COR[q]}">${q[0]}</span>`;
+// Ícones de traço, como os da app (1,75 numa grelha de 24).
+const ICO = {
+  home:'M4 11l8-7 8 7v9H4z', painel:'M4 4v16h16M7.5 15.5l3.5-4 3 2.5 5-6', wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12.5h2',
+  tarefas:'M4 5h16v14H4zM8 12l2.6 2.6L16 9', compras:'M6 3h8l4 4v14H6zM9 14l2.2 2.2L15 12', agenda:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  saude:'M12 20S3.8 14.9 3.8 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.2 2.4C20.2 14.9 12 20 12 20z', equip:'M4 7h16v12H4zM9 7V4h6v3', cofre:'M5 8h14v11H5zM9 8V6a3 3 0 0 1 6 0v2', meta:'M12 3v18M5 8l7-5 7 5',
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></svg>`;
+
+// ── Os dados de demonstração (quarta-feira, 10/12/2026) ─────────────────────
+const ENV = [ { n:'Mercearia', g:412, o:550 }, { n:'Crianças & escola', g:318, o:340 }, { n:'Casa & contas', g:486, o:700 }, { n:'Sair & lazer', g:171, o:180 } ];
+const GASTO = ENV.reduce((s, e) => s + e.g, 0), ORC = ENV.reduce((s, e) => s + e.o, 0), RITMO = 10 / 31;
+// `quando`: 0 hoje · 1 esta semana · 2 este mês
+const TAREFAS = [ { q:'Tomás', t:'Máquina de roupa', quando:0, urg:true, h:'18:00' }, { q:'Léo', t:'Pôr o lixo na rua', quando:0 }, { q:'Léo', t:'Arrumar a mochila', quando:0 }, { q:'Mia', t:'Pôr a mesa', quando:1 } ];
+const EVENTOS = [ { q:['Tomás', 'Léo'], t:'Levar o Léo à escola', h:'08:40', quando:0, passou:true }, { q:['Rita', 'Mia'], t:'Ballet da Mia', h:'15:30', quando:0 }, { q:PESSOAS, t:'Jantar com os avós', h:'sáb. 20:30', quando:1 }, { q:['Rita'], t:'Reunião da escola', h:'18/12', quando:2 } ];
+const SAUDE = [ { q:'Mia', t:'Consulta da Mia', h:'sex. 10:00', quando:1 }, { q:'Rita', t:'Análises da Rita', h:'22/12', quando:2 } ];
+const RECEITA = { q:'Léo', quando:1 };
+const COFRES = [ { q:'Léo', v:23.5 }, { q:'Mia', v:41 } ];
+const METAS = [ { n:'Férias no Algarve', v:1920, o:3000 }, { n:'Carro novo', v:6600, o:30000 } ];
+
+const est = { quem:null, per:0 };
+const doPeriodo = x => x.quando <= est.per;
+const daPessoa = (q) => !est.quem || (Array.isArray(q) ? q.includes(est.quem) : q === est.quem);
+const PER = ['Hoje', 'Esta semana', 'Este mês'];
+const quando = ['hoje', 'esta semana', 'este mês'];
+
+function mosaico({ i, titulo, corpo, largo, apagado }) {
+  return `<div class="mos ${largo ? 'largo' : ''} ${apagado ? 'apagado' : ''}"><div class="topo">${ico(i)}${titulo}<span class="ir">›</span></div>${corpo}</div>`;
+}
+
+function desenhar() {
+  document.getElementById('nav').innerHTML = [['home', 'Início'], ['painel', 'Painel'], ['wallet', 'Dinheiro'], ['tarefas', 'Tarefas'], ['compras', 'Compras'], ['agenda', 'Agenda']]
+    .map(([i, n]) => `<a class="${n === 'Painel' ? 'on' : ''}">${ico(i)}${n}</a>`).join('');
+  document.getElementById('quem').innerHTML = PESSOAS.map(q => `<div class="pes ${est.quem === q ? 'on' : ''}" data-q="${q}">${bola(q)}${q}</div>`).join('');
+  document.querySelectorAll('[data-q]').forEach(p => p.onclick = () => { est.quem = est.quem === p.dataset.q ? null : p.dataset.q; desenhar(); });
+
+  const tarefas = TAREFAS.filter(x => doPeriodo(x) && daPessoa(x.q));
+  const eventos = EVENTOS.filter(x => doPeriodo(x) && daPessoa(x.q));
+  const proximo = eventos.find(e => !e.passou);
+  const saude = SAUDE.filter(x => doPeriodo(x) && daPessoa(x.q));
+  const receita = doPeriodo(RECEITA) && daPessoa(RECEITA.q);
+  const cofres = COFRES.filter(c => daPessoa(c.q));
+  const crianca = est.quem && !COFRES.some(c => c.q === est.quem);
+
+  // «Agora»: o que precisa de si, no máximo três, do mais urgente.
+  const alertas = [];
+  const urg = tarefas.find(x => x.urg);
+  if (urg) alertas.push(['', `${urg.t}`, `${urg.q} · até às ${urg.h}`]);
+  if (!est.quem) alertas.push(['', 'Sair & lazer no limite', `resta ${EUR(9)}`]);
+  if (receita) alertas.push(['warn', 'Uma receita acaba', 'do Léo · a 14/12']);
+
+  const porPessoa = PESSOAS.map(q => [q, TAREFAS.filter(x => doPeriodo(x) && x.q === q).length]).filter(([q, n]) => n && daPessoa(q));
+
+  document.getElementById('corpo').innerHTML = `
+    <div class="mig"><span>Início</span>›&nbsp; Painel${est.quem ? ' · ' + est.quem : ''}</div>
+    <div class="cab"><div><small>Quarta-feira, 10/12/2026</small><h1>Painel</h1></div>
+      <div class="seg">${PER.map((p, i) => `<button data-p="${i}" class="${est.per === i ? 'on' : ''}">${p}</button>`).join('')}</div></div>
+
+    ${alertas.length ? `<div class="agora">${alertas.slice(0, 3).map(([c, t, s]) => `<div class="alerta ${c}"><div>${t}<small>${s}</small></div></div>`).join('')}</div>` : ''}
+
+    <div class="grelha">
+      ${mosaico({ i:'wallet', titulo:'Dinheiro', largo:true, apagado:!!est.quem && est.quem !== 'Rita' && est.quem !== 'Tomás', corpo:`
+        <div class="num">${EUR(ORC - GASTO)}<small>disponíveis de ${EUR(ORC)}</small></div>
+        <div class="envs">${ENV.map(e => { const f = e.g / e.o, cor = f > 0.92 ? 'var(--err)' : f > RITMO + 0.1 ? 'var(--warn)' : 'var(--acc)';
+          return `<div class="env"><span>${e.n}<b style="${f > 0.92 ? 'color:var(--errTx)' : ''}">${EUR(e.o - e.g)}</b></span><div class="barra"><i style="width:${Math.min(100, f * 100)}%;background:${cor}"></i><span class="marca" style="left:${RITMO * 100}%"></span></div></div>`; }).join('')}</div>` })}
+
+      ${mosaico({ i:'tarefas', titulo:'Tarefas', corpo:`
+        <div class="num">${tarefas.length}<small>por fazer</small></div>
+        <div class="bolas">${porPessoa.map(([q, n]) => `<span>${bola(q)}${n}</span>`).join('')}</div>
+        ${tarefas.some(x => x.urg) ? `<div class="rodape"><span class="ponto" style="background:var(--err)"></span>${tarefas.filter(x => x.urg).length} urgente</div>` : ''}` })}
+
+      ${mosaico({ i:'agenda', titulo:'Agenda', corpo:`
+        <div class="num">${eventos.length}<small>${quando[est.per]}</small></div>
+        ${proximo ? `<div class="rodape"><b style="font-weight:500">${proximo.h}</b>${proximo.t}</div>` : '<div class="rodape" style="color:var(--t3)">Nada marcado</div>'}` })}
+
+      ${mosaico({ i:'compras', titulo:'Compras', apagado:!!est.quem, corpo:`
+        <div class="num">13<small>artigos</small></div>
+        <div class="rodape">cerca de ${EUR(64.3)}</div>` })}
+
+      ${mosaico({ i:'saude', titulo:'Saúde', corpo:`
+        <div class="num">${saude.length}<small>${saude.length === 1 ? 'consulta' : 'consultas'}</small></div>
+        ${saude[0] ? `<div class="rodape"><b style="font-weight:500">${saude[0].h}</b>${saude[0].t}</div>` : '<div class="rodape" style="color:var(--t3)">Nenhuma marcada</div>'}` })}
+
+      ${mosaico({ i:'cofre', titulo:'Cofres', apagado:crianca, corpo:`
+        <div class="num">${EUR(cofres.reduce((s, c) => s + c.v, 0))}<small>poupados</small></div>
+        <div class="bolas">${cofres.map(c => `<span>${bola(c.q)}${EUR(c.v)}</span>`).join('')}</div>` })}
+
+      ${mosaico({ i:'equip', titulo:'Equipamentos', apagado:!!est.quem, corpo:`
+        <div class="num">4<small>aparelhos</small></div>
+        <div class="rodape"><span class="ponto" style="background:var(--warn)"></span>1 garantia acaba a 03/01</div>` })}
+    </div>`;
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { est.per = +b.dataset.p; desenhar(); });
+}
+desenhar();
+</script>
+</body>
+</html>
