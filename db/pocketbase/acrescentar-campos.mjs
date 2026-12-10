@@ -568,9 +568,14 @@ for (const [nome, lista] of porColecao) {
       if (def.type === 'select' && existente.type === 'select') {
         const faltaVal = (def.values || []).filter(v => !(existente.values || []).includes(v));
         if (faltaVal.length) {
-          await pb.collections.update(c.id, {
-            fields: c.fields.map(f => (f.name === campo ? { ...f, values: [...(f.values || []), ...faltaVal] } : f)),
-          });
+          // ⚠ E a lista em memória passa a ser a gravada (10/12/2026). Sem
+          // isto, os campos NOVOS da mesma coleção gravavam-se lá em baixo a
+          // partir do `c.fields` de antes, e apagavam o valor que acabava de
+          // entrar: na casa, `tarefas.visibilidade` ganhou «escolher» e
+          // perdeu-o no mesmo minuto, ao entrarem o `ve`, os `passos` e as
+          // `notas`. A conferência do fim apanhou-o; a segunda corrida acertou.
+          c.fields = c.fields.map(f => (f.name === campo ? { ...f, values: [...(f.values || []), ...faltaVal] } : f));
+          await pb.collections.update(c.id, { fields: c.fields });
           console.log(`${nome}.${campo}: a escolha ganhou ${faltaVal.join(', ')}.`);
           criados++;
           continue;
