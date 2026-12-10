@@ -522,8 +522,8 @@ oferece o que ele recusaria.
 - O Dinheiro no desktop (1.20.2): fechar e abrir o mês são um só botão no cabeçalho, que muda
   com o estado do mês; a coluna da direita é uma lista com o nome do mês (contas entre nós,
   extracto, metas, equipamentos).
-- O Perfil no desktop segue o mesmo desenho (1.20.1): a aparência e os avisos à esquerda, sem
-  cartões; a casa, a app, a sessão e o apagar dados na coluna lateral.
+- O Perfil no desktop (1.20.6) é uma só coluna: quem é (com «Terminar sessão»), a aparência,
+  os avisos, a casa e a app, e o apagar dados no fim, numa caixa de borda vermelha.
 - O desenho calmo (1.20.0): os cinco ecrãs deixaram os cartões e os painéis. Cada um é uma coluna
   de leitura com títulos de secção finos e linhas planas; uma secção sem nada não aparece, e
   se não houver nada em lado nenhum uma frase diz isso. O que é de consulta vai para uma coluna

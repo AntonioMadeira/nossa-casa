@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Perfil no desktop — cinco arranjos</title>
+<style>
+  :root { --acc:#6E2BD9; --accbg:#F1EAFD; --t1:#1F2430; --t2:#454B5A; --t3:#656C7C; --bd:#D9DCE3; --dv:#E9EBF0; --pg:#F5F6F8; --sf:#FFFFFF; --err:#C2262E; --errbg:#FDECEC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  .topo { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--bd); padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .topo b { margin-right:16px; }
+  .topo button { min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--bd); background:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .topo button.on { border-color:var(--acc); color:var(--acc); background:var(--accbg); font-weight:600; }
+  .nota { padding:16px 24px 0; max-width:1200px; color:var(--t2); line-height:24px; margin:0; }
+  .ecra { display:flex; margin:16px 24px 48px; background:var(--pg); border:1px solid var(--bd); border-radius:12px; overflow:hidden; min-height:820px; }
+  .menu { width:240px; background:#fff; border-right:1px solid var(--bd); padding:24px 16px; flex:none; }
+  .logo { display:flex; gap:8px; align-items:center; margin:0 0 16px 4px; } .logo i { width:40px; height:40px; border-radius:10px; background:#001529; display:block; }
+  .logo b { display:block; font-size:19px; font-weight:500; } .logo small { color:var(--t3); font-size:12px; font-weight:600; }
+  .menu a { display:flex; min-height:44px; align-items:center; padding:0 12px; border-radius:10px; color:var(--t1); }
+  .corpo { flex:1; padding:24px 56px; min-width:0; }
+  .mig { font-size:14px; } .mig span { color:var(--acc); margin-right:12px; }
+  h1 { font-size:30px; font-weight:500; margin:16px 0 2px; } .sub { color:var(--t3); font-size:14px; margin-bottom:24px; }
+  .sec { display:flex; align-items:center; gap:8px; min-height:44px; } .sec b { color:var(--acc); font-size:13px; font-weight:600; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .linha { min-height:56px; display:flex; align-items:center; gap:16px; border-bottom:1px solid var(--dv); }
+  .linha .tx { flex:1; min-width:0; } .linha .tx div:last-child { color:var(--t3); font-size:13px; } .seta { color:var(--t3); }
+  .ic { width:20px; height:20px; border:1.75px solid var(--t2); border-radius:6px; flex:none; }
+  .av { width:32px; height:32px; border-radius:50%; background:#6E2BD9; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; flex:none; }
+  .av.g { width:72px; height:72px; font-size:28px; }
+  .tog { width:52px; height:30px; border-radius:15px; background:#D9DCE3; position:relative; flex:none; } .tog::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; } .tog.on { background:var(--acc); } .tog.on::after { left:25px; }
+  .bolas { display:flex; gap:12px; } .bola { width:34px; height:34px; border-radius:50%; flex:none; } .bola.on { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--acc); }
+  .seg { display:inline-flex; border:1px solid var(--bd); border-radius:10px; overflow:hidden; background:#fff; } .seg span { min-height:40px; padding:0 16px; display:flex; align-items:center; font-size:14px; border-right:1px solid var(--bd); } .seg span:last-child { border-right:none; } .seg span.on { background:var(--accbg); color:var(--acc); font-weight:600; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; } .chip { min-height:40px; padding:0 14px; border:1px solid var(--bd); border-radius:10px; display:flex; align-items:center; background:#fff; font-size:14px; } .chip.on { background:var(--acc); color:#fff; border-color:var(--acc); font-weight:600; }
+  .fraco { color:var(--t3); font-size:13px; line-height:20px; }
+  .perigo { border:1px solid var(--err); color:var(--err); background:#fff; min-height:44px; border-radius:10px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:500; }
+  .lig { color:var(--acc); font-weight:600; font-size:14px; }
+  .bt { min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--bd); background:#fff; display:inline-flex; align-items:center; font-size:14px; font-weight:500; }
+  .duas { display:flex; gap:48px; align-items:flex-start; } .duas > div { flex:1; min-width:0; } .lat { flex:0 0 320px !important; }
+  .campo { display:flex; align-items:center; gap:24px; min-height:64px; border-bottom:1px solid var(--dv); } .campo .r { width:180px; color:var(--t2); font-size:14px; flex:none; } .campo .r small { display:block; color:var(--t3); font-size:12px; }
+  .porque { margin:0 24px 48px; max-width:1200px; font-size:14px; line-height:22px; color:var(--t2); }
+  .oculto { display:none; }
+  /* A */ .sep { width:220px; flex:none; } .sep a { display:flex; min-height:44px; align-items:center; padding:0 12px; border-radius:10px; color:var(--t1); } .sep a.on { background:var(--accbg); color:var(--acc); font-weight:600; } .sep a.perigoso { color:var(--err); }
+  /* C */ .identidade { display:flex; align-items:center; gap:24px; background:#fff; border:1px solid var(--bd); border-radius:12px; padding:24px; margin-bottom:24px; } .identidade .tx { flex:1; }
+  .atalhos { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; } .atalho { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:16px; min-height:96px; } .atalho b { display:block; margin:8px 0 2px; font-weight:500; } .atalho span { color:var(--t3); font-size:13px; }
+  .zona { border:1px solid #F3C6C8; background:var(--errbg); border-radius:12px; padding:16px 24px; display:flex; align-items:center; gap:16px; margin-top:24px; } .zona .tx { flex:1; }
+  /* E */ .coluna-h { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--t3); margin-bottom:8px; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <b>Perfil no desktop — cinco arranjos</b>
+  <button data-v="a" class="on">A · Separadores</button>
+  <button data-v="b">B · Uma coluna</button>
+  <button data-v="c">C · Identidade e atalhos</button>
+  <button data-v="d">D · Rótulo e controlo</button>
+  <button data-v="e">E · «Eu» e «A casa»</button>
+</div>
+
+<!-- ═════════════ A ═════════════ -->
+<section data-p="a">
+  <p class="nota"><b>A · Separadores.</b> Como as Definições do sistema: uma lista curta à esquerda (Perfil, Aparência,
+  Avisos, A Casa, A App, Apagar dados) e só um grupo de cada vez à direita. Nada a rolar, e o perigo fica
+  num separador próprio, a vermelho, longe do resto.</p>
+  <div class="ecra"><nav class="menu"><div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div><a>Início</a><a>Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo"><div class="mig"><span>Início ›</span>Rita Bengui</div><h1>Rita Bengui</h1><div class="sub">Perfil e ajustes</div>
+      <div style="display:flex; gap:48px">
+        <div class="sep"><a>Perfil</a><a class="on">Aparência</a><a>Avisos</a><a>A Casa</a><a>A App</a><a class="perigoso">Apagar dados</a></div>
+        <div style="flex:1; max-width:640px">
+          <div class="sec"><b>Aparência</b><hr></div>
+          <div class="campo"><div class="r">Avatar<small>A sua inicial</small></div><div class="av">R</div><span class="lig">Alterar</span></div>
+          <div class="campo"><div class="r">Claro ou escuro</div><div class="seg"><span class="on">Claro</span><span>Escuro</span><span>Sistema</span></div></div>
+          <div class="campo"><div class="r">Cor do perfil<small>Só para si</small></div><div class="bolas"><div class="bola on" style="background:#6E2BD9"></div><div class="bola" style="background:#0F7C80"></div><div class="bola" style="background:#1D5FA8"></div><div class="bola" style="background:#B0306A"></div><div class="bola" style="background:#1E7A55"></div><div class="bola" style="background:#4A5263"></div></div></div>
+          <div class="campo"><div class="r">Visual novo<small>Experimental</small></div><div class="tog"></div></div>
+        </div>
+      </div>
+    </div></div>
+</section>
+
+<!-- ═════════════ B ═════════════ -->
+<section data-p="b" class="oculto">
+  <p class="nota"><b>B · Uma coluna.</b> Tudo numa coluna de leitura de 720, pela ordem em que se usa: quem é (com o
+  terminar sessão ao lado do email), como vê, quando é avisado, a casa, a app — e no fim a zona de apagar, num
+  cartão vermelho com os dois botões lado a lado. Sem saltos de olhar entre duas colunas.</p>
+  <div class="ecra"><nav class="menu"><div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div><a>Início</a><a>Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo"><div class="mig"><span>Início ›</span>Rita Bengui</div>
+      <div style="max-width:720px">
+        <div style="display:flex; align-items:center; gap:16px; margin:16px 0 24px"><div class="av g">R</div><div style="flex:1"><h1 style="margin:0">Rita Bengui</h1><div class="sub" style="margin:0">rita.bengui@gmail.com · Administradora</div></div><span class="bt">Terminar sessão</span></div>
+        <div class="sec"><b>Aparência</b><hr></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Avatar</div><div>A sua inicial</div></div><span class="seta">›</span></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Claro ou escuro</div></div><div class="seg"><span class="on">Claro</span><span>Escuro</span><span>Sistema</span></div></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Cor do perfil</div></div><div class="bolas"><div class="bola on" style="background:#6E2BD9"></div><div class="bola" style="background:#0F7C80"></div><div class="bola" style="background:#1D5FA8"></div><div class="bola" style="background:#B0306A"></div><div class="bola" style="background:#1E7A55"></div><div class="bola" style="background:#4A5263"></div></div></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Visual novo</div><div>Experimental</div></div><div class="tog"></div></div>
+        <div style="height:16px"></div><div class="sec"><b>Avisos</b><hr></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Resumo diário às 20:00</div><div>1 dia antes de cada prazo</div></div><div class="tog on"></div></div>
+        <div class="linha" style="min-height:72px"><div class="ic"></div><div class="tx"><div>Avisos das tarefas</div><div>Pela app do Google Calendar</div></div><div class="chips"><span class="chip on">1 h</span><span class="chip">2 h</span><span class="chip">3 h</span><span class="chip">6 h</span><span class="chip">12 h</span><span class="chip">1 dia</span></div></div>
+        <div style="height:16px"></div><div class="sec"><b>A Casa e a App</b><hr></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Gestão da Casa</div><div>Rendimento, envelopes, semanada, membros</div></div><span class="seta">›</span></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Saúde da Família</div><div>4 consultas marcadas</div></div><span class="seta">›</span></div>
+        <div class="linha"><div class="ic"></div><div class="tx"><div>Documentação</div><div>Sincronizado com o servidor da casa</div></div><span class="seta">›</span></div>
+        <div class="zona"><div class="tx"><b style="color:var(--err)">Apagar dados</b><div class="fraco">Não se desfaz; pede a confirmação dos 2 administradores.</div></div><span class="perigo">Repor demonstração</span><span class="perigo">Começar de zero</span></div>
+      </div>
+    </div></div>
+</section>
+
+<!-- ═════════════ C ═════════════ -->
+<section data-p="c" class="oculto">
+  <p class="nota"><b>C · Identidade e atalhos.</b> Em cima, quem é — avatar grande, nome, email, papel e o terminar
+  sessão. Por baixo, as três portas para fora (Gestão, Saúde, Documentação) como mosaicos. Depois as preferências a
+  duas colunas (Aparência | Avisos), e o apagar numa faixa vermelha de largura inteira no fim.</p>
+  <div class="ecra"><nav class="menu"><div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div><a>Início</a><a>Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo"><div class="mig"><span>Início ›</span>Rita Bengui</div><div style="height:16px"></div>
+      <div class="identidade"><div class="av g">R</div><div class="tx"><div style="font-size:24px; font-weight:500">Rita Bengui</div><div class="fraco">rita.bengui@gmail.com · Administradora · Sincronizado com o servidor da casa</div></div><span class="lig">Alterar avatar</span><span class="bt">Terminar sessão</span></div>
+      <div class="atalhos"><div class="atalho"><div class="ic"></div><b>Gestão da Casa</b><span>Rendimento, envelopes, semanada, membros</span></div><div class="atalho"><div class="ic"></div><b>Saúde da Família</b><span>4 consultas · 1 receita a expirar</span></div><div class="atalho"><div class="ic"></div><b>Documentação</b><span>O que a app faz, versão a versão</span></div></div>
+      <div class="duas">
+        <div><div class="sec"><b>Aparência</b><hr></div>
+          <div class="campo"><div class="r">Claro ou escuro</div><div class="seg"><span class="on">Claro</span><span>Escuro</span><span>Sistema</span></div></div>
+          <div class="campo"><div class="r">Cor do perfil</div><div class="bolas"><div class="bola on" style="background:#6E2BD9"></div><div class="bola" style="background:#0F7C80"></div><div class="bola" style="background:#1D5FA8"></div><div class="bola" style="background:#B0306A"></div><div class="bola" style="background:#1E7A55"></div><div class="bola" style="background:#4A5263"></div></div></div>
+          <div class="campo"><div class="r">Visual novo</div><div class="tog"></div></div></div>
+        <div><div class="sec"><b>Avisos</b><hr></div>
+          <div class="campo"><div class="r">Resumo diário<small>às 20:00</small></div><div class="tog on"></div></div>
+          <div class="campo" style="min-height:80px"><div class="r">Avisos das tarefas</div><div class="chips"><span class="chip on">1 h</span><span class="chip">2 h</span><span class="chip">3 h</span><span class="chip">6 h</span><span class="chip">12 h</span><span class="chip">1 dia</span></div></div></div>
+      </div>
+      <div class="zona"><div class="tx"><b style="color:var(--err)">Apagar dados</b><div class="fraco">As duas acções não se desfazem e pedem a confirmação dos 2 administradores.</div></div><span class="perigo">Repor demonstração</span><span class="perigo">Começar de zero</span></div>
+    </div></div>
+</section>
+
+<!-- ═════════════ D ═════════════ -->
+<section data-p="d" class="oculto">
+  <p class="nota"><b>D · Rótulo e controlo.</b> Cada ajuste é uma linha: o nome e a explicação à esquerda, o controlo à
+  direita — e «Claro ou escuro» passa a três botões unidos em vez de três bolas. A coluna lateral fica com o que se
+  abre; o apagar vira uma ligação discreta («Apagar os dados da casa…») que abre o diálogo de confirmação.</p>
+  <div class="ecra"><nav class="menu"><div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div><a>Início</a><a>Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo"><div class="mig"><span>Início ›</span>Rita Bengui</div><h1>Rita Bengui</h1><div class="sub">Perfil e ajustes</div>
+      <div class="duas">
+        <div>
+          <div class="sec"><b>Os seus ajustes</b><hr></div>
+          <div class="campo"><div class="r">Avatar<small>A sua inicial</small></div><div style="flex:1"></div><div class="av">R</div><span class="lig">Alterar</span></div>
+          <div class="campo"><div class="r">Claro ou escuro<small>Segue o telemóvel, se quiser</small></div><div style="flex:1"></div><div class="seg"><span class="on">Claro</span><span>Escuro</span><span>Sistema</span></div></div>
+          <div class="campo"><div class="r">Cor do perfil<small>Os outros mantêm a sua</small></div><div style="flex:1"></div><div class="bolas"><div class="bola on" style="background:#6E2BD9"></div><div class="bola" style="background:#0F7C80"></div><div class="bola" style="background:#1D5FA8"></div><div class="bola" style="background:#B0306A"></div><div class="bola" style="background:#1E7A55"></div><div class="bola" style="background:#4A5263"></div></div></div>
+          <div class="campo"><div class="r">Visual novo<small>Experimental</small></div><div style="flex:1"></div><div class="tog"></div></div>
+          <div class="campo"><div class="r">Resumo diário<small>Às 20:00, 1 dia antes</small></div><div style="flex:1"></div><div class="tog on"></div></div>
+          <div class="campo" style="min-height:80px"><div class="r">Avisos das tarefas<small>Pela agenda Google</small></div><div style="flex:1"></div><div class="chips"><span class="chip on">1 h</span><span class="chip">2 h</span><span class="chip">3 h</span><span class="chip">6 h</span><span class="chip">12 h</span><span class="chip">1 dia</span></div></div>
+        </div>
+        <div class="lat">
+          <div class="sec"><b>A Casa</b><hr></div>
+          <div class="linha"><div class="tx"><div>Gestão da Casa</div><div>Rendimento, envelopes, membros</div></div><span class="seta">›</span></div>
+          <div class="linha"><div class="tx"><div>Saúde da Família</div><div>4 consultas marcadas</div></div><span class="seta">›</span></div>
+          <div class="linha"><div class="tx"><div>Documentação</div><div>Sincronizado com o servidor</div></div><span class="seta">›</span></div>
+          <div style="height:16px"></div><div class="sec"><b>Sessão</b><hr></div>
+          <div class="linha"><div class="tx"><div>Terminar sessão</div><div>rita.bengui@gmail.com</div></div><span class="seta">›</span></div>
+          <div style="padding-top:16px"><span class="lig" style="color:var(--err)">Apagar os dados da casa…</span></div>
+        </div>
+      </div>
+    </div></div>
+</section>
+
+<!-- ═════════════ E ═════════════ -->
+<section data-p="e" class="oculto">
+  <p class="nota"><b>E · «Eu» e «A casa».</b> Duas colunas iguais com um nome cada: à esquerda o que é SÓ deste perfil
+  (identidade, aparência, avisos, sessão), à direita o que é de TODOS (gestão, saúde, documentação, sincronização e
+  apagar). Responde logo à pergunta «isto muda só para mim ou para a casa?».</p>
+  <div class="ecra"><nav class="menu"><div class="logo"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div><a>Início</a><a>Dinheiro</a><a>Tarefas</a><a>Compras</a><a>Agenda</a></nav>
+    <div class="corpo"><div class="mig"><span>Início ›</span>Rita Bengui</div><h1>Rita Bengui</h1><div class="sub">Perfil e ajustes</div>
+      <div class="duas">
+        <div><div class="coluna-h">Só para si</div>
+          <div class="linha"><div class="av">R</div><div class="tx"><div>Rita Bengui</div><div>rita.bengui@gmail.com · Administradora</div></div><span class="lig">Terminar sessão</span></div>
+          <div class="campo"><div class="r">Avatar</div><div style="flex:1"></div><span class="lig">A sua inicial ›</span></div>
+          <div class="campo"><div class="r">Claro ou escuro</div><div style="flex:1"></div><div class="seg"><span class="on">Claro</span><span>Escuro</span><span>Sistema</span></div></div>
+          <div class="campo"><div class="r">Cor do perfil</div><div style="flex:1"></div><div class="bolas"><div class="bola on" style="background:#6E2BD9"></div><div class="bola" style="background:#0F7C80"></div><div class="bola" style="background:#1D5FA8"></div><div class="bola" style="background:#B0306A"></div><div class="bola" style="background:#1E7A55"></div><div class="bola" style="background:#4A5263"></div></div></div>
+          <div class="campo"><div class="r">Visual novo</div><div style="flex:1"></div><div class="tog"></div></div>
+          <div class="campo"><div class="r">Resumo diário</div><div style="flex:1"></div><div class="tog on"></div></div>
+          <div class="campo" style="min-height:80px"><div class="r">Avisos das tarefas</div><div class="chips"><span class="chip on">1 h</span><span class="chip">2 h</span><span class="chip">3 h</span><span class="chip">6 h</span><span class="chip">12 h</span><span class="chip">1 dia</span></div></div>
+        </div>
+        <div><div class="coluna-h">Para toda a casa</div>
+          <div class="linha"><div class="ic"></div><div class="tx"><div>Gestão da Casa</div><div>Rendimento, envelopes, semanada, membros</div></div><span class="seta">›</span></div>
+          <div class="linha"><div class="ic"></div><div class="tx"><div>Saúde da Família</div><div>4 consultas marcadas · 1 receita a expirar</div></div><span class="seta">›</span></div>
+          <div class="linha"><div class="ic"></div><div class="tx"><div>Documentação</div><div>O que a app faz, versão a versão</div></div><span class="seta">›</span></div>
+          <p class="fraco" style="margin:16px 0">Sincronizado com o servidor da casa — os outros membros veem as mudanças.</p>
+          <div class="zona" style="flex-wrap:wrap"><div class="tx" style="flex-basis:100%"><b style="color:var(--err)">Apagar dados</b><div class="fraco">Não se desfaz; pede os 2 administradores.</div></div><span class="perigo" style="flex:1">Repor demonstração</span><span class="perigo" style="flex:1">Começar de zero</span></div>
+        </div>
+      </div>
+    </div></div>
+</section>
+
+<div class="porque">
+  <b>Recomendação: E.</b> É a única que arruma pela pergunta que as pessoas fazem num ecrã de ajustes —
+  «isto muda só para mim, ou para a casa toda?» —, e o apagar fica do lado da casa, que é o que ele apaga.
+  A <b>A</b> é a melhor se o Perfil vier a crescer muito; a <b>B</b> é a mais simples de ler de uma ponta à outra.
+  Os dados são os da demonstração.
+</div>
+
+<script>
+  document.querySelectorAll('.topo button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.topo button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('section[data-p]').forEach(s => s.classList.toggle('oculto', s.dataset.p !== b.dataset.v));
+  });
+</script>
+</body>
+</html>

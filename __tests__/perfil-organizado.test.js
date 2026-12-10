@@ -91,9 +91,10 @@ describe('as secções', () => {
   it('são cinco, com nome, e por esta ordem', () => {
     // A ordem é a da distância a quem lê: primeiro a casa, depois este perfil,
     // depois a app, e no fim o que não se desfaz.
-    // A «Sessão» só existe na página do desktop (`comoPagina`, 09/12/2026): no
-    // telemóvel o terminar sessão é o ícone do cabeçalho da folha.
-    expect(seccoes()).toEqual(['A Casa', 'Aparência', 'Avisos', 'A App', 'Apagar Dados', 'Sessão']);
+    // A «Sessão» existiu na página do desktop de 09/12 a 10/12/2026; com a
+    // coluna única (opção B) o terminar sessão subiu para junto do email, como
+    // no cabeçalho da folha do telemóvel.
+    expect(seccoes()).toEqual(['A Casa', 'Aparência', 'Avisos', 'A App', 'Apagar Dados']);
   });
 
   it('⚠ nenhum bloco fica sem cabeçalho', () => {

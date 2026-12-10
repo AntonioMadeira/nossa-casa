@@ -717,7 +717,12 @@ O que se afasta dela, e porquê:
   `mesAberto`, «Abrir {mês seguinte}» sem ele. A coluna lateral é UMA secção com o nome do mês,
   em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extracto,
   metas (cada uma com o valor; «Sem metas» abre a nova meta) e equipamentos.
-- **Perfil no desktop** (1.20.1): os cartões da Aparência, dos Avisos e do Apagar Dados saem
+- **Perfil no desktop, uma coluna** (1.20.6, substitui as duas colunas da 1.20.1): coluna de
+  720; em cima o avatar de 56 (abre a escolha), o email a 15 e o papel a 13/`text3`, e o botão
+  «Terminar sessão» (44, borda `border`, ícone `logout`); depois Aparência, Avisos, A Casa, A App
+  e Apagar Dados — este numa caixa de borda 1 em `state.err`, canto `R.card`, fundo `surface`,
+  com os dois botões lado a lado. A secção «Sessão» saiu.
+- **Perfil no desktop** (1.20.1, substituído na 1.20.6): os cartões da Aparência, dos Avisos e do Apagar Dados saem
   (`caixa()` em `Perfil.jsx`: `Card` no telemóvel, uma `View` com `paddingTop` 16 na página);
   «Claro ou escuro» e «Cor do perfil» com o rótulo numa coluna de 140 à esquerda. Coluna de
   leitura: Aparência e Avisos; coluna lateral de 320: A Casa, A App, Sessão e Apagar Dados,

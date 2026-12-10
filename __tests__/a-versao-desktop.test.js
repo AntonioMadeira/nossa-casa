@@ -222,11 +222,14 @@ describe('o Perfil e a Documentação no desktop (1.19.5)', () => {
   it('o Perfil no desenho calmo (1.20.1): sem cartões na página, e o telemóvel com os de sempre', () => {
     // Um só sítio decide: a `caixa()` é um Card no telemóvel e uma View solta na página.
     expect(perfil).toMatch(/const caixa = \(style, filhos\) => \(comoPagina\s+\? <View [^\n]*\s+: <Card t=\{t\} style=\{style\}>/);
-    // Nenhum outro Card no ficheiro — senão a página voltava a ter caixas.
-    expect((perfil.match(/<Card /g) || []).length).toBe(1);
-    // A coluna de leitura começa pela Aparência; a lateral pela Casa.
-    expect(perfil).toMatch(/flexBasis: 480[^\n]*\s+\{secAparencia\}\s+\{cartaoAspeto\}\s+\{secAvisos\}/);
-    expect(perfil).toMatch(/flexBasis: 320[^\n]*\s+\{secCasa\}\s+\{secApp\}/);
+    // Só duas formas de Card no ficheiro: a `caixa()` e a `caixaDePerigo()` —
+    // a única caixa da página é a do apagar, com a borda de erro.
+    expect((perfil.match(/<Card /g) || []).length).toBe(2);
+    expect(perfil).toMatch(/const caixaDePerigo = \(style, filhos\) => \(comoPagina\s+\? <View style=\{\[style, \{ borderWidth: 1, borderColor: t\.state\.err/);
+  });
+  it('o Perfil numa só coluna (1.20.6, opção B): quem é, aparência, avisos, casa, app, apagar', () => {
+    expect(perfil).toMatch(/maxWidth: 720[\s\S]*?label="Escolher avatar"[\s\S]*?accessibilityLabel="Terminar sessão"[\s\S]*?\{secAparencia\}\s+\{cartaoAspeto\}\s+\{secAvisos\}\s+\{secCasa\}\s+\{secApp\}\s+\{secApagar\}/);
+    expect(perfil).not.toMatch(/<SectionTitle t=\{t\}>Sessão</);
   });
 });
 

@@ -134,6 +134,14 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
     ? { flexDirection: 'row', alignItems: 'center', gap: S.lg }
     : { gap: S.md };
   const rotuloDoCampo = comoPagina ? { width: 140 } : null;
+  // O apagar, na página, numa caixa com a borda de erro (opção B de
+  // design/perfil-cinco-arranjos.dc.html): a única caixa da página, e de
+  // propósito — é o que não se desfaz. Fundo de superfície, e não o `errBg`:
+  // sobre ele o texto do escuro não se lia.
+  const caixaDePerigo = (style, filhos) => (comoPagina
+    ? <View style={[style, { borderWidth: 1, borderColor: t.state.err, borderRadius: R.card,
+        backgroundColor: t.surface, padding: S.lg }]}>{filhos}</View>
+    : <Card t={t} style={style}>{filhos}</Card>);
 
   // ── As secções, numa constante cada (09/12/2026) ─────────────────────────
   // Para o telemóvel (a folha de sempre, pela mesma ordem) e o desktop (uma
@@ -391,7 +399,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
       {admin ? (
         <View>
           <SectionTitle t={t}>Apagar Dados</SectionTitle>
-          {caixa({ gap: S.lg }, <>
+          {caixaDePerigo({ gap: S.lg }, <>
             <Text style={{ fontFamily: FONT.body, fontSize: 13, lineHeight: 21, color: t.text2 }}>
               As duas acções não se desfazem, e nenhuma acontece ao toque:{' '}
               {nAdmins > 1
@@ -413,12 +421,10 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
                 irreversíveis; o que as protege é a confirmação dos
                 administradores, que nenhuma delas dispensa — e é por isso que
                 aproximá-las é aceitável. Sem essa porta não o seria. */}
-            {/* Na coluna lateral do desktop, 320 de largura, os dois não cabem
-                lado a lado: empilham-se. */}
-            <View style={{ flexDirection: comoPagina ? 'column' : 'row', gap: S.md }}>
+            <View style={{ flexDirection: 'row', gap: S.md }}>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('repor'); }}
                 accessibilityRole="button" accessibilityLabel="Repor dados de demonstração"
-                style={{ flex: comoPagina ? 0 : 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <Icon name="refresh" size={18} color={t.state.errTexto} />
                 <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '500', color: t.state.errTexto }}>
@@ -427,7 +433,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </Pressable>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('zero'); }}
                 accessibilityRole="button" accessibilityLabel="Começar de zero, casa nova"
-                style={{ flex: comoPagina ? 0 : 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <Icon name="trash" size={18} color={t.state.errTexto} />
                 <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: '500', color: t.state.errTexto }}>
@@ -490,29 +496,38 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
   if (comoPagina) {
     return (
       <>
-        {/* O desenho calmo (1.20.1): à esquerda, a coluna de leitura com o que
-            se mexe — a aparência e os avisos; à direita, a coluna lateral de
-            320 com o que se abre ou se faz uma vez — a casa, a app, a sessão e
-            o apagar. Quando as duas não cabem, a lateral passa para baixo. */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: S.xl * 2, rowGap: S.xl, alignItems: 'flex-start' }}>
-          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 480, minWidth: 0, gap: S.xl }}>
-            {secAparencia}
-            {cartaoAspeto}
-            {secAvisos}
-          </View>
-          <View style={{ flexGrow: 0, flexShrink: 1, flexBasis: 320, minWidth: 0, gap: S.xl }}>
-            {secCasa}
-            {secApp}
-            <View>
-              <SectionTitle t={t}>Sessão</SectionTitle>
-              <View style={{ paddingHorizontal: S.xs }}>
-                <Row t={t} icon="logout" title="Terminar sessão"
-                  sub={MEMBERS[user]?.email || ROLE_LABEL(s.roles[user], user)}
-                  onPress={onSignOut} last />
-              </View>
+        {/* Uma coluna (opção B de design/perfil-cinco-arranjos.dc.html,
+            10/12/2026): tudo numa coluna de leitura de 720, pela ordem em que
+            se usa — quem é, como vê, quando é avisado, a casa e a app, e no fim
+            o que não se desfaz. Eram duas colunas, e o olhar saltava entre elas.
+            O terminar sessão sobe para junto do email, onde se procura. */}
+        <View style={{ width: '100%', maxWidth: 720, gap: S.xl }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg }}>
+            <Tap onPress={() => setAEscolherAvatar(true)} label="Escolher avatar">
+              <Avatar {...avatarDe(user, MEMBERS[user], t.text3)} size={56} />
+            </Tap>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
+                {MEMBERS[user]?.email || user}
+              </Text>
+              <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>
+                {ROLE_LABEL(s.roles[user], user).replace(/^./, (c) => c.toUpperCase())}
+              </Text>
             </View>
-            {secApagar}
+            <Pressable onPress={onSignOut} accessibilityRole="button" accessibilityLabel="Terminar sessão"
+              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: R.row, borderWidth: 1,
+                borderColor: t.border, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: S.md,
+                opacity: pressed ? 0.7 : 1 })}>
+              <Icon name="logout" size={18} color={t.text2} />
+              <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>Terminar sessão</Text>
+            </Pressable>
           </View>
+          {secAparencia}
+          {cartaoAspeto}
+          {secAvisos}
+          {secCasa}
+          {secApp}
+          {secApagar}
         </View>
         {folhas}
       </>
