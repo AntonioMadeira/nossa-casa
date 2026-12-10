@@ -717,8 +717,8 @@ O que se afasta dela, e porquê:
   `mesAberto`, «Abrir {mês seguinte}» sem ele. A coluna lateral é UMA secção com o nome do mês,
   em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extracto,
   metas (cada uma com o valor; «Sem metas» abre a nova meta) e equipamentos.
-- **Perfil no desktop, uma coluna** (1.20.6, substitui as duas colunas da 1.20.1): coluna de
-  720; em cima o avatar de 56 (abre a escolha), o email a 15 e o papel a 13/`text3`, e o botão
+- **Perfil no desktop, uma coluna** (1.20.6, substitui as duas colunas da 1.20.1): uma coluna
+  com a largura toda da vista (1120; tinha 720 até à 1.20.7); em cima o avatar de 56 (abre a escolha), o email a 15 e o papel a 13/`text3`, e o botão
   «Terminar sessão» (44, borda `border`, ícone `logout`); depois Aparência, Avisos, A Casa, A App
   e Apagar Dados — este numa caixa de borda 1 em `state.err`, canto `R.card`, fundo `surface`,
   com os dois botões lado a lado. A secção «Sessão» saiu.

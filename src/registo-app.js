@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.20.6';
+export const APP_VERSION = '1.20.7';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -162,6 +162,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.20.7 ──────────────────────────────────────────────────────────────
+  { v: '1.20.7', d: '10/12/2026', k: 'corrigido', a: 'Perfil', t: 'Na versão desktop, o Perfil ocupa a largura toda, como as outras páginas — estava limitado a 720 px e encostado à esquerda' },
   // ── 1.20.6 ──────────────────────────────────────────────────────────────
   { v: '1.20.6', d: '10/12/2026', k: 'alterado', a: 'Perfil', t: 'Na versão desktop, o Perfil numa só coluna, pela ordem em que se usa: o email e o papel com «Terminar sessão» ao lado, a aparência, os avisos, a casa e a app, e no fim o apagar dados numa caixa com a borda vermelha, com os dois botões lado a lado' },
   // ── 1.20.5 ──────────────────────────────────────────────────────────────

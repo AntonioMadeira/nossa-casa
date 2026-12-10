@@ -1,6 +1,6 @@
 # Checklist de Implementação vs Especificação
 
-## ★ Estado a 10/12/2026 — versão 1.20.6
+## ★ Estado a 10/12/2026 — versão 1.20.7
 
 A app está publicada em **https://anossacasa.app**, com o servidor da casa na VPS (ver `README.md`).
 O que mudou, versão a versão, está na própria app (Perfil → Documentação → «Novidades»,
@@ -50,6 +50,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.20.4** — Saúde: com todas as consultas no arquivo, as «Arquivadas» também sumiam do ecrã.
 - **1.20.5** — a marca de água do logotipo também no desktop (440 px, a mesma `MarcaDeAgua`).
 - **1.20.6** — o Perfil do desktop numa só coluna (opção B de `design/perfil-cinco-arranjos.dc.html`).
+- **1.20.7** — e com a largura toda da vista, como as outras páginas.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

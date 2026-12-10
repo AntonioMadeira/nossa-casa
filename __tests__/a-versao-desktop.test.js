@@ -228,7 +228,9 @@ describe('o Perfil e a Documentação no desktop (1.19.5)', () => {
     expect(perfil).toMatch(/const caixaDePerigo = \(style, filhos\) => \(comoPagina\s+\? <View style=\{\[style, \{ borderWidth: 1, borderColor: t\.state\.err/);
   });
   it('o Perfil numa só coluna (1.20.6, opção B): quem é, aparência, avisos, casa, app, apagar', () => {
-    expect(perfil).toMatch(/maxWidth: 720[\s\S]*?label="Escolher avatar"[\s\S]*?accessibilityLabel="Terminar sessão"[\s\S]*?\{secAparencia\}\s+\{cartaoAspeto\}\s+\{secAvisos\}\s+\{secCasa\}\s+\{secApp\}\s+\{secApagar\}/);
+    // E a largura toda, como as outras páginas — sem teto próprio (10/12/2026).
+    expect(perfil).not.toMatch(/maxWidth: 720/);
+    expect(perfil).toMatch(/<View style=\{\{ width: '100%', gap: S\.xl \}\}>[\s\S]*?label="Escolher avatar"[\s\S]*?accessibilityLabel="Terminar sessão"[\s\S]*?\{secAparencia\}\s+\{cartaoAspeto\}\s+\{secAvisos\}\s+\{secCasa\}\s+\{secApp\}\s+\{secApagar\}/);
     expect(perfil).not.toMatch(/<SectionTitle t=\{t\}>Sessão</);
   });
 });

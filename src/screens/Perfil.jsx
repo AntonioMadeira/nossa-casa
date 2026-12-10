@@ -497,11 +497,14 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
     return (
       <>
         {/* Uma coluna (opção B de design/perfil-cinco-arranjos.dc.html,
-            10/12/2026): tudo numa coluna de leitura de 720, pela ordem em que
+            10/12/2026): tudo numa coluna, pela ordem em que
             se usa — quem é, como vê, quando é avisado, a casa e a app, e no fim
             o que não se desfaz. Eram duas colunas, e o olhar saltava entre elas.
             O terminar sessão sobe para junto do email, onde se procura. */}
-        <View style={{ width: '100%', maxWidth: 720, gap: S.xl }}>
+        {/* ⚠ A LARGURA TODA, como as outras páginas (10/12/2026: «deve ter a
+            largura toda»). Tinha um teto de 720 dentro da vista de 1120, e a
+            página ficava encostada à esquerda com meio ecrã vazio. */}
+        <View style={{ width: '100%', gap: S.xl }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg }}>
             <Tap onPress={() => setAEscolherAvatar(true)} label="Escolher avatar">
               <Avatar {...avatarDe(user, MEMBERS[user], t.text3)} size={56} />
