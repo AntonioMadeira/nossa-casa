@@ -14,6 +14,7 @@ import { lerEntradaRapida } from './entradaRapida';
 import GraficoDoRitmo from './GraficoDoRitmo';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
+import { contaDosPassos } from '../sheets/PartesDaTarefa';
 import ComprasMobile from '../screens/Compras';
 import AgendaMobile from '../screens/Agenda';
 
@@ -1090,6 +1091,12 @@ function TarefasDesktop({ t, user, abrirInicial, quem }) {
         style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
         <Texto t={t} fraco={feita(x)} riscado={feita(x)}>{x.title}</Texto>
       </Pressable>
+      {/* Os passos e a nota (10/12/2026), como na linha do telemóvel. */}
+      {contaDosPassos(x.passos) ? (
+        <Text accessibilityLabel={`${contaDosPassos(x.passos)} passos feitos`}
+          style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{contaDosPassos(x.passos)}</Text>
+      ) : null}
+      {x.notas ? <Icon name="nota" size={16} color={t.text3} /> : null}
       {x.today && !feita(x) ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>hoje</Text> : null}
       <View style={{ width: 136 }}><Nota t={t}>{x.recur || 'Uma vez'}</Nota></View>
       <View style={{ width: 120, flexDirection: 'row', alignItems: 'center', gap: S.md }}>

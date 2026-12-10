@@ -79,7 +79,12 @@ const CAMPOS = [
   ['artigos', 'visibilidade', { type: 'select', values: ['familia', 'adultos', 'so-eu'], maxSelect: 1 }],
   // «Só eu» nas tarefas (02/12/2026): quem a criou, e quem a vê.
   ['tarefas', 'autor', { type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false }],
-  ['tarefas', 'visibilidade', { type: 'select', values: ['familia', 'so-eu'], maxSelect: 1 }],
+  ['tarefas', 'visibilidade', { type: 'select', values: ['familia', 'so-eu', 'escolher'], maxSelect: 1 }],
+  // Os passos, as notas e o «escolher» quem vê (10/12/2026). A escolha acima
+  // ganha «escolher» — esta tabela só ACRESCENTA valores a uma escolha.
+  ['tarefas', 've', { type: 'relation', alvo: 'membros', maxSelect: 20, cascadeDelete: false }],
+  ['tarefas', 'passos', { type: 'json', maxSize: 20000 }],
+  ['tarefas', 'notas', { type: 'text', max: 5000 }],
   // O arquivo das tarefas (02/12/2026). `fora_do_arquivo` pela NEGATIVA: nasce
   // a `false` nas tarefas que já existem, e `false` é o normal.
   ['tarefas', 'arquivada_em', { type: 'date' }],
@@ -398,6 +403,14 @@ const RECEITA_LER =
   `receita.episodio.casa = @request.auth.casa && ${ADULTO}`
   + ` && (receita.episodio.membro = @request.auth.id || receita.episodio.membro.papel = "crianca"`
   + ` || ${PARTILHADA('receita.episodio.membro')})`;
+// Quem vê uma tarefa «escolher», e o registo dela (10/12/2026). O mesmo texto
+// do `criar-colecoes.mjs`.
+const VE_A_TAREFA = '(visibilidade != "escolher" || autor = @request.auth.id || atribuido_a = @request.auth.id || ve.id ?= @request.auth.id)';
+const VE_O_REGISTO = '(tarefa.visibilidade != "escolher" || tarefa.autor = @request.auth.id || tarefa.atribuido_a = @request.auth.id || tarefa.ve.id ?= @request.auth.id)';
+const VE_ANCORADO = '(ve:length = 0 || ve.casa = @request.auth.casa)';
+// Ao ALTERAR, os campos simples são os da linha que já está guardada: a âncora
+// tem de ler o corpo, senão uma lista nova com alguém de fora passava.
+const VE_ANCORADO_NO_CORPO = '(@request.body.ve:isset = false || @request.body.ve:length = 0 || @request.body.ve.casa = @request.auth.casa)';
 const REGRAS = [
   // ⚠ A `users` fecha-se. É a coleção de autenticação que o PocketBase traz de
   // origem e que esta casa NUNCA usa — quem entra na app entra pelos `membros`.
@@ -422,19 +435,19 @@ const REGRAS = [
   // 02/12/2026, o «Só eu»: o registo de uma tarefa privada é tão privado como
   // ela. O texto é o do `criar-colecoes.mjs`.
   ['tarefas_feitas', {
-    deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = "")) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-    createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && marcada_por = @request.auth.id && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.atribuido_a = @request.auth.id || ${ADULTO}) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-    updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO} && marcada_por.casa = @request.auth.casa && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-    listRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-    viewRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+    deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = "")) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+    createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && marcada_por = @request.auth.id && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.atribuido_a = @request.auth.id || ${ADULTO}) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+    updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO} && marcada_por.casa = @request.auth.casa && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+    listRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+    viewRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
   }],
   // «Só eu» nas tarefas (02/12/2026).
   ['tarefas', {
-    listRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
-    viewRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
-    createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (autor = "" || autor = @request.auth.id) && (visibilidade != "so-eu" || (autor = @request.auth.id && (atribuido_a = "" || atribuido_a = @request.auth.id) && pontos = 0))`,
-    updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (visibilidade != "so-eu" || autor = @request.auth.id) && (@request.body.autor:isset = false || @request.body.autor = autor || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.visibilidade:isset = false || @request.body.visibilidade != "so-eu" || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id))`,
-    deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
+    listRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA}`,
+    viewRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA}`,
+    createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (autor = "" || autor = @request.auth.id) && (visibilidade != "so-eu" || (autor = @request.auth.id && (atribuido_a = "" || atribuido_a = @request.auth.id) && pontos = 0)) && (visibilidade != "escolher" || autor = @request.auth.id) && ${VE_ANCORADO}`,
+    updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA} && ${VE_ANCORADO_NO_CORPO} && (@request.body.autor:isset = false || @request.body.autor = autor || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.visibilidade:isset = false || (@request.body.visibilidade = "familia" && visibilidade != "escolher") || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.ve:isset = false || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id))`,
+    deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA}`,
   }],
   // Os dois buracos a sério que o guarda alargado apanhou (12/09/2026): uma
   // adulta de outra casa escrevia no cofre de uma criança desta, e lançava um

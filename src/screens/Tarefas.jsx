@@ -4,13 +4,14 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY, ddmm } from '../format';
 
-import { SectionTitle, Linha, Label, Pill, Choice, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
+import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
 import CampoData from '../CampoData';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
 import ListaArrastavel, { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import NovaTarefa from '../sheets/NovaTarefa';
+import { Passos, Notas, QuemVe, contaDosPassos } from '../sheets/PartesDaTarefa';
 import FiltroDeMembros, { EscolherPessoa } from '../FiltroDeMembros';
 import { useAcaoDoEcra } from '../AcaoDoEcra';
 
@@ -46,7 +47,7 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
   const trocas = trocasDeHoje();
   const [filter, setFilter] = useState('Todos');
   const [manage, setManage] = useState(abrir || null);
-  React.useEffect(() => { if (abrir) { setManage(abrir); setRascunho({ title: null, pts: null }); } }, [abrir]);
+  React.useEffect(() => { if (abrir) { setManage(abrir); setRascunho({ title: null, pts: null, notas: null }); } }, [abrir]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [aApagar, setAApagar] = useState(null);
   // O rascunho do TÍTULO e dos PONTOS da tarefa aberta (15/09/2026 — «quando se
@@ -54,7 +55,8 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
   // tocou»: mostra-se o da tarefa. Os outros campos aplicam-se ao toque, como
   // sempre; estes dois juntam-se e vão no «Guardar alterações» — aplicar a
   // cada tecla era uma escrita no servidor por cada letra do nome.
-  const [rascunho, setRascunho] = useState({ title: null, pts: null });
+  // E as NOTAS (10/12/2026), pela mesma razão: gravam-se ao sair da caixa.
+  const [rascunho, setRascunho] = useState({ title: null, pts: null, notas: null });
 
   // ⚠ As arquivadas saem da lista e vão para o Arquivo, no fim (02/12/2026,
   // `design/tarefa-conclui-e-arquiva.dc.html`). A folha de gestão procura em
@@ -87,7 +89,13 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
   const tituloDoRascunho = task ? (rascunho.title ?? task.title) : '';
   const pontosDoRascunho = task ? (rascunho.pts ?? (task.pts || 0)) : 0;
   const rascunhoMudou = !!task && (tituloDoRascunho.trim() !== task.title || pontosDoRascunho !== (task.pts || 0));
-  const fecharTarefa = () => { setManage(null); setRascunho({ title: null, pts: null }); };
+  const notasDoRascunho = task ? (rascunho.notas ?? (task.notas || '')) : '';
+  const gravarNotas = () => {
+    if (task && rascunho.notas !== null && rascunho.notas !== (task.notas || '')) {
+      editarTarefa(task.id, { notas: rascunho.notas });
+    }
+  };
+  const fecharTarefa = () => { gravarNotas(); setManage(null); setRascunho({ title: null, pts: null, notas: null }); };
   const guardarTarefa = () => {
     if (!task) return;
     if (!tituloDoRascunho.trim()) return;
@@ -241,6 +249,16 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
                       {/* «Só eu» (02/12/2026): a mesma pastilha do evento privado. Só
                           aparece a quem a criou — a mais ninguém a tarefa chega. */}
                       {x.vis === 'so-eu' ? <Pill label="Só eu" fg={t.text3} bg={t.subtle} border={t.border} /> : null}
+                      {/* Os passos e a nota, para se saber sem abrir (10/12/2026):
+                          «2/5» e o ícone da nota. Não são alvos — a linha é um
+                          destino só. */}
+                      {contaDosPassos(x.passos) ? (
+                        <Text accessibilityLabel={`${contaDosPassos(x.passos)} passos feitos`}
+                          style={{ fontFamily: FONT.ui, fontSize: 11.5, fontWeight: '600', color: t.text3 }}>
+                          {contaDosPassos(x.passos)}
+                        </Text>
+                      ) : null}
+                      {x.notas ? <Icon name="nota" size={16} color={t.text3} /> : null}
                       {pontosNasTarefas && x.pts > 0 && !done ? <Pill label={`${x.pts} pt`} fg={t.text2} bg={t.card} border={t.border} /> : null}
                     </Pressable>
                     {/* Arquivar já, sem esperar as 24 h — só numa concluída. */}
@@ -462,30 +480,29 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
               ⚠ E só passa a «Só eu» uma tarefa SUA que ainda não rendeu pontos:
               tornar privada a tarefa do Léo era tirar-lha, e zerar os pontos de
               uma que já rendeu era mexer no que ele ganhou. */}
+          {/* ── Passos e notas (10/12/2026) ──────────────────────────────────
+              Opção A de `design/tarefas-subtarefas-notas-partilha.dc.html`.
+              Quem vê a tarefa muda-os; um passo grava-se ao tocar, a nota ao
+              sair da caixa. */}
+          <Passos t={t} passos={task.passos || []} onMudar={(p) => editarTarefa(task.id, { passos: p })} />
+          <Notas t={t} valor={notasDoRascunho}
+            onMudar={(v) => setRascunho(r => ({ ...r, notas: v }))} aoSair={gravarNotas} />
+
+          {/* «Escolher» (10/12/2026): a lista de quem vê, que também só a muda
+              quem a criou — o servidor recusa o resto
+              (`provar-escolher-quem-ve.mjs`). */}
           {(() => {
             const minha = !task.autor || task.autor === user;
             if (!minha || (MEMBERS[user] && MEMBERS[user].kid)) return null;
-            const soEu = task.vis === 'so-eu';
             const podePrivar = (!task.who || task.who === user) && !jaRendeu(task.id);
             return (
-              <>
-                <SectionTitle t={t}>Quem Vê</SectionTitle>
-                <View style={{ gap: S.sm }}>
-                  <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
-                    <Choice t={t} label="A casa toda" selected={!soEu}
-                      onPress={() => { if (soEu) editarTarefa(task.id, { vis: 'familia' }); }} />
-                    <Choice t={t} label="Só eu" selected={soEu}
-                      onPress={() => { if (!soEu && podePrivar) editarTarefa(task.id, { vis: 'so-eu', who: user, pts: 0, autor: user }); }} />
-                  </View>
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-                    {soEu
-                      ? 'Só a vê quem a criou: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
-                      : podePrivar
-                        ? 'Todos os membros da casa veem esta tarefa.'
-                        : 'Todos os membros da casa veem esta tarefa. Só uma tarefa sua, que ainda não rendeu pontos, pode passar a «Só eu».'}
-                  </Text>
-                </View>
-              </>
+              <QuemVe t={t} vis={task.vis} ve={task.ve || []} user={user} quemFaz={task.who}
+                membros={membrosDaCasa} MEMBERS={MEMBERS} podePrivar={podePrivar || task.vis === 'so-eu'}
+                onMudar={({ vis, ve }) => editarTarefa(task.id, vis === 'so-eu'
+                  ? { vis: 'so-eu', ve: [], who: user, pts: 0, autor: user }
+                  : vis === 'escolher'
+                    ? { vis: 'escolher', ve: [user, ...ve], autor: user }
+                    : { vis: 'familia', ve: [] })} />
             );
           })()}
 
@@ -557,7 +574,8 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
               + `com ${aApagarTarefa.who} — um ponto ganho não se desfaz. Não se desfaz.`
             : 'A tarefa sai da lista e não volta. Não se desfaz.'}
           confirmLabel="Apagar"
-          onConfirm={() => { removerTarefa(aApagar); setAApagar(null); fecharTarefa(); }}
+          // Sem o `fecharTarefa`, que grava a nota por gravar: a tarefa acabou de sair.
+          onConfirm={() => { removerTarefa(aApagar); setAApagar(null); setManage(null); setRascunho({ title: null, pts: null, notas: null }); }}
           onCancel={() => setAApagar(null)} />
       ) : null}
 

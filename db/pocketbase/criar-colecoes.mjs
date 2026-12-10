@@ -618,6 +618,13 @@ await criar({
 });
 
 // ── Tarefas ──────────────────────────────────────────────────────────────────
+// Quem vê uma tarefa «escolher», e o registo dela (10/12/2026).
+const VE_A_TAREFA = '(visibilidade != "escolher" || autor = @request.auth.id || atribuido_a = @request.auth.id || ve.id ?= @request.auth.id)';
+const VE_O_REGISTO = '(tarefa.visibilidade != "escolher" || tarefa.autor = @request.auth.id || tarefa.atribuido_a = @request.auth.id || tarefa.ve.id ?= @request.auth.id)';
+const VE_ANCORADO = '(ve:length = 0 || ve.casa = @request.auth.casa)';
+// Ao ALTERAR, os campos simples são os da linha que já está guardada: a âncora
+// tem de ler o corpo, senão uma lista nova com alguém de fora passava.
+const VE_ANCORADO_NO_CORPO = '(@request.body.ve:isset = false || @request.body.ve:length = 0 || @request.body.ve.casa = @request.auth.casa)';
 await criar({
   name: 'tarefas', type: 'base',
   fields: [
@@ -659,7 +666,16 @@ await criar({
     // quem a criou: atribuída a si (ou a ninguém) e sem pontos — uma tarefa
     // privada atribuída a uma criança seria uma tarefa que ela não vê.
     rel('autor', ids.membros),
-    sel('visibilidade', ['familia', 'so-eu']),
+    // ⚠ «escolher» (10/12/2026): só as pessoas do `ve` — mais quem a criou e a
+    // quem foi atribuída, que a veem sempre. Opção A de
+    // `design/tarefas-subtarefas-notas-partilha.dc.html`.
+    sel('visibilidade', ['familia', 'so-eu', 'escolher']),
+    rel('ve', ids.membros, { maxSelect: 20 }),
+    // Os passos (subtarefas) e as notas da tarefa (10/12/2026). São DA tarefa e
+    // herdam a visibilidade dela: quem não a vê não os recebe. Os passos são
+    // uma lista `[{ t, feito }]` — um atributo, não um saldo (INVARIANTE #2).
+    json('passos', { maxSize: 20000 }),
+    txt('notas', { max: 5000 }),
     // O ARQUIVO das tarefas de uma vez (02/12/2026, `design/tarefa-conclui-e-
     // arquiva.dc.html`). Uma tarefa concluída vai para o arquivo 24 h depois —
     // isso calcula-se, não se escreve. Escreve-se só o que é uma decisão de
@@ -678,11 +694,17 @@ await criar({
   // o próprio ver». Imposto AQUI e não no ecrã (INVARIANTE #3): uma linha
   // «so-eu» não é devolvida a mais ninguém. Desenho em `design/so-eu-ve.dc.html`.
   // O texto é o mesmo no `acrescentar-campos.mjs` e na migração 1792600000.
-  listRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
-  viewRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
-  createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (autor = "" || autor = @request.auth.id) && (visibilidade != "so-eu" || (autor = @request.auth.id && (atribuido_a = "" || atribuido_a = @request.auth.id) && pontos = 0))`,
-  updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (visibilidade != "so-eu" || autor = @request.auth.id) && (@request.body.autor:isset = false || @request.body.autor = autor || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.visibilidade:isset = false || @request.body.visibilidade != "so-eu" || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id))`,
-  deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || autor = @request.auth.id)`,
+  // ⚠ «Escolher» (10/12/2026): uma tarefa «escolher» só é devolvida a quem a
+  // criou, a quem foi atribuída e a quem está no `ve` — o resto da casa não a
+  // recebe. Só o autor a põe nesse modo ou muda a lista; e o `ve` é ANCORADO à
+  // casa (todas as pessoas da lista são desta casa). Provado em
+  // `provar-escolher-quem-ve.mjs`. O texto é o mesmo no `acrescentar-campos.mjs`
+  // e na migração 1793200000.
+  listRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA}`,
+  viewRule: `${DA_CASA} && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA}`,
+  createRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (autor = "" || autor = @request.auth.id) && (visibilidade != "so-eu" || (autor = @request.auth.id && (atribuido_a = "" || atribuido_a = @request.auth.id) && pontos = 0)) && (visibilidade != "escolher" || autor = @request.auth.id) && ${VE_ANCORADO}`,
+  updateRule: `${DA_CASA} && ${ADULTO} && (atribuido_a = "" || atribuido_a.casa = @request.auth.casa) && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA} && ${VE_ANCORADO_NO_CORPO} && (@request.body.autor:isset = false || @request.body.autor = autor || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.visibilidade:isset = false || (@request.body.visibilidade = "familia" && visibilidade != "escolher") || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id)) && (@request.body.ve:isset = false || autor = @request.auth.id || (autor = "" && @request.body.autor = @request.auth.id))`,
+  deleteRule: `${DA_CASA} && ${ADULTO} && (visibilidade != "so-eu" || autor = @request.auth.id) && ${VE_A_TAREFA}`,
 });
 
 // ADITIVA: uma linha por (tarefa, dia). Os pontos só contam com confirmada_em.
@@ -728,11 +750,11 @@ await criar({
   // pontos contados: desfazê-la é de adulto. (10/09/2026, ao ligar a marcação
   // da criança ao servidor.)
   // ⚠ O registo de uma tarefa «Só eu» é tão privado como ela (02/12/2026).
-  listRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-  viewRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-  createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && marcada_por = @request.auth.id && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.atribuido_a = @request.auth.id || ${ADULTO}) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-  updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO} && marcada_por.casa = @request.auth.casa && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
-  deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = "")) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id)`,
+  listRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+  viewRule: `${DA_CASA} && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+  createRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && marcada_por = @request.auth.id && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.atribuido_a = @request.auth.id || ${ADULTO}) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+  updateRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && ${ADULTO} && marcada_por.casa = @request.auth.casa && (confirmada_por = "" || confirmada_por.casa = @request.auth.casa) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
+  deleteRule: `${DA_CASA} && tarefa.casa = @request.auth.casa && (${ADULTO} || (marcada_por = @request.auth.id && confirmada_em = "")) && (tarefa.visibilidade != "so-eu" || tarefa.autor = @request.auth.id) && ${VE_O_REGISTO}`,
 });
 
 // ── Dinheiro ─────────────────────────────────────────────────────────────────

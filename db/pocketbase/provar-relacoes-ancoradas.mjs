@@ -320,6 +320,9 @@ const ATAQUES = [
   // O autor de uma tarefa (02/12/2026): a vizinha não cria uma tarefa em nome
   // da Rita — que seria uma tarefa «Só eu» da Rita, escrita por outra pessoa.
   ['tarefas', 'autor', { titulo: 'X', recorrencia: 'uma_vez', autor: () => rita.id }],
+  // Quem vê uma tarefa «escolher» (10/12/2026): a vizinha não partilha uma
+  // tarefa dela com a Rita, que é de outra casa (`ve.casa`).
+  ['tarefas', 've', { titulo: 'X', recorrencia: 'uma_vez', autor: '@eu', visibilidade: 'escolher', ve: () => [rita.id] }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {

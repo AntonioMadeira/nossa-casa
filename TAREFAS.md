@@ -64,6 +64,13 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   disponível, ritmo e envelopes), setas ← → e teclas, e sete círculos por baixo na cor do estado,
   ordenados pela urgência. A escolha guarda-se pela chave da área.
 - **1.22.1** — nas Tarefas do desktop, a caixa por marcar tem a cor do grupo de urgência.
+- **1.23.0** — passos, notas e «Quem vê» nas tarefas (opção A de
+  `design/tarefas-subtarefas-notas-partilha.dc.html`), no telemóvel e no desktop. A folha ganha
+  Passos (marcar, tirar, acrescentar), Notas (gravam ao sair da caixa) e Quem vê com Só eu · A casa ·
+  Escolher; «Escolher» abre a lista dos membros (`CampoDeEscolha` com `multipla`). No servidor:
+  `tarefas.passos/notas/ve` e a visibilidade «escolher», com as regras de `tarefas` e
+  `tarefas_feitas` a não devolver a tarefa — nem o registo — a quem não a criou, não a faz e não
+  está na lista. Migração 1793200000; prova `provar-escolher-quem-ve.mjs` (22).
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

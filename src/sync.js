@@ -520,6 +520,12 @@ export async function puxarCasa() {
     // ninguém uma tarefa «Só eu»; aqui é só o cadeado na linha.
     vis: visibilidadeDaTarefa(t.visibilidade),
     autor: nomeDoMembro[t.autor] || null,
+    // Os passos, as notas e quem vê uma tarefa «escolher» (10/12/2026). A uma
+    // pessoa fora do `ve` o servidor nem a devolve (INVARIANTE #3); aqui o
+    // `ve` só serve para a folha mostrar quem lá está.
+    passos: passosDaTarefa(t.passos),
+    notas: t.notas || '',
+    ve: (t.ve || []).map(id => nomeDoMembro[id]).filter(Boolean),
     // O arquivo (02/12/2026): as duas decisões de alguém. As 24 h depois de
     // concluída calculam-se na loja (`estadoDaTarefa`), não se escrevem.
     arquivadaEm: t.arquivada_em || null,
@@ -1326,12 +1332,18 @@ export async function apagarEvento(idNoServidor) {
 // «Quem vê», para o servidor (02/12/2026). Um valor que não se conhece é o
 // mais ABERTO? Não: é «familia», que é o que a linha era antes de haver
 // escolha — o «so-eu» só se escreve quando se pede.
-export const visibilidadeDaTarefa = (v) => (v === 'so-eu' ? 'so-eu' : 'familia');
+export const visibilidadeDaTarefa = (v) => (v === 'so-eu' || v === 'escolher' ? v : 'familia');
+
+// Os passos de uma tarefa (10/12/2026): `[{ t, feito }]`, e só isso. Um JSON
+// do servidor é o que lá estiver — uma linha sem texto não é um passo.
+export const passosDaTarefa = (v) => (Array.isArray(v) ? v : [])
+  .filter(p => p && typeof p.t === 'string' && p.t.trim())
+  .map(p => ({ t: p.t.trim().slice(0, 120), feito: !!p.feito }));
 export const visibilidadeDoArtigo = (v) => (v === 'so-eu' || v === 'adultos' ? v : 'familia');
 
 // ⚠ `autor` é quem tem a sessão (02/12/2026): é ele que uma tarefa «Só eu»
 // pertence, e o servidor recusa outro.
-export async function tarefaDaCasa({ casa, titulo, atribuidoA, recorrencia, pontos, urgencia, prazo, prazoHora, autor, visibilidade }) {
+export async function tarefaDaCasa({ casa, titulo, atribuidoA, recorrencia, pontos, urgencia, prazo, prazoHora, autor, visibilidade, passos, notas, ve }) {
   const soEu = visibilidadeDaTarefa(visibilidade) === 'so-eu';
   return criarOuEnfileirarCasa('tarefas', {
     casa,
@@ -1347,6 +1359,10 @@ export async function tarefaDaCasa({ casa, titulo, atribuidoA, recorrencia, pont
     pontos: soEu ? 0 : (Number(pontos) || 0),
     urgencia: Number.isFinite(Number(urgencia)) ? Number(urgencia) : 1,
     prazo: prazo ? isoComHora(prazo, prazoHora) : null,
+    passos: passosDaTarefa(passos),
+    notas: String(notas || '').slice(0, 5000),
+    // Só uma tarefa «escolher» leva lista — nas outras ficaria a mentir.
+    ve: visibilidadeDaTarefa(visibilidade) === 'escolher' ? (ve || []).filter(Boolean) : [],
   });
 }
 
@@ -1359,6 +1375,10 @@ export async function alterarTarefa(idNoServidor, campos) {
   if ('urgencia' in campos) linha.urgencia = Number(campos.urgencia) || 0;
   if ('recorrencia' in campos) linha.recorrencia = RECORRENCIA_NO_SERVIDOR[campos.recorrencia] || 'uma_vez';
   if ('visibilidade' in campos) linha.visibilidade = visibilidadeDaTarefa(campos.visibilidade);
+  if ('passos' in campos) linha.passos = passosDaTarefa(campos.passos);
+  if ('notas' in campos) linha.notas = String(campos.notas || '').slice(0, 5000);
+  // ⚠ Só quem a criou muda a lista — o servidor recusa o resto.
+  if ('ve' in campos) linha.ve = (campos.ve || []).filter(Boolean);
   // O arquivo (02/12/2026): arquivar já, ou tirar de lá. `null` apaga a data.
   if ('arquivadaEm' in campos) linha.arquivada_em = campos.arquivadaEm || null;
   if ('foraDoArquivo' in campos) linha.fora_do_arquivo = !!campos.foraDoArquivo;

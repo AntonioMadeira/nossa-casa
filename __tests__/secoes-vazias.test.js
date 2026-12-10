@@ -66,6 +66,11 @@ const NUNCA_VAZIAS = {
     'o `agruparPorDia` de `src/registo-da-casa.js` só devolve dias com linhas',
   // Os Avisos (02/12/2026): o resumo diário vem sempre, e a lista é a
   // constante `AVISOS`, com seis.
+  // Os passos, as notas e quem vê uma tarefa (10/12/2026).
+  'src/sheets/PartesDaTarefa.jsx :: {tituloDosPassos}':
+    'o campo «Acrescentar um passo» está sempre por baixo do título, haja passos ou não',
+  'src/sheets/PartesDaTarefa.jsx :: Quem Vê':
+    'o segmentado das três escolhas fixas está sempre lá; a lista das pessoas é só a do campo «Escolher»',
   'src/screens/Perfil.jsx :: Avisos':
     'o resumo diário está sempre lá, e a fila dos avisos das tarefas é a constante `AVISOS`',
 };

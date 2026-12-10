@@ -764,6 +764,18 @@ O que se afasta dela, e porquê:
   «Claro ou escuro» e «Cor do perfil» com o rótulo numa coluna de 140 à esquerda. Coluna de
   leitura: Aparência e Avisos; coluna lateral de 320: A Casa, A App, Sessão e Apagar Dados,
   com os dois botões empilhados.
+- **Tarefas, passos, notas e quem vê** (1.23.0, `src/sheets/PartesDaTarefa.jsx`): três secções na
+  folha da tarefa e na Nova Tarefa, por esta ordem, antes do «Quem Faz». **Passos**: título
+  «Passos · 1 de 2»; cada passo é uma linha de 44 com a `MarcaDeEstado` (20) e o texto (15, riscado
+  em `text3` quando feito), e um «×» de 44 à direita que o tira; no fim, um campo de 44
+  «Acrescentar um passo» e um «+» de 44 (Enter também acrescenta); até 30 passos de 120 caracteres.
+  **Notas**: uma caixa de 88 de altura mínima, texto livre até 5000; numa tarefa que já existe
+  grava ao sair da caixa. **Quem Vê**: `Segmented` pequeno Só eu · A casa · Escolher; em
+  «Escolher», um `CampoDeEscolha` `multipla` com o ícone `eye` («Só si, por enquanto» sem
+  ninguém), que abre a folha «Quem vê» com as pessoas da casa menos quem cria, cada uma com a
+  marca vazia ou marcada; a frase por baixo diz quem a vê («Veem-na si, Tomás e Mia, que a faz.
+  Mais ninguém a recebe.»). Na **linha** da lista, entre o título e os pontos: «1/2» (11,5, 600,
+  `text3`; no desktop 13) e o ícone `nota` de 16 em `text3` — não são alvos.
 - **Tarefas, a caixa de marcar** (1.22.1): a borda de 2 da caixa por marcar tem a cor do título do
   grupo onde a linha está — `errTexto` nas Urgentes, `warnTexto` nas Normais, `text3` nas Sem
   Pressa (e no Arquivo). Marcada, é o acento cheio com o visto a branco, como antes.

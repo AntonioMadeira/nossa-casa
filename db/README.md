@@ -73,6 +73,7 @@ Os acrescentos desde 30/11/2026, com as suas provas:
 | «Começar de Zero» com todos os administradores | `pb_hooks/limpar-casa.pb.js` | `provar-limpar-casa` |
 | A ficha de saúde partilhada | `partilhas_saude`, leitura das 7 coleções, migração 1792500000 | `provar-partilha-saude` |
 | «Só eu» nas tarefas e nos artigos | `tarefas.autor/visibilidade`, regras, migração 1792600000 | `provar-so-eu` |
+| Passos, notas e «Escolher» quem vê (10/12/2026) | `tarefas.passos/notas/ve`, visibilidade «escolher», regras de `tarefas` e `tarefas_feitas`, migração 1793200000 | `provar-escolher-quem-ve` |
 | O arquivo das tarefas | `tarefas.arquivada_em/fora_do_arquivo`, migração 1792700000 | `provar-arquivo-tarefas` |
 | Os avisos das tarefas | `preferencias.avisos_tarefas`, migração 1792800000 | (só o campo) |
 | O nome de cada fotografia (08/12/2026) | `equipamentos.etiquetas` — JSON, `foto` ou o nome do ficheiro → o nome; migração 1793100000 | ensaio numa cópia da base da casa: o campo nasce, os nomes guardam-se e leem-se |

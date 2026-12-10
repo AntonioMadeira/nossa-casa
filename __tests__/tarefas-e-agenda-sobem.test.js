@@ -146,7 +146,10 @@ describe('a loja guarda o id do servidor, senão fica imutável', () => {
     // partilhada e imutável do outro lado.
     const i = loja.indexOf('const criarTarefa');
     expect(i).toBeGreaterThan(0);
-    const bloco = loja.slice(i, i + 1800);
+    // ⚠ Até ao FIM da função, e não 1800 caracteres: os passos, as notas e o
+    // «escolher» (10/12/2026) empurraram o `idServidor` para fora da janela, e
+    // o guarda falhava com o código certo.
+    const bloco = loja.slice(i, loja.indexOf('\n  };', i));
     expect(bloco).toContain('sync.tarefaDaCasa');
     expect(bloco).toMatch(/idServidor: r\.id/);
   });

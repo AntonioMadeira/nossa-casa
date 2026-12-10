@@ -8,6 +8,7 @@ import CampoData from '../CampoData';
 import { useAcaoDaFolha } from '../Sheet';
 import { TODAY_KEY } from '../format';
 import Icon from '../Icon';
+import { Passos, Notas, QuemVe } from './PartesDaTarefa';
 
 const RECUR_OPTS = ['Uma vez', 'Todos os dias', 'Dias de semana'];
 const URG_OPTS = [
@@ -27,8 +28,12 @@ export default function NovaTarefa({ t, user, onClose }) {
     dueKey: null,
     dueTime: '18:00',
     // Quem vê (02/12/2026): «familia» ou «so-eu». Desenho em
-    // `design/so-eu-ve.dc.html`.
+    // `design/so-eu-ve.dc.html`. E «escolher», com `ve` (10/12/2026).
     vis: 'familia',
+    ve: [],
+    // Os passos e as notas (10/12/2026).
+    passos: [],
+    notas: '',
   });
   // Uma tarefa «Só eu» é de quem a cria: atribuída a si e sem pontos. Uma
   // tarefa privada atribuída a uma criança seria uma tarefa que ela não vê.
@@ -136,24 +141,21 @@ export default function NovaTarefa({ t, user, onClose }) {
         </View>
       </View>
 
+      {/* ── Passos e notas (10/12/2026) ─────────────────────────────────────
+          Opção A de `design/tarefas-subtarefas-notas-partilha.dc.html`. */}
+      <Passos t={t} passos={form.passos} onMudar={(p) => setForm(f => ({ ...f, passos: p }))} />
+      <Notas t={t} valor={form.notas} onMudar={(v) => setForm(f => ({ ...f, notas: v }))} />
+
       {/* ── Quem vê (02/12/2026) ──────────────────────────────────────────
           «Tarefas/compras/eventos devem ter opção de só o próprio ver.» As
           mesmas palavras da folha do artigo. O servidor não devolve uma tarefa
-          «Só eu» a mais ninguém — nem ao outro adulto (INVARIANTE #3). */}
-      <SectionTitle t={t}>Quem Vê</SectionTitle>
-      <View style={{ gap: S.sm }}>
-        <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' }}>
-          <Choice t={t} label="A casa toda" selected={!soEu}
-            onPress={() => setForm(f => ({ ...f, vis: 'familia' }))} />
-          <Choice t={t} label="Só eu" selected={soEu}
-            onPress={() => setForm(f => ({ ...f, vis: 'so-eu', who: user, pts: 0 }))} />
-        </View>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-          {soEu
-            ? 'Só a vê quem a cria: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
-            : 'Todos os membros da casa veem esta tarefa.'}
-        </Text>
-      </View>
+          «Só eu» a mais ninguém — nem ao outro adulto (INVARIANTE #3). E desde
+          10/12/2026 «Escolher»: a tarefa chega a quem está na lista, a quem a
+          criou e a quem a faz, e a mais ninguém. */}
+      <QuemVe t={t} vis={form.vis} ve={form.ve} user={user} quemFaz={soEu ? user : form.who}
+        membros={membrosDaCasa} MEMBERS={MEMBROS}
+        onMudar={({ vis, ve }) => setForm(f => ({ ...f, vis, ve,
+          ...(vis === 'so-eu' ? { who: user, pts: 0 } : {}) }))} />
 
       {/* ── Quem faz, e com que frequência ───────────────────────────────── */}
       <SectionTitle t={t}>Quem Faz</SectionTitle>

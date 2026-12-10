@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.22.1';
+export const APP_VERSION = '1.23.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -60,6 +60,8 @@ export const AREAS = [
     faz: [
       'Tarefas com responsável, prazo (dia e hora, num calendário), recorrência e pontos',
       'Uma tarefa pode ser «Só eu»: fica sua, sem pontos, e não chega ao telemóvel de mais ninguém — nem ao do outro adulto',
+      'Ou «Escolher»: quem a criou diz quem a vê, pessoa a pessoa. Quem a faz vê-a sempre; quem fica de fora não a recebe',
+      'Uma tarefa tem passos, que se marcam um a um, e notas livres. A linha mostra «2/5» e o ícone da nota, para se saber sem abrir',
       'Uma tarefa de uma vez conclui-se sozinha à hora marcada; a de uma criança com pontos fica à espera de um adulto. Concluída, vai para o Arquivo 24 h depois, ou já, pelo ícone',
       'As tarefas com prazo entram na agenda Google de quem as criou, com os avisos que cada um escolhe no Perfil (1 h, 2 h, 3 h… antes)',
       'A urgência manda na ordem; dentro de cada grupo, arrastar muda o lugar',
@@ -163,6 +165,9 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.23.0 ──────────────────────────────────────────────────────────────
+  { v: '1.23.0', d: '10/12/2026', k: 'novo', a: 'Tarefas', t: 'Uma tarefa tem passos, que se marcam um a um, e notas para escrever o que quiser; a linha da lista mostra «2/5» e o ícone da nota' },
+  { v: '1.23.0', d: '10/12/2026', k: 'novo', a: 'Tarefas', t: '«Quem vê» passa a ter três escolhas — Só eu, A casa e Escolher. Em «Escolher» diz-se quem a vê, pessoa a pessoa; quem fica de fora não a recebe, nem o registo de quando foi feita' },
   // ── 1.22.1 ──────────────────────────────────────────────────────────────
   { v: '1.22.1', d: '10/12/2026', k: 'alterado', a: 'Tarefas', t: 'Na versão desktop, a caixa de marcar de cada tarefa tem a cor do seu grupo — vermelha nas urgentes, âmbar nas normais, cinzenta nas sem pressa —, a mesma do título do grupo' },
   // ── 1.22.0 ──────────────────────────────────────────────────────────────

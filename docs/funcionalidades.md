@@ -420,6 +420,13 @@ oferece o que ele recusaria.
 - Um artigo «Só eu» só o vê quem o pediu (`pedido_por`).
 - O registo da casa não leva o título de uma tarefa privada.
 
+## 8.1.1 «Escolher» quem vê uma tarefa, os passos e as notas (1.23.0)
+- Uma tarefa «Escolher» chega a quem a criou, a quem a faz (`atribuido_a`) e a quem está em `ve` — a
+  mais ninguém, nem o registo de quando foi feita. Só quem a criou muda a lista ou a visibilidade; as
+  pessoas da lista são todas desta casa (ancorado ao criar E ao alterar, lendo o corpo do pedido).
+- Quem a vê muda os passos e as notas (os adultos; uma criança marca a tarefa, não os passos).
+- Dá pontos como uma tarefa da casa. O registo da casa não leva o título, como numa «Só eu».
+
 ## 8.2 A tarefa de uma vez conclui-se e vai para o arquivo
 - **Calculado, não escrito** (`estadoDaTarefa`): do prazo e do registo de feitas de todos os dias.
 - À hora marcada, sem ninguém lhe mexer: concluída — salvo se for de uma criança com pontos, que fica

@@ -19,6 +19,9 @@ const P = {
   fileDone: 'M6 3h8l4 4v14H6z|M9 14l2.2 2.2L15 12',
   fileText: 'M6 3h8l4 4v14H6z|M9 12h6M9 16h4',
   fileAdd: 'M6 3h8l4 4v14H6z|M12 11v5M9.5 13.5h5',
+  // `nota` quer dizer as NOTAS livres de uma tarefa, e só isso (10/12/2026): um
+  // papel colado com o canto de BAIXO dobrado. O `fileText` é um documento.
+  nota: 'M5 4h14v10l-6 6H5z|M13 20v-6h6|M8.5 8.5h7M8.5 12h4',
   plus: 'M12 5v14M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12.5l4.5 4.5L19 7',

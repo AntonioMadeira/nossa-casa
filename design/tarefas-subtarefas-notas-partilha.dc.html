@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Tarefas — subtarefas, notas e quem vê · cinco opções</title>
+<style>
+  :root {
+    --acc:#722ED1; --accbg:#F1EAFD; --actBrd:#B58CEB; --actFg:#6425B8; --chrome:#3B1A6B;
+    --t1:#262626; --t2:#434343; --t3:#656C7C; --bd:#D9D9D9; --dv:#ECEDF0; --pg:#F6F7F9; --sf:#FFFFFF;
+    --err:#FF4D4F; --errTx:#CE0002; --warn:#FAAD14; --warnTx:#8F5600; --ok:#52C41A; --okTx:#237804;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Roboto, "Segoe UI", system-ui, sans-serif; background:#E4E6EB; color:var(--t1); font-size:15px; }
+  header.topo { background:#fff; border-bottom:1px solid var(--bd); padding:16px 32px; }
+  header.topo h1 { margin:0; font-size:22px; font-weight:500; } header.topo p { margin:4px 0 0; color:var(--t2); font-size:14px; max-width:1100px; line-height:1.5; }
+  nav.ir { position:sticky; top:0; z-index:40; background:#fff; border-bottom:1px solid var(--bd); padding:8px 32px; display:flex; gap:8px; flex-wrap:wrap; }
+  nav.ir a { min-height:44px; padding:0 14px; border-radius:6px; border:1px solid var(--bd); display:inline-flex; align-items:center; color:var(--t1); text-decoration:none; font-size:14px; }
+  nav.ir a:hover { border-color:var(--acc); color:var(--actFg); }
+  section.op { margin:24px 32px; background:#fff; border:1px solid var(--bd); border-radius:12px; padding:24px 28px; }
+  .op h2 { margin:0; font-size:20px; font-weight:500; } .op h2 span { color:var(--actFg); margin-right:8px; }
+  .op .ideia { color:var(--t2); font-size:14px; margin:6px 0 16px; line-height:1.55; max-width:1100px; }
+  .op .lados { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  .rot { font-size:11px; font-weight:700; color:var(--t3); letter-spacing:.4px; text-transform:uppercase; margin-bottom:8px; }
+  .pros { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; font-size:13.5px; line-height:1.5; }
+  .pros div { background:var(--pg); border-radius:8px; padding:12px 16px; } .pros b { display:block; margin-bottom:4px; font-size:12px; text-transform:uppercase; letter-spacing:.3px; }
+  .pros .mais b { color:var(--okTx); } .pros .menos b { color:var(--errTx); }
+
+  /* ── O telemóvel: 402 de largura, cabeçalho e rodapé sempre (INVARIANTE #1) ── */
+  .tel { width:402px; height:800px; border-radius:36px; border:10px solid #1B1B22; background:var(--pg); position:relative; overflow:hidden; display:flex; flex-direction:column; flex:none; }
+  .tel .cab { flex:none; background:var(--chrome); color:#fff; padding:40px 20px 14px; display:flex; align-items:center; gap:12px; }
+  .tel .cab b { font-size:20px; font-weight:500; flex:1; } .tel .cab small { display:block; font-size:12px; opacity:.75; font-weight:400; }
+  .tel .corpo { flex:1; overflow:auto; padding:16px 16px 24px; position:relative; }
+  .tel .rodape { flex:none; background:var(--sf); border-top:1px solid var(--bd); display:flex; justify-content:space-around; padding:6px 0 18px; position:relative; z-index:20; }
+  .tel .rodape span { width:64px; min-height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:10.5px; color:var(--t3); }
+  .tel .rodape span.on { color:var(--actFg); font-weight:600; }
+  .tel .rodape svg { width:22px; height:22px; }
+  /* A folha, dentro da raiz, por cima do conteúdo e por baixo do rodapé */
+  .folha { position:absolute; left:0; right:0; bottom:0; top:70px; background:var(--sf); border-radius:16px 16px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.18); display:flex; flex-direction:column; z-index:10; }
+  .folha .pega { width:40px; height:4px; border-radius:2px; background:var(--bd); margin:8px auto 0; flex:none; }
+  .folha .ft { padding:8px 16px 8px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--dv); flex:none; }
+  .folha .ft b { flex:1; font-size:17px; font-weight:500; }
+  .folha .fc { flex:1; overflow:auto; padding:8px 16px 16px; }
+  .escuro { position:absolute; inset:0; background:rgba(0,0,0,.35); z-index:9; }
+
+  /* ── O desktop ── */
+  .desk { flex:1; min-width:760px; max-width:1000px; height:800px; border:1px solid var(--bd); border-radius:10px; background:var(--pg); display:flex; overflow:hidden; }
+  .desk .menu { width:200px; flex:none; background:var(--sf); border-right:1px solid var(--bd); padding:16px 12px; display:flex; flex-direction:column; gap:2px; }
+  .desk .menu .mi { min-height:40px; padding:0 10px; border-radius:6px; display:flex; align-items:center; gap:10px; font-size:14px; color:var(--t2); }
+  .desk .menu .mi.on { background:var(--accbg); color:var(--actFg); font-weight:500; }
+  .desk .menu svg { width:18px; height:18px; }
+  .desk .vista { flex:1; min-width:0; padding:20px 28px; overflow:auto; position:relative; }
+  .desk h3 { margin:0 0 12px; font-size:26px; font-weight:500; } .desk .sobre { color:var(--actFg); font-size:12px; font-weight:600; }
+
+  /* ── Peças comuns ── */
+  .sec { display:flex; align-items:center; gap:8px; min-height:40px; margin-top:8px; } .sec b { color:var(--actFg); font-size:13px; font-weight:600; white-space:nowrap; } .sec em { font-style:normal; color:var(--t3); font-size:12.5px; } .sec hr { flex:1; border:none; border-top:1px solid var(--bd); margin:0; }
+  .sec.urg b { color:var(--errTx); } .sec.nor b { color:var(--warnTx); }
+  .linha { min-height:48px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--dv); font-size:15px; }
+  .linha.toca { cursor:pointer; } .linha.toca:hover { background:rgba(0,0,0,.02); }
+  .linha .tx { flex:1; min-width:0; } .linha .tx small { display:block; color:var(--t3); font-size:12.5px; margin-top:2px; }
+  .caixa { width:44px; height:44px; margin:0 -12px; display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer; }
+  .caixa i { width:20px; height:20px; border-radius:4px; border:2px solid var(--t3); display:flex; align-items:center; justify-content:center; }
+  .caixa.urg i { border-color:var(--errTx); } .caixa.nor i { border-color:var(--warnTx); }
+  .caixa.on i { background:var(--acc); border-color:var(--acc); }
+  .caixa.on i::after { content:''; width:9px; height:5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg) translate(1px,-1px); }
+  .feito { color:var(--t3); text-decoration:line-through; }
+  .bola { width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; border:2px solid var(--sf); }
+  .bolas { display:inline-flex; } .bolas .bola + .bola { margin-left:-8px; }
+  .past { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; padding:2px 8px; border-radius:100px; white-space:nowrap; background:var(--pg); color:var(--t2); border:1px solid var(--bd); }
+  .past svg { width:12px; height:12px; }
+  .conta { font-size:12.5px; color:var(--t3); white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+  .conta svg { width:14px; height:14px; }
+  .mini { height:4px; border-radius:2px; background:var(--dv); overflow:hidden; width:48px; display:inline-block; vertical-align:middle; } .mini i { display:block; height:100%; background:var(--acc); }
+  .seg { display:flex; border:1px solid var(--bd); border-radius:6px; overflow:hidden; background:var(--sf); }
+  .seg button { flex:1; min-height:44px; border:none; background:transparent; font:inherit; font-size:14px; color:var(--t2); cursor:pointer; border-right:1px solid var(--bd); }
+  .seg button:last-child { border-right:none; } .seg button.on { background:var(--accbg); color:var(--actFg); font-weight:600; }
+  .campo { min-height:44px; border:1px solid var(--bd); border-radius:6px; background:var(--sf); display:flex; align-items:center; gap:8px; padding:0 12px; cursor:pointer; font-size:14px; margin-top:8px; }
+  .campo .tx { flex:1; min-width:0; color:var(--t1); } .campo svg { width:18px; height:18px; }
+  .ajuda { font-size:12px; color:var(--t3); line-height:1.5; margin-top:6px; }
+  textarea { width:100%; min-height:110px; border:1px solid var(--bd); border-radius:6px; padding:10px 12px; font:inherit; font-size:14px; line-height:1.5; color:var(--t1); resize:vertical; background:var(--sf); }
+  textarea:focus, input:focus { outline:2px solid var(--actBrd); outline-offset:-1px; }
+  .acresc { min-height:44px; display:flex; align-items:center; gap:10px; color:var(--actFg); font-size:14px; font-weight:500; cursor:pointer; border-bottom:1px solid var(--dv); }
+  .acresc svg { width:18px; height:18px; }
+  .acresc input { flex:1; border:none; font:inherit; font-size:14px; min-height:40px; background:transparent; }
+  .bt { min-height:44px; padding:0 16px; border-radius:6px; border:1px solid var(--actBrd); background:var(--accbg); color:var(--actFg); font:inherit; font-size:14px; font-weight:500; cursor:pointer; }
+  .bt.ch { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .ico44 { width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer; border-radius:6px; }
+  .ico44:hover { background:var(--pg); } .ico44 svg { width:20px; height:20px; }
+  .tabs { display:flex; border-bottom:1px solid var(--bd); } .tabs button { flex:1; min-height:44px; border:none; background:none; font:inherit; font-size:14px; color:var(--t3); border-bottom:2px solid transparent; cursor:pointer; }
+  .tabs button.on { color:var(--actFg); border-bottom-color:var(--acc); font-weight:600; }
+  .membro { min-height:52px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--dv); cursor:pointer; }
+  .membro .tx { flex:1; } .membro .tx small { display:block; color:var(--t3); font-size:12px; }
+  .inter { width:44px; height:26px; border-radius:13px; background:var(--bd); position:relative; flex:none; transition:background .15s; }
+  .inter::after { content:''; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+  .inter.on { background:var(--acc); } .inter.on::after { left:21px; }
+  .painel-lat { position:absolute; top:0; right:0; bottom:0; width:380px; background:var(--sf); border-left:1px solid var(--bd); box-shadow:-8px 0 24px rgba(0,0,0,.06); display:flex; flex-direction:column; }
+  .painel-lat .ft { padding:14px 16px; border-bottom:1px solid var(--dv); display:flex; align-items:center; gap:8px; } .painel-lat .ft b { flex:1; font-size:17px; font-weight:500; }
+  .painel-lat .fc { flex:1; overflow:auto; padding:8px 16px 16px; }
+  .dialogo { position:absolute; inset:0; background:rgba(0,0,0,.3); display:flex; align-items:center; justify-content:center; z-index:5; }
+  .dialogo > div { width:560px; max-height:88%; background:var(--sf); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; }
+  .dialogo .ft { padding:16px 24px; border-bottom:1px solid var(--dv); display:flex; align-items:center; gap:8px; } .dialogo .ft b { flex:1; font-size:18px; font-weight:500; }
+  .dialogo .fc { overflow:auto; padding:8px 24px 24px; }
+  .notas-ed { border:1px solid var(--bd); border-radius:6px; background:var(--sf); padding:6px 12px; font-size:14px; line-height:1.6; }
+  .notas-ed .ln { min-height:32px; display:flex; align-items:center; gap:8px; }
+  .notas-ed .ln .caixa { width:32px; height:32px; margin:0 -6px; }
+  .notas-ed .ln .caixa i { width:16px; height:16px; }
+  .rec { background:#F7F2FE; border:1px solid var(--actBrd); border-radius:12px; margin:24px 32px; padding:20px 28px; font-size:14.5px; line-height:1.6; }
+  .rec h2 { margin:0 0 6px; font-size:18px; font-weight:500; color:var(--actFg); }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Tarefas — subtarefas, notas e quem vê</h1>
+  <p>Cinco formas de dar a cada tarefa <b>passos</b> (subtarefas com caixa), <b>notas</b> livres e uma partilha com três escolhas: <b>só a pessoa</b>, <b>a casa toda</b>, ou <b>escolher quem</b>. Cada opção mostra o telemóvel (402 px, com cabeçalho e rodapé) e o desktop lado a lado. Tudo mexe: marque passos, acrescente um, escreva nas notas, mude quem vê.</p>
+</header>
+<nav class="ir"><a href="#A">A · Folha com três secções</a><a href="#B">B · A linha abre-se</a><a href="#C">C · Separadores</a><a href="#D">D · Notas com caixas</a><a href="#E">E · Quem vê com interruptores</a><a href="#rec">A minha recomendação</a></nav>
+<div id="ops"></div>
+
+<script>
+const ICO = {
+  home:'M4 11l8-7 8 7M6 10v10h12V10', wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12.5h2',
+  tarefas:'M4 5h16v14H4zM8 12l2.6 2.6L16 9', compras:'M6 3h8l4 4v14H6zM9 14l2.2 2.2L15 12', agenda:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  plus:'M12 5v14M5 12h14', caretDown:'M6 9l6 6 6-6', caretRight:'M9 6l6 6-6 6', close:'M6 6l12 12M18 6L6 18', lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  casa:'M4 11l8-7 8 7M6 10v10h12V10', pessoas:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11a3 3 0 1 0 0-6M17 14a6 6 0 0 1 4 6',
+  nota:'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3', passos:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2', search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+};
+const ico = (k, cor = 'currentColor', t = 20) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></svg>`;
+const MEMBROS = [['Rita', '#722ED1', 'adulta'], ['Tomás', '#08979C', 'adulto'], ['Léo', '#1890FF', 'criança, 9 anos'], ['Mia', '#C41D7F', 'criança, 6 anos'], ['Avó Lurdes', '#D46B08', 'adulta']];
+const cor = n => (MEMBROS.find(m => m[0] === n) || [0, '#999'])[1];
+const bola = n => `<span class="bola" style="background:${cor(n)}">${n[0]}</span>`;
+const EU = 'Rita';
+
+// O estado de cada opção é independente — mexer numa não mexe nas outras.
+const novo = () => ({
+  aberta: true, aba: 'passos', escolher: false,
+  passos: [['Encomendar o bolo', true], ['Reservar o parque', true], ['Convites para a turma', false], ['Comprar balões e velas', false], ['Lembrar os pais da Inês', false]],
+  notas: 'Bolo de chocolate SEM frutos secos — a Inês é alérgica.\nParque reservado das 15h às 18h; a caução fica paga.',
+  quem: 'escolher', escolhidos: ['Rita', 'Tomás', 'Avó Lurdes'],
+});
+const E = { A: novo(), B: novo(), C: novo(), D: novo(), E: novo() };
+E.B.aberta = true; E.C.aberta = true;
+
+// As outras tarefas da lista, só para dar contexto
+const OUTRAS = [['Pagar a explicação', 'Tomás', 'urg', null], ['Arrumar o quarto', 'Léo', 'nor', null], ['Levar o carro à revisão', 'Tomás', 'nor', null]];
+const quemVeTexto = s => s.quem === 'eu' ? 'Só eu' : s.quem === 'casa' ? 'A casa toda' : nomes(s.escolhidos);
+const nomes = l => l.length === 0 ? 'Ninguém' : l.length <= 2 ? l.join(' e ') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
+const feitos = s => s.passos.filter(p => p[1]).length;
+const pastQuem = s => s.quem === 'eu' ? `<span class="past">${ico('lock', 'var(--t2)', 12)}Só eu</span>`
+  : s.quem === 'casa' ? '' : `<span class="bolas" title="${nomes(s.escolhidos)}">${s.escolhidos.slice(0, 3).map(bola).join('')}</span>`;
+
+// ── Peças partilhadas ───────────────────────────────────────────────────────
+const caixa = (on, k, i, extra = '') => `<span class="caixa ${on ? 'on' : ''} ${extra}" data-op="${k}" data-passo="${i}" role="checkbox" aria-checked="${on}"><i></i></span>`;
+const listaPassos = (k, s) => s.passos.map(([t, on], i) => `<div class="linha">${caixa(on, k, i)}<span class="tx ${on ? 'feito' : ''}">${t}</span></div>`).join('')
+  + `<label class="acresc">${ico('plus', 'var(--actFg)', 18)}<input data-op="${k}" data-novo placeholder="Acrescentar um passo"></label>`;
+const notas = (k, s, alto) => `<textarea data-op="${k}" data-notas style="${alto ? 'min-height:200px' : ''}" placeholder="Escreva o que quiser — fica só nesta tarefa.">${s.notas}</textarea>`;
+const quemVe = (k, s, forma = 'seg') => `
+  <div class="seg">${[['eu', 'Só eu'], ['casa', 'A casa'], ['escolher', 'Escolher']].map(([v, l]) => `<button data-op="${k}" data-quem="${v}" class="${s.quem === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+  ${s.quem === 'escolher' ? `<div class="campo" data-op="${k}" data-abrir-escolha><span class="bolas">${s.escolhidos.map(bola).join('')}</span><span class="tx">${nomes(s.escolhidos)}</span>${ico('caretDown', 'var(--t3)', 18)}</div>` : ''}
+  <div class="ajuda">${s.quem === 'eu' ? 'Só a Rita a vê — nem o outro adulto. Não dá pontos.' : s.quem === 'casa' ? 'Todos os membros da casa a veem, as crianças também.' : 'Só as pessoas escolhidas a veem. Quem fica de fora não a recebe — o servidor não lha manda.'}</div>`;
+const folhaEscolha = (k, s) => s.escolher ? `<div class="escuro" data-op="${k}" data-fechar-escolha></div>
+  <div class="folha" style="top:240px;z-index:11"><div class="pega"></div><div class="ft"><b>Quem vê</b><span class="ico44" data-op="${k}" data-fechar-escolha>${ico('close', 'var(--t2)')}</span></div>
+  <div class="fc">${MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}${n === EU ? ' (eu)' : ''}<small>${d}</small></span>${caixa(s.escolhidos.includes(n) || n === EU, k, -1)}</div>`).join('')}
+  <div class="ajuda">A Rita, que a criou, vê-a sempre.</div></div></div>` : '';
+
+const telefone = (k, s, corpo, folha) => `<div><div class="rot">Telemóvel · 402 px</div><div class="tel">
+  <div class="cab"><b>Tarefas<small>Semana de 07/12</small></b>${bola(EU)}</div>
+  <div class="corpo">${corpo}</div>${folha || ''}
+  <div class="rodape">${[['home', 'Início'], ['wallet', 'Dinheiro'], ['tarefas', 'Tarefas', 1], ['compras', 'Compras'], ['agenda', 'Agenda']].map(([i, l, on]) => `<span class="${on ? 'on' : ''}">${ico(i)}${l}</span>`).join('')}</div>
+</div></div>`;
+const desktop = (corpo) => `<div style="flex:1;min-width:760px"><div class="rot">Desktop · 1200 px ou mais</div><div class="desk">
+  <div class="menu">${[['home', 'Início'], ['wallet', 'Dinheiro'], ['tarefas', 'Tarefas', 1], ['compras', 'Compras'], ['agenda', 'Agenda']].map(([i, l, on]) => `<div class="mi ${on ? 'on' : ''}">${ico(i)}${l}</div>`).join('')}</div>
+  <div class="vista">${corpo}</div></div></div>`;
+const linhaOutra = ([t, q, u]) => `<div class="linha"><span class="caixa ${u}"><i></i></span><span class="tx">${t}</span>${bola(q)}</div>`;
+const cabLista = `<div class="sobre">Semana de 07/12 · rotinas e tarefas</div><h3>Tarefas</h3>`;
+
+// ── As cinco ────────────────────────────────────────────────────────────────
+const OPCOES = {
+  A: {
+    t: 'Folha com três secções', ideia: 'Tocar na tarefa abre a folha de sempre, agora com três secções por baixo do que já lá está: <b>Passos</b> (caixas e «Acrescentar um passo»), <b>Notas</b> (uma caixa de texto livre) e <b>Quem vê</b> (Só eu · A casa · Escolher; «Escolher» mostra um campo que abre a lista dos membros). Na lista, a linha ganha «2/5» e o ícone de nota. No desktop é o mesmo conteúdo no diálogo ao centro.',
+    mais: 'É a folha que já existe, com mais três secções — nada novo para aprender. Uma só escolha de «Quem vê» para três casos, e a lista de pessoas é um campo (cresce com a casa sem crescer no ecrã).',
+    menos: 'Numa tarefa com muitos passos, a folha fica comprida e as notas descem para longe. Para ver os passos é preciso abrir a tarefa.',
+    tel: (k, s) => `<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div>
+      <div class="linha toca" data-op="${k}" data-abrir>${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia<small><span class="conta">${ico('passos', 'var(--t3)', 14)}${feitos(s)}/${s.passos.length}</span> · <span class="conta">${ico('nota', 'var(--t3)', 14)}nota</span></small></span>${pastQuem(s)}</div>
+      ${linhaOutra(OUTRAS[0])}<div class="sec nor"><b>Normais</b><em>2</em><hr></div>${linhaOutra(OUTRAS[1])}${linhaOutra(OUTRAS[2])}`,
+    folha: (k, s) => s.aberta ? `<div class="escuro" data-op="${k}" data-fechar></div><div class="folha"><div class="pega"></div>
+      <div class="ft"><b>Festa de anos da Mia</b><span class="ico44" data-op="${k}" data-fechar>${ico('close', 'var(--t2)')}</span></div>
+      <div class="fc"><div class="sec"><b>Passos</b><em>${feitos(s)} de ${s.passos.length}</em><hr></div>${listaPassos(k, s)}
+      <div class="sec"><b>Notas</b><hr></div>${notas(k, s)}
+      <div class="sec"><b>Quem vê</b><hr></div>${quemVe(k, s)}</div></div>${folhaEscolha(k, s)}` : '',
+    desk: (k, s) => `${cabLista}<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div>
+      <div class="linha toca" data-op="${k}" data-abrir>${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia</span><span class="conta">${ico('passos', 'var(--t3)', 14)}${feitos(s)}/${s.passos.length}</span><span class="conta">${ico('nota', 'var(--t3)', 14)}</span>${pastQuem(s)}${bola('Rita')}</div>
+      ${linhaOutra(OUTRAS[0])}<div class="sec nor"><b>Normais</b><em>2</em><hr></div>${linhaOutra(OUTRAS[1])}${linhaOutra(OUTRAS[2])}
+      ${s.aberta ? `<div class="dialogo" data-op="${k}" data-fundo><div><div class="ft"><b>Festa de anos da Mia</b><span class="ico44" data-op="${k}" data-fechar>${ico('close', 'var(--t2)')}</span></div>
+        <div class="fc"><div class="sec"><b>Passos</b><em>${feitos(s)} de ${s.passos.length}</em><hr></div>${listaPassos(k, s)}<div class="sec"><b>Notas</b><hr></div>${notas(k, s)}<div class="sec"><b>Quem vê</b><hr></div>${quemVe(k, s)}
+        ${s.escolher ? `<div style="border:1px solid var(--bd);border-radius:6px;margin-top:8px;padding:0 12px">${MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}<small>${d}</small></span>${caixa(s.escolhidos.includes(n) || n === EU, k, -1)}</div>`).join('')}</div>` : ''}</div></div></div>` : ''}`,
+  },
+  B: {
+    t: 'A linha abre-se na lista', ideia: 'Os passos e as notas vivem <b>dentro da lista</b>: uma seta na linha abre-a por baixo, com os passos marcáveis ali mesmo e as notas em texto. «Quem vê» é uma pastilha na própria linha (cadeado, bolas ou nada) e tocar-lhe abre uma folha pequena. No desktop, a lista à esquerda e um <b>painel lateral</b> à direita com a tarefa aberta.',
+    mais: 'Marcar um passo não obriga a abrir nada — é o gesto mais frequente e fica a um toque. No desktop, lista e pormenor à vista ao mesmo tempo.',
+    menos: 'A linha passa a ter três alvos (caixa, seta, pastilha) — o erro #6 do CLAUDE.md: «uma linha, um destino». A lista fica a saltar de altura quando se abre uma tarefa.',
+    tel: (k, s) => `<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div>
+      <div class="linha">${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia<small>${feitos(s)} de ${s.passos.length} passos <span class="mini"><i style="width:${feitos(s) / s.passos.length * 100}%"></i></span></small></span>${pastQuem(s) ? `<span data-op="${k}" data-abrir-escolha style="cursor:pointer">${pastQuem(s)}</span>` : ''}<span class="ico44" data-op="${k}" data-alternar>${ico(s.aberta ? 'caretDown' : 'caretRight', 'var(--t2)')}</span></div>
+      ${s.aberta ? `<div style="padding:4px 0 8px 32px;border-bottom:1px solid var(--dv)">${listaPassos(k, s)}<div class="sec"><b>Notas</b><hr></div>${notas(k, s)}</div>` : ''}
+      ${linhaOutra(OUTRAS[0])}<div class="sec nor"><b>Normais</b><em>2</em><hr></div>${linhaOutra(OUTRAS[1])}${linhaOutra(OUTRAS[2])}`,
+    folha: (k, s) => s.escolher ? `<div class="escuro" data-op="${k}" data-fechar-escolha></div><div class="folha" style="top:330px;z-index:11"><div class="pega"></div><div class="ft"><b>Quem vê</b><span class="ico44" data-op="${k}" data-fechar-escolha>${ico('close', 'var(--t2)')}</span></div><div class="fc">${quemVe(k, { ...s, quem: s.quem })}${s.quem === 'escolher' ? MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}<small>${d}</small></span>${caixa(s.escolhidos.includes(n) || n === EU, k, -1)}</div>`).join('') : ''}</div></div>` : '',
+    desk: (k, s) => `<div style="margin-right:396px">${cabLista}<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div>
+      <div class="linha toca" style="background:var(--accbg)">${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia<small>${feitos(s)} de ${s.passos.length} passos</small></span>${pastQuem(s)}</div>
+      ${linhaOutra(OUTRAS[0])}<div class="sec nor"><b>Normais</b><em>2</em><hr></div>${linhaOutra(OUTRAS[1])}${linhaOutra(OUTRAS[2])}</div>
+      <div class="painel-lat"><div class="ft"><b>Festa de anos da Mia</b>${ico('close', 'var(--t3)')}</div><div class="fc">
+      <div class="sec"><b>Passos</b><em>${feitos(s)} de ${s.passos.length}</em><hr></div>${listaPassos(k, s)}<div class="sec"><b>Notas</b><hr></div>${notas(k, s)}<div class="sec"><b>Quem vê</b><hr></div>${quemVe(k, s)}</div></div>`,
+  },
+  C: {
+    t: 'Separadores dentro da tarefa', ideia: 'A tarefa abre numa <b>página própria</b> (no telemóvel, por cima da lista, com o rodapé no sítio), com três separadores: <b>Passos</b>, <b>Notas</b> e <b>Quem vê</b>. Cada um tem o ecrã inteiro. No desktop é a mesma página, com os separadores em cima.',
+    mais: 'Cada parte tem espaço: as notas podem ser compridas, os passos muitos, e «Quem vê» mostra a lista de pessoas sem folha por cima de folha.',
+    menos: 'Esconde: os passos e as notas nunca se veem juntos, e a partilha fica num separador que ninguém abre. Um nível de navegação a mais para uma coisa pequena.',
+    tel: (k, s) => s.aberta ? `<div style="display:flex;align-items:center;gap:4px;margin:-8px 0 4px -12px"><span class="ico44" data-op="${k}" data-fechar style="transform:rotate(180deg)">${ico('caretRight', 'var(--t2)')}</span><b style="font-size:18px;font-weight:500">Festa de anos da Mia</b></div>
+      <div class="tabs">${[['passos', `Passos ${feitos(s)}/${s.passos.length}`], ['notas', 'Notas'], ['quem', 'Quem vê']].map(([v, l]) => `<button data-op="${k}" data-aba="${v}" class="${s.aba === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div style="padding-top:8px">${s.aba === 'passos' ? listaPassos(k, s) : s.aba === 'notas' ? notas(k, s, true) : quemVe(k, s) + (s.quem === 'escolher' ? MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}<small>${d}</small></span>${caixa(s.escolhidos.includes(n) || n === EU, k, -1)}</div>`).join('') : '')}</div>`
+      : `<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div><div class="linha toca" data-op="${k}" data-abrir>${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia<small>${feitos(s)}/${s.passos.length} passos</small></span>${pastQuem(s)}${ico('caretRight', 'var(--t3)', 16)}</div>${linhaOutra(OUTRAS[0])}`,
+    desk: (k, s) => `<div class="sobre">Tarefas · Urgentes</div><h3>Festa de anos da Mia</h3>
+      <div class="tabs" style="max-width:520px">${[['passos', `Passos ${feitos(s)}/${s.passos.length}`], ['notas', 'Notas'], ['quem', 'Quem vê']].map(([v, l]) => `<button data-op="${k}" data-aba="${v}" class="${s.aba === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div style="max-width:620px;padding-top:8px">${s.aba === 'passos' ? listaPassos(k, s) : s.aba === 'notas' ? notas(k, s, true) : quemVe(k, s) + (s.quem === 'escolher' ? MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}<small>${d}</small></span>${caixa(s.escolhidos.includes(n) || n === EU, k, -1)}</div>`).join('') : '')}</div>`,
+  },
+  D: {
+    t: 'As notas são a lista de passos', ideia: 'Um <b>só campo</b>, como uma folha de papel: escreve-se texto livre, e uma linha que comece por «[ ]» passa a ser um passo com caixa (tocar na caixa marca-o). Quem quer só notas não vê passos; quem quer só passos escreve uma lista. «Quem vê» fica numa linha por baixo, que abre a escolha.',
+    mais: 'O mais livre — «escrever o que quisermos» à letra. Passos e notas misturados na ordem em que se pensam («comprar balões — os da festa da Inês eram ótimos»).',
+    menos: 'É preciso saber o truque do «[ ]» (há um botão «Passo» para quem não sabe). Contar «2 de 5» e avisar a criança de um passo é mais frágil quando o passo é texto.',
+    tel: (k, s) => `<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div>
+      <div class="linha toca" data-op="${k}" data-abrir>${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia<small>${feitos(s)} de ${s.passos.length} · ${s.notas.split('\n')[0].slice(0, 34)}…</small></span>${pastQuem(s)}</div>${linhaOutra(OUTRAS[0])}`,
+    folha: (k, s) => s.aberta ? `<div class="escuro" data-op="${k}" data-fechar></div><div class="folha"><div class="pega"></div><div class="ft"><b>Festa de anos da Mia</b><span class="ico44" data-op="${k}" data-fechar>${ico('close', 'var(--t2)')}</span></div>
+      <div class="fc">${editorMisto(k, s)}<div class="sec"><b>Quem vê</b><hr></div><div class="campo" data-op="${k}" data-abrir-escolha>${s.quem === 'eu' ? ico('lock', 'var(--t2)', 18) : s.quem === 'casa' ? ico('casa', 'var(--t2)', 18) : `<span class="bolas">${s.escolhidos.map(bola).join('')}</span>`}<span class="tx">${quemVeTexto(s)}</span>${ico('caretDown', 'var(--t3)', 18)}</div></div></div>${s.escolher ? `<div class="escuro" data-op="${k}" data-fechar-escolha style="z-index:10"></div><div class="folha" style="top:300px;z-index:11"><div class="pega"></div><div class="ft"><b>Quem vê</b><span class="ico44" data-op="${k}" data-fechar-escolha>${ico('close', 'var(--t2)')}</span></div><div class="fc">${quemVe(k, s)}${s.quem === 'escolher' ? MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}<small>${d}</small></span>${caixa(s.escolhidos.includes(n) || n === EU, k, -1)}</div>`).join('') : ''}</div></div>` : ''}` : '',
+    desk: (k, s) => `<div class="sobre">Tarefas · Urgentes</div><h3>Festa de anos da Mia</h3><div style="max-width:640px">${editorMisto(k, s)}<div class="sec"><b>Quem vê</b><hr></div>${quemVe(k, s)}</div>`,
+  },
+  E: {
+    t: 'Quem vê com interruptores', ideia: 'A folha da tarefa tem os passos e as notas como em A, mas «Quem vê» é uma <b>lista de pessoas com um interruptor cada</b>, e duas ligações rápidas por cima: «Só eu» desliga todos, «A casa toda» liga todos. Não há três modos — há quem está ligado. Na lista, a linha mostra as bolas de quem vê.',
+    mais: 'Um só modelo mental: ligado vê, desligado não vê. «Só eu» e «A casa» passam a ser atalhos, e a escolha individual não está escondida atrás de «Escolher».',
+    menos: 'Com cinco ou seis pessoas fica uma lista comprida em todas as tarefas, mesmo nas que são da casa toda (a maioria). E «a casa toda» deixa de incluir quem entrar na casa depois.',
+    tel: (k, s) => `<div class="sec urg"><b>Urgentes</b><em>2</em><hr></div>
+      <div class="linha toca" data-op="${k}" data-abrir>${caixa(false, k, -1, 'urg')}<span class="tx">Festa de anos da Mia<small>${feitos(s)}/${s.passos.length} passos</small></span>${pastQuem(s) || `<span class="past">${ico('casa', 'var(--t2)', 12)}Casa</span>`}</div>${linhaOutra(OUTRAS[0])}`,
+    folha: (k, s) => s.aberta ? `<div class="escuro" data-op="${k}" data-fechar></div><div class="folha"><div class="pega"></div><div class="ft"><b>Festa de anos da Mia</b><span class="ico44" data-op="${k}" data-fechar>${ico('close', 'var(--t2)')}</span></div>
+      <div class="fc"><div class="sec"><b>Passos</b><em>${feitos(s)} de ${s.passos.length}</em><hr></div>${listaPassos(k, s)}<div class="sec"><b>Notas</b><hr></div>${notas(k, s)}${interruptores(k, s)}</div></div>` : '',
+    desk: (k, s) => `<div class="sobre">Tarefas · Urgentes</div><h3>Festa de anos da Mia</h3><div style="display:grid;grid-template-columns:1fr 280px;gap:32px">
+      <div><div class="sec"><b>Passos</b><em>${feitos(s)} de ${s.passos.length}</em><hr></div>${listaPassos(k, s)}<div class="sec"><b>Notas</b><hr></div>${notas(k, s)}</div><div>${interruptores(k, s)}</div></div>`,
+  },
+};
+function editorMisto(k, s) {
+  return `<div class="sec"><b>Notas e passos</b><em>${feitos(s)} de ${s.passos.length} passos</em><hr></div><div class="notas-ed">
+    ${s.notas.split('\n').map(l => `<div class="ln">${l}</div>`).join('')}
+    ${s.passos.map(([t, on], i) => `<div class="ln">${caixa(on, k, i)}<span class="${on ? 'feito' : ''}">${t}</span></div>`).join('')}
+    <div class="ln" style="color:var(--t3)">Escreva… «[ ]» no início faz um passo</div></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><label class="acresc" style="flex:1;border:1px solid var(--bd);border-radius:6px;padding:0 10px">${ico('passos', 'var(--actFg)', 18)}<input data-op="${k}" data-novo placeholder="Passo"></label></div>`;
+}
+function interruptores(k, s) {
+  const lig = n => n === EU || s.quem === 'casa' || (s.quem === 'escolher' && s.escolhidos.includes(n));
+  return `<div class="sec"><b>Quem vê</b><em>${s.quem === 'casa' ? 'a casa toda' : s.quem === 'eu' ? 'só eu' : `${s.escolhidos.length} pessoas`}</em><hr></div>
+    <div style="display:flex;gap:16px"><span class="acresc" style="border:none" data-op="${k}" data-quem="eu">Só eu</span><span class="acresc" style="border:none" data-op="${k}" data-quem="casa">A casa toda</span></div>
+    ${MEMBROS.map(([n, , d]) => `<div class="membro" data-op="${k}" data-membro="${n}">${bola(n)}<span class="tx">${n}${n === EU ? ' (eu)' : ''}<small>${n === EU ? 'criou a tarefa — vê sempre' : d}</small></span><span class="inter ${lig(n) ? 'on' : ''}" role="switch" aria-checked="${lig(n)}"></span></div>`).join('')}`;
+}
+
+function desenhar() {
+  document.getElementById('ops').innerHTML = Object.entries(OPCOES).map(([k, o]) => `<section class="op" id="${k}">
+    <h2><span>${k}</span>${o.t}</h2><p class="ideia">${o.ideia}</p>
+    <div class="lados">${telefone(k, E[k], o.tel(k, E[k]), o.folha ? o.folha(k, E[k]) : '')}${desktop(o.desk(k, E[k]))}</div>
+    <div class="pros"><div class="mais"><b>A favor</b>${o.mais}</div><div class="menos"><b>Contra</b>${o.menos}</div></div></section>`).join('')
+  + `<div class="rec" id="rec"><h2>A minha recomendação: A, com a contagem na linha</h2>
+    A folha que já existe ganha três secções — <b>Passos</b>, <b>Notas</b>, <b>Quem vê</b> — e a linha da lista ganha «2/5» e o ícone de nota, para se saber sem abrir. No desktop é o diálogo ao centro, como as outras folhas.<br>
+    «Quem vê» é <b>Só eu · A casa · Escolher</b>: três escolhas fixas cabem num segmentado; as pessoas crescem com a casa, por isso são um <b>campo</b> que abre a lista (a regra de 25/09/2026), e não uma fila de pastilhas.<br>
+    <b>O que pesa, e é de servidor:</b> «Escolher» é um terceiro nível de visibilidade, e o INVARIANTE #3 manda que quem fica de fora <b>não receba</b> a tarefa — uma regra nova na coleção <code>tarefas</code> (uma relação <code>ve</code> para <code>membros</code>, ancorada à casa) e as provas dela, nos dois sítios (<code>criar-colecoes</code> e <code>acrescentar-campos</code>). Os passos e as notas são campos da tarefa e herdam a visibilidade dela. Uma tarefa «Escolher» com uma criança de fora continua a dar pontos a quem a faz; «Só eu», como hoje, não dá.</div>`;
+}
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-op]'); if (!el) return;
+  const s = E[el.dataset.op];
+  if ('passo' in el.dataset && +el.dataset.passo >= 0) { s.passos[+el.dataset.passo][1] = !s.passos[+el.dataset.passo][1]; }
+  else if ('quem' in el.dataset) s.quem = el.dataset.quem;
+  else if ('membro' in el.dataset) { const n = el.dataset.membro; if (n !== EU) { if (s.quem !== 'escolher') { s.escolhidos = s.quem === 'casa' ? MEMBROS.map(m => m[0]) : [EU]; s.quem = 'escolher'; } s.escolhidos = s.escolhidos.includes(n) ? s.escolhidos.filter(x => x !== n) : [...s.escolhidos, n]; if (!s.escolhidos.includes(EU)) s.escolhidos.unshift(EU); } }
+  else if ('abrirEscolha' in el.dataset) s.escolher = true;
+  else if ('fecharEscolha' in el.dataset) s.escolher = false;
+  else if ('abrir' in el.dataset) s.aberta = true;
+  else if ('fechar' in el.dataset) { s.aberta = false; s.escolher = false; }
+  else if ('fundo' in el.dataset && ev.target === el) s.aberta = false;
+  else if ('alternar' in el.dataset) s.aberta = !s.aberta;
+  else if ('aba' in el.dataset) s.aba = el.dataset.aba;
+  else return;
+  const y = window.scrollY; desenhar(); window.scrollTo(0, y);
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || !('novo' in ev.target.dataset) || !ev.target.value.trim()) return;
+  const s = E[ev.target.dataset.op]; s.passos.push([ev.target.value.trim(), false]);
+  const y = window.scrollY; desenhar(); window.scrollTo(0, y);
+  const n = document.querySelector(`[data-op="${ev.target.dataset.op}"][data-novo]`); n && n.focus();
+});
+document.addEventListener('input', ev => { if ('notas' in ev.target.dataset) E[ev.target.dataset.op].notas = ev.target.value; });
+desenhar();
+</script>
+</body>
+</html>

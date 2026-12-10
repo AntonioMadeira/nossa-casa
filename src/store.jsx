@@ -1607,6 +1607,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const idDoMembro = (nome) => mapaServidor.current.membros[nome] || null;
   const idDoEnvelope = (nome) => mapaServidor.current.envelopes[nome] || null;
   const isRecurring = (t) => t.recur === 'Todos os dias' || t.recur === 'Dias de semana';
+  // Os passos de uma tarefa (10/12/2026): um passo sem texto não é um passo.
+  const passosLimpos = (v) => (Array.isArray(v) ? v : [])
+    .filter(p => p && typeof p.t === 'string' && p.t.trim())
+    .map(p => ({ t: p.t.trim().slice(0, 120), feito: !!p.feito }));
 
   // As trocas de tarefas de HOJE, e só essas: uma troca vale para o dia, e à
   // meia-noite acabou — a de ontem não desfaz nada porque nunca escreveu nada.
@@ -4641,20 +4645,33 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // e a folha seguinte que alguém acrescentasse esquecia-se dela.
   // `vis` e `by` (02/12/2026): quem vê, e quem a criou. Uma tarefa «Só eu» é
   // de quem a criou — atribuída a si e sem pontos, como o servidor exige.
-  const criarTarefa = ({ title, who, recur, pts, urg: urgencia, dueKey, dueTime, vis, by }) => {
+  //
+  // `passos`, `notas` e `ve` (10/12/2026, opção A de
+  // `design/tarefas-subtarefas-notas-partilha.dc.html`): os passos são
+  // `[{ t, feito }]`, as notas texto livre, e `ve` os NOMES de quem vê uma
+  // tarefa «escolher» — quem a criou e quem a faz veem-na sempre.
+  const criarTarefa = ({ title, who, recur, pts, urg: urgencia, dueKey, dueTime, vis, by, passos, notas, ve }) => {
     const t = String(title || '').trim();
     if (!t) return null;
     const id = 'tsk-' + Date.now();
     const soEu = vis === 'so-eu';
+    const escolher = vis === 'escolher';
     if (soEu) { who = by || who; pts = 0; }
+    const osPassos = passosLimpos(passos);
+    const asNotas = String(notas || '').slice(0, 5000);
+    const quemVe = escolher ? [...new Set([by, ...(ve || [])].filter(Boolean))] : [];
+    // ⚠ «Escolher» também não vai para o registo da casa com o título: o
+    // registo é lido por todos os adultos, incluindo os que ficaram de fora.
+    const privada = soEu || escolher;
     set(x => ({
       newTasks: [...(x.newTasks || []), { id, title: t, who, recur, pts: Number(pts) || 0,
-        vis: soEu ? 'so-eu' : 'familia', autor: by || null }],
+        vis: soEu ? 'so-eu' : escolher ? 'escolher' : 'familia', autor: by || null,
+        passos: osPassos, notas: asNotas, ve: quemVe }],
       urg: { ...x.urg, [id]: Number.isFinite(Number(urgencia)) ? Number(urgencia) : 1 },
       due: dueKey ? { ...x.due, [id]: { key: dueKey, time: dueTime || '18:00' } } : x.due,
       // ⚠ Uma tarefa «Só eu» não vai para o registo da casa com o título: o
       // registo é lido por todos os adultos, e o título é o que se quis guardar.
-      registo: maisRegisto(x, soEu ? 'Uma tarefa privada foi criada'
+      registo: maisRegisto(x, privada ? 'Uma tarefa privada foi criada'
         : `Tarefa «${t}» criada${who ? ` para ${who}` : ''}`, 'Tarefas'),
     }));
 
@@ -4665,7 +4682,9 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         casa: ses.casa, titulo: t, atribuidoA,
         recorrencia: recur, pontos: Number(pts) || 0,
         urgencia, prazo: dueKey || null, prazoHora: dueTime || null,
-        autor: ses.membro, visibilidade: soEu ? 'so-eu' : 'familia',
+        autor: ses.membro, visibilidade: soEu ? 'so-eu' : escolher ? 'escolher' : 'familia',
+        passos: osPassos, notas: asNotas,
+        ve: quemVe.map(idDoMembro).filter(Boolean),
       })
         // O id do servidor guarda-se para que marcar, alterar e apagar tenham
         // para onde ir. Sem ele, a tarefa fica partilhada e imutável.
@@ -4699,7 +4718,13 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       // Tornar uma tarefa «Só eu»: quem a torna fica autor dela, se ela ainda
       // não tinha (as de antes de 02/12/2026). O servidor recusa o resto.
       ...(campos.vis !== undefined ? { visibilidade: campos.vis,
-        ...(campos.vis === 'so-eu' && sync.sessao() ? { autor: sync.sessao().membro } : {}) } : {}),
+        ...(campos.vis !== 'familia' && sync.sessao() ? { autor: sync.sessao().membro } : {}) } : {}),
+      // Os passos e as notas (10/12/2026): quem vê a tarefa muda-os. A lista
+      // de quem vê, só quem a criou — o servidor recusa o resto.
+      ...(campos.passos !== undefined ? { passos: passosLimpos(campos.passos) } : {}),
+      ...(campos.notas !== undefined ? { notas: String(campos.notas || '').slice(0, 5000) } : {}),
+      ...(campos.ve !== undefined ? { ve: campos.ve.map(idDoMembro).filter(Boolean),
+        ...(sync.sessao() ? { autor: sync.sessao().membro } : {}) } : {}),
     }).catch(() => {});
   };
 
