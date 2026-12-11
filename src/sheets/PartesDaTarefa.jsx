@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { S, R, FONT } from '../theme';
 import { SectionTitle, Segmented, Tap, MarcaDeEstado, MARCA, Avatar, avatarDe } from '../ui';
-import CampoDeEscolha from '../CampoDeEscolha';
+import { EscolherPessoa } from '../FiltroDeMembros';
 import Icon from '../Icon';
 
 // ── PASSOS, NOTAS E QUEM VÊ ───────────────────────────────────────────────────
@@ -100,23 +100,37 @@ export function Notas({ t, valor = '', onMudar, aoSair }) {
   );
 }
 
+// ── Quem pode fazer: só quem vê (11/12/2026) ──────────────────────────────────
+// «A escolha de quem faz é condicionada por quem vê.» «Só eu» é de quem a criou;
+// «Escolher» é quem a criou e as pessoas da lista; «A casa» é toda a gente.
+export const podemFazer = ({ vis, ve = [], autor, membros = [] }) => (
+  vis === 'so-eu' ? membros.filter(n => n === autor)
+    : vis === 'escolher' ? membros.filter(n => n === autor || ve.includes(n))
+      : membros
+);
+
 // ── Quem vê ───────────────────────────────────────────────────────────────────
-// Três escolhas fixas num segmentado; as PESSOAS crescem com a casa, por isso
-// são um campo que abre a lista (a regra de 25/09/2026), e não uma fila de
-// pastilhas. ⚠ Quem não está na lista não RECEBE a tarefa — é o servidor que o
+// Três escolhas fixas num segmentado; em «Escolher», as pessoas são as BOLAS do
+// «Quem Faz» (11/12/2026: «o design do quem vê deve ser igual ao do quem faz»),
+// cada uma ligada ou desligada ao toque. Era um campo que abria a lista, pela
+// regra de 25/09/2026; ele preferiu ver as pessoas, como no «Quem Faz», que é a
+// secção logo acima. ⚠ Quem não está na lista não RECEBE a tarefa — é o servidor que o
 // impõe (`provar-escolher-quem-ve.mjs`, INVARIANTE #3).
 //
-// `ve` são os nomes ESCOLHIDOS; quem criou e quem faz veem-na sempre, e por
-// isso quem cria não aparece na lista.
-export function QuemVe({ t, vis, ve = [], user, quemFaz, membros = [], MEMBERS = {}, onMudar,
+// `ve` são os nomes ESCOLHIDOS; quem criou vê-a sempre. Quem FAZ escolhe-se
+// depois, entre quem vê (`podemFazer`), e por isso já não precisa de estar preso.
+export function QuemVe({ t, vis, ve = [], user, membros = [], MEMBERS = {}, onMudar,
   podePrivar = true }) {
-  const outros = membros.filter(n => n !== user);
   const escolhidos = ve.filter(n => n !== user);
-  const valorDoSeg = vis === 'so-eu' ? 'so-eu' : vis === 'escolher' ? 'escolher' : 'familia';
-  const frase = vis === 'so-eu'
+  // Quem criou vê-a sempre: a bola dele está presa.
+  const presos = [user].filter(Boolean);
+  // `null` é «ainda por escolher» — a Nova Tarefa começa assim (11/12/2026).
+  const valorDoSeg = vis === 'so-eu' ? 'so-eu' : vis === 'escolher' ? 'escolher' : vis ? 'familia' : null;
+  const frase = !vis ? 'Escolha quem vê a tarefa. Quem a faz escolhe-se a seguir, entre quem a vê.'
+    : vis === 'so-eu'
     ? 'Só a vê quem a criou: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
     : vis === 'escolher'
-      ? `Veem-na si${escolhidos.length ? `, ${escolhidos.join(', ')}` : ''}${quemFaz && quemFaz !== user && !escolhidos.includes(quemFaz) ? ` e ${quemFaz}, que a faz` : ''}. Mais ninguém a recebe.`
+      ? `Veem-na si${escolhidos.length ? `, ${escolhidos.join(', ')}` : ''}. Mais ninguém a recebe.`
       : podePrivar
         ? 'Todos os membros da casa veem esta tarefa.'
         : 'Todos os membros da casa veem esta tarefa. Só uma tarefa sua, que ainda não rendeu pontos, pode passar a «Só eu».';
@@ -132,13 +146,10 @@ export function QuemVe({ t, vis, ve = [], user, quemFaz, membros = [], MEMBERS =
             onMudar({ vis: v, ve: v === 'escolher' ? escolhidos : [] });
           }} />
         {vis === 'escolher' ? (
-          <CampoDeEscolha t={t} multipla titulo="Quem vê" sub="Toque para juntar ou tirar"
-            porEscolher="Só si, por enquanto" iconeDoCampo="eye"
-            valores={escolhidos}
-            opcoes={outros.map(n => ({ valor: n, titulo: n,
-              leading: <Avatar {...avatarDe(n, MEMBERS[n], t.text3)} /> }))}
-            aoEscolher={(n) => onMudar({ vis: 'escolher',
-              ve: escolhidos.includes(n) ? escolhidos.filter(x => x !== n) : [...escolhidos, n] })} />
+          <EscolherPessoa t={t} varios membros={membros} MEMBERS={MEMBERS}
+            valor={[...presos, ...escolhidos]} presos={presos}
+            rotuloDe={(n) => (presos.includes(n) ? `${n} vê sempre` : `${n} vê esta tarefa`)}
+            onEscolher={(lista) => onMudar({ vis: 'escolher', ve: lista })} />
         ) : null}
         <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>{frase}</Text>
       </View>

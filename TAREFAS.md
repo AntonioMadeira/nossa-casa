@@ -71,6 +71,12 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   `tarefas.passos/notas/ve` e a visibilidade «escolher», com as regras de `tarefas` e
   `tarefas_feitas` a não devolver a tarefa — nem o registo — a quem não a criou, não a faz e não
   está na lista. Migração 1793200000; prova `provar-escolher-quem-ve.mjs` (22).
+- **1.23.1** — «Quem Vê» vem primeiro e «Quem Faz» depois, só com quem vê (`podemFazer`):
+  «Só eu» é quem cria, «Escolher» é quem cria e a lista, «A casa» é toda a gente. Na Nova Tarefa
+  o «Quem Vê» começa por escolher, o «Quem Faz» só aparece depois, e não se guarda sem essa
+  escolha; a Recorrência sobe para «A Tarefa». Em «Escolher» as pessoas são as bolas do «Quem
+  Faz» (`EscolherPessoa` com `varios` e `presos`), em vez do campo que abria a lista; quem
+  criou está escolhido e preso. Quem fazia e deixa de ver passa a ser quem mudou a lista.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026

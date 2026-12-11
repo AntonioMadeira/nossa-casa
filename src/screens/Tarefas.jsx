@@ -11,7 +11,7 @@ import Sheet from '../Sheet';
 import Confirm from '../Confirm';
 import ListaArrastavel, { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import NovaTarefa from '../sheets/NovaTarefa';
-import { Passos, Notas, QuemVe, contaDosPassos } from '../sheets/PartesDaTarefa';
+import { Passos, Notas, QuemVe, contaDosPassos, podemFazer } from '../sheets/PartesDaTarefa';
 import FiltroDeMembros, { EscolherPessoa } from '../FiltroDeMembros';
 import { useAcaoDoEcra } from '../AcaoDoEcra';
 
@@ -488,6 +488,10 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
           <Notas t={t} valor={notasDoRascunho}
             onMudar={(v) => setRascunho(r => ({ ...r, notas: v }))} aoSair={gravarNotas} />
 
+          {/* ⚠ ANTES do «Quem Faz» (11/12/2026): «quem vê vem primeiro e quem faz
+              só aparece depois de se escolher. A escolha de quem faz é
+              condicionada por quem vê.» Quem fazia e deixou de ver passa a ser
+              quem mudou a lista. */}
           {/* «Escolher» (10/12/2026): a lista de quem vê, que também só a muda
               quem a criou — o servidor recusa o resto
               (`provar-escolher-quem-ve.mjs`). */}
@@ -496,13 +500,16 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
             if (!minha || (MEMBERS[user] && MEMBERS[user].kid)) return null;
             const podePrivar = (!task.who || task.who === user) && !jaRendeu(task.id);
             return (
-              <QuemVe t={t} vis={task.vis} ve={task.ve || []} user={user} quemFaz={task.who}
+              <QuemVe t={t} vis={task.vis} ve={task.ve || []} user={user}
                 membros={membrosDaCasa} MEMBERS={MEMBERS} podePrivar={podePrivar || task.vis === 'so-eu'}
-                onMudar={({ vis, ve }) => editarTarefa(task.id, vis === 'so-eu'
-                  ? { vis: 'so-eu', ve: [], who: user, pts: 0, autor: user }
-                  : vis === 'escolher'
-                    ? { vis: 'escolher', ve: [user, ...ve], autor: user }
-                    : { vis: 'familia', ve: [] })} />
+                onMudar={({ vis, ve }) => {
+                  const fora = !podemFazer({ vis, ve, autor: user, membros: membrosDaCasa }).includes(task.who);
+                  editarTarefa(task.id, vis === 'so-eu'
+                    ? { vis: 'so-eu', ve: [], who: user, pts: 0, autor: user }
+                    : vis === 'escolher'
+                      ? { vis: 'escolher', ve: [user, ...ve], autor: user, ...(fora ? { who: user } : {}) }
+                      : { vis: 'familia', ve: [] });
+                }} />
             );
           })()}
 
@@ -515,7 +522,9 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
             pointerEvents={task.vis === 'so-eu' ? 'none' : 'auto'}>
             {/* A bola de cada pessoa, como no filtro lá em cima (15/09/2026):
                 era um `Segmented` com os nomes. */}
-            <EscolherPessoa t={t} membros={membrosDaCasa} valor={task.who} MEMBERS={MEMBERS}
+            {/* Só quem VÊ a tarefa a pode fazer (11/12/2026, `podemFazer`). */}
+            <EscolherPessoa t={t} MEMBERS={MEMBERS} valor={task.who}
+              membros={podemFazer({ vis: task.vis, ve: task.ve || [], autor: task.autor || user, membros: membrosDaCasa })}
               onEscolher={(v) => editarTarefa(task.id, { who: v })} />
           </View>
 

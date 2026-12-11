@@ -34,7 +34,7 @@ import Icon from './Icon';
 // Uma bola tocável: 52 de largo com o nome, alvo de 44, anel do acento quando
 // escolhida. `varios` marca com um visto no canto em vez de só o anel — é a
 // única pista de que se podem escolher mais do que uma.
-function BolaDeMembro({ t, nome, MEMBERS, on, varios, rotulo, onPress }) {
+function BolaDeMembro({ t, nome, MEMBERS, on, varios, rotulo, onPress, preso = false }) {
   // ⚠ A marca de «escolhido» é o ESQUEMA DE QUEM ESTÁ A USAR A APP, e não a cor
   // do membro da bola (15/09/2026: «a cor é consoante o perfil do user em
   // uso»). Cheguei a pintá-la com a cor de cada pessoa e ele recusou: a cor do
@@ -57,9 +57,12 @@ function BolaDeMembro({ t, nome, MEMBERS, on, varios, rotulo, onPress }) {
     // navegador a bola escolhida não se anunciava como escolhida. O
     // `accessibilityState` fica para o iOS e o Android. E o atributo segue o
     // papel: `checkbox` leva `checked`, um botão que alterna leva `pressed`.
-    <Pressable onPress={onPress} accessibilityRole={varios ? 'checkbox' : 'button'}
-      accessibilityLabel={rotulo} accessibilityState={{ selected: on, checked: varios ? on : undefined }}
-      aria-checked={varios ? on : undefined} aria-pressed={varios ? undefined : on}
+    // ⚠ Uma bola PRESA (11/12/2026) está escolhida e não se desescolhe — quem
+    // criou e quem faz uma tarefa «Escolher» veem-na sempre. Não tem toque
+    // nenhum, e anuncia-se desativada; o desenho é o da escolhida.
+    <Pressable onPress={preso ? undefined : onPress} disabled={preso} accessibilityRole={varios ? 'checkbox' : 'button'}
+      accessibilityLabel={rotulo} accessibilityState={{ selected: on, checked: varios ? on : undefined, disabled: preso }}
+      aria-checked={varios ? on : undefined} aria-pressed={varios ? undefined : on} aria-disabled={preso || undefined}
       style={{ width: 52, minHeight: 44, alignItems: 'center', justifyContent: 'flex-start' }}>
       {/* O anel é um círculo à volta de um círculo — redondo por forma, como o
           próprio avatar; o alvo é o Pressable de 44 (52 de largo com o nome),
@@ -187,17 +190,21 @@ export default function FiltroDeMembros({ t, membros, escolhido, onEscolher, rot
 // está vazio, e tocar nela chama `onEscolher(null)`. Sem `opcional`, tocar na
 // bola já escolhida não a tira — a consulta é sempre de alguém.
 // `rotuloDe(nome)` é o que o leitor de ecrã diz; por omissão, o nome.
-export function EscolherPessoa({ t, membros, valor, onEscolher, MEMBERS = {}, rotuloDe = (n) => n, varios = false, opcional = null }) {
-  const escolhidos = varios ? (valor || []) : (valor ? [valor] : []);
+// `presos` (11/12/2026, só com `varios`): nomes que estão sempre escolhidos e
+// não se tiram — o «Quem Vê» de uma tarefa, onde quem criou e quem faz a veem
+// sempre. Ficam de fora do que o `onEscolher` devolve.
+export function EscolherPessoa({ t, membros, valor, onEscolher, MEMBERS = {}, rotuloDe = (n) => n, varios = false, opcional = null, presos = [] }) {
+  const escolhidos = varios ? (valor || []).filter(n => !presos.includes(n)) : (valor ? [valor] : []);
   return (
     <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       {opcional ? (
         <PastilhaDeTexto t={t} rotulo={opcional} on={escolhidos.length === 0} onPress={() => onEscolher(varios ? [] : null)} />
       ) : null}
       {membros.map(n => {
-        const on = escolhidos.includes(n);
+        const preso = varios && presos.includes(n);
+        const on = preso || escolhidos.includes(n);
         return (
-          <BolaDeMembro key={n} t={t} nome={n} MEMBERS={MEMBERS} on={on} varios={varios} rotulo={rotuloDe(n)}
+          <BolaDeMembro key={n} t={t} nome={n} MEMBERS={MEMBERS} on={on} varios={varios} rotulo={rotuloDe(n)} preso={preso}
             onPress={() => {
               if (varios) onEscolher(on ? escolhidos.filter(x => x !== n) : [...escolhidos, n]);
               else if (on && opcional) onEscolher(null);

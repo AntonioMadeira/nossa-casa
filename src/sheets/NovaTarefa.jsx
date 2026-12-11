@@ -8,7 +8,7 @@ import CampoData from '../CampoData';
 import { useAcaoDaFolha } from '../Sheet';
 import { TODAY_KEY } from '../format';
 import Icon from '../Icon';
-import { Passos, Notas, QuemVe } from './PartesDaTarefa';
+import { Passos, Notas, QuemVe, podemFazer } from './PartesDaTarefa';
 
 const RECUR_OPTS = ['Uma vez', 'Todos os dias', 'Dias de semana'];
 const URG_OPTS = [
@@ -29,7 +29,9 @@ export default function NovaTarefa({ t, user, onClose }) {
     dueTime: '18:00',
     // Quem vê (02/12/2026): «familia» ou «so-eu». Desenho em
     // `design/so-eu-ve.dc.html`. E «escolher», com `ve` (10/12/2026).
-    vis: 'familia',
+    // ⚠ Por escolher (11/12/2026): «quem faz só aparece depois de se
+    // escolher» quem vê — e a tarefa não se guarda sem essa escolha.
+    vis: null,
     ve: [],
     // Os passos e as notas (10/12/2026).
     passos: [],
@@ -48,7 +50,9 @@ export default function NovaTarefa({ t, user, onClose }) {
     onClose();
   };
 
-  const canSave = form.title.trim();
+  const canSave = !!form.title.trim() && !!form.vis;
+  // Quem pode fazer: só quem vê (11/12/2026). Ver `podemFazer`.
+  const quemPode = form.vis ? podemFazer({ vis: form.vis, ve: form.ve, autor: user, membros: membrosDaCasa }) : [];
 
   return (
     <View style={{ gap: S.lg }}>
@@ -141,31 +145,8 @@ export default function NovaTarefa({ t, user, onClose }) {
         </View>
       </View>
 
-      {/* ── Passos e notas (10/12/2026) ─────────────────────────────────────
-          Opção A de `design/tarefas-subtarefas-notas-partilha.dc.html`. */}
-      <Passos t={t} passos={form.passos} onMudar={(p) => setForm(f => ({ ...f, passos: p }))} />
-      <Notas t={t} valor={form.notas} onMudar={(v) => setForm(f => ({ ...f, notas: v }))} />
-
-      {/* ── Quem vê (02/12/2026) ──────────────────────────────────────────
-          «Tarefas/compras/eventos devem ter opção de só o próprio ver.» As
-          mesmas palavras da folha do artigo. O servidor não devolve uma tarefa
-          «Só eu» a mais ninguém — nem ao outro adulto (INVARIANTE #3). E desde
-          10/12/2026 «Escolher»: a tarefa chega a quem está na lista, a quem a
-          criou e a quem a faz, e a mais ninguém. */}
-      <QuemVe t={t} vis={form.vis} ve={form.ve} user={user} quemFaz={soEu ? user : form.who}
-        membros={membrosDaCasa} MEMBERS={MEMBROS}
-        onMudar={({ vis, ve }) => setForm(f => ({ ...f, vis, ve,
-          ...(vis === 'so-eu' ? { who: user, pts: 0 } : {}) }))} />
-
-      {/* ── Quem faz, e com que frequência ───────────────────────────────── */}
-      <SectionTitle t={t}>Quem Faz</SectionTitle>
-      {/* A bola de cada pessoa, como nos filtros (15/09/2026) — o título da
-          secção é o rótulo, e por isso não há «Atribuir a» a dizer o mesmo. */}
-      <View style={{ opacity: soEu ? 0.45 : 1 }} pointerEvents={soEu ? 'none' : 'auto'}>
-        <EscolherPessoa t={t} membros={membrosDaCasa} MEMBERS={MEMBROS}
-          valor={soEu ? user : form.who} onEscolher={(name) => setForm(f => ({ ...f, who: name }))} />
-      </View>
-
+      {/* A recorrência sobe para «A Tarefa» (11/12/2026): vivia no «Quem Faz»,
+          que agora só aparece depois de se escolher quem vê. */}
       <View style={{ gap: S.sm }}>
         <Label t={t}>Recorrência</Label>
         <Segmented
@@ -176,12 +157,47 @@ export default function NovaTarefa({ t, user, onClose }) {
         />
       </View>
 
+      {/* ── Passos e notas (10/12/2026) ─────────────────────────────────────
+          Opção A de `design/tarefas-subtarefas-notas-partilha.dc.html`. */}
+      <Passos t={t} passos={form.passos} onMudar={(p) => setForm(f => ({ ...f, passos: p }))} />
+      <Notas t={t} valor={form.notas} onMudar={(v) => setForm(f => ({ ...f, notas: v }))} />
+
+      {/* ── Quem vê, e DEPOIS quem faz (11/12/2026) ─────────────────────────
+          «Quem vê vem primeiro e quem faz só aparece depois de se escolher. A
+          escolha de quem faz é condicionada por quem vê.» Uma tarefa feita por
+          quem não a vê não faz sentido — e o servidor devolvia-a a quem a faz
+          de qualquer maneira, abrindo a lista por trás.
+
+          «Só eu» (02/12/2026): o servidor não a devolve a mais ninguém — nem ao
+          outro adulto (INVARIANTE #3). «Escolher» (10/12/2026): chega a quem
+          está na lista e a quem a criou, e a mais ninguém. */}
+      <QuemVe t={t} vis={form.vis} ve={form.ve} user={user}
+        membros={membrosDaCasa} MEMBERS={MEMBROS}
+        onMudar={({ vis, ve }) => setForm(f => {
+          const podem = podemFazer({ vis, ve, autor: user, membros: membrosDaCasa });
+          return { ...f, vis, ve,
+            // Quem fazia e deixou de ver passa a ser quem cria.
+            ...(podem.includes(f.who) ? {} : { who: user }),
+            ...(vis === 'so-eu' ? { who: user, pts: 0 } : {}) };
+        })} />
+
+      {form.vis ? (
+        <>
+          <SectionTitle t={t}>Quem Faz</SectionTitle>
+          {/* A bola de cada pessoa que VÊ a tarefa (11/12/2026). Numa «Só eu»
+              é uma bola só, a de quem cria. */}
+          <EscolherPessoa t={t} membros={quemPode} MEMBERS={MEMBROS}
+            valor={soEu ? user : form.who} onEscolher={(name) => setForm(f => ({ ...f, who: name }))} />
+        </>
+      ) : null}
+
       {/* O botão principal vai para o rodapé FIXO da folha (`useAcaoDaFolha`,
           14/09/2026): estava no fim do conteúdo, só visível depois de rolar. */}
       {useAcaoDaFolha(<Primary comum
         t={t}
         label="Guardar tarefa"
         disabled={!canSave}
+        sub={form.title.trim() && !form.vis ? 'Escolha quem vê a tarefa' : null}
         onPress={handleSave}
       />)}
     </View>

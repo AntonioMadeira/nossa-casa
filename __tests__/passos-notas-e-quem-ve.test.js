@@ -242,7 +242,8 @@ describe('as folhas', () => {
       quemFaz: 'Léo', membros: ['Rita', 'Tomás', 'Léo'], MEMBERS: {}, onMudar: () => {} }));
     const txt = textos(a.toJSON());
     expect(txt).toContain('Tomás');
-    expect(txt).toContain('Veem-na si, Tomás e Léo, que a faz. Mais ninguém a recebe.');
+    // Quem faz já não se nomeia aqui (11/12/2026): escolhe-se depois, entre quem vê.
+    expect(txt).toContain('Veem-na si, Tomás. Mais ninguém a recebe.');
   });
 
   it('⚠ «Só eu» não se escolhe quando não se pode privar', () => {
@@ -255,6 +256,74 @@ describe('as folhas', () => {
     const escolher = a.root.findAll(n => n.props.accessibilityLabel === 'Escolher' && n.props.onPress)[0];
     TestRenderer.act(() => escolher.props.onPress());
     expect(mudou).toHaveBeenCalledWith({ vis: 'escolher', ve: [] });
+  });
+});
+
+
+describe('«Quem Vê» primeiro, e «Quem Faz» escolhe-se entre quem vê (1.23.1)', () => {
+  const { buildTheme } = require('../src/theme');
+  const { QuemVe, podemFazer } = require('../src/sheets/PartesDaTarefa');
+  const t = buildTheme(0, false);
+  const CASA = ['Rita', 'Tomás', 'Léo', 'Avó'];
+
+  const desenhar = (mudou, props = {}) => {
+    let a;
+    TestRenderer.act(() => { a = TestRenderer.create(React.createElement(QuemVe, { t, vis: 'escolher',
+      ve: ['Rita', 'Tomás'], user: 'Rita', membros: CASA, MEMBERS: {}, onMudar: mudou, ...props })); });
+    return a;
+  };
+  // Uma por rótulo: o componente e o que ele desenha aparecem os dois na árvore.
+  const bolas = (a) => a.root.findAll(n => n.props.accessibilityRole === 'checkbox' && n.props.accessibilityState)
+    .filter((n, i, todos) => todos.findIndex(m => m.props.accessibilityLabel === n.props.accessibilityLabel) === i);
+
+  it('quem pode fazer é quem vê', () => {
+    expect(podemFazer({ vis: 'so-eu', ve: [], autor: 'Rita', membros: CASA })).toEqual(['Rita']);
+    expect(podemFazer({ vis: 'escolher', ve: ['Léo'], autor: 'Rita', membros: CASA })).toEqual(['Rita', 'Léo']);
+    expect(podemFazer({ vis: 'familia', ve: [], autor: 'Rita', membros: CASA })).toEqual(CASA);
+  });
+
+  it('as bolas do «Quem Faz», uma por pessoa da casa; só quem criou está preso', () => {
+    expect(bolas(desenhar(() => {})).map(n => [n.props.accessibilityLabel,
+      n.props.accessibilityState.checked, !!n.props.accessibilityState.disabled])).toEqual([
+      ['Rita vê sempre', true, true], ['Tomás vê esta tarefa', true, false],
+      ['Léo vê esta tarefa', false, false], ['Avó vê esta tarefa', false, false],
+    ]);
+  });
+
+  it('tocar liga ou desliga — e quem criou não vai na lista que se grava', () => {
+    const mudou = jest.fn();
+    const a = desenhar(mudou);
+    const por = (r) => bolas(a).find(n => n.props.accessibilityLabel === r);
+    TestRenderer.act(() => por('Avó vê esta tarefa').props.onPress());
+    expect(mudou).toHaveBeenLastCalledWith({ vis: 'escolher', ve: ['Tomás', 'Avó'] });
+    TestRenderer.act(() => por('Tomás vê esta tarefa').props.onPress());
+    expect(mudou).toHaveBeenLastCalledWith({ vis: 'escolher', ve: [] });
+    expect(por('Rita vê sempre').props.onPress).toBeUndefined();
+  });
+
+  it('por escolher, nenhum segmento está escolhido e a frase diz o que vem a seguir', () => {
+    const a = desenhar(() => {}, { vis: null, ve: [] });
+    const txt = JSON.stringify(a.toJSON());
+    expect(txt).toContain('Quem a faz escolhe-se a seguir, entre quem a vê.');
+    expect(bolas(a)).toHaveLength(0);
+  });
+
+  it('⚠ nas duas folhas, «Quem Vê» vem ANTES de «Quem Faz», e o «Quem Faz» só oferece quem vê', () => {
+    for (const f of ['src/sheets/NovaTarefa.jsx', 'src/screens/Tarefas.jsx']) {
+      const fonte = ler(f);
+      const faz = fonte.indexOf('<SectionTitle t={t}>Quem Faz</SectionTitle>');
+      const ve = fonte.indexOf('<QuemVe ');
+      expect(ve).toBeGreaterThan(0);
+      expect(faz).toBeGreaterThan(ve);
+      expect(fonte.slice(faz, faz + 900)).toMatch(/membros=\{(quemPode|podemFazer\()/);
+    }
+  });
+
+  it('⚠ a Nova Tarefa começa sem quem vê, sem «Quem Faz», e não se guarda assim', () => {
+    const fonte = ler('src/sheets/NovaTarefa.jsx');
+    expect(fonte).toMatch(/\n\s+vis: null,/);
+    expect(fonte).toMatch(/\{form\.vis \? \(\s*<>\s*<SectionTitle t=\{t\}>Quem Faz<\/SectionTitle>/);
+    expect(fonte).toContain('const canSave = !!form.title.trim() && !!form.vis;');
   });
 });
 

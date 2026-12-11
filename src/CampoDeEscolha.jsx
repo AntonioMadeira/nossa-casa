@@ -51,7 +51,7 @@ export const PESQUISA_ACIMA_DE = 12;
 // dizer sempre a mesma coisa — «isto foi o que esta pessoa escolheu ao tocar».
 // Uma quarta forma de marcar uma escolha era o defeito que o `EscolherPessoa`
 // já veio resolver uma vez.
-function OpcaoDaFolha({ t, opcao, escolhida, grande, aoTocar, ultima, multipla }) {
+function OpcaoDaFolha({ t, opcao, escolhida, grande, aoTocar, ultima }) {
   return (
     <Linha t={t} last={ultima}>
       <Pressable onPress={aoTocar}
@@ -83,10 +83,8 @@ function OpcaoDaFolha({ t, opcao, escolhida, grande, aoTocar, ultima, multipla }
             </Text>
           ) : null}
         </View>
-        {/* Numa escolha MÚLTIPLA a marca vazia também se desenha: é uma lista
-            de caixas, e a que está por marcar tem de se ver que se pode marcar. */}
-        {escolhida || multipla ? (
-          <MarcaDeEstado t={t} estado={escolhida ? 'marcado' : 'por-marcar'} size={grande ? MARCA_DA_CRIANCA : MARCA} />
+        {escolhida ? (
+          <MarcaDeEstado t={t} estado="marcado" size={grande ? MARCA_DA_CRIANCA : MARCA} />
         ) : null}
       </Pressable>
     </Linha>
@@ -101,22 +99,14 @@ function OpcaoDaFolha({ t, opcao, escolhida, grande, aoTocar, ultima, multipla }
  * `aoEscolher(valor)`: chamado ao tocar. A folha fecha-se sozinha — uma escolha
  *   única não precisa de um «Guardar» a seguir, e o `EscolherPessoa` faz o mesmo.
  * `grande`: a app da criança, que tem a letra e as linhas maiores por decisão.
- * `multipla` (10/12/2026): escolhe-se VÁRIAS — `valores` é a lista, e
- *   `aoEscolher(valor)` é chamado a cada toque para LIGAR ou DESLIGAR esse
- *   valor. A folha fica aberta: quem escolhe três pessoas não a quer reabrir
- *   três vezes. O campo diz os nomes, separados por vírgulas.
  */
 export default function CampoDeEscolha({
   t, rotulo, valor, opcoes = [], aoEscolher,
   titulo, sub, porEscolher = 'Por escolher', vazio, dicaVazia, iconeDoCampo,
   grande = false, pesquisaAcimaDe = PESQUISA_ACIMA_DE,
-  multipla = false, valores = [],
 }) {
   const [aberto, setAberto] = useState(false);
-  const escolhidas = multipla ? opcoes.filter(o => valores.includes(o.valor)) : [];
-  const escolhida = multipla
-    ? (escolhidas.length ? { titulo: escolhidas.map(o => o.titulo).join(', ') } : null)
-    : (opcoes.find(o => o.valor === valor) || null);
+  const escolhida = opcoes.find(o => o.valor === valor) || null;
   const fechar = () => setAberto(false);
 
   // ⚠ Sem opções NENHUMAS não há campo: há um vazio que diz porquê. Um campo
@@ -199,8 +189,7 @@ export default function CampoDeEscolha({
         <Sheet t={t} title={titulo || rotulo} sub={sub} onClose={fechar}>
           <ListaDeEscolha t={t} valor={valor} opcoes={opcoes} grande={grande}
             nomeDaLista={titulo || rotulo} vazio={vazio} pesquisaAcimaDe={pesquisaAcimaDe}
-            multipla={multipla} valores={valores}
-            aoEscolher={(v) => { if (aoEscolher) aoEscolher(v); if (!multipla) fechar(); }} />
+            aoEscolher={(v) => { if (aoEscolher) aoEscolher(v); fechar(); }} />
         </Sheet>
       ) : null}
     </View>
@@ -220,7 +209,6 @@ export default function CampoDeEscolha({
 export function ListaDeEscolha({
   t, valor, opcoes = [], aoEscolher, grande = false,
   nomeDaLista, vazio, pesquisaAcimaDe = PESQUISA_ACIMA_DE,
-  multipla = false, valores = [],
 }) {
   const [termo, setTermo] = useState('');
   const comPesquisa = opcoes.length > pesquisaAcimaDe;
@@ -267,8 +255,7 @@ export function ListaDeEscolha({
           contentContainerStyle={{ paddingBottom: S.xs }}>
           {visiveis.map((o, i) => (
             <OpcaoDaFolha key={String(o.valor)} t={t} opcao={o} grande={grande}
-              escolhida={multipla ? valores.includes(o.valor) : o.valor === valor}
-              multipla={multipla}
+              escolhida={o.valor === valor}
               ultima={i === visiveis.length - 1}
               aoTocar={() => { if (aoEscolher) aoEscolher(o.valor); }} />
           ))}
