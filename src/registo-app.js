@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.23.1';
+export const APP_VERSION = '1.23.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -165,6 +165,8 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.23.2 ──────────────────────────────────────────────────────────────
+  { v: '1.23.2', d: '11/12/2026', k: 'corrigido', a: 'Tarefas', t: 'A frase de «Quem Vê» dizia «Veem-na si»; passa a dizer «Só a vê quem a criou», ou «Veem-na quem a criou, o Tomás e a Mia»' },
   // ── 1.23.1 ──────────────────────────────────────────────────────────────
   { v: '1.23.1', d: '11/12/2026', k: 'alterado', a: 'Tarefas', t: 'Primeiro escolhe-se quem vê a tarefa, e só depois quem a faz — entre as pessoas que a veem. Em «Escolher», as pessoas escolhem-se com as mesmas bolas do «Quem Faz»; quem a criou está sempre escolhido' },
   // ── 1.23.0 ──────────────────────────────────────────────────────────────

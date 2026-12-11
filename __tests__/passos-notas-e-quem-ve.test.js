@@ -243,7 +243,8 @@ describe('as folhas', () => {
     const txt = textos(a.toJSON());
     expect(txt).toContain('Tomás');
     // Quem faz já não se nomeia aqui (11/12/2026): escolhe-se depois, entre quem vê.
-    expect(txt).toContain('Veem-na si, Tomás. Mais ninguém a recebe.');
+    expect(txt).toContain('Veem-na quem a criou e o Tomás. Mais ninguém a recebe.');
+    expect(txt).not.toMatch(/Veem-na si/);
   });
 
   it('⚠ «Só eu» não se escolhe quando não se pode privar', () => {
@@ -275,6 +276,16 @@ describe('«Quem Vê» primeiro, e «Quem Faz» escolhe-se entre quem vê (1.23.
   // Uma por rótulo: o componente e o que ele desenha aparecem os dois na árvore.
   const bolas = (a) => a.root.findAll(n => n.props.accessibilityRole === 'checkbox' && n.props.accessibilityState)
     .filter((n, i, todos) => todos.findIndex(m => m.props.accessibilityLabel === n.props.accessibilityLabel) === i);
+
+  it('⚠ a frase diz «quem a criou» e os nomes com artigo — nunca «Veem-na si» (1.23.2)', () => {
+    const { listaComArtigo } = require('../src/sheets/PartesDaTarefa');
+    const M = { 'Mia': { fem: true }, 'Tomás': {} };
+    expect(listaComArtigo(['Tomás'], M)).toBe(' e o Tomás');
+    expect(listaComArtigo(['Tomás', 'Mia'], M)).toBe(', o Tomás e a Mia');
+    expect(listaComArtigo(['Mia', 'Tomás', 'Léo'], M)).toBe(', a Mia, o Tomás e o Léo');
+    const a = desenhar(() => {}, { ve: ['Rita'] });
+    expect(JSON.stringify(a.toJSON())).toContain('Só a vê quem a criou. Mais ninguém a recebe.');
+  });
 
   it('quem pode fazer é quem vê', () => {
     expect(podemFazer({ vis: 'so-eu', ve: [], autor: 'Rita', membros: CASA })).toEqual(['Rita']);

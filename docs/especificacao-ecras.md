@@ -777,7 +777,7 @@ O que se afasta dela, e porquê:
   pequeno Só eu · A casa · Escolher; em «Escolher», a fila de bolas do «Quem Faz»
   (`EscolherPessoa` com `varios`: a marca redonda no canto, cheia ou vazia) com todas as
   pessoas da casa — tocar liga ou desliga; quem criou está escolhido e PRESO (sem toque,
-  `aria-disabled`). A frase por baixo diz quem a vê («Veem-na si, Tomás. Mais ninguém a
+  `aria-disabled`). A frase por baixo diz quem a vê («Veem-na quem a criou, o Tomás e a Mia. Mais ninguém a
   recebe.»); sem escolha, «Escolha quem vê a tarefa. Quem a faz escolhe-se a seguir, entre quem a
   vê.». Na **linha** da lista, entre o título e os pontos: «1/2» (11,5,
   600, `text3`; no desktop 13) e o ícone `nota` de 16 em `text3` — não são alvos.

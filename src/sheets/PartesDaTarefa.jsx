@@ -103,6 +103,17 @@ export function Notas({ t, valor = '', onMudar, aoSair }) {
 // ── Quem pode fazer: só quem vê (11/12/2026) ──────────────────────────────────
 // «A escolha de quem faz é condicionada por quem vê.» «Só eu» é de quem a criou;
 // «Escolher» é quem a criou e as pessoas da lista; «A casa» é toda a gente.
+// «o Tomás e a Mia» (11/12/2026). Era «Veem-na si, Tomás» — e «si» não é
+// sujeito de nada: o dono da casa viu-o publicado e pediu para corrigir o
+// português. O artigo vem do `fem` do membro, como o «do»/«da» do filtro.
+const comArtigo = (n, MEMBERS = {}) => `${MEMBERS[n] && MEMBERS[n].fem ? 'a' : 'o'} ${n}`;
+export const listaComArtigo = (nomes, MEMBERS = {}) => {
+  const ditos = nomes.map(n => comArtigo(n, MEMBERS));
+  if (!ditos.length) return '';
+  if (ditos.length === 1) return ` e ${ditos[0]}`;
+  return `, ${ditos.slice(0, -1).join(', ')} e ${ditos[ditos.length - 1]}`;
+};
+
 export const podemFazer = ({ vis, ve = [], autor, membros = [] }) => (
   vis === 'so-eu' ? membros.filter(n => n === autor)
     : vis === 'escolher' ? membros.filter(n => n === autor || ve.includes(n))
@@ -130,7 +141,9 @@ export function QuemVe({ t, vis, ve = [], user, membros = [], MEMBERS = {}, onMu
     : vis === 'so-eu'
     ? 'Só a vê quem a criou: fica atribuída a si, sem pontos. Nem o outro adulto a vê.'
     : vis === 'escolher'
-      ? `Veem-na si${escolhidos.length ? `, ${escolhidos.join(', ')}` : ''}. Mais ninguém a recebe.`
+      ? (escolhidos.length
+        ? `Veem-na quem a criou${listaComArtigo(escolhidos, MEMBERS)}. Mais ninguém a recebe.`
+        : 'Só a vê quem a criou. Mais ninguém a recebe.')
       : podePrivar
         ? 'Todos os membros da casa veem esta tarefa.'
         : 'Todos os membros da casa veem esta tarefa. Só uma tarefa sua, que ainda não rendeu pontos, pode passar a «Só eu».';

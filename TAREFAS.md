@@ -77,6 +77,8 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   escolha; a Recorrência sobe para «A Tarefa». Em «Escolher» as pessoas são as bolas do «Quem
   Faz» (`EscolherPessoa` com `varios` e `presos`), em vez do campo que abria a lista; quem
   criou está escolhido e preso. Quem fazia e deixa de ver passa a ser quem mudou a lista.
+- **1.23.2** — o português da frase de «Quem Vê»: «Veem-na si» passa a «Só a vê quem a criou» ou
+  «Veem-na quem a criou, o Tomás e a Mia», com o artigo pelo `fem` do membro.
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026
