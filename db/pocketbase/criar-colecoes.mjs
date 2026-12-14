@@ -912,6 +912,11 @@ await criar({
     // O nome de cada fotografia (08/12/2026): `{ foto: 'N.º de série', <ficheiro>: 'Manual' }`.
     // Também em `acrescentar-campos.mjs` e na migração `1793100000`.
     json('etiquetas', { maxSize: 4000 }),
+    // O texto lido de cada ficheiro (14/12/2026): `{ <nome>: null | texto | { erro } }`,
+    // escrito SÓ pelo servidor (`pb_hooks/ler-texto.pb.js`), que repõe o que o
+    // cliente mandar aqui. Nas três coleções com documentos, com as regras de cada uma.
+    json('textos', { maxSize: 200000 }),
+    bool('ler_pendente'),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,
@@ -941,6 +946,9 @@ await criar({
     data('fidelizacao_ate'),
     rel('responsavel', ids.membros),
     fich('ficheiro'),
+    // O texto lido (14/12/2026): só o servidor o escreve — ver `pb_hooks/ler-texto.pb.js`.
+    json('textos', { maxSize: 200000 }),
+    bool('ler_pendente'),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,
@@ -1645,6 +1653,10 @@ await criar({
     sel('tipo', ['exame', 'receita', 'relatorio']),
     txt('titulo', { required: true }),
     fich('ficheiro'),
+    // O texto lido (14/12/2026) — ver os `equipamentos`. Lê-se com a `listRule`
+    // do anexo: é o mesmo dado clínico que a fotografia.
+    json('textos', { maxSize: 200000 }),
+    bool('ler_pendente'),
   ],
   listRule: PELO_EPISODIO_LER,
   viewRule: PELO_EPISODIO_LER,

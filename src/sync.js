@@ -896,6 +896,9 @@ export async function puxarCasa() {
     // O nome de cada fotografia (08/12/2026): `foto` para a chapa, o nome do
     // ficheiro para as outras.
     etiquetas: e.etiquetas && typeof e.etiquetas === 'object' ? e.etiquetas : {},
+    // O texto lido de cada ficheiro, pelo nome dele (14/12/2026) — escrito só
+    // pelo servidor. Ver `leituraDe` em `src/documentos.js`.
+    textos: textosDaLinha(e),
   }));
 
   // ── Os contratos e as renovações ──────────────────────────────────────────
@@ -912,6 +915,7 @@ export async function puxarCasa() {
     fidelizacaoAte: dmyDeISO(c.fidelizacao_ate),
     responsavel: nomeDoMembro[c.responsavel] || null,
     ficheiro: servidor.ler.ficheiro(c, 'ficheiro'),
+    textos: textosDaLinha(c),
   }));
 
   // ── As preferências de quem está ligado ───────────────────────────────────
@@ -1730,12 +1734,12 @@ export const urlDoFicheiro = (registo, campo) => servidor.ler.ficheiro(registo, 
 // sobe ou rebenta; quem chama guarda a imagem no aparelho primeiro e marca-a
 // «por subir». Devolve o URL assinado do ficheiro no servidor, para a loja o
 // pôr no lugar do `blob:`/`file://` local, que não serve a mais ninguém.
-export async function fotografiaDoEquipamento(idNoServidor, campo, { uri, blob, nome, mime }) {
+export async function fotografiaDoEquipamento(idNoServidor, campo, { uri, blob, nome, mime, lerTexto = false }) {
   if (!idNoServidor) throw new Error('Uma fotografia sem equipamento não se grava.');
   if (campo !== 'fatura' && campo !== 'foto') throw new Error(`O equipamento não tem a fotografia «${campo}».`);
   const r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,
-    { campo, uri, blob, nome, tipo: mime });
-  return { id: r.id, url: servidor.ler.ficheiro(r, campo) };
+    { campo, uri, blob, nome, tipo: mime }, pedidoDeLeitura(lerTexto));
+  return { id: r.id, url: servidor.ler.ficheiro(r, campo), textos: textosDaLinha(r) };
 }
 
 // As OUTRAS fotografias de um equipamento (06/12/2026), até seis. Acrescentar é
@@ -1751,10 +1755,10 @@ export async function limparFotografiaDoEquipamento(idNoServidor, campo) {
   return servidor.pb.collection('equipamentos').update(idNoServidor, { [campo]: null });
 }
 
-export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, mime }, etiqueta) {
+export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, mime, lerTexto = false }, etiqueta) {
   if (!idNoServidor) throw new Error('Uma fotografia sem equipamento não se grava.');
   let r = await servidor.escrever.atualizarComFicheiro('equipamentos', idNoServidor,
-    { campo: 'fotos+', uri, blob, nome, tipo: mime });
+    { campo: 'fotos+', uri, blob, nome, tipo: mime }, pedidoDeLeitura(lerTexto));
   // O nome que se lhe deu antes de subir vai agora, pelo nome do ficheiro que
   // o servidor lhe pôs — o último da lista, que o `+` acrescenta ao fim. Junta-se
   // às etiquetas que a RESPOSTA traz, frescas do servidor, e não às da loja.
@@ -1763,7 +1767,7 @@ export async function maisUmaFotoDoEquipamento(idNoServidor, { uri, blob, nome, 
     r = await servidor.pb.collection('equipamentos').update(idNoServidor,
       { etiquetas: { ...(r.etiquetas || {}), [novo]: String(etiqueta).slice(0, 40) } });
   }
-  return { id: r.id, fotos: servidor.ler.ficheiros(r, 'fotos'), etiquetas: r.etiquetas || {} };
+  return { id: r.id, fotos: servidor.ler.ficheiros(r, 'fotos'), etiquetas: r.etiquetas || {}, textos: textosDaLinha(r) };
 }
 
 // O nome de UMA fotografia (08/12/2026). Lê a linha primeiro e junta: os nomes
@@ -1823,10 +1827,51 @@ export async function apagarContrato(idNoServidor) {
 
 // O documento do contrato — a apólice, o contrato assinado. Ou sobe ou rebenta;
 // quem chama decide o que fazer com a falha.
-export async function documentoDoContrato(idNoServidor, { uri, blob, nome, mime }) {
+export async function documentoDoContrato(idNoServidor, { uri, blob, nome, mime, lerTexto = false }) {
   if (!idNoServidor) throw new Error('Um documento sem contrato não se grava.');
   return servidor.escrever.atualizarComFicheiro('contratos', idNoServidor,
-    { campo: 'ficheiro', uri, blob, nome, tipo: mime });
+    { campo: 'ficheiro', uri, blob, nome, tipo: mime }, pedidoDeLeitura(lerTexto));
+}
+
+// ── O texto lido dos documentos (14/12/2026) ─────────────────────────────────
+//
+// Ler o texto é OPCIONAL, documento a documento, e quem o lê é o servidor da
+// casa (`pb_hooks/ler-texto.pb.js`): o documento não sai de casa. O pedido vai
+// no mesmo envio do ficheiro (`ler_texto: 'novos'`), ou depois, num `update`
+// com o nome do ficheiro. O servidor ignora — e repõe — qualquer `textos` que o
+// cliente mande: só ele o escreve.
+//
+// ⚠ Nos anexos de saúde, pedir e esquecer são ESCRITAS de saúde, e passam pelo
+// travão (`recusaSaude`) como o próprio anexo.
+const COLECOES_COM_TEXTO = ['equipamentos', 'contratos', 'anexos'];
+const pedidoDeLeitura = (lerTexto) => (lerTexto ? { ler_texto: 'novos' } : {});
+export const textosDaLinha = (r) => (r && r.textos && typeof r.textos === 'object' && !Array.isArray(r.textos) ? r.textos : {});
+
+const colecaoComTexto = (colecao) => {
+  if (!COLECOES_COM_TEXTO.includes(colecao)) throw new Error(`A coleção «${colecao}» não tem texto lido.`);
+  return recusaSaude(colecao);
+};
+
+export async function pedirLeitura(colecao, idNoServidor, nomeDoFicheiro) {
+  colecaoComTexto(colecao);
+  if (!ligado() || !idNoServidor || !nomeDoFicheiro) return { pendente: true };
+  const r = await servidor.pb.collection(colecao).update(idNoServidor, { ler_texto: [nomeDoFicheiro] });
+  return { id: r.id, textos: textosDaLinha(r) };
+}
+
+export async function esquecerLeitura(colecao, idNoServidor, nomeDoFicheiro) {
+  colecaoComTexto(colecao);
+  if (!ligado() || !idNoServidor || !nomeDoFicheiro) return { pendente: true };
+  const r = await servidor.pb.collection(colecao).update(idNoServidor, { apagar_texto: [nomeDoFicheiro] });
+  return { id: r.id, textos: textosDaLinha(r) };
+}
+
+// Só ler — para a folha que está à espera de que o servidor acabe de ler.
+export async function textosDe(colecao, idNoServidor) {
+  if (!COLECOES_COM_TEXTO.includes(colecao)) throw new Error(`A coleção «${colecao}» não tem texto lido.`);
+  if (!ligado() || !idNoServidor) return null;
+  const r = await servidor.pb.collection(colecao).getOne(idNoServidor, { fields: 'id,textos' });
+  return textosDaLinha(r);
 }
 
 // ── As compras ───────────────────────────────────────────────────────────────
@@ -2136,13 +2181,15 @@ const TIPO_NO_SERVIDOR = { Exame: 'exame', Receita: 'receita', 'Relatório': 're
 const TIPO_NA_LOJA = Object.fromEntries(
   Object.entries(TIPO_NO_SERVIDOR).map(([loja, servidor_]) => [servidor_, loja]));
 
-export async function anexoDeSaude({ casa, episodio, tipo, titulo, uri, blob, nome, mime }) {
+export async function anexoDeSaude({ casa, episodio, tipo, titulo, uri, blob, nome, mime, lerTexto = false }) {
   recusaSaude('anexos');
   if (!episodio) throw new Error('Um anexo sem episódio não se grava — seria um exame órfão.');
+  const comFicheiro = !!(uri || blob);
   return servidor.escrever.criarComFicheiro('anexos', {
     casa, episodio, titulo,
     tipo: TIPO_NO_SERVIDOR[tipo] || 'exame',
-  }, (uri || blob) ? { campo: 'ficheiro', uri, blob, nome, tipo: mime } : null);
+    ...(comFicheiro ? pedidoDeLeitura(lerTexto) : {}),
+  }, comFicheiro ? { campo: 'ficheiro', uri, blob, nome, tipo: mime } : null);
 }
 
 // ─── O que pende de uma consulta: notas, receitas e decisões ─────────────────
@@ -2344,6 +2391,9 @@ export async function puxarSaude(idsDosMembros) {
         // receita vive em `receitas_saude`, que é outra coleção.
         // O URL é assinado pelo servidor, e não construído aqui.
         foto: servidor.ler.ficheiro(a, 'ficheiro'),
+        // O texto lido do documento (14/12/2026). Desce com a regra do anexo:
+        // a quem o servidor não devolve o anexo, não chega o texto dele.
+        textos: textosDaLinha(a),
       });
     }
     // ⚠ E o que pende de cada consulta. Subia desde 04/09 e nunca descia: a

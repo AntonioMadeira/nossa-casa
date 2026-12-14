@@ -764,6 +764,24 @@ O que se afasta dela, e porquê:
   «Claro ou escuro» e «Cor do perfil» com o rótulo numa coluna de 140 à esquerda. Coluna de
   leitura: Aparência e Avisos; coluna lateral de 320: A Casa, A App, Sessão e Apagar Dados,
   com os dois botões empilhados.
+- **Anexar um documento** (1.24.0, `src/AnexarDocumento.jsx`, `design/anexos-pdf-e-ocr.dc.html`):
+  a fatura, a chapa e as fotografias do equipamento, o documento do contrato e o anexo de saúde.
+  Três botões comuns lado a lado — Fotografar (`camera`), Galeria (`galeria`, novo) e PDF
+  (`fileText`) — de 64 de altura, borda `actBrd`, fundo `actBg`, ícone de 20 em `titulo` e rótulo
+  de 12/600 em `actFg`; o PDF só onde é documento. «Ler o texto do documento»: uma linha de 56 com
+  o título (15, `text1`) e a frase do estado (12, `text3`) e o `Toggle` de 44 à direita; por baixo,
+  a caixa `subtle` com o `lock` de 16 e a frase de que o documento não sai de casa. Na fatura, na
+  chapa, nas fotografias e no contrato, «Adicionar»/«Substituir» abre a `FolhaDoDocumento` (o
+  interruptor primeiro, porque escolher a fonte já é guardar); no anexo de saúde as fontes vivem
+  dentro da folha «Anexar», e o escolhido fica numa linha de 60 com a miniatura de 48 e um × de 44.
+  A miniatura de um PDF é a etiqueta «PDF» (11/700, `text2`) sobre `subtle` — nunca um `<Image>`.
+  A fotografia em grande (`VerFotografia`) de um PDF tem 180 de altura, o `fileText` de 32 e
+  «Abrir o PDF» (botão comum de 44). Por baixo, o **Texto lido**: o texto (13/20, `text2`,
+  selecionável) numa caixa `surface` com borda e altura máxima de 240 que rola, o aviso de que
+  pode ter erros, e «Apagar o texto lido» (borda `err`, rótulo `errTexto`); a ler, uma frase em
+  `warnTexto`; sem leitura, «Ler o texto agora». Na Saúde, a linha de um anexo com documento é um
+  alvo de 44 que o abre, com a pastilha «a ler o texto» (warn) ou «texto lido» (ok). A linha do
+  contrato passou a ter dois alvos, como a da fatura: a miniatura abre, «Substituir» escolhe.
 - **Tarefas, passos, notas e quem vê** (1.23.0 e 1.23.1, `src/sheets/PartesDaTarefa.jsx`): na folha
   da tarefa e na Nova Tarefa, Passos e Notas vêm depois do que já lá estava, depois «Quem Vê» e só
   então «Quem Faz», cujas bolas são só as de quem vê (1.23.1, `podemFazer`). Na Nova Tarefa o

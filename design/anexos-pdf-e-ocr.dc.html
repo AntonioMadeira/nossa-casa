@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anexos com PDF e leitura de texto (OCR)</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnDeep:#7A5200;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1200px;margin:0 auto;padding:32px 24px 64px;display:grid;grid-template-columns:402px 1fr;gap:40px;align-items:start}
+h1{font-size:28px;margin:0 0 6px;grid-column:1/-1}
+.intro{grid-column:1/-1;color:var(--t2);max-width:80ch;margin:0}
+/* ── o telefone ── */
+.tel{width:402px;height:820px;border-radius:44px;background:#111;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);position:sticky;top:24px}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:44px 24px 14px}
+.cab b{font-size:22px;display:block}.cab small{color:rgba(255,255,255,.72);font-size:12.5px}
+.conteudo{flex:1 1 auto;overflow:auto;padding:16px 23px 24px}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--surface);border-top:1px solid var(--divider);display:flex;justify-content:space-around;padding:4px 8px 18px}
+.rodape div{min-width:56px;min-height:48px;display:grid;place-items:center;font-size:10.5px;color:var(--t3);gap:0}
+.rodape div.sim{color:var(--acFg);font-weight:600}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+/* pesquisa */
+.pesq{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);padding:0 12px;color:var(--t3);margin-bottom:16px}
+.pesq input{border:0;outline:0;background:transparent;font:15px inherit;color:var(--t2);flex:1;min-width:0;height:42px}
+.titulo{font-size:13px;font-weight:600;color:var(--acFg);border-bottom:1px solid var(--acBrd);padding-bottom:4px;margin:8px 0 10px}
+/* cartão da consulta */
+.consulta{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.consulta .top{display:flex;gap:12px;align-items:center}
+.bola{width:32px;height:32px;border-radius:99px;background:#13C2C2;color:#000;font-weight:700;font-size:13px;display:grid;place-items:center;flex:0 0 auto}
+.consulta .top b{display:block;font-size:15px;font-weight:600}.consulta .top small{color:var(--t3);font-size:12px}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.anexo{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;background:var(--subtle);border-radius:8px;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:inherit}
+.anexo .n{flex:1;min-width:0}.anexo .n b{display:block;font-weight:400;font-size:14px;color:var(--t2)}.anexo .n small{font-size:11px;color:var(--t3)}
+.pill{font-size:10.5px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap;border:1px solid}
+.pill.ok{border-color:var(--ok);background:var(--okBg);color:var(--okTx)}
+.pill.lendo{border-color:var(--warn);background:var(--warnBg);color:var(--warnDeep)}
+.add{min-height:44px;border:1px dashed var(--acBrd);border-radius:8px;background:transparent;color:var(--acFg);font:600 13px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.vazio{font-size:11.5px;color:var(--t3)}
+mark{background:#FFE58F;color:inherit;border-radius:2px;padding:0 1px}
+.res{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:var(--t2)}
+.res b{display:block;font-size:14px;color:var(--t1);font-weight:600}.res small{color:var(--t3);font-size:11.5px}
+/* folha */
+.veu{position:absolute;inset:0;background:rgba(16,18,29,.38);z-index:20;display:none}
+.folha{position:absolute;left:0;right:0;bottom:70px;max-height:calc(100% - 110px);z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:none;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.aberta .veu{display:block}.folha.on{display:flex}
+.fcab{display:flex;align-items:flex-start;gap:8px;padding:14px 16px 8px}
+.fcab b{font-size:18px;display:block}.fcab small{display:block;font-size:12px;color:var(--t3)}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--t3);cursor:pointer;margin-top:-8px;margin-right:-8px}
+.fcorpo{overflow:auto;padding:4px 16px 12px;display:grid;gap:16px}
+.frod{border-top:1px solid var(--divider);padding:12px 16px}
+.grupo{display:grid;gap:8px}
+.tipos{display:flex;gap:8px}
+.tipo{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;font:600 12px inherit;color:var(--t3);cursor:pointer}
+.tipo[aria-pressed=true]{border-color:var(--ac);background:var(--subtle);color:var(--acFg)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);padding:0 12px;font:15px inherit;color:var(--t2);width:100%}
+.fontes{display:flex;gap:8px}
+.fonte{flex:1;min-height:64px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:600 12px inherit;display:grid;place-items:center;gap:2px;cursor:pointer;padding:8px 4px}
+.ficheiro{display:flex;align-items:center;gap:12px;min-height:60px;border:1px solid var(--border);border-radius:8px;padding:6px 4px 6px 8px;background:var(--surface)}
+.mini{width:48px;height:48px;border-radius:6px;border:1px solid var(--border);display:grid;place-items:center;color:var(--t3);flex:0 0 auto;background:var(--subtle)}
+.mini.foto{background:linear-gradient(160deg,#f4f1e8,#ddd6c0 55%,#efe9d6);}
+.mini.pdf{background:#FFF1F0;color:#B3261E;font:700 11px inherit}
+.ficheiro .n{flex:1;min-width:0}.ficheiro .n b{display:block;font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ficheiro .n small{font-size:11.5px;color:var(--t3)}
+.tirar{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--t3);cursor:pointer}
+.interruptor{display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer;border:0;background:transparent;padding:0;width:100%;text-align:left;font:inherit;color:inherit}
+.interruptor .n{flex:1}.interruptor .n b{display:block;font-size:15px;font-weight:500;color:var(--t1)}.interruptor .n small{display:block;font-size:12px;color:var(--t3);line-height:1.4}
+.trilho{width:51px;height:31px;border-radius:99px;background:#C9CDD4;position:relative;flex:0 0 auto;transition:.15s}
+.trilho::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.15s}
+[aria-checked=true] .trilho{background:var(--ac)}[aria-checked=true] .trilho::after{left:22px}
+.aviso{font-size:12px;line-height:1.45;color:var(--t2);background:var(--subtle);border-radius:8px;padding:8px 10px;display:flex;gap:8px}
+.aviso svg{color:var(--t3);width:16px;height:16px;margin-top:1px}
+.primario{width:100%;min-height:48px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 14px inherit;cursor:pointer;display:grid;place-items:center;line-height:1.2;padding:6px}
+.primario small{font-weight:500;font-size:11px;display:block}
+.primario:disabled{opacity:.5;cursor:default}
+.previa{height:170px;border-radius:8px;border:1px solid var(--border);background:linear-gradient(160deg,#f7f5ee,#e6e0cc);display:grid;place-items:center;color:var(--t3);font-size:12px}
+.previa.pdf{background:#FFF7F6}
+.lido{font:13px/1.55 ui-monospace,Consolas,monospace;color:var(--t2);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;white-space:pre-wrap;max-height:220px;overflow:auto}
+.ligacao{min-height:44px;border:1px solid var(--border);border-radius:8px;background:transparent;font:600 13px inherit;color:var(--t2);cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+/* notas à direita */
+.notas{display:grid;gap:20px}
+.notas section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.notas h2{font-size:16px;margin:0 0 8px;color:var(--acFg)}
+.notas p,.notas li{font-size:14px;color:var(--t2);margin:0 0 6px}
+.notas ul{margin:0;padding-left:18px}
+.notas code{background:var(--subtle);padding:0 4px;border-radius:3px;font-size:12.5px}
+.passos{counter-reset:p;list-style:none;padding:0}
+.passos li{counter-increment:p;padding-left:30px;position:relative}
+.passos li::before{content:counter(p);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:99px;background:var(--acBg);color:var(--acFg);font-size:11px;font-weight:700;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div class="pagina">
+<h1>Anexos com PDF e leitura de texto</h1>
+<p class="intro">Maqueta para decidir antes de implementar. No telefone pode carregar em <b>«anexar exame ou receita»</b>, escolher uma fotografia ou
+um PDF, ligar ou desligar a <b>leitura do texto</b>, anexar, abrir o anexo e procurar uma palavra (experimente <b>ferro</b> ou <b>hemoglobina</b>).
+Os dados são fictícios.</p>
+
+<div class="tel"><div class="raiz" id="raiz">
+  <div class="cab"><b>Saúde</b><small>Léo · consultas e exames</small></div>
+  <div class="conteudo">
+    <label class="pesq"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="procura" placeholder="Procurar nos exames" aria-label="Procurar nos exames"></label>
+    <div id="resultados"></div>
+    <div id="normal">
+      <div class="titulo">Consultas</div>
+      <div class="consulta">
+        <div class="top"><div class="bola">L</div><div><b>Pediatria</b><small>Léo · 02/12/2026 · Dra. Marques</small></div></div>
+        <div class="lbl" id="contagem">Anexos desta consulta (1)</div>
+        <div id="lista" style="display:grid;gap:8px"></div>
+        <button class="add" id="abrir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>anexar exame ou receita</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="veu" id="veu"></div>
+
+  <!-- A folha «Anexar» -->
+  <div class="folha" id="folhaAnexar" role="dialog" aria-label="Anexar">
+    <div class="fcab"><div><b>Anexar</b><small>Exame, receita ou relatório</small></div>
+      <button class="x" data-fechar aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fcorpo">
+      <div class="grupo"><div class="lbl">Tipo</div>
+        <div class="tipos">
+          <button class="tipo" aria-pressed="true" data-tipo="Exame">Exame</button>
+          <button class="tipo" aria-pressed="false" data-tipo="Receita">Receita</button>
+          <button class="tipo" aria-pressed="false" data-tipo="Relatório">Relatório</button>
+        </div></div>
+      <div class="grupo"><div class="lbl">Nome</div>
+        <input class="campo" id="nome" placeholder="Análises de sangue, receita do ferro…"></div>
+      <div class="grupo"><div class="lbl">Documento</div>
+        <div class="fontes" id="fontes">
+          <button class="fonte" data-fonte="camara"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografar</button>
+          <button class="fonte" data-fonte="galeria"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg>Galeria</button>
+          <button class="fonte" data-fonte="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 16.5h4"/></svg>PDF</button>
+        </div>
+        <div id="escolhido"></div>
+      </div>
+      <div class="grupo">
+        <button class="interruptor" id="ocr" role="switch" aria-checked="false">
+          <span class="n"><b>Ler o texto do documento</b><small id="ocrSub">Desligado. Guarda-se só o ficheiro.</small></span>
+          <span class="trilho"></span>
+        </button>
+        <div class="aviso"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          <span>A leitura é feita no servidor da casa — o documento não sai de casa. O texto lido fica com as mesmas regras do anexo: quem não vê o anexo não vê o texto.</span></div>
+      </div>
+    </div>
+    <div class="frod"><button class="primario" id="anexar" disabled>Anexar<small id="anexarSub">Dê um nome ao documento</small></button></div>
+  </div>
+
+  <!-- A folha do anexo aberto -->
+  <div class="folha" id="folhaVer" role="dialog" aria-label="Anexo">
+    <div class="fcab"><div><b id="verTitulo">—</b><small id="verSub">—</small></div>
+      <button class="x" data-fechar aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fcorpo" id="verCorpo"></div>
+  </div>
+
+  <div class="rodape">
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Início</div>
+    <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Tarefas</div>
+    <div class="sim"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg>Saúde</div>
+    <div><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Mais</div>
+  </div>
+</div></div>
+
+<div class="notas">
+  <section>
+    <h2>O que muda na folha «Anexar»</h2>
+    <ul>
+      <li><b>Três fontes</b> em vez de uma: <b>Fotografar</b> (câmara), <b>Galeria</b> (como hoje) e <b>PDF</b>. O ficheiro escolhido aparece numa linha com miniatura e um × para o trocar.</li>
+      <li><b>O interruptor «Ler o texto do documento»</b>, desligado por omissão. É <b>por anexo</b>: liga-se nas análises e deixa-se desligado numa receita escrita à mão. A app lembra-se da última escolha.</li>
+      <li>Sem documento, o interruptor fica desligado e inativo — não há nada para ler.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Depois de anexar</h2>
+    <ul>
+      <li>A linha mostra <span class="pill lendo">a ler o texto</span> enquanto o servidor lê, e depois <span class="pill ok">texto lido</span>. Com o interruptor desligado, nenhuma pastilha.</li>
+      <li>Ao abrir o anexo: a pré-visualização, e por baixo <b>«Texto lido»</b> com o aviso de que pode ter erros e que o original é o que conta.</li>
+      <li>«Apagar o texto lido» tira o texto e deixa o documento — para quem ligou e se arrependeu.</li>
+      <li>O campo <b>«Procurar nos exames»</b> no topo da Saúde procura nos nomes <b>e</b> no texto lido, e mostra a frase onde a palavra aparece.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Como se implementa</h2>
+    <ol class="passos">
+      <li><b>Servidor (VPS):</b> instalar <code>tesseract-ocr</code> com o português e <code>poppler-utils</code> (para o PDF).</li>
+      <li><b>Coleção <code>anexos</code>:</b> o <code>ficheiro</code> passa a aceitar PDF (e talvez 15 MB em vez de 8); dois campos novos — <code>ler_texto</code> (sim/não) e <code>texto</code> — nos dois sítios do costume e numa migração.</li>
+      <li><b>Hook</b> depois de criar um anexo com <code>ler_texto</code>: um PDF com texto lê-se direto (<code>pdftotext</code>, instantâneo e sem erros); um PDF digitalizado ou uma fotografia passam pelo Tesseract. Escreve o <code>texto</code>; o cliente nunca o escreve.</li>
+      <li><b>Provas:</b> quem não lê o anexo não lê o texto; o cliente não consegue escrever <code>texto</code>; um adulto de outra casa não dispara leituras.</li>
+      <li><b>App:</b> a folha, a pastilha, a folha do anexo e a pesquisa — telemóvel e desktop.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Limites que é bom saber já</h2>
+    <ul>
+      <li>Texto impresso lê-se bem; <b>tabelas de análises saem desalinhadas</b> (os valores ficam, as colunas não) e <b>letra manuscrita quase não se lê</b>.</li>
+      <li>Serve para <b>encontrar</b> o exame, não para preencher valores automaticamente — isso seria outro trabalho, maior e mais falível.</li>
+      <li>Nada sai da casa: nem Google, nem serviço externo. São dados clínicos de menores.</li>
+      <li>A escrita de saúde continua dentro do travão (<code>recusaSaude</code>), como os anexos de hoje.</li>
+    </ul>
+  </section>
+</div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const raiz = $('#raiz');
+const TEXTO_ANALISES = `HEMOGRAMA
+Hemoglobina ........ 11,2 g/dL   (11,5 - 15,5)
+Hematócrito ........ 34,1 %      (35 - 45)
+Leucócitos ......... 7,8 x10^9/L
+
+BIOQUÍMICA
+Ferro sérico ....... 38 ug/dL    (50 - 120)
+Ferritina .......... 9 ng/mL     (12 - 150)
+Vitamina D ......... 24 ng/mL
+
+Laboratório: Análises Clínicas do Centro
+Colheita: 28/11/2026`;
+const TEXTO_PDF = `RELATÓRIO DE ECOGRAFIA ABDOMINAL
+Doente: Léo · 6 anos
+Fígado de dimensões normais, ecoestrutura homogénea.
+Vesícula sem alterações. Rins sem dilatação.
+Conclusão: exame sem alterações relevantes.`;
+let anexos = [{ id: 1, tipo: 'Receita', nome: 'Receita do xarope', fonte: 'galeria', ler: false, estado: null, texto: '' }];
+let form = {};
+function novoForm() { form = { tipo: 'Exame', nome: '', fonte: null, ler: localStorage.getItem('ocr') === '1' }; }
+
+function icone(fonte) {
+  return fonte === 'pdf' ? '<div class="mini pdf">PDF</div>' : '<div class="mini foto"></div>';
+}
+function desenharLista() {
+  $('#contagem').textContent = `Anexos desta consulta (${anexos.length})`;
+  $('#lista').innerHTML = anexos.map(a => `
+    <button class="anexo" data-ver="${a.id}">
+      <svg class="i" viewBox="0 0 24 24" style="color:var(--t3)"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 16.5h4"/></svg>
+      <span class="n"><b>${a.nome}</b><small>${a.tipo} · ${a.fonte === 'pdf' ? 'PDF' : 'fotografia'}</small></span>
+      ${a.estado === 'lendo' ? '<span class="pill lendo">a ler o texto</span>' : a.estado === 'lido' ? '<span class="pill ok">texto lido</span>' : ''}
+    </button>`).join('');
+}
+function desenharFolha() {
+  document.querySelectorAll('.tipo').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === form.tipo));
+  $('#nome').value = form.nome;
+  $('#fontes').style.display = form.fonte ? 'none' : 'flex';
+  $('#escolhido').innerHTML = form.fonte ? `
+    <div class="ficheiro">${icone(form.fonte)}
+      <div class="n"><b>${form.fonte === 'pdf' ? 'relatorio-ecografia.pdf' : form.fonte === 'camara' ? 'Fotografia de agora' : 'IMG_2041.jpg'}</b>
+      <small>${form.fonte === 'pdf' ? '2 páginas · 480 KB' : '1,9 MB'}</small></div>
+      <button class="tirar" id="tirar" aria-label="Tirar o documento"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>` : '';
+  const sw = $('#ocr');
+  const pode = !!form.fonte;
+  sw.setAttribute('aria-checked', pode && form.ler);
+  sw.style.opacity = pode ? 1 : .5;
+  sw.setAttribute('aria-disabled', !pode);
+  $('#ocrSub').textContent = !pode ? 'Escolha primeiro o documento.'
+    : form.ler ? (form.fonte === 'pdf' ? 'Ligado. Lê o texto do PDF para o poder procurar.' : 'Ligado. Lê o texto da fotografia para o poder procurar.')
+    : 'Desligado. Guarda-se só o ficheiro.';
+  const ok = form.nome.trim();
+  $('#anexar').disabled = !ok;
+  $('#anexarSub').textContent = !ok ? 'Dê um nome ao documento' : !form.fonte ? 'Sem ficheiro — fica só o nome' : form.ler ? 'Guarda e lê o texto' : 'Guarda o ficheiro';
+}
+function abrir(id) { raiz.classList.add('aberta'); document.querySelectorAll('.folha').forEach(f => f.classList.toggle('on', f.id === id)); }
+function fechar() { raiz.classList.remove('aberta'); document.querySelectorAll('.folha').forEach(f => f.classList.remove('on')); }
+
+$('#abrir').onclick = () => { novoForm(); desenharFolha(); abrir('folhaAnexar'); };
+document.querySelectorAll('[data-fechar]').forEach(b => b.onclick = fechar);
+$('#veu').onclick = fechar;
+document.querySelectorAll('.tipo').forEach(b => b.onclick = () => { form.tipo = b.dataset.tipo; desenharFolha(); });
+$('#nome').oninput = (e) => { form.nome = e.target.value; desenharFolha(); };
+document.querySelectorAll('.fonte').forEach(b => b.onclick = () => {
+  form.fonte = b.dataset.fonte;
+  if (!form.nome.trim()) form.nome = form.fonte === 'pdf' ? 'Ecografia abdominal' : 'Análises de sangue';
+  desenharFolha();
+});
+$('#escolhido').onclick = (e) => { if (e.target.closest('#tirar')) { form.fonte = null; desenharFolha(); } };
+$('#ocr').onclick = () => { if (!form.fonte) return; form.ler = !form.ler; localStorage.setItem('ocr', form.ler ? '1' : '0'); desenharFolha(); };
+$('#anexar').onclick = () => {
+  const a = { id: Date.now(), tipo: form.tipo, nome: form.nome.trim(), fonte: form.fonte || 'galeria', ler: !!(form.fonte && form.ler),
+    estado: form.fonte && form.ler ? 'lendo' : null, texto: '' };
+  anexos.push(a); fechar(); desenharLista();
+  if (a.ler) setTimeout(() => { a.estado = 'lido'; a.texto = a.fonte === 'pdf' ? TEXTO_PDF : TEXTO_ANALISES; desenharLista(); procurar(); }, 2600);
+};
+$('#lista').onclick = (e) => {
+  const b = e.target.closest('[data-ver]'); if (!b) return;
+  const a = anexos.find(x => x.id == b.dataset.ver);
+  $('#verTitulo').textContent = a.nome;
+  $('#verSub').textContent = `${a.tipo} · Pediatria · 02/12/2026`;
+  let h = `<div class="previa ${a.fonte === 'pdf' ? 'pdf' : ''}">${a.fonte === 'pdf' ? 'PDF · 2 páginas — toque para abrir' : 'fotografia do documento — toque para ampliar'}</div>`;
+  if (a.estado === 'lendo') h += `<div class="aviso">O servidor da casa está a ler o texto. Demora alguns segundos.</div>`;
+  else if (a.estado === 'lido') h += `<div class="grupo"><div class="lbl">Texto lido</div><div class="lido">${a.texto}</div>
+    <div class="aviso"><span>Lido automaticamente — pode ter erros, sobretudo em tabelas. O que conta é o documento original.</span></div>
+    <button class="ligacao" id="apagarTexto">Apagar o texto lido</button></div>`;
+  else h += `<div class="aviso"><span>O texto deste documento não foi lido.</span></div>
+    <button class="ligacao" id="lerAgora">Ler o texto agora</button>`;
+  $('#verCorpo').innerHTML = h;
+  const ap = $('#apagarTexto'); if (ap) ap.onclick = () => { a.estado = null; a.texto = ''; a.ler = false; fechar(); desenharLista(); procurar(); };
+  const la = $('#lerAgora'); if (la) la.onclick = () => { a.estado = 'lendo'; fechar(); desenharLista();
+    setTimeout(() => { a.estado = 'lido'; a.texto = a.fonte === 'pdf' ? TEXTO_PDF : 'Receita médica\nXarope — 5 ml, 3 vezes por dia, durante 5 dias\n(manuscrito: leitura parcial)'; desenharLista(); procurar(); }, 2600); };
+  abrir('folhaVer');
+};
+function procurar() {
+  const q = $('#procura').value.trim();
+  if (!q) { $('#resultados').innerHTML = ''; $('#normal').style.display = ''; return; }
+  $('#normal').style.display = 'none';
+  const sem = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const nq = sem(q);
+  const r = anexos.filter(a => sem(a.nome).includes(nq) || sem(a.texto).includes(nq));
+  const realca = (s) => { const i = sem(s).indexOf(nq); return i < 0 ? s : s.slice(0, i) + '<mark>' + s.slice(i, i + q.length) + '</mark>' + s.slice(i + q.length); };
+  $('#resultados').innerHTML = `<div class="titulo">${r.length} ${r.length === 1 ? 'documento' : 'documentos'}</div>` + (r.length ? r.map(a => {
+    const linha = a.texto.split('\n').find(l => sem(l).includes(nq));
+    return `<div class="res"><b>${realca(a.nome)}</b><small>${a.tipo} · Léo · Pediatria · 02/12/2026</small>${linha ? `<div style="margin-top:4px;font-family:ui-monospace,Consolas,monospace;font-size:12px">${realca(linha.trim())}</div>` : ''}</div>`;
+  }).join('') : '<p class="vazio">Nenhum documento com esta palavra. Só se procura no texto dos anexos em que a leitura foi ligada.</p>');
+}
+$('#procura').oninput = procurar;
+desenharLista();
+</script>
+</body>
+</html>

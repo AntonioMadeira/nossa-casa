@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, Text, TextInput, Pressable, Image } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { View, Text, TextInput, Pressable } from 'react-native';
 import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
@@ -14,6 +13,9 @@ import { planoDaReceita, tomasDoDia } from '../medicacao';
 import TomasDaReceita from '../sheets/TomasDaReceita';
 import FiltroDeMembros, { EscolherPessoa } from '../FiltroDeMembros';
 import CampoDeEscolha from '../CampoDeEscolha';
+import VerFotografia from '../VerFotografia';
+import { BotoesDasFontes, InterruptorDeLeitura, LinhaDoEscolhido, TextoLido, escolherFicheiros, lerTextoPorOmissao } from '../AnexarDocumento';
+import { ehPDF, leituraDe, nomeNoServidor } from '../documentos';
 
 export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMarcado }) {
   const st = useStore();
@@ -83,7 +85,11 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   // propósito, para o dado não CHEGAR ao dispositivo de quem lá não tem nada
   // que fazer (INVARIANTE #3). Quem abre a Saúde tem.
   useEffect(() => { st.lerSaudeDoServidor(); }, []);
-  const [anexoForm, setAnexoForm] = useState({ kind: 'Exame', title: '', expires: '', foto: null });
+  const [anexoForm, setAnexoForm] = useState({ kind: 'Exame', title: '', expires: '', foto: null, lerTexto: false });
+  // O erro de escolher o documento (mais de 8 MB, sem autorização à câmara).
+  const [erroDoAnexo, setErroDoAnexo] = useState(null);
+  // O anexo aberto em grande, com o texto lido (14/12/2026): o `id` local.
+  const [anexoAberto, setAnexoAberto] = useState(null);
 
   // A visibilidade vem da loja. Havia aqui uma cópia própria, e era mais
   // permissiva: devolvia true para qualquer criança sem verificar se quem vê é
@@ -210,13 +216,14 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
     return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? dmyDeChave(`d${iso}`) : null;
   };
 
-  // O mesmo caminho que a fatura de um equipamento usa (FichaEquipamento.jsx),
-  // para não haver dois modos de escolher uma imagem nesta app.
-  const escolherFotoDoAnexo = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7 });
-    if (!r.canceled && r.assets && r.assets[0]) {
-      setAnexoForm(f => ({ ...f, foto: r.assets[0].uri }));
-    }
+  // A peça comum (14/12/2026, `src/Documento.jsx`): Fotografar, Galeria ou
+  // PDF — a mesma da fatura de um equipamento e do documento de um contrato,
+  // para não haver dois modos de escolher um documento nesta app.
+  const escolherFotoDoAnexo = async (fonte) => {
+    setErroDoAnexo(null);
+    const r = await escolherFicheiros(fonte);
+    if (r.erro) { setErroDoAnexo(r.erro); return; }
+    if (r.uris && r.uris[0]) setAnexoForm(f => ({ ...f, foto: r.uris[0] }));
   };
 
   // ⚠ Uma FUNÇÃO que devolve o cartão, e não um componente (30/11/2026).
@@ -785,17 +792,24 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
                     Sem anexos. Junte o exame, a receita ou o relatório.
                   </Text>
-                ) : anexos.map(d => (
-                  <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
-                    paddingHorizontal: S.md, paddingVertical: S.sm,
-                    backgroundColor: t.subtle, borderRadius: R.row }}>
+                ) : anexos.map(d => {
+                  // O texto lido (14/12/2026): a pastilha diz o estado dele.
+                  const leitura = leituraDe(d.textos, d.porSubir ? null : nomeNoServidor(d.foto));
+                  const linha = (
+                    <>
                     <Icon name={d.kind === 'Receita' ? 'fileText' : 'fileDone'} size={18} color={t.text3} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{d.title}</Text>
                       <Text style={{ fontFamily: FONT.ui, fontSize: 11, color: t.text3 }}>
-                        {d.kind}{d.expires ? ` · válida até ${dayLabel(d.expires).replace('Hoje · ', '')}` : ''}
+                        {d.kind}{d.foto ? (ehPDF(d.foto) ? ' · PDF' : ' · fotografia') : ''}
+                        {d.expires ? ` · válida até ${dayLabel(d.expires).replace('Hoje · ', '')}` : ''}
                       </Text>
                     </View>
+                    {leitura.estado === 'a-ler' ? (
+                      <Pill label="a ler o texto" bg={t.state.warnBg} fg={t.state.warnDeep} border={t.state.warn} />
+                    ) : leitura.estado === 'lido' ? (
+                      <Pill label="texto lido" bg={t.state.okBg} fg={t.state.okTexto} border={t.state.okBorder} />
+                    ) : null}
                     {/* ⚠ A app diz onde a fotografia está, e não finge. O anexo
                         não pode ir pela fila de escritas, portanto o
                         carregamento é direto e pode falhar — e falha quando não
@@ -806,12 +820,27 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     {d.foto && d.porSubir ? (
                       <Pill label="só aqui" bg={t.state.warnBg} fg={t.state.warnDeep} border={t.state.warn} />
                     ) : null}
-                  </View>
-                ))}
+                    </>
+                  );
+                  const estilo = { flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44,
+                    paddingHorizontal: S.md, paddingVertical: S.sm, backgroundColor: t.subtle, borderRadius: R.row };
+                  // ⚠ Só se toca num anexo que tem documento — um título sem
+                  // ficheiro não tem nada para abrir. Uma linha, um destino.
+                  return d.foto ? (
+                    <Pressable key={d.id} onPress={() => setAnexoAberto(d.id)} accessibilityRole="button"
+                      accessibilityLabel={`Abrir — ${d.title}`}
+                      style={({ pressed }) => ({ ...estilo, opacity: pressed ? 0.8 : 1 })}>
+                      {linha}
+                    </Pressable>
+                  ) : (
+                    <View key={d.id} style={estilo}>{linha}</View>
+                  );
+                })}
 
                 {!soLeitura ? (
                   <AddButton t={t} label="anexar exame ou receita"
-                    onPress={() => { setAnexoDe(record.id); setAnexoForm({ kind: 'Exame', title: '', expires: '', foto: null }); }} />
+                    onPress={() => { setAnexoDe(record.id); setErroDoAnexo(null);
+                      setAnexoForm({ kind: 'Exame', title: '', expires: '', foto: null, lerTexto: lerTextoPorOmissao() }); }} />
                 ) : null}
 
                 {!soLeitura ? (<>
@@ -1092,6 +1121,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   title: anexoForm.title,
                   expires: anexoForm.expires || null,
                   foto: anexoForm.foto || null,
+                  lerTexto: !!(anexoForm.foto && anexoForm.lerTexto),
                 });
                 setAnexoDe(null);
               }} />
@@ -1163,49 +1193,54 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                 E sobe pelas mesmas condições do resto da saúde: só para um
                 servidor que viva na casa. Quem decide é o `recusaSaude`. */}
             <View style={{ gap: S.sm }}>
-              <Label t={t}>Fotografia do documento</Label>
+              <Label t={t}>Documento</Label>
+              {/* Fotografar, Galeria ou PDF (14/12/2026). Escolhido, fica numa
+                  linha com o × para o trocar; só sobe com o «Anexar». */}
               {anexoForm.foto ? (
-                <View style={{ gap: S.sm }}>
-                  <Image source={{ uri: anexoForm.foto }}
-                    style={{ width: '100%', height: 160, borderRadius: R.row,
-                      borderWidth: 1, borderColor: t.border }}
-                    resizeMode="cover" />
-                  <Pressable accessibilityRole="button" accessibilityLabel="Tirar a fotografia"
-                    onPress={() => setAnexoForm(f => ({ ...f, foto: null }))}
-                    style={({ pressed }) => ({ minHeight: 44, borderRadius: R.row,
-                      borderWidth: 1, borderColor: t.border, alignItems: 'center',
-                      justifyContent: 'center', backgroundColor: pressed ? t.subtle : 'transparent' })}>
-                    <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>
-                      Tirar a fotografia
-                    </Text>
-                  </Pressable>
-                </View>
+                <LinhaDoEscolhido t={t} uri={anexoForm.foto}
+                  onTirar={() => setAnexoForm(f => ({ ...f, foto: null }))} />
               ) : (
-                <Pressable accessibilityRole="button" accessibilityLabel="Fotografar o documento"
-                  onPress={escolherFotoDoAnexo}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center',
-                    justifyContent: 'center', gap: S.md, minHeight: 44, borderRadius: R.row,
-                    // O mesmo tracejado do `AddButton`, com a mesma cor: é a
-                    // mesma coisa — acrescentar — escrita à mão neste ecrã. O
-                    // `titulo` é o token seguro como objeto gráfico (3,01 no
-                    // pior dos doze temas); o acento falharia em cinco escuros.
-                    borderWidth: 1, borderStyle: 'dashed', borderColor: t.titulo,
-                    backgroundColor: pressed ? t.subtle : 'transparent' })}>
-                  <Icon name="camera" size={19} color={t.titulo} />
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>
-                    Fotografe o exame ou a receita
-                  </Text>
-                </Pressable>
+                <BotoesDasFontes t={t} onFonte={escolherFotoDoAnexo} />
               )}
+              {erroDoAnexo ? (
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 19, color: t.state.errTexto }}>
+                  {erroDoAnexo}
+                </Text>
+              ) : null}
             </View>
 
+            {/* «Ler o texto do documento» — opcional, e só com documento. */}
+            <InterruptorDeLeitura t={t} ligado={anexoForm.lerTexto} desativado={!anexoForm.foto}
+              onMudar={(v) => setAnexoForm(f => ({ ...f, lerTexto: v }))} />
+
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 17, color: t.text3 }}>
-              O documento fica ligado a esta consulta. A fotografia guarda-se no
+              O documento fica ligado a esta consulta. A fotografia ou o PDF guarda-se no
               dispositivo e sobe para o servidor da casa — nunca para fora dela.
             </Text>
           </View>
         </Sheet>
       )}
+
+      {/* ── Um anexo aberto, com o texto lido (14/12/2026) ──────────────
+          A fotografia em grande ou o PDF para abrir, e por baixo o texto que
+          o servidor da casa leu — ou o «Ler o texto agora». Quem só lê a
+          ficha (partilhada) vê o texto e não pede nem apaga leituras. */}
+      {(() => {
+        const d = anexoAberto ? st.allHealthDocs().find(x => x.id === anexoAberto) : null;
+        if (!d || !d.foto) return null;
+        const nome = d.porSubir ? null : nomeNoServidor(d.foto);
+        const alvo = { colecao: 'anexos', id: d.id, nome };
+        const soLe = st.fichaPartilhadaComigo(d.member, user);
+        return (
+          <VerFotografia t={t} uri={d.foto} titulo={d.title} sub={`${d.kind} · ${d.member}`}
+            onFechar={() => setAnexoAberto(null)}>
+            <TextoLido t={t} leitura={leituraDe(d.textos, nome)} porSubir={!!d.porSubir || !nome}
+              onLer={soLe ? null : () => st.pedirLeitura(alvo)}
+              onApagar={soLe ? null : () => st.esquecerLeitura(alvo)}
+              onAtualizar={() => st.atualizarLeitura(alvo)} />
+          </VerFotografia>
+        );
+      })()}
 
       {/* ⚠ A pergunta DIZ o que leva atrás, contado do estado e não escrito à
           mão: notas, receitas, decisão, documentos e o evento na agenda. Sem

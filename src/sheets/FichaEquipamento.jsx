@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Image, TextInput } from 'react-native';
 import CampoData from '../CampoData';
-import * as ImagePicker from 'expo-image-picker';
 import { useStore } from '../store';
 import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
@@ -15,6 +14,8 @@ import { lerComoDataURI } from '../ler-imagem';
 import PreVisualizarPDF from '../PreVisualizarPDF';
 import { CATEGORIAS_DE_EQUIPAMENTO, categoriasDaCasa } from '../categorias-de-equipamento';
 import CampoDeEscolha from '../CampoDeEscolha';
+import { FolhaDoDocumento, MiniaturaDoDocumento, TextoLido, abrirDocumento } from '../AnexarDocumento';
+import { ehPDF, leituraDe, nomeNoServidor } from '../documentos';
 
 // Estado da garantia: a mesma regra de três estados da lista, para a ficha e a
 // lista nunca discordarem.
@@ -42,7 +43,10 @@ const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip,
-          removeEquip, nomeDaCasa } = useStore();
+          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura } = useStore();
+  // A folha de escolher (14/12/2026): `{ campo }` para a fatura e a chapa,
+  // `{ mais: true }` para acrescentar fotografias, `{ substituir: foto }`.
+  const [aEscolher, setAEscolher] = useState(null);
   // A fotografia a ver em grande (06/12/2026): `{ uri, titulo, sub, campo }`
   // para a fatura e a chapa, ou `{ …, foto }` para uma das outras.
   const [aVerFoto, setAVerFoto] = useState(null);
@@ -102,6 +106,9 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   // conta —, e só depois se vê. O «Exportar em PDF» está lá dentro.
   const exportarFatura = async () => {
     if (!equip.fatura || exportacao === 'a preparar') return;
+    // Uma fatura em PDF (14/12/2026) já é o documento: abre-se como está, em
+    // vez de se meter dentro de outro PDF como se fosse uma imagem.
+    if (ehPDF(equip.fatura)) { abrirDocumento(equip.fatura); return; }
     setExportacao('a preparar');
     try {
       const imagem = await lerComoDataURI(equip.fatura);
@@ -113,19 +120,31 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
     }
   };
 
-  const escolherImagem = async (campo) => {
-    const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7 });
-    if (!r.canceled && r.assets && r.assets[0]) editEquip(equip.id, { [campo]: r.assets[0].uri });
-  };
+  // ⚠ Desde 14/12/2026 escolher abre a folha comum (`FolhaDoDocumento`):
+  // Fotografar, Galeria e — só na fatura — PDF, com o «Ler o texto do
+  // documento». Abria a galeria direto, e só a galeria.
+  const escolherImagem = (campo) => setAEscolher({ campo });
 
   // Mais fotografias, várias de uma vez, até ao limite.
-  const acrescentarFotos = async () => {
-    const cabem = MAX_FOTOS - fotos.length;
-    if (cabem <= 0) return;
-    const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7,
-      allowsMultipleSelection: true, selectionLimit: cabem });
-    if (r.canceled || !r.assets) return;
-    r.assets.slice(0, cabem).forEach(a => maisUmaFotoEquip(equip.id, a.uri));
+  const acrescentarFotos = () => {
+    if (MAX_FOTOS - fotos.length <= 0) return;
+    setAEscolher({ mais: true });
+  };
+  const escolhido = (uris, lerTexto) => {
+    const a = aEscolher;
+    if (!a || !uris.length) return;
+    if (a.campo) editEquip(equip.id, { [a.campo]: uris[0], lerTexto });
+    else if (a.substituir) substituirFotoEquip(equip.id, a.substituir, uris[0], lerTexto);
+    else uris.slice(0, MAX_FOTOS - fotos.length).forEach(u => maisUmaFotoEquip(equip.id, u, '', false, lerTexto));
+  };
+
+  // O texto lido de um ficheiro do equipamento: a fatura e a chapa pelo nome
+  // que está no endereço do servidor, as outras pelo nome que já trazem.
+  const nomeDoFicheiro = (v) => (v && v.foto ? v.foto.nome : nomeNoServidor(v && v.uri));
+  const leituraDoVisto = (v) => leituraDe(equip.textos, nomeDoFicheiro(v));
+  const resumoDaLeitura = (uri) => {
+    const l = leituraDe(equip.textos, nomeNoServidor(uri));
+    return l.estado === 'lido' ? ' · texto lido' : l.estado === 'a-ler' ? ' · a ler o texto' : '';
   };
 
   // As fotografias do EQUIPAMENTO, por ordem: a chapa do n.º de série (o campo
@@ -163,10 +182,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const emEdicao = (k) => !!aNomear && aNomear.k === k;
   const guardarNome = () => { etiquetaDaFotoEquip(equip.id, aNomear.foto, rascunhoEtq); setANomear(null); };
   const apagarNome = () => { etiquetaDaFotoEquip(equip.id, aNomear.foto, ''); setANomear(null); };
-  const substituirOutra = async (f) => {
-    const r = await ImagePicker.launchImageLibraryAsync({ quality: 0.7 });
-    if (!r.canceled && r.assets && r.assets[0]) substituirFotoEquip(equip.id, f, r.assets[0].uri);
-  };
+  const substituirOutra = (f) => setAEscolher({ substituir: f });
   // A barra de uma casa: o nome e o lápis (e a câmara, com fotografia); ou, a
   // escrever o nome, o campo, o lixo que APAGA O NOME e o visto que o guarda.
   const barraDaFoto = (k, foto, rotulo, legivel, onCamera) => (
@@ -277,7 +293,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
             <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
               <Acao meio preenchido label="Agendar manutenção" icone="calendar"
                 onPress={() => setManut({ maint: equip.maint || '', maintDate: equip.maintDate || '' })} />
-              <Acao meio label={exportacao === 'a preparar' ? 'A preparar…' : 'Exportar fatura'} icone="printer"
+              <Acao meio label={exportacao === 'a preparar' ? 'A preparar…' : ehPDF(equip.fatura) ? 'Abrir fatura' : 'Exportar fatura'} icone="printer"
                 desativado={!equip.fatura || exportacao === 'a preparar'}
                 porque={!equip.fatura ? 'Ainda não há fatura para exportar.' : null}
                 onPress={exportarFatura} />
@@ -323,16 +339,15 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                       : escolherImagem(a.campo))}
                     accessibilityRole="button"
                     accessibilityLabel={uri ? `Ver — ${a.titulo}` : `Adicionar — ${a.titulo}`}
-                    style={({ pressed }) => ({ ...miniatura, opacity: pressed ? 0.8 : 1 })}>
-                    {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} />
-                         : <Icon name={a.icone} size={20} color={t.text3} />}
+                    style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+                    <MiniaturaDoDocumento t={t} uri={uri} vazio={a.icone} />
                   </Pressable>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{a.titulo}</Text>
                     {/* «Só neste aparelho» enquanto não subiu ao servidor — a
                         verdade sobre onde a fotografia está. */}
                     <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: porSubir ? t.state.warnTexto : t.text3 }}>
-                      {uri ? (porSubir ? 'Só neste aparelho · por subir' : 'Toque para ver') : 'Por adicionar'}
+                      {uri ? (porSubir ? 'Só neste aparelho · por subir' : `Toque para ver${resumoDaLeitura(uri)}`) : 'Por adicionar'}
                     </Text>
                   </View>
                   <Pressable onPress={() => escolherImagem(a.campo)} accessibilityRole="button"
@@ -567,7 +582,25 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
             : { campo: aVerFoto.campo, titulo: aVerFoto.campo === 'fatura' ? 'Fatura de compra' : 'chapa do n.º de série' })}
           acao={aVerFoto.foto ? null
             : <Acao preenchido label="Substituir" icone="camera"
-                onPress={() => { const c = aVerFoto.campo; setAVerFoto(null); escolherImagem(c); }} />} />
+                onPress={() => { const c = aVerFoto.campo; setAVerFoto(null); escolherImagem(c); }} />}>
+          {/* O texto lido (14/12/2026) — por baixo da fotografia ou do PDF. */}
+          <TextoLido t={t} leitura={leituraDoVisto(aVerFoto)}
+            porSubir={aVerFoto.foto ? aVerFoto.foto.porSubir : !!equip[`${aVerFoto.campo}PorSubir`]}
+            onLer={() => pedirLeitura({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })}
+            onApagar={() => esquecerLeitura({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })}
+            onAtualizar={() => atualizarLeitura({ colecao: 'equipamentos', id: equip.id })} />
+        </VerFotografia>
+      ) : null}
+
+      {/* Escolher a fatura, a chapa ou mais fotografias (14/12/2026). */}
+      {aEscolher ? (
+        <FolhaDoDocumento t={t}
+          titulo={aEscolher.campo === 'fatura' ? 'Fatura de Compra' : aEscolher.campo === 'foto' ? 'Chapa do N.º de Série'
+            : aEscolher.substituir ? 'Substituir Fotografia' : 'Mais Fotografias'}
+          sub={equip.name}
+          aceitaPDF={aEscolher.campo === 'fatura'}
+          varios={!!aEscolher.mais} limite={aEscolher.mais ? Math.max(1, MAX_FOTOS - fotos.length) : 1}
+          onEscolhido={escolhido} onClose={() => setAEscolher(null)} />
       ) : null}
 
       {aTirar ? (

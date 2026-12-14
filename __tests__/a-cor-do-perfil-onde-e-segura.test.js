@@ -122,12 +122,20 @@ describe('⚠ o código usa os tokens que esta prova mede', () => {
     // ⚠ O `AddButton` tem um irmão: «Fotografe o exame ou a receita», o mesmo
     // padrão escrito à mão. Dois desenhos para a mesma coisa é a classe de
     // defeito de sempre — e este ficou para trás na primeira passagem.
+    //
+    // ⚠ Desde 14/12/2026 esse botão deu lugar às três fontes da peça comum
+    // (`BotoesDasFontes`, em src/AnexarDocumento.jsx) — botões comuns do
+    // esquema: `actBg`/`actBrd`, ícone em `titulo` e rótulo em `actFg`.
     const saude = ler('src/screens/Saude.jsx');
-    const i = saude.indexOf('Fotografar o documento');
+    expect(saude).not.toContain('Fotografar o documento');
+    expect(saude).toContain('<BotoesDasFontes');
+    const comum = ler('src/AnexarDocumento.jsx');
+    const i = comum.indexOf('export function BotoesDasFontes');
     expect(i).toBeGreaterThan(0);
-    const perto = saude.slice(i, i + 900);
-    expect(perto).toMatch(/borderStyle: 'dashed', borderColor: t\.titulo/);
-    expect(perto).toMatch(/<Icon name="camera" size=\{19\} color=\{t\.titulo\} \/>/);
+    const perto = comum.slice(i, comum.indexOf('\n}\n', i));
+    expect(perto).toMatch(/borderColor: t\.actBrd, backgroundColor: t\.actBg/);
+    expect(perto).toMatch(/<Icon name=\{icone\} size=\{20\} color=\{t\.titulo\} \/>/);
+    expect(perto).toMatch(/color: t\.actFg/);
   });
 });
 

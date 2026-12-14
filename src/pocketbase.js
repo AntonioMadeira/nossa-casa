@@ -1521,11 +1521,14 @@ export const escrever = {
   // nasce pela fila (JSON) — o ficheiro só pode ir depois, quando a linha tem
   // id. É o mesmo `FormData` da criação, sem os outros campos: um `update` com
   // só o ficheiro deixa o resto da linha como está.
-  async atualizarComFicheiro(colecao, id, ficheiro) {
+  //
+  // `dados` vai no mesmo envio — é por aí que segue o `ler_texto` (14/12/2026),
+  // o pedido para o servidor ler o texto do documento que acabou de chegar.
+  async atualizarComFicheiro(colecao, id, ficheiro, dados = {}) {
     if (!estaLigado()) throw new Error('Sem ligação ao servidor.');
     if (!id || !ficheiro) throw new Error('Sem linha ou sem ficheiro para pôr nela.');
     await renovarTokenDeFicheiros();
-    return pb.collection(colecao).update(id, await formDataDe({}, ficheiro));
+    return pb.collection(colecao).update(id, await formDataDe(dados, ficheiro));
   },
 };
 
@@ -1539,14 +1542,22 @@ async function formDataDe(dados, ficheiro) {
   }
   if (ficheiro) {
     const campo = ficheiro.campo || 'ficheiro';
-    const nome = ficheiro.nome || 'anexo.jpg';
-    const tipo = ficheiro.tipo || 'image/jpeg';
+    // ⚠ Um PDF (14/12/2026) vai com o nome e o tipo de PDF, venha o que vier de
+    // quem chama: na web ele chega como `blob:` com a marca `#pdf` (ver
+    // `src/documentos.js`), e com o «anexo.jpg» de sempre o servidor guardava-o
+    // como imagem — e o `pdftotext` nunca lhe tocava.
+    const pdf = /#pdf$/i.test(String(ficheiro.uri || '')) || /\.pdf(\?|$)/i.test(String(ficheiro.uri || ''))
+      || ficheiro.tipo === 'application/pdf';
+    const uri = String(ficheiro.uri || '').replace(/#pdf$/i, '');
+    const nome = pdf ? String(ficheiro.nome || 'documento').replace(/\.[a-z0-9]+$/i, '') + '.pdf'
+      : (ficheiro.nome || 'anexo.jpg');
+    const tipo = pdf ? 'application/pdf' : (ficheiro.tipo || 'image/jpeg');
     if (ficheiro.blob) {
       fd.append(campo, ficheiro.blob, nome);
-    } else if (ficheiro.uri && /^(blob:|data:|https?:)/i.test(ficheiro.uri)) {
-      fd.append(campo, await (await fetch(ficheiro.uri)).blob(), nome);
-    } else if (ficheiro.uri) {
-      fd.append(campo, { uri: ficheiro.uri, name: nome, type: tipo });
+    } else if (uri && /^(blob:|data:|https?:)/i.test(uri)) {
+      fd.append(campo, await (await fetch(uri)).blob(), nome);
+    } else if (uri) {
+      fd.append(campo, { uri, name: nome, type: tipo });
     }
   }
   return fd;

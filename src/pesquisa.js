@@ -13,6 +13,7 @@
 //
 // Sem React, sem loja: recebe listas, devolve listas. É assim que se prova.
 import { dmyDeChave } from './format';
+import { textosLidos } from './documentos';
 
 // Uma chave de dia («d2026-09-13» ou «2026-09-13») em dd/mm/aaaa — a data
 // desta app é sempre assim, também aqui.
@@ -39,9 +40,12 @@ const primeiro = (...xs) => xs.find(x => x !== undefined && x !== null && x !== 
 //   `texto` é o que se procura (título + subtítulo + extras), já normalizado.
 //   `ordem` é o mais recente primeiro dentro da área (uma data, ou '').
 //   `destino` é o que o App faz ao tocar: { tab, id } ou { vista, id | membro }.
-const item = (area, titulo, sub, destino, ordem = '', extras = []) => ({
+//   `lido` é o texto que o servidor da casa LEU dos documentos (14/12/2026) —
+//   procura-se por último, e o resultado mostra a linha onde está.
+const item = (area, titulo, sub, destino, ordem = '', extras = [], lidos = []) => ({
   area, titulo: String(titulo || ''), sub: String(sub || ''), destino, ordem: String(ordem || ''),
   texto: normalizar([titulo, sub, ...extras].filter(Boolean).join(' · ')),
+  ...(lidos.length ? { lido: lidos.join('\n') } : {}),
 });
 
 // Constrói o índice a partir do que a loja dá. Cada lista é opcional — a app
@@ -82,11 +86,11 @@ export function indexar({
   }
   for (const e of equipamentos) {
     itens.push(item('Equipamentos', primeiro(e.name, e.nome), [e.brand || e.marca, e.cat || e.categoria].filter(Boolean).join(' · '),
-      { vista: 'equip', id: e.id }, e.bought || ''));
+      { vista: 'equip', id: e.id }, e.bought || '', [], textosLidos(e.textos)));
   }
   for (const c of contratos) {
     itens.push(item('Equipamentos', c.nome, [c.fornecedor, c.renovaEm ? `renova a ${c.renovaEm}` : ''].filter(Boolean).join(' · '),
-      { vista: 'equip', id: `contrato:${c.id}` }));
+      { vista: 'equip', id: `contrato:${c.id}` }, '', [], textosLidos(c.textos)));
   }
   for (const h of consultas) {
     itens.push(item('Saúde', `${primeiro(h.specialty, h.especialidade)} · ${h.member}`, [h.doctor, diaLegivel(h.day)].filter(Boolean).join(' · '),
@@ -94,7 +98,7 @@ export function indexar({
   }
   for (const d of documentos) {
     itens.push(item('Saúde', primeiro(d.title, d.titulo), [d.kind || d.tipo, d.member].filter(Boolean).join(' · '),
-      { vista: 'ficha', membro: d.member }, d.day || ''));
+      { vista: 'ficha', membro: d.member }, d.day || '', [], textosLidos(d.textos)));
   }
   for (const m of membros) {
     const nome = typeof m === 'string' ? m : m.nome;
@@ -118,7 +122,18 @@ const pontuar = (it, termo) => {
   if (titulo.split(/[\s·,/()-]+/).some(p => p.startsWith(termo))) return 1;
   if (titulo.includes(termo)) return 2;
   if (it.texto.includes(termo)) return 3;
+  if (it.lido && normalizar(it.lido).includes(termo)) return 4;
   return null;
+};
+
+// A linha do texto lido onde o termo aparece, cortada à volta dele.
+export const trechoDoLido = (lido, termo) => {
+  const linha = String(lido || '').split('\n').find(l => normalizar(l).includes(termo));
+  if (!linha) return '';
+  const limpa = linha.replace(/\s+/g, ' ').trim();
+  if (limpa.length <= 60) return limpa;
+  const i = Math.max(0, normalizar(limpa).indexOf(termo) - 20);
+  return `${i > 0 ? '…' : ''}${limpa.slice(i, i + 60).trim()}…`;
 };
 
 // Os resultados, por área, na ordem das áreas. Dentro de cada área: quem
@@ -131,7 +146,9 @@ export function pesquisar(itens, termo) {
     const p = pontuar(it, t);
     if (p === null) continue;
     if (!porArea.has(it.area)) porArea.set(it.area, []);
-    porArea.get(it.area).push({ ...it, pontos: p });
+    // Achado só no texto lido: o subtítulo diz onde, para não parecer engano.
+    const sub = p === 4 ? [it.sub, `no documento: «${trechoDoLido(it.lido, t)}»`].filter(Boolean).join(' · ') : it.sub;
+    porArea.get(it.area).push({ ...it, sub, pontos: p });
   }
   const grupos = AREAS_DA_PESQUISA
     .filter(a => porArea.has(a))

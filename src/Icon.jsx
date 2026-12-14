@@ -44,6 +44,9 @@ const P = {
   printer: 'M7 9V4h10v5M7 18H5v-7h14v7h-2M7 14h10v6H7z',
   mail: 'M3 6h18v12H3z|M3 7l9 6.5L21 7',
   camera: 'M4 8h3l1.5-2h7L17 8h3v12H4z|',
+  // `galeria` quer dizer escolher uma imagem que JÁ está no aparelho (14/12/2026),
+  // ao lado da `camera`, que é tirar uma agora. Um quadro com um monte e o sol.
+  galeria: 'M4 5h16v14H4z|M4 16l5-5 4 4 2.5-2.5L20 17',
   bank: 'M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5',
   // Loja. A Gestão pedia-o pelo nome e ele não existia — um nome desconhecido
   // devolve um SVG vazio, sem erro, portanto a lista de lojas tinha um espaço
@@ -189,7 +192,7 @@ const P = {
 };
 const CIRCLES = {
   clock: [[12, 12, 8.5]], search: [[10.5, 10.5, 6.5]], user: [[12, 8, 4]],
-  eye: [[12, 12, 3]], camera: [[12, 13.5, 3.5]], smile: [[12, 12, 8.5], [9, 9.5, 0.6], [15, 9.5, 0.6]],
+  eye: [[12, 12, 3]], camera: [[12, 13.5, 3.5]], galeria: [[15.5, 9.5, 1.5]], smile: [[12, 12, 8.5], [9, 9.5, 0.6], [15, 9.5, 0.6]],
   sun: [[12, 12, 4]], exclamation: [[12, 17.5, 0.7]], checkCircle: [[12, 12, 9]],
   infoCircle: [[12, 12, 9], [12, 8, 0.7]], closeCircle: [[12, 12, 9]],
   wallet: [], sliders: [[12, 7, 2.2], [16, 17, 2.2]],

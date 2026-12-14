@@ -9,6 +9,7 @@ import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas } from './precos';
 import { categoriasDaCasa } from './categorias-de-equipamento';
+import { ficheiroDeEnvio } from './documentos';
 // As decisões sobre o que vai para a agenda da Google — puras, e num ficheiro
 // à parte porque o `pocketbase.js` traz um SDK que o Jest não importa.
 import { paraGoogle, enfileirar, naoVaiPassar, tarefaParaGoogle } from './agenda-google';
@@ -1976,6 +1977,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     // URL dele, que é o único que serve ao outro telemóvel e sobrevive a
     // recarregar a página. Escolhiam-se e nunca subiam: a fatura fotografada
     // ficava num telemóvel só, e na web morria ao recarregar.
+    // ⚠ `lerTexto` (14/12/2026) não é um campo: é o pedido para o servidor ler
+    // o texto da fotografia ou do PDF que vai agora. Não se guarda na linha.
+    const { lerTexto = false, ...semPedido } = campos;
+    campos = semPedido;
     const fotos = FOTOS_DO_EQUIPAMENTO.filter(c => campos[c] !== undefined);
     const porSubir = Object.fromEntries(fotos.map(c => [`${c}PorSubir`, !!campos[c]]));
     remendarEquip(id, { ...campos, ...porSubir });
@@ -1988,8 +1993,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
           continue;
         }
         if (!campos[c]) continue;
-        sync.fotografiaDoEquipamento(noServidor, c, { uri: campos[c], nome: `${c}.jpg`, mime: 'image/jpeg' })
-          .then((r) => { if (r && r.url) remendarEquip(id, { [c]: r.url, [`${c}PorSubir`]: false }); })
+        sync.fotografiaDoEquipamento(noServidor, c, { ...ficheiroDeEnvio(campos[c], c), lerTexto })
+          .then((r) => {
+            if (!r || !r.url) return;
+            remendarEquip(id, { [c]: r.url, [`${c}PorSubir`]: false });
+            if (r.textos) porTextos('equipamentos', id, r.textos);
+          })
           .catch(() => {});   // fica «por subir», e a ficha di-lo
       }
     }
@@ -2017,7 +2026,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const ed = (x.equipEdits || {})[id] || {};
     return { ...(x.equipEdits || {}), [id]: { ...ed, ...f(ed) } };
   };
-  const maisUmaFotoEquip = (id, uri, etiqueta = '', aSubstituir = false) => {
+  const maisUmaFotoEquip = (id, uri, etiqueta = '', aSubstituir = false, lerTexto = false) => {
     const atual = allEquip().find(e => e.id === id);
     // ⚠ A substituir, a antiga acabou de sair mas este `s` ainda a conta: com
     // seis, o limite recusava a troca.
@@ -2031,9 +2040,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       // nome pode ter sido dado entretanto, com a fotografia ainda a caminho.
       const etiquetaAgora = () => ((((s.equipEdits || {})[id] || {}).fotosPorSubir || [])
         .find(f => f.chave === chave) || {}).etiqueta || etiqueta;
-      sync.maisUmaFotoDoEquipamento(noServidor, { uri, nome: 'foto.jpg', mime: 'image/jpeg' }, etiquetaAgora())
+      sync.maisUmaFotoDoEquipamento(noServidor, { uri, nome: 'foto.jpg', mime: 'image/jpeg', lerTexto }, etiquetaAgora())
         .then((r) => { if (r && r.fotos) set(x => ({
-          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, fotos: r.fotos, etiquetas: r.etiquetas || e.etiquetas } : e)),
+          newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, fotos: r.fotos, etiquetas: r.etiquetas || e.etiquetas,
+            ...(r.textos ? { textos: r.textos } : {}) } : e)),
           equipEdits: mexerNoRemendo(x, id, ed => ({
             fotosPorSubir: (ed.fotosPorSubir || []).filter(f => f.chave !== chave) })),
         })); })
@@ -2121,10 +2131,49 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   };
   // Substituir uma das OUTRAS fotografias: a nova entra com o nome da antiga, e
   // a antiga sai. (A chapa e a fatura substituem-se no seu campo, pelo `editEquip`.)
-  const substituirFotoEquip = (id, foto, uri) => {
+  const substituirFotoEquip = (id, foto, uri, lerTexto = false) => {
     if (!foto || !uri) return;
     tirarFotoEquip(id, foto);
-    maisUmaFotoEquip(id, uri, foto.etiqueta || '', true);
+    maisUmaFotoEquip(id, uri, foto.etiqueta || '', true, lerTexto);
+  };
+
+  // ── O texto lido dos documentos (14/12/2026) ────────────────────────────
+  //
+  // O servidor da casa lê o texto de uma fotografia ou de um PDF quando se
+  // pede (`ler_texto`), e guarda-o na linha, em `textos`, pelo nome do
+  // ficheiro. Aqui só se PÕE o que ele devolve — nunca se escreve um texto do
+  // lado de cá. `alvo` é `{ colecao, id }`, com o id LOCAL.
+  const porTextos = (colecao, id, textos) => set(x => (
+    colecao === 'equipamentos'
+      ? { newEquip: (x.newEquip || []).map(e => (e.id === id ? { ...e, textos } : e)) }
+      : colecao === 'contratos'
+        ? { contratos: (x.contratos || []).map(c => (c.id === id ? { ...c, textos } : c)) }
+        : { healthDocs: (x.healthDocs || []).map(d => (d.id === id ? { ...d, textos } : d)) }));
+  const idNoServidorDe = (colecao, id) => (colecao === 'equipamentos' ? equipNoServidor(id)
+    : colecao === 'contratos' ? ((s.contratos || []).find(c => c.id === id) || {}).idServidor
+      : ((s.healthDocs || []).find(d => d.id === id) || {}).idServidor) || null;
+  // Pedir a leitura de um ficheiro que já lá está, esquecê-la, ou ir ver se já
+  // acabou. Devolvem uma promessa; a falha fica para quem chama dizer.
+  const pedirLeitura = async ({ colecao, id, nome }) => {
+    const noServidor = idNoServidorDe(colecao, id);
+    if (!sync || !noServidor || !nome) throw new Error('Este documento ainda não está no servidor da casa.');
+    const r = await sync.pedirLeitura(colecao, noServidor, nome);
+    if (r && r.textos) porTextos(colecao, id, r.textos);
+    return r;
+  };
+  const esquecerLeitura = async ({ colecao, id, nome }) => {
+    const noServidor = idNoServidorDe(colecao, id);
+    if (!sync || !noServidor || !nome) throw new Error('Este documento ainda não está no servidor da casa.');
+    const r = await sync.esquecerLeitura(colecao, noServidor, nome);
+    if (r && r.textos) porTextos(colecao, id, r.textos);
+    return r;
+  };
+  const atualizarLeitura = async ({ colecao, id }) => {
+    const noServidor = idNoServidorDe(colecao, id);
+    if (!sync || !noServidor) return null;
+    const textos = await sync.textosDe(colecao, noServidor);
+    if (textos) porTextos(colecao, id, textos);
+    return textos;
   };
 
   // ⚠ O `id` do servidor lê-se ANTES do `set`, como no `removerTarefa` e no
@@ -2800,13 +2849,21 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   // O documento sobe à parte, quando o contrato já tem id no servidor. Ou
   // sobe e a marca «por subir» cai, ou falha e fica — o ecrã di-lo.
-  const subirDocumentoDoContrato = (id, idServidor, uri) => {
+  const subirDocumentoDoContrato = (id, idServidor, uri, lerTexto = false) => {
     if (!sync || !idServidor || !uri) return;
     const ses = sync.sessao();
     if (!ses) return;
-    sync.documentoDoContrato(idServidor, { uri, nome: 'contrato.jpg', mime: 'image/jpeg' })
-      .then(() => set(x => ({
-        contratos: (x.contratos || []).map(c => (c.id === id ? { ...c, porSubir: false } : c)),
+    sync.documentoDoContrato(idServidor, { ...ficheiroDeEnvio(uri, 'contrato'), lerTexto })
+      // Com o endereço e o texto do servidor (14/12/2026): o texto lido
+      // guarda-se pelo nome que o servidor deu ao ficheiro, e o `blob:` local
+      // não o tem.
+      .then((r) => set(x => ({
+        contratos: (x.contratos || []).map(c => (c.id === id ? {
+          ...c, porSubir: false,
+          ...(r && sync.urlDoFicheiro && sync.urlDoFicheiro(r, 'ficheiro')
+            ? { ficheiro: sync.urlDoFicheiro(r, 'ficheiro'), ficheiroLocal: null } : {}),
+          ...(r && r.textos ? { textos: r.textos } : {}),
+        } : c)),
       })))
       .catch(() => {});
   };
@@ -2818,6 +2875,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (typeof ok === 'string') return ok;
     const id = 'ct-' + Date.now();
     const uri = campos.ficheiro || null;
+    const lerTexto = !!campos.lerTexto;
     set(x => ({
       contratos: [...(x.contratos || []), {
         id, idServidor: null, ...ok, ficheiro: null,
@@ -2835,7 +2893,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         .then(r => {
           if (!r || !r.id) return;
           set(x => ({ contratos: (x.contratos || []).map(c => (c.id === id ? { ...c, idServidor: r.id } : c)) }));
-          subirDocumentoDoContrato(id, r.id, uri);
+          subirDocumentoDoContrato(id, r.id, uri, lerTexto);
         })
         .catch(() => {});
     }
@@ -2848,7 +2906,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const alterarContrato = (id, campos = {}) => {
     const c = contratoPorId(id);
     if (!c) return 'Esse contrato não existe nesta casa.';
-    const { ficheiro: uri, ...resto } = campos;
+    const { ficheiro: uri, lerTexto = false, ...resto } = campos;
     const ok = validarContrato({ ...c, ...resto });
     if (typeof ok === 'string') return ok;
     set(x => ({
@@ -2860,7 +2918,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         nome: ok.nome, fornecedor: ok.fornecedor, renovaEm: ok.renovaEm, fidelizacaoAte: ok.fidelizacaoAte,
         responsavel: ok.responsavel ? idDoMembro(ok.responsavel) : null,
       }).catch(() => {});
-      if (uri) subirDocumentoDoContrato(id, c.idServidor, uri);
+      if (uri) subirDocumentoDoContrato(id, c.idServidor, uri, lerTexto);
     }
     return null;
   };
@@ -5817,9 +5875,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
           // O episódio no SERVIDOR, não o id local. Sem ele o anexo ficaria
           // órfão do outro lado, que é o que o TAREFAS.md proíbe.
           episodio: (s.health || []).find(h => h.id === healthId)?.idServidor || null,
-          tipo: kind, titulo: title, uri: foto,
-          nome: `${title.replace(/[^\w.-]+/g, '-').slice(0, 40)}.jpg`,
-          mime: 'image/jpeg',
+          tipo: kind, titulo: title,
+          // Fotografia ou PDF (14/12/2026): o nome e o tipo saem da URI.
+          ...ficheiroDeEnvio(foto, title.replace(/[^\w.-]+/g, '-').slice(0, 40) || 'documento'),
+          lerTexto: !!dados.lerTexto,
         })
           // ⚠ Com o `id` do servidor E o URL dele (13/09/2026). Só se marcava
           // `porSubir: false`: o documento local ficava sem `idServidor`, a
@@ -5832,6 +5891,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
               ...d, porSubir: false,
               ...(r && r.id ? { idServidor: r.id } : {}),
               ...(r && sync.urlDoFicheiro && sync.urlDoFicheiro(r, 'ficheiro') ? { foto: sync.urlDoFicheiro(r, 'ficheiro') } : {}),
+              ...(r && r.textos && typeof r.textos === 'object' ? { textos: r.textos } : {}),
             } : d)),
           })))
           .catch(() => {});   // fica `porSubir: true`, e o ecrã di-lo
@@ -6747,7 +6807,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, pedirLeitura, esquecerLeitura, atualizarLeitura, removeEquip, removerArtigo,
     categoriasDeEquipamento, equipamentosNaCategoria, acrescentarCategoriaDeEquipamento,
     renomearCategoriaDeEquipamento, apagarCategoriaDeEquipamento,
     budget, spent, remaining: budget - spent, envelopes, kidPts,

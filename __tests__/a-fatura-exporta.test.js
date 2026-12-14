@@ -96,7 +96,8 @@ describe('⚠ a fotografia do equipamento sobe ao servidor, e diz onde está', (
     // E a escrita das fotografias passa pelo `fotografiaDoEquipamento`, não
     // pelo `alterarEquipamento` dos campos de texto.
     const store = semComentarios(ler('src/store.jsx'));
-    expect(store).toMatch(/sync\.fotografiaDoEquipamento\(noServidor, c, \{ uri: campos\[c\]/);
+    // Com o nome e o tipo tirados da URI (fotografia ou PDF) e o pedido de ler o texto (14/12/2026).
+    expect(store).toMatch(/sync\.fotografiaDoEquipamento\(noServidor, c, \{ \.\.\.ficheiroDeEnvio\(campos\[c\], c\), lerTexto \}\)/);
     expect(store).toMatch(/\[`\$\{c\}PorSubir`\]: false/);
   });
 

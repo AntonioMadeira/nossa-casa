@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.23.2';
+export const APP_VERSION = '1.24.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -99,7 +99,8 @@ export const AREAS = [
       'Uma consulta por membro, com especialidade, médico e notas; o dia e a hora mudam-se depois, e o evento da agenda vai com eles',
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
-      'Documentos e exames anexam-se à consulta que os originou',
+      'Documentos e exames anexam-se à consulta que os originou — fotografados na hora, da galeria ou em PDF — e abrem-se com um toque',
+      '«Ler o texto do documento», ligado documento a documento, pede ao servidor da casa que leia o texto do exame, para o encontrar na pesquisa. O documento não sai de casa, e o texto tem as regras dele: quem não vê o exame não vê o texto',
       'Uma consulta passa ao arquivo 24 h depois da hora marcada; no arquivo vê-se e altera-se como antes, e «Desarquivar» volta a pô-la em cima',
       'A ficha de um adulto é dele: nem o outro adulto a vê, a menos que ele a partilhe — na própria ficha, um interruptor por adulto da casa, só para leitura. Uma criança não vê a sua própria ficha',
       'A ficha de emergência da criança — alergias, medicação em curso, médico, contactos — exporta-se em PDF para a escola',
@@ -114,6 +115,8 @@ export const AREAS = [
       'Guarda a próxima manutenção de cada equipamento',
       'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Na galeria cada fotografia tem um nome, que se muda com o lápis, e a câmara substitui-a. Tocar numa abre-a em grande, com o caixote do lixo no canto para a tirar',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
+      'A fatura e o documento do contrato podem ser fotografia ou PDF; as fotografias tiram-se na hora ou escolhem-se da galeria',
+      '«Ler o texto do documento», opcional em cada ficheiro, pede ao servidor da casa que leia a fatura, a chapa ou o contrato — para os encontrar na pesquisa pelo número da fatura ou do contrato',
     ] },
 
   { area: 'Gestão da Casa', icon: 'houseGear',
@@ -165,6 +168,12 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.24.0 ──────────────────────────────────────────────────────────────
+  // Anexos com PDF e o texto lido (design/anexos-pdf-e-ocr.dc.html).
+  { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Saúde', t: 'Anexar um exame tem três caminhos: fotografar na hora, escolher da galeria ou escolher um PDF. E um anexo abre-se com um toque — a fotografia em grande, ou o PDF — onde antes só se via o nome' },
+  { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Saúde', t: '«Ler o texto do documento»: um interruptor, desligado por omissão, em cada anexo. Ligado, o servidor da casa lê o texto do exame — de um PDF diretamente, de uma fotografia com reconhecimento de texto — e ele aparece por baixo do documento, com a pastilha «texto lido». O documento não sai de casa, e quem não vê o exame não vê o texto. Pode ter erros em tabelas e letra à mão; o original é o que conta' },
+  { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Equipamentos', t: 'A fatura de um equipamento e o documento de um contrato podem ser um PDF, e as fotografias tiram-se na hora ou escolhem-se da galeria — antes só da galeria. Cada um tem o mesmo «Ler o texto do documento». Uma fatura em PDF abre-se tal como está' },
+  { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Início', t: 'A pesquisa da casa encontra também o que está escrito DENTRO dos documentos cujo texto foi lido — a ferritina numas análises, o número de uma fatura — e diz a linha onde está' },
   // ── 1.23.2 ──────────────────────────────────────────────────────────────
   { v: '1.23.2', d: '11/12/2026', k: 'corrigido', a: 'Tarefas', t: 'A frase de «Quem Vê» dizia «Veem-na si»; passa a dizer «Só a vê quem a criou», ou «Veem-na quem a criou, o Tomás e a Mia»' },
   // ── 1.23.1 ──────────────────────────────────────────────────────────────

@@ -112,7 +112,7 @@ describe('⚠ os contratos: o servidor', () => {
     expect(sync).toMatch(/export async function documentoDoContrato\(/);
     expect(sync).toMatch(/atualizarComFicheiro\('contratos'/);
     expect(sync).toMatch(/ficheiro: servidor\.ler\.ficheiro\(c, 'ficheiro'\)/);
-    expect(semComentarios(ler('src/pocketbase.js'))).toMatch(/async atualizarComFicheiro\(colecao, id, ficheiro\)/);
+    expect(semComentarios(ler('src/pocketbase.js'))).toMatch(/async atualizarComFicheiro\(colecao, id, ficheiro(, dados = \{\})?\)/);
     expect(ler('src/o-que-sobe.js')).toMatch(/contratos: \['linhas',[^\n]*'contratoDaCasa'\]/);
   });
 });
@@ -226,7 +226,8 @@ describe('⚠ os contratos: os ecrãs', () => {
     const { r, texto } = equipamentos({ contratos: [{ ...SEGURO, ficheiroLocal: 'blob:x', porSubir: true }] });
     tocar(r, 'Seguro do carro · Fidelidade');
     expect(texto()).toContain('só aqui');
-    expect(texto()).toContain('Guardado');
+    // «Guardado» até 14/12/2026; a miniatura passou a abrir o documento.
+    expect(texto()).toContain('Toque para ver');
   });
 
   it('o Início avisa do que renova em 30 dias e do que já passou, e a linha vai à ficha do contrato', () => {

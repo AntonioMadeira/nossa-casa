@@ -96,6 +96,15 @@ const CAMPOS = [
   ['equipamentos', 'fotos', { type: 'file', maxSelect: 6, maxSize: 8388608, protected: true }],
   // O nome de cada fotografia do equipamento (08/12/2026).
   ['equipamentos', 'etiquetas', { type: 'json', maxSize: 4000 }],
+  // O texto lido dos documentos (14/12/2026): `{ <ficheiro>: null | texto | { erro } }`,
+  // escrito SÓ pelo servidor (o hook `ler-texto.pb.js`), e `ler_pendente` diz à
+  // tarefa de minuto a minuto que há leituras por fazer. Também na migração 1793300000.
+  ['equipamentos', 'textos', { type: 'json', maxSize: 200000 }],
+  ['equipamentos', 'ler_pendente', { type: 'bool' }],
+  ['contratos', 'textos', { type: 'json', maxSize: 200000 }],
+  ['contratos', 'ler_pendente', { type: 'bool' }],
+  ['anexos', 'textos', { type: 'json', maxSize: 200000 }],
+  ['anexos', 'ler_pendente', { type: 'bool' }],
   ['tarefas', 'fora_do_arquivo', { type: 'bool' }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as

@@ -856,7 +856,8 @@ describe('Ficha do equipamento — alinhada com 12-ficha-equipamento.png', () =>
   test('nenhuma ação é um botão morto', () => {
     expect(ficha).toMatch(/removeEquip\(equip\.id\)/);        // remover liga
     expect(ficha).toMatch(/editEquip\(equip\.id, manut\)/);   // manutenção liga
-    expect(ficha).toMatch(/launchImageLibraryAsync/);         // fotografias ligam
+    expect(ficha).toMatch(/<FolhaDoDocumento/);               // fotografias ligam (a folha comum, 14/12/2026)
+    expect(ficha).toMatch(/editEquip\(equip\.id, \{ \[a\.campo\]: uris\[0\], lerTexto \}\)/);
     // exportar não é possível sem fatura, e diz porquê em vez de não fazer nada
     // (e também enquanto o PDF se prepara — 13/09/2026, o botão passou a exportar)
     expect(ficha).toMatch(/desativado=\{!equip\.fatura/);

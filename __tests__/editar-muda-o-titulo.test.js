@@ -155,7 +155,7 @@ describe('o equipamento: a ficha altera o que a folha de registar pede', () => {
     expect(ficha).toMatch(/label="Guardar alterações"[\s\S]*?disabled=\{!form\.name\.trim\(\) \|\| !mudou\} onPress=\{guardar\}/);
     // As fotografias continuam a ir por si (classe 27: duas escritas à mesma
     // linha no mesmo tique).
-    expect(ficha).toMatch(/editEquip\(equip\.id, \{ \[campo\]: r\.assets\[0\]\.uri \}\)/);
+    expect(ficha).toMatch(/editEquip\(equip\.id, \{ \[a\.campo\]: uris\[0\], lerTexto \}\)/);
   });
 
   it('a loja aplica o nome e a categoria a um equipamento da casa', () => {

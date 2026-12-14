@@ -567,3 +567,22 @@ oferece o que ele recusaria.
   com o terminar sessão. A Documentação ocupa a largura toda (`largo: true`): abas à esquerda,
   as Novidades numa linha do tempo, o «Como funciona» a duas colunas.
 - A app da criança continua a ser a do telemóvel em qualquer largura.
+
+## 9.6 Anexos com PDF e o texto lido (1.24.0)
+- Nos quatro sítios que levam ficheiros — a fatura e as fotografias de um equipamento, o documento
+  de um contrato e um anexo de saúde — escolhe-se por **Fotografar**, **Galeria** ou **PDF** (o
+  PDF só na fatura, no contrato e nos anexos; a chapa e as fotografias do equipamento são
+  fotografias). Ficheiros até 8 MB.
+- **«Ler o texto do documento»**: um interruptor por documento, desligado por omissão (a app
+  lembra-se da última escolha enquanto está aberta). Ligado, o pedido segue com o ficheiro
+  (`ler_texto`), e o servidor da casa lê de minuto a minuto: um PDF com texto pelo `pdftotext`; um
+  PDF digitalizado (até 5 páginas) e uma fotografia pelo Tesseract, em português.
+- O texto guarda-se na própria linha (`textos`, pelo nome do ficheiro), e por isso tem as regras
+  dela: quem não vê o exame não vê o texto. Só o servidor o escreve — o hook repõe o que o cliente
+  mandar. Ler depois, «Apagar o texto lido» e «Tentar outra vez» fazem-se onde o documento se abre.
+- Um anexo de saúde passa a abrir-se com um toque (a fotografia em grande, ou o PDF), com o texto
+  lido por baixo; a linha diz «texto lido» ou «a ler o texto». Uma fatura em PDF abre-se tal como
+  está, em vez de se exportar.
+- A pesquisa do Início encontra também o texto lido, e diz a linha onde está («no documento: …»).
+- Limites: tabelas saem desalinhadas e letra à mão quase não se lê; serve para encontrar, não para
+  preencher valores.

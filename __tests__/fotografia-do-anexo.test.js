@@ -124,9 +124,10 @@ describe('⚠ um anexo nunca sobe pela fila — a fila não leva ficheiros', () 
     // `http:` trazem-se com um `fetch`; `file://` não, em nenhum ambiente.
     const i = cliente.indexOf('async criarComFicheiro');
     expect(i).toBeGreaterThan(0);
-    // 1500 e não 1200 (30/11/2026): as escritas com ficheiro passaram a renovar
-    // o token de ficheiro antes de subir, e o `formDataDe` ficou mais abaixo.
-    const bloco = cliente.slice(i, i + 1500);
+    // ⚠ Até ao fim do `formDataDe`, e não um número de caracteres: o bloco
+    // cresceu duas vezes (o token de ficheiro em 30/11/2026, o PDF em
+    // 14/12/2026) e a janela fixa deixava de ver o fim.
+    const bloco = cliente.slice(i, cliente.indexOf('return fd;', i));
     expect(bloco).toMatch(/\/\^\(blob:\|data:\|https\?:\)\/i\.test/);
     expect(bloco).toContain('name: nome');
     expect(bloco).toContain('ficheiro.blob');
@@ -186,10 +187,15 @@ describe('a app diz onde a fotografia está', () => {
   });
 
   it('a fotografia escolhe-se pelo mesmo caminho da fatura de um equipamento', () => {
-    // Dois modos de escolher uma imagem na mesma app é um a mais.
-    expect(ecra).toContain("import * as ImagePicker from 'expo-image-picker'");
-    expect(ecra).toMatch(/ImagePicker\.launchImageLibraryAsync\(\{ quality: 0\.7 \}\)/);
-    const equip = ler('src/sheets/FichaEquipamento.jsx');
-    expect(equip).toMatch(/ImagePicker\.launchImageLibraryAsync\(\{ quality: 0\.7 \}\)/);
+    // Dois modos de escolher uma imagem na mesma app é um a mais. Desde
+    // 14/12/2026 o caminho é a peça comum `src/AnexarDocumento.jsx` — Fotografar,
+    // Galeria ou PDF — e nenhum dos três ecrãs chama o seletor por conta própria.
+    expect(ecra).toContain("from '../AnexarDocumento'");
+    expect(ecra).toMatch(/escolherFicheiros\(fonte\)/);
+    for (const f of ['src/screens/Saude.jsx', 'src/sheets/FichaEquipamento.jsx', 'src/sheets/FichaContrato.jsx']) {
+      const codigo = ler(f);
+      expect(codigo).toContain("from '../AnexarDocumento'");
+      expect(codigo).not.toMatch(/ImagePicker\.launch/);
+    }
   });
 });

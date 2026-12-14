@@ -79,6 +79,18 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   criou está escolhido e preso. Quem fazia e deixa de ver passa a ser quem mudou a lista.
 - **1.23.2** — o português da frase de «Quem Vê»: «Veem-na si» passa a «Só a vê quem a criou» ou
   «Veem-na quem a criou, o Tomás e a Mia», com o artigo pelo `fem` do membro.
+- **1.24.0** — anexos com PDF e o texto lido (`design/anexos-pdf-e-ocr.dc.html`), nos quatro sítios
+  que levam ficheiros: a fatura e as fotografias de um equipamento, o documento de um contrato e um
+  anexo de saúde. A peça comum `src/AnexarDocumento.jsx`: Fotografar · Galeria · PDF (o PDF só onde
+  é documento) e o interruptor «Ler o texto do documento», desligado por omissão. O servidor lê
+  (`pb_hooks/ler-texto.pb.js`: `pdftotext` num PDF com texto, `pdftoppm` + Tesseract num
+  digitalizado ou numa fotografia), de minuto a minuto; o texto fica em `textos` na própria linha,
+  com as regras dela, e o cliente nunca o escreve. A pesquisa do Início procura também no texto
+  lido. Campos `textos`/`ler_pendente` nos três sítios e migração 1793300000; 17 provas em
+  `provar-texto-lido.mjs`.
+  - [ ] **PENDENTE na VPS:** instalar `tesseract-ocr`, `tesseract-ocr-por` e `poppler-utils`.
+    Sem eles, um PDF com texto não se lê e uma fotografia fica com «A leitura de texto ainda não
+    está instalada no servidor da casa.»
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
 
 ### Feito de 30/11 a 02/12/2026
