@@ -591,8 +591,9 @@ oferece o que ele recusaria.
   (1.27.0): a faixa do esquema de quem imprime, a marca de água e o carimbo; a imagem do documento;
   e o texto lido em letra, que o Ctrl+F encontra. Abre na pré-visualização antes de sair. Um
   original em PDF não cabe lá dentro — o documento di-lo, e «Descarregar o original» fica ao lado.
-  Na saúde leva o aviso dos dados de saúde. O servidor continua a guardar o PDF do Tesseract
-  (`pdfs_com_texto`, com as regras da linha), mas a app já não o usa.
+  Na saúde leva o aviso dos dados de saúde. O PDF faz-se na app e sai pela pré-visualização: o
+  servidor guarda o documento original e o texto lido, e mais nada — deixou de guardar o PDF do
+  Tesseract (14/12/2026), que era uma segunda cópia de cada exame.
 - **Alterar e apagar um anexo** (1.25.0): o lápis de cada anexo abre a folha com o tipo, o nome, a
   validade (receitas) e o documento, que se troca ou se tira — trocar leva o texto lido do antigo.
   O caixote apaga-o, no servidor primeiro: se ele recusar, o anexo fica e a razão aparece. Apagar

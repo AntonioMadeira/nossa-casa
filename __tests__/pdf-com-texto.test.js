@@ -6,9 +6,9 @@
  * abre a pré-visualização, a porta única por onde um PDF sai da app. Um
  * original em PDF tem também «Descarregar o original».
  *
- * O servidor continua a fazer o seu PDF (o Tesseract, provado em
- * `db/pocketbase/provar-texto-lido.mjs`); a app deixou de o ir buscar quando o
- * dono da casa pediu o desenho da ficha médica.
+ * O servidor fazia o seu PDF (o do Tesseract) e a app deixou de o ir buscar
+ * quando o dono da casa pediu o desenho da ficha médica; a seguir deixou de o
+ * fazer («sim, tira»). Provado em `db/pocketbase/provar-texto-lido.mjs`.
  */
 const fs = require('fs');
 const path = require('path');
@@ -152,6 +152,15 @@ describe('ligado nos três sítios, pela pré-visualização', () => {
       expect(acrescentar).toContain(`['${c}', 'pdfs_texto', { type: 'json'`);
     }
     expect(ler('db/pocketbase/pb_migrations/1793400000_pdfs_com_texto.js')).toContain("protected: true");
+  });
+
+  it('⚠ o servidor já não gera o PDF do Tesseract — só o texto («sim, tira», 14/12/2026)', () => {
+    const h = ler('db/pocketbase/pb_hooks/ler-texto-comum.js').replace(/\/\/[^\n]*/g, '');
+    expect(h).toMatch(/correr\('tesseract', \[caminho, saida, '-l', 'por', 'txt'\]\)/);
+    expect(h).not.toMatch(/'txt', 'pdf'/);
+    expect(h).not.toContain('pdfunite');
+    expect(h).not.toContain("CAMPO_PDF + '+'");
+    expect(h).not.toContain('fileFromPath');
   });
 
   it('⚠ o hook repõe o que o cliente mandar nos dois campos', () => {

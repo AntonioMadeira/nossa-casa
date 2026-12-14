@@ -178,44 +178,34 @@ await prova('⚠ uma fotografia deitada pelo EXIF lê-se DIREITA', async () => {
   if (typeof t !== 'string' || !/Ferritina/.test(t)) throw new Error(`lido: ${JSON.stringify(t)}`);
 });
 
-// ── O PDF com texto (14/12/2026) ─────────────────────────────────────────────
-// Lida uma imagem, o servidor guarda também o documento com o texto escondido
-// por baixo (`pdfs_com_texto`, e `pdfs_texto` diz de qual é). Sem Tesseract
-// na máquina das provas não há PDF nenhum, e as provas dizem só isso.
-const descarregar = async (cliente, linha, nome) => {
-  const token = await cliente.files.getToken();
-  const r = await fetch(cliente.files.getURL(linha, nome, { token }));
-  return { estado: r.status, corpo: Buffer.from(await r.arrayBuffer()) };
-};
+// ── O PDF com texto: já não se faz (14/12/2026) ──────────────────────────────
+// A 1.26.0 guardava, de cada imagem lida, o PDF do Tesseract com o texto
+// escondido por baixo (`pdfs_com_texto`). A 1.27.0 faz o seu na app, no molde da
+// ficha médica, e o dono da casa mandou tirar o do servidor: era uma cópia a
+// mais de cada exame, que ninguém descarregava. Os dois campos ficam, vazios, e
+// o hook continua a não deixar o cliente escrevê-los.
 let comTesseract = false;
-let pdfDaFoto = null;
-await prova('a fotografia lida ganha o PDF com texto; a fatura que já tinha texto não', async () => {
+await prova('a fotografia lida fica com o texto — e sem PDF nenhum ao lado', async () => {
   const r = await comoRita.collection('equipamentos').getOne(equip.id);
   const nome = r.fotos[r.fotos.length - 1];
-  igual((r.pdfs_texto || {})[r.fatura], undefined);
-  if (r.textos[nome] && r.textos[nome].erro) { igual(Object.keys(r.pdfs_texto || {}).length, 0); return; }
-  comTesseract = true;
-  pdfDaFoto = r.pdfs_texto[nome];
-  if (!pdfDaFoto || !r.pdfs_com_texto.includes(pdfDaFoto)) throw new Error(`sem PDF: ${JSON.stringify(r.pdfs_texto)}`);
-  const { estado, corpo } = await descarregar(comoRita, r, pdfDaFoto);
-  igual(estado, 200);
-  igual(corpo.slice(0, 4).toString(), '%PDF');
+  comTesseract = typeof r.textos[nome] === 'string';
+  igual((r.pdfs_com_texto || []).length, 0);
+  igual(Object.keys(r.pdfs_texto || {}).length, 0);
 });
 
 // Um PDF digitalizado (duas páginas, só imagens): cada página passa pelo
-// Tesseract e os PDFs juntam-se num só, com o `pdfunite`.
+// Tesseract, e o texto junta-se — sem PDF.
 const DIGITALIZADO = readFileSync(new globalThis.URL('./analises-digitalizadas.pdf', import.meta.url));
-await prova('um PDF digitalizado lê-se página a página e ganha o PDF com texto', async () => {
+await prova('um PDF digitalizado lê-se página a página, e não deixa PDF nenhum', async () => {
   const c = await comoRita.collection('contratos').create(formulario({ casa: casa.id, nome: 'Análises', ler_texto: 'novos' },
     { ficheiro: [DIGITALIZADO, 'analises.pdf', 'application/pdf'] }));
   await lerAgora();
   const r = await comoRita.collection('contratos').getOne(c.id);
-  const t = r.textos[r.ficheiro];
+  igual((r.pdfs_com_texto || []).length, 0);
+  igual(Object.keys(r.pdfs_texto || {}).length, 0);
   if (!comTesseract) return;
+  const t = r.textos[r.ficheiro];
   if (typeof t !== 'string' || (t.match(/Hemoglobina/g) || []).length !== 2) throw new Error(`lido: ${JSON.stringify(t)}`);
-  const pdf = r.pdfs_texto[r.ficheiro];
-  if (!pdf) throw new Error('sem PDF com texto');
-  igual((await descarregar(comoRita, r, pdf)).corpo.slice(0, 4).toString(), '%PDF');
 });
 
 await prova('⚠ o cliente não sobe PDFs «com texto» nem escreve o mapa deles', async () => {
@@ -228,15 +218,6 @@ await prova('⚠ o cliente não sobe PDFs «com texto» nem escreve o mapa deles
     { pdfs_com_texto: [PDF, 'falso.pdf', 'application/pdf'] }));
   igual((c.pdfs_com_texto || []).length, 0);
   igual(Object.keys(c.pdfs_texto || {}).length, 0);
-});
-
-await prova('«apagar o texto lido» leva o PDF com texto', async () => {
-  if (!comTesseract) return;
-  const antes = await comoRita.collection('equipamentos').getOne(equip.id);
-  const nome = antes.fotos[antes.fotos.length - 1];
-  const r = await comoRita.collection('equipamentos').update(equip.id, { apagar_texto: [nome] });
-  igual(r.pdfs_texto[nome], undefined);
-  igual(r.pdfs_com_texto.includes(pdfDaFoto), false);
 });
 
 await prova('⚠ o Léo (criança) não pede leituras num equipamento', async () => {
@@ -272,18 +253,15 @@ await prova('⚠ e não pede leituras nele', async () => {
   await recusado(() => comoTomas.collection('anexos').update(anexo.id, { ler_texto: [anexo.ficheiro] }));
 });
 
-await prova('⚠ o PDF com texto de um exame da Rita não se descarrega como Tomás', async () => {
+await prova('o relatório da Rita, fotografado, lê-se — e não deixa uma segunda cópia do exame', async () => {
   const a = await comoRita.collection('anexos').create(formulario(
     { casa: casa.id, episodio: epRita.id, titulo: 'Relatório', tipo: 'relatorio', ler_texto: 'novos' },
     { ficheiro: [DEITADA, 'relatorio.jpg', 'image/jpeg'] }));
   await lerAgora();
   const r = await comoRita.collection('anexos').getOne(a.id);
-  if (!comTesseract) return;
-  const pdf = r.pdfs_texto[r.ficheiro];
-  if (!pdf) throw new Error('o exame não ganhou PDF com texto');
-  igual((await descarregar(comoRita, r, pdf)).estado, 200);
-  const dele = await descarregar(comoTomas, r, pdf);
-  if (dele.estado === 200) throw new Error('o Tomás descarregou o PDF do exame da Rita');
+  igual((r.pdfs_com_texto || []).length, 0);
+  igual(Object.keys(r.pdfs_texto || {}).length, 0);
+  if (comTesseract && !/Ferritina/.test(r.textos[r.ficheiro])) throw new Error(`lido: ${JSON.stringify(r.textos)}`);
 });
 
 // ── Alterar e apagar um anexo (14/12/2026) ──────────────────────────────────
