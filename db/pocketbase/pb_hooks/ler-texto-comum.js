@@ -105,11 +105,39 @@ function tesseract(caminho) {
   }
 }
 
+// Uma fotografia de telemóvel guarda os píxeis na posição do sensor e diz no
+// EXIF como se roda; o navegador obedece, o Tesseract não — e leu um relatório
+// deitado como lixo (14/12/2026, orientação 6). A miniatura do próprio
+// PocketBase aplica a orientação (`imaging.AutoOrientation`) e reduz o tamanho,
+// sem pacote nenhum na máquina. Devolve a chave da cópia direita, ou null para
+// se ler o original; quem a pede apaga-a com `largar`.
+const LADO_PARA_LER = '3200x3200f';
+function direita(app, r, nome) {
+  let fs = null;
+  try {
+    fs = app.newFilesystem();
+    const chave = r.baseFilesPath() + '/thumbs_' + nome + '/ler_' + nome;
+    fs.createThumb(r.baseFilesPath() + '/' + nome, chave, LADO_PARA_LER);
+    return chave;
+  } catch (_) {
+    return null;
+  } finally {
+    if (fs) try { fs.close(); } catch (_) { /* nada */ }
+  }
+}
+function largar(app, chave) {
+  if (!chave) return;
+  let fs = null;
+  try { fs = app.newFilesystem(); fs.delete(chave); } catch (_) { /* o PocketBase apaga-a com o original */ }
+  finally { if (fs) try { fs.close(); } catch (_) { /* nada */ } }
+}
+
 function lerUm(app, r, nome) {
   if (app.settings().s3 && app.settings().s3.enabled) {
     return { erro: 'Os ficheiros desta casa não estão no disco do servidor, e a leitura precisa deles lá.' };
   }
   const caminho = app.dataDir() + '/storage/' + r.baseFilesPath() + '/' + nome;
+  let copia = null;
   try {
     let texto = '';
     if (/\.pdf$/i.test(nome)) {
@@ -134,7 +162,8 @@ function lerUm(app, r, nome) {
         }
       }
     } else {
-      texto = tesseract(caminho);
+      copia = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(nome) ? direita(app, r, nome) : null;
+      texto = tesseract(copia ? app.dataDir() + '/storage/' + copia : caminho);
     }
     return String(texto || '')
       .replace(/\r/g, '')
@@ -146,6 +175,8 @@ function lerUm(app, r, nome) {
   } catch (err) {
     if (naoInstalado(err)) return { erro: NAO_INSTALADA };
     return { erro: 'Não foi possível ler este documento.' };
+  } finally {
+    largar(app, copia);
   }
 }
 

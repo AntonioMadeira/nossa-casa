@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.24.0';
+export const APP_VERSION = '1.24.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -170,6 +170,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.24.0 ──────────────────────────────────────────────────────────────
   // Anexos com PDF e o texto lido (design/anexos-pdf-e-ocr.dc.html).
+  { v: '1.24.1', d: '14/12/2026', k: 'corrigido', a: 'Saúde', t: 'O texto de uma fotografia tirada com o telemóvel saía em letras sem sentido: o servidor lia a imagem deitada, como o sensor a grava, e não direita, como o telemóvel a mostra. Passa a endireitá-la antes de ler. Um documento já lido assim lê-se outra vez com «Apagar o texto lido» e «Ler o texto agora»' },
   { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Saúde', t: 'Anexar um exame tem três caminhos: fotografar na hora, escolher da galeria ou escolher um PDF. E um anexo abre-se com um toque — a fotografia em grande, ou o PDF — onde antes só se via o nome' },
   { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Saúde', t: '«Ler o texto do documento»: um interruptor, desligado por omissão, em cada anexo. Ligado, o servidor da casa lê o texto do exame — de um PDF diretamente, de uma fotografia com reconhecimento de texto — e ele aparece por baixo do documento, com a pastilha «texto lido». O documento não sai de casa, e quem não vê o exame não vê o texto. Pode ter erros em tabelas e letra à mão; o original é o que conta' },
   { v: '1.24.0', d: '14/12/2026', k: 'novo', a: 'Equipamentos', t: 'A fatura de um equipamento e o documento de um contrato podem ser um PDF, e as fotografias tiram-se na hora ou escolhem-se da galeria — antes só da galeria. Cada um tem o mesmo «Ler o texto do documento». Uma fatura em PDF abre-se tal como está' },

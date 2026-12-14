@@ -79,6 +79,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   criou está escolhido e preso. Quem fazia e deixa de ver passa a ser quem mudou a lista.
 - **1.23.2** — o português da frase de «Quem Vê»: «Veem-na si» passa a «Só a vê quem a criou» ou
   «Veem-na quem a criou, o Tomás e a Mia», com o artigo pelo `fem` do membro.
+- **1.24.1** — a fotografia lê-se direita: o Tesseract ignorava a orientação EXIF e leu um relatório deitado como lixo; o hook endireita-a com a miniatura do próprio PocketBase (`createThumb`, `AutoOrientation`) e reduz a 3200 px. Prova nova com `db/pocketbase/relatorio-deitado.jpg` (falha com o hook antigo)
 - **1.24.0** — anexos com PDF e o texto lido (`design/anexos-pdf-e-ocr.dc.html`), nos quatro sítios
   que levam ficheiros: a fatura e as fotografias de um equipamento, o documento de um contrato e um
   anexo de saúde. A peça comum `src/AnexarDocumento.jsx`: Fotografar · Galeria · PDF (o PDF só onde
@@ -86,7 +87,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   (`pb_hooks/ler-texto.pb.js`: `pdftotext` num PDF com texto, `pdftoppm` + Tesseract num
   digitalizado ou numa fotografia), de minuto a minuto; o texto fica em `textos` na própria linha,
   com as regras dela, e o cliente nunca o escreve. A pesquisa do Início procura também no texto
-  lido. Campos `textos`/`ler_pendente` nos três sítios e migração 1793300000; 17 provas em
+  lido. Campos `textos`/`ler_pendente` nos três sítios e migração 1793300000; 18 provas em
   `provar-texto-lido.mjs`.
   - [ ] **PENDENTE na VPS:** instalar `tesseract-ocr`, `tesseract-ocr-por` e `poppler-utils`.
     Sem eles, um PDF com texto não se lê e uma fotografia fica com «A leitura de texto ainda não

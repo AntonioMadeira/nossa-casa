@@ -13,6 +13,7 @@
 // pelo Tesseract; numa máquina sem ele, o texto fica com a frase do que falta —
 // e a prova aceita as duas coisas, mas nunca o «por ler» para sempre.
 import PocketBase from 'pocketbase';
+import { readFileSync } from 'node:fs';
 import { URL, comecar, criarCasa, criarMembro, prova, igual, recusado, resumo } from './provas.mjs';
 
 const { pb: admin } = await comecar();
@@ -159,6 +160,22 @@ await prova('a leitura resolve as duas — nenhuma fica «por ler» para sempre'
   if (!/Ferritina/.test(r.textos[r.fatura])) throw new Error(`fatura: ${JSON.stringify(r.textos[r.fatura])}`);
   const f = r.textos[r.fotos[0]];
   if (!(typeof f === 'string' || (f && typeof f.erro === 'string'))) throw new Error(`fotografia: ${JSON.stringify(f)}`);
+});
+
+// ⚠ A fotografia de um telemóvel guarda os píxeis deitados e diz no EXIF como
+// se roda (orientação 6). O navegador obedece e mostra-a direita; o Tesseract lia
+// os píxeis como estão, e um relatório real saiu como «UIBILIJU9P! 9S OEN»
+// (14/12/2026). Esta imagem é isso: texto rodado 90° com a etiqueta 6.
+const DEITADA = readFileSync(new globalThis.URL('./relatorio-deitado.jpg', import.meta.url));
+await prova('⚠ uma fotografia deitada pelo EXIF lê-se DIREITA', async () => {
+  await comoRita.collection('equipamentos').update(equip.id,
+    formulario({ ler_texto: 'novos' }, { 'fotos+': [DEITADA, 'relatorio.jpg', 'image/jpeg'] }));
+  await lerAgora();
+  const r = await comoRita.collection('equipamentos').getOne(equip.id);
+  const t = r.textos[r.fotos[r.fotos.length - 1]];
+  // Sem Tesseract na máquina das provas, a frase do que falta; com ele, o texto.
+  if (t && t.erro && /não está instalada/.test(t.erro)) return;
+  if (typeof t !== 'string' || !/Ferritina/.test(t)) throw new Error(`lido: ${JSON.stringify(t)}`);
 });
 
 await prova('⚠ o Léo (criança) não pede leituras num equipamento', async () => {
