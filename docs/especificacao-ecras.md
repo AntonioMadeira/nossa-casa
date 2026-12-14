@@ -782,6 +782,11 @@ O que se afasta dela, e porquê:
   `warnTexto`; sem leitura, «Ler o texto agora». Na Saúde, a linha de um anexo com documento é um
   alvo de 44 que o abre, com a pastilha «a ler o texto» (warn) ou «texto lido» (ok). A linha do
   contrato passou a ter dois alvos, como a da fatura: a miniatura abre, «Substituir» escolhe.
+- **Descarregar o PDF com texto** (1.26.0, `design/pdf-com-texto.dc.html`): no **Texto lido**, por
+  baixo da frase dos erros, um botão comum (`actBg`/`actBrd`, rótulo de 14/700 em `actFg`, ícone
+  `descarregar` de 18 em `titulo`, novo) com a segunda linha de 11,5 «A fotografia com o texto por
+  baixo — procura-se no Ctrl+F». Num PDF que já tinha texto, «Descarregar o original», numa linha.
+  A ler, o botão aparece desligado (opacidade 0,45) e a frase diz que fica pronto com a leitura.
 - **Alterar e apagar um anexo** (1.25.0): a linha de um anexo leva, à direita e FORA do alvo que o
   abre (erro #6), o `edit` de 16 em `text3` e o `trash` de 16 em `err`, cada um num alvo de 44 — o
   mesmo par das notas; quem só lê a ficha não os tem. O lápis abre a folha «Anexar» com o título

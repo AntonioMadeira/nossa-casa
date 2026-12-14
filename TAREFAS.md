@@ -79,6 +79,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   criou está escolhido e preso. Quem fazia e deixa de ver passa a ser quem mudou a lista.
 - **1.23.2** — o português da frase de «Quem Vê»: «Veem-na si» passa a «Só a vê quem a criou» ou
   «Veem-na quem a criou, o Tomás e a Mia», com o artigo pelo `fem` do membro.
+- **1.26.0** — o PDF com texto (`design/pdf-com-texto.dc.html`): campos `pdfs_com_texto`/`pdfs_texto` nas três coleções (criar, acrescentar e migração 1793400000), o hook gera-o na mesma leitura (`tesseract txt pdf`, `pdfunite`), e «Descarregar o PDF com texto» / «Descarregar o original» no `TextoLido`. 29 provas no `provar-texto-lido.mjs`, com a fotografia deitada e um PDF digitalizado de duas páginas (`analises-digitalizadas.pdf`); guarda `pdf-com-texto`
 - **1.25.0** — os anexos de saúde alteram-se e apagam-se (`alterarAnexoSaude`/`apagarAnexoSaude`, `alterarAnexoDeSaude`/`apagarAnexoDeSaude`; lápide `healthDocsGone` para as sementes), e apagar uma nota ou um anexo passa por um `Confirm`. 6 provas novas no `provar-texto-lido.mjs` (24); guarda `anexos-alteram-se-e-apagar-pergunta`
 - **1.24.1** — a fotografia lê-se direita: o Tesseract ignorava a orientação EXIF e leu um relatório deitado como lixo; o hook endireita-a com a miniatura do próprio PocketBase (`createThumb`, `AutoOrientation`) e reduz a 3200 px. Prova nova com `db/pocketbase/relatorio-deitado.jpg` (falha com o hook antigo)
 - **1.24.0** — anexos com PDF e o texto lido (`design/anexos-pdf-e-ocr.dc.html`), nos quatro sítios

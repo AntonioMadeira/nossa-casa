@@ -47,6 +47,10 @@ const P = {
   // `galeria` quer dizer escolher uma imagem que JÁ está no aparelho (14/12/2026),
   // ao lado da `camera`, que é tirar uma agora. Um quadro com um monte e o sol.
   galeria: 'M4 5h16v14H4z|M4 16l5-5 4 4 2.5-2.5L20 17',
+  // `descarregar` (14/12/2026) é trazer um documento da casa para este
+  // aparelho — o PDF com texto. Não é `share` (partilhar com quem não tem a
+  // app) nem `printer` (exportar para imprimir).
+  descarregar: 'M12 4v11M7.5 10.5L12 15l4.5-4.5|M4 15v4h16v-4',
   bank: 'M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5',
   // Loja. A Gestão pedia-o pelo nome e ele não existia — um nome desconhecido
   // devolve um SVG vazio, sem erro, portanto a lista de lojas tinha um espaço

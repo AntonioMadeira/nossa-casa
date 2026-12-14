@@ -178,6 +178,67 @@ await prova('⚠ uma fotografia deitada pelo EXIF lê-se DIREITA', async () => {
   if (typeof t !== 'string' || !/Ferritina/.test(t)) throw new Error(`lido: ${JSON.stringify(t)}`);
 });
 
+// ── O PDF com texto (14/12/2026) ─────────────────────────────────────────────
+// Lida uma imagem, o servidor guarda também o documento com o texto escondido
+// por baixo (`pdfs_com_texto`, e `pdfs_texto` diz de qual é). Sem Tesseract
+// na máquina das provas não há PDF nenhum, e as provas dizem só isso.
+const descarregar = async (cliente, linha, nome) => {
+  const token = await cliente.files.getToken();
+  const r = await fetch(cliente.files.getURL(linha, nome, { token }));
+  return { estado: r.status, corpo: Buffer.from(await r.arrayBuffer()) };
+};
+let comTesseract = false;
+let pdfDaFoto = null;
+await prova('a fotografia lida ganha o PDF com texto; a fatura que já tinha texto não', async () => {
+  const r = await comoRita.collection('equipamentos').getOne(equip.id);
+  const nome = r.fotos[r.fotos.length - 1];
+  igual((r.pdfs_texto || {})[r.fatura], undefined);
+  if (r.textos[nome] && r.textos[nome].erro) { igual(Object.keys(r.pdfs_texto || {}).length, 0); return; }
+  comTesseract = true;
+  pdfDaFoto = r.pdfs_texto[nome];
+  if (!pdfDaFoto || !r.pdfs_com_texto.includes(pdfDaFoto)) throw new Error(`sem PDF: ${JSON.stringify(r.pdfs_texto)}`);
+  const { estado, corpo } = await descarregar(comoRita, r, pdfDaFoto);
+  igual(estado, 200);
+  igual(corpo.slice(0, 4).toString(), '%PDF');
+});
+
+// Um PDF digitalizado (duas páginas, só imagens): cada página passa pelo
+// Tesseract e os PDFs juntam-se num só, com o `pdfunite`.
+const DIGITALIZADO = readFileSync(new globalThis.URL('./analises-digitalizadas.pdf', import.meta.url));
+await prova('um PDF digitalizado lê-se página a página e ganha o PDF com texto', async () => {
+  const c = await comoRita.collection('contratos').create(formulario({ casa: casa.id, nome: 'Análises', ler_texto: 'novos' },
+    { ficheiro: [DIGITALIZADO, 'analises.pdf', 'application/pdf'] }));
+  await lerAgora();
+  const r = await comoRita.collection('contratos').getOne(c.id);
+  const t = r.textos[r.ficheiro];
+  if (!comTesseract) return;
+  if (typeof t !== 'string' || (t.match(/Hemoglobina/g) || []).length !== 2) throw new Error(`lido: ${JSON.stringify(t)}`);
+  const pdf = r.pdfs_texto[r.ficheiro];
+  if (!pdf) throw new Error('sem PDF com texto');
+  igual((await descarregar(comoRita, r, pdf)).corpo.slice(0, 4).toString(), '%PDF');
+});
+
+await prova('⚠ o cliente não sobe PDFs «com texto» nem escreve o mapa deles', async () => {
+  const antes = await comoRita.collection('equipamentos').getOne(equip.id);
+  const r = await comoRita.collection('equipamentos').update(equip.id,
+    formulario({ pdfs_texto: { 'inventado.jpg': 'falso.pdf' } }, { 'pdfs_com_texto+': [PDF, 'falso.pdf', 'application/pdf'] }));
+  igual(JSON.stringify(r.pdfs_com_texto), JSON.stringify(antes.pdfs_com_texto));
+  igual(JSON.stringify(r.pdfs_texto), JSON.stringify(antes.pdfs_texto));
+  const c = await comoRita.collection('contratos').create(formulario({ casa: casa.id, nome: 'Gás', pdfs_texto: { a: 'b' } },
+    { pdfs_com_texto: [PDF, 'falso.pdf', 'application/pdf'] }));
+  igual((c.pdfs_com_texto || []).length, 0);
+  igual(Object.keys(c.pdfs_texto || {}).length, 0);
+});
+
+await prova('«apagar o texto lido» leva o PDF com texto', async () => {
+  if (!comTesseract) return;
+  const antes = await comoRita.collection('equipamentos').getOne(equip.id);
+  const nome = antes.fotos[antes.fotos.length - 1];
+  const r = await comoRita.collection('equipamentos').update(equip.id, { apagar_texto: [nome] });
+  igual(r.pdfs_texto[nome], undefined);
+  igual(r.pdfs_com_texto.includes(pdfDaFoto), false);
+});
+
 await prova('⚠ o Léo (criança) não pede leituras num equipamento', async () => {
   await recusado(() => comoLeo.collection('equipamentos').update(equip.id, { ler_texto: [equip.fatura] }));
 });
@@ -209,6 +270,20 @@ await prova('⚠ o Tomás, adulto da mesma casa, NÃO recebe o anexo da Rita —
 
 await prova('⚠ e não pede leituras nele', async () => {
   await recusado(() => comoTomas.collection('anexos').update(anexo.id, { ler_texto: [anexo.ficheiro] }));
+});
+
+await prova('⚠ o PDF com texto de um exame da Rita não se descarrega como Tomás', async () => {
+  const a = await comoRita.collection('anexos').create(formulario(
+    { casa: casa.id, episodio: epRita.id, titulo: 'Relatório', tipo: 'relatorio', ler_texto: 'novos' },
+    { ficheiro: [DEITADA, 'relatorio.jpg', 'image/jpeg'] }));
+  await lerAgora();
+  const r = await comoRita.collection('anexos').getOne(a.id);
+  if (!comTesseract) return;
+  const pdf = r.pdfs_texto[r.ficheiro];
+  if (!pdf) throw new Error('o exame não ganhou PDF com texto');
+  igual((await descarregar(comoRita, r, pdf)).estado, 200);
+  const dele = await descarregar(comoTomas, r, pdf);
+  if (dele.estado === 200) throw new Error('o Tomás descarregou o PDF do exame da Rita');
 });
 
 // ── Alterar e apagar um anexo (14/12/2026) ──────────────────────────────────

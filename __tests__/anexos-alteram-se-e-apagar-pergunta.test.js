@@ -22,6 +22,9 @@ const { buildTheme } = require('../src/theme');
 const Saude = require('../src/screens/Saude').default;
 
 const ler = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+// O primeiro desenho de um ecrã inteiro passa dos 5 s quando a bateria corre
+// em paralelo — o tempo é de espera, não de defeito.
+jest.setTimeout(30000);
 
 // O apagar do anexo é ASSÍNCRONO (espera pelo servidor), e esperar por ele
 // deixa correr a gravação da loja — o simulador do `jest.setup.js` devolve

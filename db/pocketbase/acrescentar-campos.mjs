@@ -105,6 +105,12 @@ const CAMPOS = [
   ['contratos', 'ler_pendente', { type: 'bool' }],
   ['anexos', 'textos', { type: 'json', maxSize: 200000 }],
   ['anexos', 'ler_pendente', { type: 'bool' }],
+  ['equipamentos', 'pdfs_com_texto', { type: 'file', maxSelect: 10, maxSize: 20971520, protected: true }],
+  ['equipamentos', 'pdfs_texto', { type: 'json', maxSize: 20000 }],
+  ['contratos', 'pdfs_com_texto', { type: 'file', maxSelect: 10, maxSize: 20971520, protected: true }],
+  ['contratos', 'pdfs_texto', { type: 'json', maxSize: 20000 }],
+  ['anexos', 'pdfs_com_texto', { type: 'file', maxSelect: 10, maxSize: 20971520, protected: true }],
+  ['anexos', 'pdfs_texto', { type: 'json', maxSize: 20000 }],
   ['tarefas', 'fora_do_arquivo', { type: 'bool' }],
   // A conta fixa que uma despesa paga. A sexta vez. (12/09/2026) ⚠ O alvo é
   // uma coleção que nasce na tabela `COLECOES` abaixo — e o guião cria as

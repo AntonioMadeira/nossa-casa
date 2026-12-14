@@ -24,7 +24,7 @@ import { leituraDe, nomeNoServidor } from '../documentos';
  * `contrato` vem de `contratosDaCasa()`: traz `dias` e `diasFidelizacao`.
  */
 export default function FichaContrato({ t, contrato, onClose }) {
-  const { alterarContrato, apagarContrato, pedirLeitura, esquecerLeitura, atualizarLeitura } = useStore();
+  const { alterarContrato, apagarContrato, pedirLeitura, esquecerLeitura, atualizarLeitura, pdfComTexto } = useStore();
   const [aEscolher, setAEscolher] = useState(false);
   const [aVer, setAVer] = useState(false);
   const [form, setForm] = useState({
@@ -178,7 +178,8 @@ export default function FichaContrato({ t, contrato, onClose }) {
           onFechar={() => setAVer(false)}>
           <TextoLido t={t} leitura={leitura} porSubir={!!contrato.porSubir || !nomeDoFicheiro}
             onLer={() => pedirLeitura(alvo)} onApagar={() => esquecerLeitura(alvo)}
-            onAtualizar={() => atualizarLeitura(alvo)} />
+            onAtualizar={() => atualizarLeitura(alvo)}
+            uri={imagem} onPdfComTexto={() => pdfComTexto(alvo)} />
         </VerFotografia>
       ) : null}
 

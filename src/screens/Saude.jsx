@@ -1290,7 +1290,8 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
             <TextoLido t={t} leitura={leituraDe(d.textos, nome)} porSubir={!!d.porSubir || !nome}
               onLer={soLe ? null : () => st.pedirLeitura(alvo)}
               onApagar={soLe ? null : () => st.esquecerLeitura(alvo)}
-              onAtualizar={() => st.atualizarLeitura(alvo)} />
+              onAtualizar={() => st.atualizarLeitura(alvo)}
+              uri={d.foto} onPdfComTexto={() => st.pdfComTexto(alvo)} />
           </VerFotografia>
         );
       })()}

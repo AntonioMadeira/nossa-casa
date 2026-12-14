@@ -43,7 +43,7 @@ const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip,
-          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura } = useStore();
+          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura, pdfComTexto } = useStore();
   // A folha de escolher (14/12/2026): `{ campo }` para a fatura e a chapa,
   // `{ mais: true }` para acrescentar fotografias, `{ substituir: foto }`.
   const [aEscolher, setAEscolher] = useState(null);
@@ -588,7 +588,9 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
             porSubir={aVerFoto.foto ? aVerFoto.foto.porSubir : !!equip[`${aVerFoto.campo}PorSubir`]}
             onLer={() => pedirLeitura({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })}
             onApagar={() => esquecerLeitura({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })}
-            onAtualizar={() => atualizarLeitura({ colecao: 'equipamentos', id: equip.id })} />
+            onAtualizar={() => atualizarLeitura({ colecao: 'equipamentos', id: equip.id })}
+            uri={aVerFoto.uri}
+            onPdfComTexto={() => pdfComTexto({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })} />
         </VerFotografia>
       ) : null}
 

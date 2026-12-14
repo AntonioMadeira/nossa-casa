@@ -917,6 +917,9 @@ await criar({
     // cliente mandar aqui. Nas três coleções com documentos, com as regras de cada uma.
     json('textos', { maxSize: 200000 }),
     bool('ler_pendente'),
+    // O PDF com texto (14/12/2026): só o servidor o escreve — `pb_hooks/ler-texto-comum.js`.
+    fich('pdfs_com_texto', { maxSelect: 10, maxSize: 20971520 }),
+    json('pdfs_texto', { maxSize: 20000 }),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,
@@ -949,6 +952,9 @@ await criar({
     // O texto lido (14/12/2026): só o servidor o escreve — ver `pb_hooks/ler-texto.pb.js`.
     json('textos', { maxSize: 200000 }),
     bool('ler_pendente'),
+    // O PDF com texto (14/12/2026): só o servidor o escreve — `pb_hooks/ler-texto-comum.js`.
+    fich('pdfs_com_texto', { maxSelect: 10, maxSize: 20971520 }),
+    json('pdfs_texto', { maxSize: 20000 }),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,
@@ -1657,6 +1663,9 @@ await criar({
     // do anexo: é o mesmo dado clínico que a fotografia.
     json('textos', { maxSize: 200000 }),
     bool('ler_pendente'),
+    // O PDF com texto (14/12/2026): só o servidor o escreve — `pb_hooks/ler-texto-comum.js`.
+    fich('pdfs_com_texto', { maxSelect: 10, maxSize: 20971520 }),
+    json('pdfs_texto', { maxSize: 20000 }),
   ],
   listRule: PELO_EPISODIO_LER,
   viewRule: PELO_EPISODIO_LER,

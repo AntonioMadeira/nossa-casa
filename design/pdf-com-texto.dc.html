@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — Descarregar o PDF com texto</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnDeep:#7A5200;
+  --err:#F5222D; --errTx:#A8071A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1180px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:402px 1fr;gap:32px;align-items:start}
+h1{grid-column:1/-1;margin:0;font-size:24px}
+.intro{grid-column:1/-1;color:var(--t2);max-width:84ch;margin:0}
+.estados{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.estados button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);cursor:pointer}
+.estados button[aria-pressed=true]{border-color:var(--ac);background:var(--acBg);color:var(--acFg)}
+.tel{width:402px;height:874px;border-radius:44px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:44px 24px 14px}
+.cab b{display:block;font-size:18px}.cab small{color:rgba(255,255,255,.72);font-size:12px}
+.conteudo{flex:1;overflow:hidden;padding:16px 24px;opacity:.35}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--surface);border-top:1px solid var(--divider);display:flex;justify-content:space-around;padding:4px 8px 18px}
+.rodape div{min-width:56px;min-height:48px;display:grid;place-items:center;font-size:10.5px;color:var(--t3)}
+.rodape div.sim{color:var(--acFg);font-weight:600}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.veu{position:absolute;inset:0;background:rgba(15,15,25,.38);z-index:20}
+.folha{position:absolute;left:0;right:0;bottom:70px;max-height:calc(100% - 110px);z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.fcab{display:flex;align-items:flex-start;padding:20px 16px 8px}
+.fcab b{font-size:18px;display:block}.fcab small{display:block;font-size:12px;color:var(--t3)}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--t3);margin-top:-8px;margin-right:-8px}
+.fcorpo{padding:8px 16px 16px;overflow:auto;display:grid;gap:12px}
+.previa{position:relative;height:200px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;overflow:hidden}
+.folhaPapel{width:120px;height:170px;background:linear-gradient(#fff,#fafafa);box-shadow:0 2px 8px rgba(0,0,0,.18);padding:12px 10px;display:grid;gap:5px;align-content:start}
+.folhaPapel i{display:block;height:4px;border-radius:2px;background:#c9ccd3}
+.folhaPapel i.c{width:60%}.folhaPapel i.m{width:85%}
+.lixo{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--err)}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.lido{font:13px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t2);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;white-space:pre-wrap;max-height:150px;overflow:auto}
+.nota{font-size:11.5px;color:var(--t3);line-height:1.45}
+.aviso{font-size:12.5px;line-height:1.45;color:var(--warnDeep)}
+.botao{min-height:44px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 14px inherit;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer}
+.botao small{display:block;font-weight:500;font-size:11.5px}
+.botao.duas{flex-direction:column;gap:0;padding:6px}
+.botao.duas span{display:flex;align-items:center;gap:8px}
+.perigo{min-height:44px;border-radius:8px;border:1px solid var(--err);background:transparent;color:var(--errTx);font:600 13px inherit;width:100%}
+.comum{min-height:44px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--t2);font:600 13px inherit;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.desligado{opacity:.45;cursor:default}
+.lado{display:grid;gap:20px}
+.cartao{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.cartao h2{font-size:16px;margin:0 0 8px;color:var(--acFg)}
+.cartao p,.cartao li{font-size:14px;color:var(--t2);margin:0 0 6px}
+.cartao ul{padding-left:18px;margin:0}
+.cartao code{background:var(--subtle);padding:0 4px;border-radius:3px;font-size:12.5px}
+/* O visor de PDF do computador, para mostrar o que se descarrega */
+.visor{border:1px solid #bfc3cc;border-radius:8px;overflow:hidden;background:#525659}
+.visor .barra{display:flex;align-items:center;gap:10px;background:#323639;color:#e8eaed;font-size:12.5px;padding:8px 12px}
+.visor .barra .proc{margin-left:auto;display:flex;align-items:center;gap:6px;background:#202124;border-radius:4px;padding:3px 8px}
+.visor .barra .proc b{font-weight:400;color:#fff}
+.visor .barra .proc em{font-style:normal;color:#9aa0a6}
+.visor .pag{background:#fff;margin:16px auto;width:86%;padding:22px 26px;font:12.5px/1.55 Georgia,serif;color:#222;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.visor .pag h3{font:700 13px -apple-system,"Segoe UI",sans-serif;margin:0 0 8px;letter-spacing:.02em}
+.visor mark{background:#fbbc04;color:inherit;padding:0 1px}
+.visor mark.sel{background:#ff9632}
+.compara{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px}
+.compara div{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.compara b{display:block;font-size:13px;margin-bottom:4px}
+.sim{color:var(--okTx)}.nao{color:var(--errTx)}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Descarregar o PDF com texto</h1>
+  <p class="intro">Onde o documento se abre — o anexo de saúde, a fatura, o documento de um contrato —, por baixo do
+  <b>Texto lido</b>, aparece <b>«Descarregar o PDF com texto»</b>. É o documento tal como está, com o texto que o servidor
+  da casa leu escondido por baixo: no computador ou no telemóvel, o Ctrl+F encontra as palavras, dá para selecionar e
+  copiar, e o Google Drive passa a encontrá-lo pelo conteúdo. Mude o estado nos botões abaixo.</p>
+
+  <div class="estados" role="group" aria-label="Estado do documento">
+    <button data-estado="lido" aria-pressed="true">Texto lido — fotografia</button>
+    <button data-estado="pdfTexto" aria-pressed="false">PDF que já tinha texto</button>
+    <button data-estado="aLer" aria-pressed="false">A ler</button>
+    <button data-estado="semLeitura" aria-pressed="false">Sem leitura</button>
+  </div>
+
+  <div class="tel"><div class="raiz">
+    <div class="cab"><b>Saúde da Família</b><small>4 consultas · 3 documentos</small></div>
+    <div class="conteudo"></div>
+    <div class="veu"></div>
+    <div class="folha" role="dialog" aria-label="Anexo aberto">
+      <div class="fcab"><div><b>Relatório TAC</b><small>Relatório · António</small></div>
+        <button class="x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="fcorpo" id="corpo"></div>
+    </div>
+    <div class="rodape">
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Início</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M16 12h2"/></svg>Dinheiro</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>Tarefas</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 13l2 2 4-4"/></svg>Compras</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</div>
+    </div>
+  </div></div>
+
+  <div class="lado">
+    <div class="cartao">
+      <h2>O que se descarrega</h2>
+      <p>Abre no leitor de PDF de sempre. À vista é a fotografia, direita e numa página A4; por baixo vai o texto lido,
+      e é nele que a procura acerta:</p>
+      <div class="visor">
+        <div class="barra">Relatorio-TAC-com-texto.pdf <span class="proc"><b>rinite</b> <em>1 de 2</em></span></div>
+        <div class="pag">
+          <h3>RELATÓRIO DE EXAME</h3>
+          Tomografia computorizada dos seios peri-nasais.<br>
+          Está mantida a regular curvatura dos restantes cornetos nasais, associando-se hipertrofia da sua mucosa a
+          sugerir <mark class="sel">rinite</mark>.<br>
+          Pequeno quisto de retenção mucosa interessando a vertente superior do seio maxilar esquerdo.<br>
+          Informação clínica: rino<mark>ssinusite</mark>.
+        </div>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>O que muda na app</h2>
+      <ul>
+        <li>Um botão comum de 44, <b>«Descarregar o PDF com texto»</b>, por baixo do texto lido — com um ícone novo,
+        <code>descarregar</code> (seta para baixo sobre um tabuleiro). O <code>share</code> quer dizer «partilhar com quem
+        não tem a app» e o <code>printer</code> é exportar; não se reutilizam.</li>
+        <li>Só aparece quando o PDF com texto existe. A ler, diz que fica pronto com a leitura; sem leitura, não aparece.</li>
+        <li>Um PDF que já tinha texto (o do laboratório, gerado por computador) não precisa: aparece <b>«Descarregar o
+        original»</b>, que já se procura.</li>
+        <li>O mesmo nos três sítios: anexo de saúde, fatura e documento do contrato.</li>
+      </ul>
+    </div>
+
+    <div class="cartao">
+      <h2>Do lado do servidor</h2>
+      <ul>
+        <li>Na mesma leitura de minuto a minuto: o Tesseract escreve o PDF (<code>tesseract … pdf</code>) em vez de só o
+        texto; num PDF digitalizado, uma página de cada vez, juntas com o <code>pdfunite</code>. Os dois já estão na VPS.</li>
+        <li>Guarda-se num campo de ficheiro novo na própria linha (<code>pdf_com_texto</code>) — tem as regras do
+        documento: quem não vê o exame não o descarrega. Trocar o documento ou apagar o texto lido leva-o.</li>
+        <li>Ocupa mais ou menos o mesmo que o original. Provas novas no <code>provar-texto-lido.mjs</code>.</li>
+      </ul>
+    </div>
+
+    <div class="cartao">
+      <h2>Comparado com o que já há</h2>
+      <div class="compara">
+        <div><b>Texto lido (hoje)</b><span class="sim">✓</span> lê-se na app e entra na pesquisa da casa<br>
+          <span class="nao">✗</span> fora da app é só texto solto, sem a imagem</div>
+        <div><b>PDF com texto</b><span class="sim">✓</span> a imagem original E o texto, num ficheiro só<br>
+          <span class="sim">✓</span> procura-se em qualquer leitor de PDF e no Drive</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ICONE_DESC = '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 15v4h16v-4"/></svg>';
+const TEXTO = `RELATÓRIO DE EXAME
+Data do Exame: 6 Janeiro, 2026
+TOMOGRAFIA COMPUTORIZADA DOS SEIOS PERI-NASAIS
+INFORMAÇÃO CLÍNICA
+Rinossinusite.
+RELATÓRIO
+Está mantida a permeabilidade da abertura piriforme. Septo nasal com desvio dextro-convexo…`;
+const previa = `<div class="previa"><div class="folhaPapel"><i class="c"></i><i></i><i class="m"></i><i></i><i class="m"></i><i class="c"></i><i></i><i class="m"></i></div>
+  <button class="lixo" aria-label="Apagar a fotografia"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`;
+const estados = {
+  lido: `${previa}
+    <div class="lbl">Texto lido</div>
+    <div class="lido">${TEXTO}</div>
+    <div class="nota">Lido pelo servidor da casa. Pode ter erros em tabelas e letra à mão — o original é o que conta.</div>
+    <button class="botao duas"><span>${ICONE_DESC}Descarregar o PDF com texto</span><small>A fotografia com o texto por baixo — procura-se no Ctrl+F</small></button>
+    <button class="perigo">Apagar o texto lido</button>`,
+  pdfTexto: `${previa}
+    <div class="lbl">Texto lido</div>
+    <div class="lido">${TEXTO}</div>
+    <div class="nota">Este PDF já trazia o texto — procura-se tal como está.</div>
+    <button class="botao">${ICONE_DESC}Descarregar o original</button>
+    <button class="perigo">Apagar o texto lido</button>`,
+  aLer: `${previa}
+    <div class="lbl">Texto lido</div>
+    <div class="aviso">O servidor da casa está a ler o texto. Demora até um minuto — o PDF com texto fica pronto com ele.</div>
+    <button class="botao desligado" disabled>${ICONE_DESC}Descarregar o PDF com texto</button>`,
+  semLeitura: `${previa}
+    <div class="lbl">Texto lido</div>
+    <div class="nota" style="font-size:12.5px">O texto deste documento não foi lido.</div>
+    <button class="comum">Ler o texto agora</button>`,
+};
+const corpo = document.getElementById('corpo');
+const mostrar = (e) => {
+  corpo.innerHTML = estados[e];
+  document.querySelectorAll('.estados button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.estado === e)));
+};
+document.querySelectorAll('.estados button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.estado)));
+mostrar('lido');
+</script>
+</body>
+</html>
