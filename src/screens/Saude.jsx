@@ -15,7 +15,7 @@ import FiltroDeMembros, { EscolherPessoa } from '../FiltroDeMembros';
 import CampoDeEscolha from '../CampoDeEscolha';
 import VerFotografia from '../VerFotografia';
 import { BotoesDasFontes, InterruptorDeLeitura, LinhaDoEscolhido, TextoLido, escolherFicheiros, lerTextoPorOmissao } from '../AnexarDocumento';
-import { ehPDF, leituraDe, nomeNoServidor } from '../documentos';
+import { ehPDF, leituraDe, nomeNoServidor, textosLidos } from '../documentos';
 
 export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMarcado }) {
   const st = useStore();
@@ -90,6 +90,11 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   const [erroDoAnexo, setErroDoAnexo] = useState(null);
   // O anexo aberto em grande, com o texto lido (14/12/2026): o `id` local.
   const [anexoAberto, setAnexoAberto] = useState(null);
+  // Alterar um anexo (14/12/2026): a mesma folha do «Anexar», com o `id` do
+  // anexo aqui. E as duas perguntas antes de apagar — uma nota, um anexo.
+  const [anexoEmEdicao, setAnexoEmEdicao] = useState(null);
+  const [notaAApagar, setNotaAApagar] = useState(null);     // { healthId, notaId, autor }
+  const [anexoAApagar, setAnexoAApagar] = useState(null);   // o anexo inteiro
 
   // A visibilidade vem da loja. Havia aqui uma cópia própria, e era mais
   // permissiva: devolvia true para qualquer criança sem verificar se quem vê é
@@ -180,6 +185,8 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
     pararDeEditar();
   };
 
+  // ⚠ Apagar uma nota pergunta primeiro (14/12/2026): o caixote apagava ao
+  // primeiro toque, ao lado do lápis, e não se desfaz.
   const apagarNota = (healthId, notaId) => {
     const erro = st.apagarNotaSaude(healthId, notaId, user);
     if (erro) return setErroDaNota(erro);
@@ -651,7 +658,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                               <Icon name="edit" size={16} color={t.text3} />
                             </Tap>
                             <Tap label={`Apagar a nota de ${note.author}`}
-                              onPress={() => apagarNota(record.id, note.id)}>
+                              onPress={() => setNotaAApagar({ healthId: record.id, notaId: note.id, autor: note.author })}>
                               <Icon name="trash" size={16} color={t.state.err} />
                             </Tap>
                           </>
@@ -822,24 +829,47 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     ) : null}
                     </>
                   );
-                  const estilo = { flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44,
-                    paddingHorizontal: S.md, paddingVertical: S.sm, backgroundColor: t.subtle, borderRadius: R.row };
+                  const estilo = { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44,
+                    paddingHorizontal: S.md, paddingVertical: S.sm };
                   // ⚠ Só se toca num anexo que tem documento — um título sem
                   // ficheiro não tem nada para abrir. Uma linha, um destino.
-                  return d.foto ? (
-                    <Pressable key={d.id} onPress={() => setAnexoAberto(d.id)} accessibilityRole="button"
+                  const corpo = d.foto ? (
+                    <Pressable onPress={() => setAnexoAberto(d.id)} accessibilityRole="button"
                       accessibilityLabel={`Abrir — ${d.title}`}
                       style={({ pressed }) => ({ ...estilo, opacity: pressed ? 0.8 : 1 })}>
                       {linha}
                     </Pressable>
                   ) : (
-                    <View key={d.id} style={estilo}>{linha}</View>
+                    <View style={estilo}>{linha}</View>
+                  );
+                  // Alterar e apagar (14/12/2026), como nas notas: o lápis e o
+                  // caixote são IRMÃOS da linha que abre, nunca dentro dela
+                  // (erro #6). Quem só lê a ficha não os tem.
+                  return (
+                    <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center',
+                      backgroundColor: t.subtle, borderRadius: R.row }}>
+                      {corpo}
+                      {!soLeitura ? (
+                        <>
+                          <Tap label={`Alterar o anexo ${d.title}`} onPress={() => {
+                            setAnexoEmEdicao(d.id); setAnexoDe(record.id); setErroDoAnexo(null);
+                            setAnexoForm({ kind: d.kind || 'Exame', title: d.title || '', expires: d.expires || '',
+                              foto: d.foto || null, fotoOriginal: d.foto || null, lerTexto: lerTextoPorOmissao() });
+                          }}>
+                            <Icon name="edit" size={16} color={t.text3} />
+                          </Tap>
+                          <Tap label={`Apagar o anexo ${d.title}`} onPress={() => setAnexoAApagar(d)}>
+                            <Icon name="trash" size={16} color={t.state.err} />
+                          </Tap>
+                        </>
+                      ) : null}
+                    </View>
                   );
                 })}
 
                 {!soLeitura ? (
                   <AddButton t={t} label="anexar exame ou receita"
-                    onPress={() => { setAnexoDe(record.id); setErroDoAnexo(null);
+                    onPress={() => { setAnexoDe(record.id); setAnexoEmEdicao(null); setErroDoAnexo(null);
                       setAnexoForm({ kind: 'Exame', title: '', expires: '', foto: null, lerTexto: lerTextoPorOmissao() }); }} />
                 ) : null}
 
@@ -1109,11 +1139,25 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
           documento é um título e um tipo — e isso já dá conteúdo ao arquivo
           clínico, que até hoje só podia mostrar as sementes. */}
       {anexoDe && (
-        <Sheet t={t} title="Anexar" sub="Exame, receita ou relatório"
-          onClose={() => setAnexoDe(null)}
+        <Sheet t={t} title={anexoEmEdicao ? 'Alterar o Anexo' : 'Anexar'} sub="Exame, receita ou relatório"
+          onClose={() => { setAnexoDe(null); setAnexoEmEdicao(null); }}
           action={
-            <Primary t={t} comum label="Anexar" disabled={!anexoForm.title.trim()}
+            <Primary t={t} comum label={anexoEmEdicao ? 'Guardar' : 'Anexar'} disabled={!anexoForm.title.trim()}
               onPress={() => {
+                // Alterar (14/12/2026): o documento só vai se mudou — o mesmo
+                // `foto` deixa-o como está, `null` tira-o.
+                if (anexoEmEdicao) {
+                  const mudou = anexoForm.foto !== anexoForm.fotoOriginal;
+                  const erro = st.alterarAnexoSaude(anexoEmEdicao, {
+                    kind: anexoForm.kind,
+                    title: anexoForm.title,
+                    expires: anexoForm.expires || null,
+                    ...(mudou ? { foto: anexoForm.foto || null, lerTexto: !!(anexoForm.foto && anexoForm.lerTexto) } : {}),
+                  }, user);
+                  if (erro) return setErroDoAnexo(erro);
+                  setAnexoEmEdicao(null);
+                  return setAnexoDe(null);
+                }
                 const consulta = st.allHealth().find(h => h.id === anexoDe);
                 if (!consulta) return setAnexoDe(null);
                 addHealthDoc(anexoDe, consulta.member, {
@@ -1198,10 +1242,16 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   linha com o × para o trocar; só sobe com o «Anexar». */}
               {anexoForm.foto ? (
                 <LinhaDoEscolhido t={t} uri={anexoForm.foto}
+                  guardado={!!anexoEmEdicao && anexoForm.foto === anexoForm.fotoOriginal}
                   onTirar={() => setAnexoForm(f => ({ ...f, foto: null }))} />
               ) : (
                 <BotoesDasFontes t={t} onFonte={escolherFotoDoAnexo} />
               )}
+              {anexoEmEdicao && anexoForm.fotoOriginal && !anexoForm.foto ? (
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.state.warnTexto }}>
+                  Sem um documento novo, o anexo fica só com o nome ao guardar.
+                </Text>
+              ) : null}
               {erroDoAnexo ? (
                 <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 19, color: t.state.errTexto }}>
                   {erroDoAnexo}
@@ -1210,7 +1260,10 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
             </View>
 
             {/* «Ler o texto do documento» — opcional, e só com documento. */}
-            <InterruptorDeLeitura t={t} ligado={anexoForm.lerTexto} desativado={!anexoForm.foto}
+            {/* Ao alterar, só vale para um documento NOVO; o que já lá está
+                lê-se ao abri-lo, com «Ler o texto agora». */}
+            <InterruptorDeLeitura t={t} ligado={anexoForm.lerTexto}
+              desativado={!anexoForm.foto || (!!anexoEmEdicao && anexoForm.foto === anexoForm.fotoOriginal)}
               onMudar={(v) => setAnexoForm(f => ({ ...f, lerTexto: v }))} />
 
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 17, color: t.text3 }}>
@@ -1286,6 +1339,44 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
               if (!porque) setExpandedRecord(null);
             }}
             onCancel={() => setAApagar(null)} />
+        );
+      })() : null}
+
+      {/* ── Apagar uma nota ou um anexo pergunta primeiro (14/12/2026) ────
+          O caixote apagava ao primeiro toque, e nenhum dos dois se desfaz. A
+          pergunta diz o que vai com o anexo: o documento e o texto lido. */}
+      {notaAApagar ? (
+        <Confirm t={t}
+          title="Apagar esta nota?"
+          message="Sai da consulta para todos os que a veem. Não se desfaz."
+          confirmLabel="Apagar"
+          destructive
+          onConfirm={() => { apagarNota(notaAApagar.healthId, notaAApagar.notaId); setNotaAApagar(null); }}
+          onCancel={() => setNotaAApagar(null)} />
+      ) : null}
+
+      {anexoAApagar ? (() => {
+        const d = anexoAApagar;
+        const temTexto = textosLidos(d.textos).length > 0;
+        const doc = d.foto ? (ehPDF(d.foto) ? 'o PDF' : 'a fotografia') : null;
+        const leva = [doc, temTexto ? 'o texto lido' : null].filter(Boolean);
+        return (
+          <Confirm t={t}
+            title={`Apagar «${d.title}»?`}
+            message={leva.length
+              ? `Leva com ele ${listaEmPortugues(leva)}. Não se desfaz.`
+              : 'Não se desfaz.'}
+            confirmLabel="Apagar"
+            destructive
+            onConfirm={async () => {
+              // Espera-se pelo servidor, como no apagar da consulta: se ele
+              // recusar, o anexo fica e a razão aparece por baixo.
+              const porque = await st.apagarAnexoSaude(d.id, user);
+              setAnexoAApagar(null);
+              setNaoApagou(porque || null);
+              if (!porque && anexoAberto === d.id) setAnexoAberto(null);
+            }}
+            onCancel={() => setAnexoAApagar(null)} />
         );
       })() : null}
 

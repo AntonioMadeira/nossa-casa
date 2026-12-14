@@ -116,6 +116,7 @@ export const O_QUE_SOBE = {
   healthDecisions: ['linhas', 'A coleção `decisoes_saude`, com índice único por episódio: uma decisão é um estado, não um movimento, e não se pode somar.', 'decisaoDeSaude'],
   healthArchived: ['local', 'Que consultas estão arquivadas. Ainda não tem campo no servidor — arquivar é uma vista deste dispositivo sobre a lista, não uma propriedade da consulta.'],
   healthGone: ['local', 'Lápides de consultas-semente apagadas neste dispositivo.'],
+  healthDocsGone: ['local', 'Lápides de anexos-semente apagados neste dispositivo; um anexo do servidor apaga-se lá.'],
 
   // ── Equipamentos ──────────────────────────────────────────────────────────
   contratos: ['linhas', 'A coleção `contratos`: nome, fornecedor, quando renova, fidelização, quem trata e o documento na própria linha. O documento sobe à parte, num `update` com ficheiro, porque a fila serializa em JSON; até subir fica «só aqui».', 'contratoDaCasa'],

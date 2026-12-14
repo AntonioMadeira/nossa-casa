@@ -138,7 +138,8 @@ export function BotoesDasFontes({ t, aceitaPDF = true, onFonte, ocupado }) {
 }
 
 // O documento escolhido, numa linha, com o × para o trocar.
-export function LinhaDoEscolhido({ t, uri, onTirar }) {
+// `guardado`: o documento que o anexo JÁ tem (ao alterar) — o × troca-o.
+export function LinhaDoEscolhido({ t, uri, onTirar, guardado = false }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60,
       paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs, borderRadius: R.card,
@@ -148,9 +149,11 @@ export function LinhaDoEscolhido({ t, uri, onTirar }) {
         <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
           {ehPDF(uri) ? 'Documento PDF' : 'Fotografia'}
         </Text>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>Escolhido — sobe ao guardar</Text>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+          {guardado ? 'O que está guardado — o × troca-o' : 'Escolhido — sobe ao guardar'}
+        </Text>
       </View>
-      <Pressable onPress={onTirar} accessibilityRole="button" accessibilityLabel="Tirar o documento escolhido"
+      <Pressable onPress={onTirar} accessibilityRole="button" accessibilityLabel={guardado ? 'Trocar o documento guardado' : 'Tirar o documento escolhido'}
         style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
           opacity: pressed ? 0.6 : 1 })}>
         <Icon name="close" size={20} color={t.text3} />

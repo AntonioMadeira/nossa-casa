@@ -586,3 +586,7 @@ oferece o que ele recusaria.
 - A pesquisa do Início encontra também o texto lido, e diz a linha onde está («no documento: …»).
 - Limites: tabelas saem desalinhadas e letra à mão quase não se lê; serve para encontrar, não para
   preencher valores.
+- **Alterar e apagar um anexo** (1.25.0): o lápis de cada anexo abre a folha com o tipo, o nome, a
+  validade (receitas) e o documento, que se troca ou se tira — trocar leva o texto lido do antigo.
+  O caixote apaga-o, no servidor primeiro: se ele recusar, o anexo fica e a razão aparece. Apagar
+  uma nota ou um anexo pergunta sempre primeiro, e diz o que vai com ele.

@@ -306,7 +306,7 @@ const DATA_KEYS = [
   'rotate', 'urg', 'due', 'monthName', 'monthLimits', 'monthZero', 'clearedSeeds',
   'eventGone', 'eventEdits', 'roles', 'pins', 'pontosLigados', 'ementaDesligada', 'iconesDesligados', 'pointValue', 'payDay', 'splitHalf',
   'rendimento', 'stores', 'shopPlan', 'shopHistory', 'precos', 'precoPago', 'health', 'specialities', 'equipCats', 'registo',
-  'recurringReset', 'healthNotes', 'healthRecipes', 'healthDecisions', 'healthDocs', 'healthGone',
+  'recurringReset', 'healthNotes', 'healthRecipes', 'healthDecisions', 'healthDocs', 'healthGone', 'healthDocsGone',
   'healthArchived', 'healthTomas', 'healthAlergias',
   'googleCalendarImported', // Google Calendar imports
   'filaGoogle',             // o que falta empurrar para a agenda da Google
@@ -787,6 +787,7 @@ export const DEMO = () => ({
   // uma forma cara de não ter a forma certa. Apanhado por um teste de fumo.
   healthDocs: [],    // documentos acrescentados a uma ficha
   healthGone: {},    // fichas apagadas
+  healthDocsGone: {}, // anexos de demonstração apagados (os outros saem da lista)
   // ⚠ E fiz o mesmo com esta, no dia em que a escrevi: pus `healthArchived`
   // nas DATA_KEYS e o valor por omissão só no `BLANK()`. O comentário acima
   // descreve o defeito, e a mesma prova de fumo apanhou-o outra vez. Uma
@@ -838,7 +839,7 @@ export const BLANK = () => ({
   ...DEMO(), done: {}, urg: {}, due: {}, vaultMoves: [],
   clearedSeeds: true, shopHistory: [], health: [],
   healthNotes: {}, healthRecipes: {}, healthDecisions: {}, healthTomas: {}, healthAlergias: {}, googleCalendarImported: {},
-  healthDocs: [], healthGone: {}, healthArchived: {}, filaGoogle: [],
+  healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, filaGoogle: [],
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -2320,7 +2321,16 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const healthOf = (member, viewer) => (canSeeHealth(member, viewer)
     ? allHealth().filter(h => h.member === member).sort((a, b) => (b.day || '').localeCompare(a.day || ''))
     : []);
-  const allHealthDocs = () => [...(s.clearedSeeds ? [] : HEALTH_DOCS), ...(s.healthDocs || [])];
+  // Um anexo de demonstração alterado passa para `healthDocs` com o MESMO id,
+  // e a semente deixa de contar; apagado, fica na lápide `healthDocsGone`
+  // (14/12/2026). Sem isto uma semente não se alterava nem se apagava.
+  const allHealthDocs = () => {
+    const meus = s.healthDocs || [];
+    const ja = new Set(meus.map(d => d.id));
+    const foram = s.healthDocsGone || {};
+    return [...(s.clearedSeeds ? [] : HEALTH_DOCS).filter(d => !ja.has(d.id)), ...meus]
+      .filter(d => !foram[d.id]);
+  };
   // Os documentos de UMA consulta. O  é a origem, e é o que o
   // TAREFAS.md chama «nenhum exame órfão».
   const docsDaConsulta = (healthId) => allHealthDocs().filter(d => d.healthId === healthId);
@@ -5900,6 +5910,83 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     return id;
   };
 
+  // ── Alterar e apagar um anexo (14/12/2026) ──────────────────────────────
+  //
+  // «Os anexos, como as notas, podem ser vários e podem ser alterados e
+  // apagados.» Quem pode é quem escreve na ficha — o `canWriteHealth`, o mesmo
+  // do anexar —, e o servidor confere outra vez (`updateRule`/`deleteRule`
+  // dos `anexos`, PELO_EPISODIO).
+  //
+  // `dados.foto`: `undefined` deixa o documento como está; uma URI nova
+  // troca-o; `null` tira-o (o anexo fica com o nome e o tipo). O texto lido
+  // vai com o documento antigo — é de outro ficheiro.
+  const porqueNaoMexeNoAnexo = (docId, quem) => {
+    const d = allHealthDocs().find(x => x.id === docId);
+    if (!d) return ['Esse anexo já não existe.', null];
+    if (!canWriteHealth(d.member, quem)) return ['Esta ficha não é sua.', d];
+    return [null, d];
+  };
+
+  const alterarAnexoSaude = (docId, dados = {}, quem) => {
+    const [porque, d] = porqueNaoMexeNoAnexo(docId, quem);
+    if (porque) return porque;
+    const title = String(dados.title === undefined ? d.title : dados.title).trim();
+    if (!title) return 'O anexo precisa de um nome.';
+    const kind = dados.kind || d.kind || 'Exame';
+    const trocaFoto = dados.foto !== undefined && dados.foto !== d.foto;
+    const foto = trocaFoto ? (dados.foto || null) : d.foto;
+    const novo = {
+      ...d, kind, title,
+      ...(trocaFoto ? { foto, textos: {}, porSubir: !!foto } : {}),
+    };
+    if (kind === 'Receita' && dados.expires !== undefined) {
+      if (dados.expires) novo.expires = dados.expires; else delete novo.expires;
+    }
+    // Só as receitas têm prazo — o mesmo cuidado do anexar.
+    if (kind !== 'Receita') delete novo.expires;
+    if (!foto) { delete novo.foto; delete novo.porSubir; }
+    set(x => {
+      const lista = x.healthDocs || [];
+      return { healthDocs: lista.some(o => o.id === docId)
+        ? lista.map(o => (o.id === docId ? novo : o))
+        : [...lista, novo] };
+    });
+    if (sync && d.idServidor) {
+      const ficheiro = !trocaFoto ? undefined
+        : foto ? ficheiroDeEnvio(foto, title.replace(/[^\w.-]+/g, '-').slice(0, 40) || 'documento') : null;
+      sync.alterarAnexoDeSaude(d.idServidor, { tipo: kind, titulo: title, ficheiro, lerTexto: !!(foto && dados.lerTexto) })
+        .then((r) => set(x => ({
+          healthDocs: (x.healthDocs || []).map(o => (o.id === docId ? {
+            ...o,
+            ...(trocaFoto && foto ? { porSubir: false } : {}),
+            ...(trocaFoto && foto && r && sync.urlDoFicheiro && sync.urlDoFicheiro(r, 'ficheiro') ? { foto: sync.urlDoFicheiro(r, 'ficheiro') } : {}),
+            ...(r && r.textos && typeof r.textos === 'object' ? { textos: r.textos } : {}),
+          } : o)),
+        })))
+        .catch(() => {});   // um documento novo fica «só aqui», e o ecrã di-lo
+    }
+    return null;
+  };
+
+  // O servidor PRIMEIRO, como o apagar da consulta: se ele recusar, o anexo
+  // fica e a folha diz porquê. Devolve `null` quando apagou.
+  const apagarAnexoSaude = async (docId, quem) => {
+    const [porque, d] = porqueNaoMexeNoAnexo(docId, quem);
+    if (porque) return porque;
+    if (sync && d.idServidor) {
+      try {
+        await sync.apagarAnexoDeSaude(d.idServidor);
+      } catch (e) {
+        if (Number(e && e.status) !== 404) return porqueNaoApagouNoServidor(e);
+      }
+    }
+    set(x => ({
+      healthDocs: (x.healthDocs || []).filter(o => o.id !== docId),
+      healthDocsGone: { ...(x.healthDocsGone || {}), [docId]: true },
+    }));
+    return null;
+  };
+
   // ── Arquivar uma consulta ───────────────────────────────────────────────
   //
   // Arquivar NÃO apaga: os anexos ficam ligados e a consulta volta com um
@@ -6868,7 +6955,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     addRecipe, setRecipeDecision, setHealthDecision,
     definirTomas, alterarReceita, tomasDaReceita, marcarToma, desmarcarToma, agendaTemTomas, porTomasNaAgenda,
     alergiasDe, criarAlergia, apagarAlergia, fichaDeEmergencia,
-    addHealthDoc, arquivarConsulta, docsDaConsulta, estaArquivada,
+    addHealthDoc, alterarAnexoSaude, apagarAnexoSaude, arquivarConsulta, docsDaConsulta, estaArquivada,
     apagarConsulta, alterarConsulta, partilharFicha, porqueNaoApaga, oQueCaiCom, lerSaudeDoServidor,
     addSpecialty, removeSpecialty, renameSpecialty, consultasDaEspecialidade,
     reordenarTarefas,

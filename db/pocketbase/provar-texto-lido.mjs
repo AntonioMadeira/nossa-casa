@@ -211,6 +211,46 @@ await prova('⚠ e não pede leituras nele', async () => {
   await recusado(() => comoTomas.collection('anexos').update(anexo.id, { ler_texto: [anexo.ficheiro] }));
 });
 
+// ── Alterar e apagar um anexo (14/12/2026) ──────────────────────────────────
+// «Os anexos, como as notas, podem ser alterados e apagados.» A app chama
+// `alterarAnexoDeSaude` e `apagarAnexoDeSaude`; quem decide é a regra.
+console.log('\n── alterar e apagar um anexo ──');
+
+await prova('a Rita muda o nome e o tipo do anexo — o texto lido fica', async () => {
+  const r = await comoRita.collection('anexos').update(anexo.id, { titulo: 'Análises de dezembro', tipo: 'relatorio' });
+  igual(r.titulo, 'Análises de dezembro');
+  igual(r.tipo, 'relatorio');
+  if (!/Ferritina/.test(r.textos[r.ficheiro])) throw new Error('o texto lido perdeu-se ao mudar o nome');
+});
+
+await prova('⚠ trocar o documento do anexo leva o texto do antigo', async () => {
+  const r = await comoRita.collection('anexos').update(anexo.id,
+    formulario({}, { ficheiro: [PDF, 'analises-novas.pdf', 'application/pdf'] }));
+  igual(Object.keys(r.textos || {}).length, 0);
+  anexo = r;
+});
+
+await prova('tirar o documento deixa o anexo com o nome, sem ficheiro', async () => {
+  const r = await comoRita.collection('anexos').update(anexo.id, { ficheiro: null });
+  igual(r.ficheiro, '');
+  igual(r.titulo, 'Análises de dezembro');
+});
+
+await prova('⚠ o Tomás não altera nem apaga o anexo da Rita', async () => {
+  await recusado(() => comoTomas.collection('anexos').update(anexo.id, { titulo: 'mexido' }));
+  await recusado(() => comoTomas.collection('anexos').delete(anexo.id));
+});
+
+await prova('⚠ a Sofia, de outra casa, também não', async () => {
+  await recusado(() => comoSofia.collection('anexos').update(anexo.id, { titulo: 'mexido' }));
+  await recusado(() => comoSofia.collection('anexos').delete(anexo.id));
+});
+
+await prova('a Rita apaga o anexo, e ele deixa de existir', async () => {
+  await comoRita.collection('anexos').delete(anexo.id);
+  await recusado(() => admin.collection('anexos').getOne(anexo.id));
+});
+
 await prova('⚠ a rota de «ler já» é só do administrador do servidor', async () => {
   await recusado(() => comoRita.send('/api/casa/textos/ler-agora', { method: 'POST' }));
 });

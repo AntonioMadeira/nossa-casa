@@ -782,6 +782,14 @@ O que se afasta dela, e porquê:
   `warnTexto`; sem leitura, «Ler o texto agora». Na Saúde, a linha de um anexo com documento é um
   alvo de 44 que o abre, com a pastilha «a ler o texto» (warn) ou «texto lido» (ok). A linha do
   contrato passou a ter dois alvos, como a da fatura: a miniatura abre, «Substituir» escolhe.
+- **Alterar e apagar um anexo** (1.25.0): a linha de um anexo leva, à direita e FORA do alvo que o
+  abre (erro #6), o `edit` de 16 em `text3` e o `trash` de 16 em `err`, cada um num alvo de 44 — o
+  mesmo par das notas; quem só lê a ficha não os tem. O lápis abre a folha «Anexar» com o título
+  «Alterar o Anexo» e o botão «Guardar»; o documento que já lá está fica na linha do escolhido com
+  «O que está guardado — o × troca-o», e tirá-lo sem escolher outro avisa em `warnTexto` que o
+  anexo fica só com o nome. O caixote — da nota e do anexo — abre o `Confirm` destrutivo:
+  «Apagar esta nota?» / «Apagar «nome»?», a dizer o que vai com ele (a fotografia ou o PDF, o texto
+  lido) e «Não se desfaz.».
 - **Tarefas, passos, notas e quem vê** (1.23.0 e 1.23.1, `src/sheets/PartesDaTarefa.jsx`): na folha
   da tarefa e na Nova Tarefa, Passos e Notas vêm depois do que já lá estava, depois «Quem Vê» e só
   então «Quem Faz», cujas bolas são só as de quem vê (1.23.1, `podemFazer`). Na Nova Tarefa o

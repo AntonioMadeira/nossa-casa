@@ -263,13 +263,18 @@ describe('pela interface, dentro da consulta', () => {
     expect(junta(r.toJSON())).not.toContain('Outra coisa qualquer');
   });
 
-  it('e o lixo apaga-a', () => {
+  // ⚠ Desde 14/12/2026 o lixo PERGUNTA primeiro: «ao apagar uma nota ou anexos
+  // devem validar se tem a certeza». A nota só sai com o «Apagar» da pergunta.
+  // Ver `anexos-alteram-se-e-apagar-pergunta.test.js`.
+  it('e o lixo apaga-a — depois de confirmar', () => {
     const { r, loja } = consultaAberta('Rita');
     escrever(r, 'Acrescentar uma nota', 'Levar o raio-x');
     tocar(r, 'Guardar nota');
     tocar(r, 'Apagar a nota de Rita');
-
     const id = Object.keys(loja().s.healthNotes)[0];
+    expect(loja().s.healthNotes[id]).toHaveLength(1);
+    tocar(r, 'Apagar');
+
     expect(loja().s.healthNotes[id]).toHaveLength(0);
     expect(junta(r.toJSON())).not.toContain('Levar o raio-x');
   });

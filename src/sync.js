@@ -77,8 +77,9 @@ export { eEnderecoDeCasa, PORQUE_NAO_SOBE };
 // em `provar-notas-saude.mjs` e a MESMA condição de visibilidade dos anexos.
 //
 // O que fica é o `healthGone` — uma lista de ids apagados localmente, que é
-// estado de dispositivo e não dado da casa.
-export const NUNCA_SINCRONIZA = ['healthGone'];
+// estado de dispositivo e não dado da casa. E o `healthDocsGone` (14/12/2026),
+// o mesmo para os anexos-semente.
+export const NUNCA_SINCRONIZA = ['healthGone', 'healthDocsGone'];
 
 export const ligado = () => servidor.estaLigado();
 
@@ -2190,6 +2191,31 @@ export async function anexoDeSaude({ casa, episodio, tipo, titulo, uri, blob, no
     tipo: TIPO_NO_SERVIDOR[tipo] || 'exame',
     ...(comFicheiro ? pedidoDeLeitura(lerTexto) : {}),
   }, comFicheiro ? { campo: 'ficheiro', uri, blob, nome, tipo: mime } : null);
+}
+
+// Alterar um anexo (14/12/2026): o nome, o tipo e — se vier — o documento.
+// `ficheiro`: `undefined` deixa-o; `{ uri|blob, nome, mime }` troca-o; `null`
+// tira-o. Direto e sem fila, como alterar uma nota. É escrita de saúde, logo
+// passa pelo travão.
+export async function alterarAnexoDeSaude(idNoServidor, { tipo, titulo, ficheiro, lerTexto = false }) {
+  recusaSaude('anexos');
+  if (!idNoServidor) return { pendente: true };
+  const dados = { titulo, tipo: TIPO_NO_SERVIDOR[tipo] || 'exame' };
+  if (ficheiro && (ficheiro.uri || ficheiro.blob)) {
+    return servidor.escrever.atualizarComFicheiro('anexos', idNoServidor,
+      { campo: 'ficheiro', uri: ficheiro.uri, blob: ficheiro.blob, nome: ficheiro.nome, tipo: ficheiro.mime },
+      { ...dados, ...pedidoDeLeitura(lerTexto) });
+  }
+  if (ficheiro === null) dados.ficheiro = null;
+  return servidor.pb.collection('anexos').update(idNoServidor, dados);
+}
+
+// Apagar um anexo leva o ficheiro e o texto lido (o PocketBase apaga o
+// ficheiro com a linha). Não é travado — ver `apagarPodeSempre`.
+export async function apagarAnexoDeSaude(idNoServidor) {
+  apagarPodeSempre('anexos');
+  if (!idNoServidor) return { pendente: true };
+  return servidor.pb.collection('anexos').delete(idNoServidor);
 }
 
 // ─── O que pende de uma consulta: notas, receitas e decisões ─────────────────
