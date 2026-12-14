@@ -266,7 +266,7 @@ export default function Equipamentos({ t, user = null, abrir }) {
       ) : null}
 
       {fichaContrato && contratos.some(c => c.id === fichaContrato) ? (
-        <FichaContrato t={t} contrato={contratos.find(c => c.id === fichaContrato)}
+        <FichaContrato t={t} contrato={contratos.find(c => c.id === fichaContrato)} user={user}
           onClose={() => setFichaContrato(null)} />
       ) : null}
 

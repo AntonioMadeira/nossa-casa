@@ -79,7 +79,7 @@ describe('um documento mostra-se antes de sair da app', () => {
     expect(maus).toEqual([]);
   });
 
-  it('⚠ e os quatro que exportam abrem a pré-visualização', () => {
+  it('⚠ e os que exportam abrem a pré-visualização', () => {
     // Os nomes estão aqui porque a lista tem de ENVELHECER MAL: um sítio que
     // deixe de exportar falha isto e obriga a olhar, em vez de a lista ficar a
     // dizer sim a um ficheiro que já não faz nada.
@@ -88,6 +88,9 @@ describe('um documento mostra-se antes de sair da app', () => {
       'src/sheets/FichaEmergencia.jsx',
       'src/sheets/FichaEquipamento.jsx',
       'src/sheets/ExtractoDoMes.jsx',
+      // O PDF com o texto lido (14/12/2026), no molde da ficha médica.
+      'src/screens/Saude.jsx',
+      'src/sheets/FichaContrato.jsx',
     ];
     const maus = [];
     for (const rel of QUE_EXPORTAM) {

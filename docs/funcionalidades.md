@@ -587,10 +587,12 @@ oferece o que ele recusaria.
 - Limites: tabelas saem desalinhadas e letra à mão quase não se lê; serve para encontrar, não para
   preencher valores.
 - **O PDF com texto** (1.26.0, `design/pdf-com-texto.dc.html`): lido o texto de uma fotografia ou de
-  um PDF digitalizado, o servidor guarda também o documento com o texto escondido por baixo
-  (`pdfs_com_texto`). Onde o documento se abre aparece «Descarregar o PDF com texto»; um PDF que já
-  tinha texto mostra «Descarregar o original». Trocar o documento, ler outra vez ou apagar o texto
-  lido levam o PDF. Tem as regras da linha: quem não vê o exame não o descarrega.
+  um PDF digitalizado, «Descarregar o PDF com texto» faz um documento com a cara da ficha médica
+  (1.27.0): a faixa do esquema de quem imprime, a marca de água e o carimbo; a imagem do documento;
+  e o texto lido em letra, que o Ctrl+F encontra. Abre na pré-visualização antes de sair. Um
+  original em PDF não cabe lá dentro — o documento di-lo, e «Descarregar o original» fica ao lado.
+  Na saúde leva o aviso dos dados de saúde. O servidor continua a guardar o PDF do Tesseract
+  (`pdfs_com_texto`, com as regras da linha), mas a app já não o usa.
 - **Alterar e apagar um anexo** (1.25.0): o lápis de cada anexo abre a folha com o tipo, o nome, a
   validade (receitas) e o documento, que se troca ou se tira — trocar leva o texto lido do antigo.
   O caixote apaga-o, no servidor primeiro: se ele recusar, o anexo fica e a razão aparece. Apagar

@@ -1,11 +1,14 @@
 /**
  * O PDF com texto (14/12/2026, `design/pdf-com-texto.dc.html`).
  *
- * Lido um documento de uma imagem — uma fotografia, ou um PDF digitalizado —,
- * o servidor da casa guarda também o documento com o texto escondido por baixo.
- * Onde o documento se abre aparece «Descarregar o PDF com texto»; um PDF que já
- * tinha texto mostra «Descarregar o original». As regras do servidor estão
- * provadas em `db/pocketbase/provar-texto-lido.mjs`, com o Tesseract a sério.
+ * Lido um documento, «Descarregar o PDF com texto» monta-o no molde da ficha
+ * médica (`src/exportar-texto-lido.js`) — a imagem e o texto lido em letra — e
+ * abre a pré-visualização, a porta única por onde um PDF sai da app. Um
+ * original em PDF tem também «Descarregar o original».
+ *
+ * O servidor continua a fazer o seu PDF (o Tesseract, provado em
+ * `db/pocketbase/provar-texto-lido.mjs`); a app deixou de o ir buscar quando o
+ * dono da casa pediu o desenho da ficha médica.
  */
 const fs = require('fs');
 const path = require('path');
@@ -34,28 +37,30 @@ const rotulos = (r) => r.root.findAll(x => x.props && x.props.accessibilityRole 
 const lido = { estado: 'lido', texto: 'Ferritina 9 ng/mL' };
 
 describe('o botão de descarregar', () => {
-  it('com PDF com texto: «Descarregar o PDF com texto»', async () => {
-    const r = await montar({ leitura: lido, uri: 'https://casa/api/files/a/b/foto_k.jpg', titulo: 'Relatório',
-      onPdfComTexto: async () => 'https://casa/api/files/a/b/foto_k_com_texto_x.pdf' });
+  it('lido, com texto: «Descarregar o PDF com texto» — e o toque abre a pré-visualização', async () => {
+    const onExportar = jest.fn(async () => {});
+    const r = await montar({ leitura: lido, uri: 'https://casa/api/files/a/b/foto_k.jpg', onExportar });
     expect(rotulos(r)).toContain('Descarregar o PDF com texto');
     expect(rotulos(r)).not.toContain('Descarregar o original');
+    const b = r.root.findAll(x => x.props && x.props.accessibilityLabel === 'Descarregar o PDF com texto'
+      && typeof x.props.onPress === 'function')[0];
+    await TestRenderer.act(async () => { b.props.onPress(); });
+    expect(onExportar).toHaveBeenCalledTimes(1);
   });
 
-  it('um PDF que já tinha texto: «Descarregar o original»', async () => {
-    const r = await montar({ leitura: lido, uri: 'https://casa/api/files/a/b/fatura_k.pdf', titulo: 'Fatura',
-      onPdfComTexto: async () => null });
+  it('um original em PDF: os dois — o documento com o texto, e o original à parte', async () => {
+    const r = await montar({ leitura: lido, uri: 'https://casa/api/files/a/b/fatura_k.pdf', onExportar: async () => {} });
+    expect(rotulos(r)).toContain('Descarregar o PDF com texto');
     expect(rotulos(r)).toContain('Descarregar o original');
-    expect(rotulos(r)).not.toContain('Descarregar o PDF com texto');
   });
 
-  it('uma fotografia lida antes disto (sem PDF): nenhum dos dois', async () => {
-    const r = await montar({ leitura: lido, uri: 'https://casa/api/files/a/b/foto_k.jpg',
-      onPdfComTexto: async () => null });
+  it('lido mas sem texto: não há PDF com texto para fazer', async () => {
+    const r = await montar({ leitura: { estado: 'lido', texto: '' }, uri: 'https://casa/x.jpg', onExportar: async () => {} });
     expect(rotulos(r).filter(l => /^Descarregar/.test(l))).toEqual([]);
   });
 
   it('a ler: o botão está lá, desligado, e a frase diz que fica pronto com a leitura', async () => {
-    const r = await montar({ leitura: { estado: 'a-ler' }, uri: 'blob:x', onPdfComTexto: async () => null });
+    const r = await montar({ leitura: { estado: 'a-ler' }, uri: 'blob:x', onExportar: async () => {} });
     const b = r.root.findAll(x => x.props && x.props.accessibilityLabel === 'Descarregar o PDF com texto'
       && x.props.accessibilityRole === 'button')[0];
     expect(b).toBeTruthy();
@@ -63,20 +68,81 @@ describe('o botão de descarregar', () => {
     expect(JSON.stringify(r.toJSON())).toContain('o PDF com texto fica pronto com ele');
   });
 
-  it('sem `onPdfComTexto` (quem não o liga), nada muda', async () => {
+  it('sem `onExportar` (quem não o liga), nada muda', async () => {
     const r = await montar({ leitura: lido, uri: 'https://casa/x.pdf' });
     expect(rotulos(r).filter(l => /^Descarregar/.test(l))).toEqual([]);
   });
 });
 
-describe('ligado nos três sítios, e só o servidor escreve', () => {
-  it('a saúde, a fatura e o contrato passam o pedido do PDF', () => {
-    expect(ler('src/screens/Saude.jsx')).toMatch(/onPdfComTexto=\{\(\) => st\.pdfComTexto\(alvo\)\}/);
-    expect(ler('src/sheets/FichaEquipamento.jsx')).toMatch(/onPdfComTexto=\{\(\) => pdfComTexto\(/);
-    expect(ler('src/sheets/FichaContrato.jsx')).toMatch(/onPdfComTexto=\{\(\) => pdfComTexto\(alvo\)\}/);
+// «o pdf deve ficar com o mesmo design que a ficha medica» (14/12/2026).
+describe('o documento tem a cara da ficha médica', () => {
+  const { documentoComTextoLido, nomeDoFicheiroComTexto, AVISO_SAUDE, AVISO_CASA } = require('../src/exportar-texto-lido');
+  const { documentoDeSaude } = require('../src/exportar-saude');
+  const base = { titulo: 'Análises · Léo', sobre: 'Análises da consulta de Pediatria', legenda: 'Análises (Exame)',
+    imagem: 'data:image/jpeg;base64,AAAA', texto: 'Ferritina 9 ng/mL\n\nValidado <Dra.>', saude: true,
+    casa: 'Bengui', hoje: 'd2026-12-14', quemImprime: 'Rita', t };
+
+  it('o mesmo molde: a faixa, a marca de água e o carimbo — a mesma folha de estilos da ficha', () => {
+    const html = documentoComTextoLido(base);
+    const ficha = documentoDeSaude({ membro: 'Léo', casa: 'Bengui', consultas: [], docs: [], hoje: 'd2026-12-14', quemImprime: 'Rita', t });
+    for (const peca of ['class="faixa"', 'class="marca"', 'class="carimbo"', 'Impresso por Rita']) {
+      expect(html).toContain(peca);
+      expect(ficha).toContain(peca);
+    }
+    const estilo = (h) => h.slice(h.indexOf('<style>'), h.indexOf('.anexo figcaption'));
+    expect(estilo(html)).toBe(estilo(ficha));
+    expect(html).toContain(`background: ${t.chrome}`);
   });
 
-  it('os dois campos nascem nos três sítios — criar, acrescentar e a migração', () => {
+  it('a imagem vai dentro, e o texto vai em LETRA — escapado, em parágrafos', () => {
+    const html = documentoComTextoLido(base);
+    expect(html).toContain('<img src="data:image/jpeg;base64,AAAA"');
+    expect(html).toContain('<p class="lido">Ferritina 9 ng/mL</p>');
+    expect(html).toContain('Validado &lt;Dra.&gt;');
+    expect(html).not.toContain('<Dra.>');
+    expect(html).toContain('Casa Bengui · Análises da consulta de Pediatria · exportado a');
+  });
+
+  it('a saúde leva o aviso dos dados de saúde; a casa, o seu', () => {
+    expect(documentoComTextoLido(base)).toContain(AVISO_SAUDE);
+    const casa = documentoComTextoLido({ ...base, saude: false });
+    expect(casa).toContain(AVISO_CASA);
+    expect(casa).not.toContain('dados de saúde');
+  });
+
+  it('um original em PDF diz que ficou de fora, em vez de uma moldura vazia', () => {
+    const html = documentoComTextoLido({ ...base, imagem: null, ehPdf: true });
+    expect(html).not.toContain('<img');
+    expect(html).toContain('O original é um PDF e não vem dentro deste documento');
+  });
+
+  it('o nome do ficheiro percebe-se numa pasta', () => {
+    expect(nomeDoFicheiroComTexto('Relatório de Exame', 'd2026-12-14')).toBe('relatorio-de-exame-com-texto-2026-12-14.pdf');
+    expect(nomeDoFicheiroComTexto('', 'd2026-12-14')).toBe('documento-com-texto-2026-12-14.pdf');
+  });
+});
+
+describe('ligado nos três sítios, pela pré-visualização', () => {
+  it('a saúde, o equipamento e o contrato montam o documento e abrem a pré-visualização', () => {
+    for (const f of ['src/screens/Saude.jsx', 'src/sheets/FichaEquipamento.jsx', 'src/sheets/FichaContrato.jsx']) {
+      const txt = ler(f);
+      expect(txt).toMatch(/onExportar=\{async \(\) => \{/);
+      expect(txt).toContain('documentoComTextoLido({');
+      expect(txt).toMatch(/<PreVisualizarPDF\b/);
+    }
+    // Só a saúde leva o aviso dos dados de saúde.
+    expect(ler('src/screens/Saude.jsx')).toMatch(/saude: true/);
+    expect(ler('src/sheets/FichaEquipamento.jsx')).not.toMatch(/saude: true/);
+    expect(ler('src/sheets/FichaContrato.jsx')).not.toMatch(/saude: true/);
+  });
+
+  it('a app já não vai buscar o PDF do servidor — o que sai é o da pré-visualização', () => {
+    expect(ler('src/sync.js')).not.toContain('pdfs_com_texto');
+    expect(ler('src/store.jsx')).not.toMatch(/\bpdfComTexto\b/);
+    expect(ler('src/AnexarDocumento.jsx')).not.toMatch(/onPdfComTexto/);
+  });
+
+  it('os dois campos do servidor continuam nos três sítios — criar, acrescentar e a migração', () => {
     const criar = ler('db/pocketbase/criar-colecoes.mjs');
     expect(criar.match(/fich\('pdfs_com_texto'/g)).toHaveLength(3);
     expect(criar.match(/json\('pdfs_texto'/g)).toHaveLength(3);
@@ -93,12 +159,5 @@ describe('ligado nos três sítios, e só o servidor escreve', () => {
     const marcar = h.slice(h.indexOf('function marcar('), h.indexOf('function correr('));
     expect(marcar).toContain('r.set(CAMPO_PDF,');
     expect(marcar).toContain("r.set('pdfs_texto', pdfs)");
-  });
-
-  it('ir buscar o endereço é uma LEITURA: não passa pelo travão da saúde', () => {
-    const sync = ler('src/sync.js');
-    const f = sync.slice(sync.indexOf('export async function pdfComTextoDe'));
-    const corpo = f.slice(0, f.indexOf('\n}\n'));
-    expect(corpo).not.toContain('recusaSaude');
   });
 });

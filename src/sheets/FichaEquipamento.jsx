@@ -9,6 +9,7 @@ import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
+import { documentoComTextoLido, nomeDoFicheiroComTexto } from '../exportar-texto-lido';
 import { documentoDaFatura, nomeDoFicheiroDaFatura } from '../exportar-equipamento';
 import { lerComoDataURI } from '../ler-imagem';
 import PreVisualizarPDF from '../PreVisualizarPDF';
@@ -43,7 +44,7 @@ const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip,
-          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura, pdfComTexto } = useStore();
+          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura } = useStore();
   // A folha de escolher (14/12/2026): `{ campo }` para a fatura e a chapa,
   // `{ mais: true }` para acrescentar fotografias, `{ substituir: foto }`.
   const [aEscolher, setAEscolher] = useState(null);
@@ -590,7 +591,23 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
             onApagar={() => esquecerLeitura({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })}
             onAtualizar={() => atualizarLeitura({ colecao: 'equipamentos', id: equip.id })}
             uri={aVerFoto.uri}
-            onPdfComTexto={() => pdfComTexto({ colecao: 'equipamentos', id: equip.id, nome: nomeDoFicheiro(aVerFoto) })} />
+            onExportar={async () => {
+              // O texto lido no molde da ficha médica (14/12/2026), e pela
+              // mesma pré-visualização da fatura.
+              const leitura = leituraDoVisto(aVerFoto);
+              setAVer({
+                titulo: 'O PDF com o texto lido',
+                nome: nomeDoFicheiroComTexto(`${aVerFoto.titulo} ${equip.name}`, TODAY_KEY),
+                html: documentoComTextoLido({
+                  titulo: `${aVerFoto.titulo} · ${equip.name}`,
+                  sobre: equip.cat || '',
+                  legenda: aVerFoto.titulo,
+                  imagem: ehPDF(aVerFoto.uri) ? null : await lerComoDataURI(aVerFoto.uri),
+                  ehPdf: ehPDF(aVerFoto.uri), texto: leitura && leitura.texto,
+                  casa: nomeDaCasa, hoje: TODAY_KEY, quemImprime: user, t,
+                }),
+              });
+            }} />
         </VerFotografia>
       ) : null}
 
@@ -624,7 +641,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
       {/* A fatura, antes de sair: vê-se a página e só depois se exporta. */}
       {aVer ? (
         <PreVisualizarPDF t={t} nome={aVer.nome} html={aVer.html}
-          titulo="Fatura" sub={equip.name} onFechar={() => setAVer(null)} />
+          titulo={aVer.titulo || 'Fatura'} sub={equip.name} onFechar={() => setAVer(null)} />
       ) : null}
 
       {/* Agendar manutenção */}

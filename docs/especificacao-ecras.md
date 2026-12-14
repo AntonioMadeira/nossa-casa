@@ -784,9 +784,13 @@ O que se afasta dela, e porquê:
   contrato passou a ter dois alvos, como a da fatura: a miniatura abre, «Substituir» escolhe.
 - **Descarregar o PDF com texto** (1.26.0, `design/pdf-com-texto.dc.html`): no **Texto lido**, por
   baixo da frase dos erros, um botão comum (`actBg`/`actBrd`, rótulo de 14/700 em `actFg`, ícone
-  `descarregar` de 18 em `titulo`, novo) com a segunda linha de 11,5 «A fotografia com o texto por
-  baixo — procura-se no Ctrl+F». Num PDF que já tinha texto, «Descarregar o original», numa linha.
-  A ler, o botão aparece desligado (opacidade 0,45) e a frase diz que fica pronto com a leitura.
+  `descarregar` de 18 em `titulo`, novo) com a segunda linha de 11,5 «A fotografia e o texto lido,
+  com a cara da ficha» (num PDF, «O texto lido, com a cara da ficha — procura-se no Ctrl+F»). Só
+  aparece com texto lido. Toca-se e abre-se o `PreVisualizarPDF` «O PDF com o texto lido» (1.27.0),
+  com o documento do `paginaDaApp`: secção «Documento» (a imagem, ou a frase de que o original é
+  um PDF) e «Texto lido» (parágrafos de 11 pt, e a nota dos erros). Num original em PDF, também
+  «Descarregar o original», numa linha. A ler, o botão aparece desligado (opacidade 0,45) e a frase
+  diz que fica pronto com a leitura.
 - **Alterar e apagar um anexo** (1.25.0): a linha de um anexo leva, à direita e FORA do alvo que o
   abre (erro #6), o `edit` de 16 em `text3` e o `trash` de 16 em `err`, cada um num alvo de 44 — o
   mesmo par das notas; quem só lê a ficha não os tem. O lápis abre a folha «Anexar» com o título

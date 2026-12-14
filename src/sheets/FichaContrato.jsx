@@ -10,7 +10,11 @@ import { estadoDoContrato, linhaDoContrato } from '../contratos';
 import CamposContrato from './CamposContrato';
 import VerFotografia from '../VerFotografia';
 import { FolhaDoDocumento, MiniaturaDoDocumento, TextoLido } from '../AnexarDocumento';
-import { leituraDe, nomeNoServidor } from '../documentos';
+import { ehPDF, leituraDe, nomeNoServidor } from '../documentos';
+import PreVisualizarPDF from '../PreVisualizarPDF';
+import { lerComoDataURI } from '../ler-imagem';
+import { documentoComTextoLido, nomeDoFicheiroComTexto } from '../exportar-texto-lido';
+import { TODAY_KEY } from '../format';
 
 /**
  * A ficha de um contrato: o estado da renovação, o documento, os campos, e
@@ -23,10 +27,12 @@ import { leituraDe, nomeNoServidor } from '../documentos';
  *
  * `contrato` vem de `contratosDaCasa()`: traz `dias` e `diasFidelizacao`.
  */
-export default function FichaContrato({ t, contrato, onClose }) {
-  const { alterarContrato, apagarContrato, pedirLeitura, esquecerLeitura, atualizarLeitura, pdfComTexto } = useStore();
+export default function FichaContrato({ t, contrato, user = null, onClose }) {
+  const { alterarContrato, apagarContrato, pedirLeitura, esquecerLeitura, atualizarLeitura, nomeDaCasa } = useStore();
   const [aEscolher, setAEscolher] = useState(false);
   const [aVer, setAVer] = useState(false);
+  // O PDF com o texto lido, a pré-visualizar (14/12/2026): `{ nome, html }`.
+  const [pdf, setPdf] = useState(null);
   const [form, setForm] = useState({
     nome: contrato.nome || '', fornecedor: contrato.fornecedor || '',
     renovaEm: contrato.renovaEm || '', fidelizacaoAte: contrato.fidelizacaoAte || '',
@@ -179,8 +185,25 @@ export default function FichaContrato({ t, contrato, onClose }) {
           <TextoLido t={t} leitura={leitura} porSubir={!!contrato.porSubir || !nomeDoFicheiro}
             onLer={() => pedirLeitura(alvo)} onApagar={() => esquecerLeitura(alvo)}
             onAtualizar={() => atualizarLeitura(alvo)}
-            uri={imagem} onPdfComTexto={() => pdfComTexto(alvo)} />
+            uri={imagem} onExportar={async () => {
+              setPdf({
+                nome: nomeDoFicheiroComTexto(contrato.nome, TODAY_KEY),
+                html: documentoComTextoLido({
+                  titulo: `${contrato.nome}`,
+                  sobre: contrato.fornecedor || '',
+                  legenda: 'Documento do contrato',
+                  imagem: ehPDF(imagem) ? null : await lerComoDataURI(imagem),
+                  ehPdf: ehPDF(imagem), texto: leitura && leitura.texto,
+                  casa: nomeDaCasa, hoje: TODAY_KEY, quemImprime: user, t,
+                }),
+              });
+            }} />
         </VerFotografia>
+      ) : null}
+
+      {pdf ? (
+        <PreVisualizarPDF t={t} nome={pdf.nome} html={pdf.html}
+          titulo="O PDF com o texto lido" sub={contrato.nome} onFechar={() => setPdf(null)} />
       ) : null}
 
       {remover ? (

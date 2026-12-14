@@ -16,6 +16,9 @@ import CampoDeEscolha from '../CampoDeEscolha';
 import VerFotografia from '../VerFotografia';
 import { BotoesDasFontes, InterruptorDeLeitura, LinhaDoEscolhido, TextoLido, escolherFicheiros, lerTextoPorOmissao } from '../AnexarDocumento';
 import { ehPDF, leituraDe, nomeNoServidor, textosLidos } from '../documentos';
+import PreVisualizarPDF from '../PreVisualizarPDF';
+import { lerComoDataURI } from '../ler-imagem';
+import { documentoComTextoLido, nomeDoFicheiroComTexto } from '../exportar-texto-lido';
 
 export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMarcado }) {
   const st = useStore();
@@ -90,6 +93,8 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
   const [erroDoAnexo, setErroDoAnexo] = useState(null);
   // O anexo aberto em grande, com o texto lido (14/12/2026): o `id` local.
   const [anexoAberto, setAnexoAberto] = useState(null);
+  // O PDF com o texto lido, a pré-visualizar (14/12/2026): `{ nome, html }`.
+  const [pdfDoAnexo, setPdfDoAnexo] = useState(null);
   // Alterar um anexo (14/12/2026): a mesma folha do «Anexar», com o `id` do
   // anexo aqui. E as duas perguntas antes de apagar — uma nota, um anexo.
   const [anexoEmEdicao, setAnexoEmEdicao] = useState(null);
@@ -1291,10 +1296,29 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
               onLer={soLe ? null : () => st.pedirLeitura(alvo)}
               onApagar={soLe ? null : () => st.esquecerLeitura(alvo)}
               onAtualizar={() => st.atualizarLeitura(alvo)}
-              uri={d.foto} onPdfComTexto={() => st.pdfComTexto(alvo)} />
+              uri={d.foto} onExportar={async () => {
+                const consulta = st.allHealth().find(h => h.id === d.healthId);
+                const leitura = leituraDe(d.textos, nome);
+                setPdfDoAnexo({
+                  nome: nomeDoFicheiroComTexto(d.title, TODAY_KEY),
+                  html: documentoComTextoLido({
+                    titulo: `${d.title} · ${d.member}`,
+                    sobre: consulta ? `${d.kind} da consulta de ${consulta.specialty}, ${dayLabel(consulta.day).replace(/^(Hoje|Amanhã|Ontem) · /, '')}` : d.kind,
+                    legenda: `${d.title} (${d.kind})`,
+                    imagem: ehPDF(d.foto) ? null : await lerComoDataURI(d.foto),
+                    ehPdf: ehPDF(d.foto), texto: leitura && leitura.texto, saude: true,
+                    casa: st.nomeDaCasa, hoje: TODAY_KEY, quemImprime: user, t,
+                  }),
+                });
+              }} />
           </VerFotografia>
         );
       })()}
+
+      {pdfDoAnexo ? (
+        <PreVisualizarPDF t={t} acento nome={pdfDoAnexo.nome} html={pdfDoAnexo.html}
+          titulo="O PDF com o texto lido" onFechar={() => setPdfDoAnexo(null)} />
+      ) : null}
 
       {/* ⚠ A pergunta DIZ o que leva atrás, contado do estado e não escrito à
           mão: notas, receitas, decisão, documentos e o evento na agenda. Sem

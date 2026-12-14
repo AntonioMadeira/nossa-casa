@@ -2177,14 +2177,6 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     return textos;
   };
 
-  // O PDF com texto (14/12/2026): o endereço, pedido quando o documento se
-  // abre, ou null.
-  const pdfComTexto = async ({ colecao, id, nome }) => {
-    const noServidor = idNoServidorDe(colecao, id);
-    if (!sync || !noServidor || !nome) return null;
-    return sync.pdfComTextoDe(colecao, noServidor, nome);
-  };
-
   // ⚠ O `id` do servidor lê-se ANTES do `set`, como no `removerTarefa` e no
   // `removerArtigo`. É a terceira vez que a mesma armadilha aparece.
   const removeEquip = (id) => {
@@ -6902,7 +6894,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, pedirLeitura, esquecerLeitura, atualizarLeitura, pdfComTexto, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, pedirLeitura, esquecerLeitura, atualizarLeitura, removeEquip, removerArtigo,
     categoriasDeEquipamento, equipamentosNaCategoria, acrescentarCategoriaDeEquipamento,
     renomearCategoriaDeEquipamento, apagarCategoriaDeEquipamento,
     budget, spent, remaining: budget - spent, envelopes, kidPts,

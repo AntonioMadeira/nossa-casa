@@ -1875,21 +1875,6 @@ export async function textosDe(colecao, idNoServidor) {
   return textosDaLinha(r);
 }
 
-// O PDF com texto de um documento (14/12/2026): o endereço, com o token de
-// ficheiro, ou null quando não há — um PDF que já tinha texto, ou uma leitura
-// anterior a isto. É uma LEITURA: não passa pelo travão da saúde, como o
-// `textosDe`. Quem não vê a linha não chega aqui, porque o servidor não a dá.
-export async function pdfComTextoDe(colecao, idNoServidor, nomeDoFicheiro) {
-  if (!COLECOES_COM_TEXTO.includes(colecao)) throw new Error(`A coleção «${colecao}» não tem texto lido.`);
-  if (!ligado() || !idNoServidor || !nomeDoFicheiro) return null;
-  const r = await servidor.pb.collection(colecao).getOne(idNoServidor, { fields: 'id,collectionId,collectionName,pdfs_com_texto,pdfs_texto' });
-  const mapa = r && r.pdfs_texto && typeof r.pdfs_texto === 'object' ? r.pdfs_texto : {};
-  const nome = mapa[nomeDoFicheiro];
-  if (!nome) return null;
-  const f = servidor.ler.ficheiros(r, 'pdfs_com_texto').find(x => x.nome === nome);
-  return f ? f.uri : null;
-}
-
 // ── As compras ───────────────────────────────────────────────────────────────
 //
 // ⚠ O `estado` de um artigo vai NA LINHA dele, e o esquema já avisava porquê,

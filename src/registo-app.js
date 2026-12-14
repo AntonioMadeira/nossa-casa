@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.26.0';
+export const APP_VERSION = '1.27.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -100,7 +100,7 @@ export const AREAS = [
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo; uma nota altera-se e apaga-se por quem a escreveu',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
       'Documentos e exames anexam-se à consulta que os originou — fotografados na hora, da galeria ou em PDF — e abrem-se com um toque. Alteram-se e apagam-se como as notas, e apagar pergunta primeiro',
-      '«Ler o texto do documento», ligado documento a documento, pede ao servidor da casa que leia o texto do exame, para o encontrar na pesquisa — e guarda o documento em PDF com o texto por baixo, para descarregar e procurar fora da app. O documento não sai de casa, e o texto tem as regras dele: quem não vê o exame não vê o texto',
+      '«Ler o texto do documento», ligado documento a documento, pede ao servidor da casa que leia o texto do exame, para o encontrar na pesquisa — e o «Descarregar o PDF com texto» faz um documento com a cara da ficha médica: a imagem e o texto lido, que se procura fora da app. O documento não sai de casa, e o texto tem as regras dele: quem não vê o exame não vê o texto',
       'Uma consulta passa ao arquivo 24 h depois da hora marcada; no arquivo vê-se e altera-se como antes, e «Desarquivar» volta a pô-la em cima',
       'A ficha de um adulto é dele: nem o outro adulto a vê, a menos que ele a partilhe — na própria ficha, um interruptor por adulto da casa, só para leitura. Uma criança não vê a sua própria ficha',
       'A ficha de emergência da criança — alergias, medicação em curso, médico, contactos — exporta-se em PDF para a escola',
@@ -170,6 +170,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.24.0 ──────────────────────────────────────────────────────────────
   // Anexos com PDF e o texto lido (design/anexos-pdf-e-ocr.dc.html).
+  { v: '1.27.0', d: '14/12/2026', k: 'alterado', a: 'Saúde', t: 'O «PDF com texto» tem a cara da ficha médica: a faixa do esquema com o logótipo, a marca de água, o carimbo de quem imprime — e duas secções, o documento (a fotografia já direita) e o texto lido, em letra que se lê e o Ctrl+F encontra. Abre na pré-visualização, como a ficha, antes de sair. Um original em PDF leva o texto, e o original descarrega-se ao lado. O mesmo na fatura de um equipamento e no documento de um contrato' },
   { v: '1.26.0', d: '14/12/2026', k: 'novo', a: 'Saúde', t: '«Descarregar o PDF com texto»: lido o texto de uma fotografia ou de um PDF digitalizado, o servidor da casa guarda também o documento com o texto escondido por baixo. À vista é o original (a fotografia já direita); no computador, o Ctrl+F encontra as palavras e dá para copiar. Um PDF que já tinha texto descarrega-se tal como está. O mesmo na fatura de um equipamento e no documento de um contrato' },
   { v: '1.25.0', d: '14/12/2026', k: 'novo', a: 'Saúde', t: 'Um anexo de uma consulta altera-se e apaga-se, como as notas: o lápis abre a folha com o tipo, o nome e o documento — que se troca ou se tira — e o caixote apaga-o. Quem só lê a ficha não tem nem um nem outro' },
   { v: '1.25.0', d: '14/12/2026', k: 'alterado', a: 'Saúde', t: 'Apagar uma nota ou um anexo pergunta primeiro, e diz o que vai com ele — a fotografia ou o PDF, e o texto lido. Antes, o caixote de uma nota apagava ao primeiro toque' },

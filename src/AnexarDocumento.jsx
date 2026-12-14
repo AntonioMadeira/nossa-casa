@@ -211,11 +211,12 @@ export function FolhaDoDocumento({ t, titulo, sub, aceitaPDF = true, varios = fa
 // folha vai perguntar de dez em dez segundos (`onAtualizar`) — a leitura corre
 // de minuto a minuto no servidor, e quem abriu a folha está à espera dela.
 // `uri` é o documento original.
-// `onPdfComTexto` (14/12/2026) devolve o endereço do PDF com texto, ou null
-// quando não há — um PDF que já tinha texto, ou uma leitura antiga.
-export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, uri, onPdfComTexto }) {
+// `onExportar` (14/12/2026) monta o documento com o texto lido no molde da
+// ficha médica (`exportar-texto-lido.js`) e abre a pré-visualização — a porta
+// única por onde um PDF sai da app. Um original em PDF não cabe dentro do
+// documento, e por isso tem também «Descarregar o original».
+export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, uri, onExportar }) {
   const [msg, setMsg] = useState(null);
-  const [pdf, setPdf] = useState(undefined);   // undefined: a saber; null: não há
   const [ocupado, setOcupado] = useState(false);
   const atualizar = useRef(onAtualizar);
   atualizar.current = onAtualizar;
@@ -226,15 +227,6 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
     return () => clearInterval(id);
   }, [estado]);
 
-  const pedirPdf = useRef(onPdfComTexto);
-  pedirPdf.current = onPdfComTexto;
-  useEffect(() => {
-    let vivo = true;
-    setPdf(undefined);
-    if (estado !== 'lido' || !pedirPdf.current) { setPdf(null); return undefined; }
-    Promise.resolve(pedirPdf.current()).then((u) => { if (vivo) setPdf(u || null); }).catch(() => { if (vivo) setPdf(null); });
-    return () => { vivo = false; };
-  }, [estado]);
   // O botão comum desta app: o esquema em tinta (`actBg`/`actBrd`/`actFg`),
   // nunca preto. Com uma segunda linha a dizer o que se leva.
   const descarregar = (rotulo, sub, fn, desligado) => (
@@ -250,8 +242,8 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
       {sub ? <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.actFg, textAlign: 'center' }}>{sub}</Text> : null}
     </Pressable>
   );
-  const porBaixo = ehPDF(uri) ? 'O documento com o texto por baixo — procura-se no Ctrl+F'
-    : 'A fotografia com o texto por baixo — procura-se no Ctrl+F';
+  const porBaixo = ehPDF(uri) ? 'O texto lido, com a cara da ficha — procura-se no Ctrl+F'
+    : 'A fotografia e o texto lido, com a cara da ficha';
 
   const fazer = async (fn) => {
     if (!fn || ocupado) return;
@@ -277,7 +269,7 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
     <View style={{ gap: S.sm }}>
       <Label t={t}>Texto lido</Label>
       {porSubir ? aviso('O documento ainda só está neste aparelho. O texto lê-se depois de ele subir ao servidor da casa.', 'warn')
-        : estado === 'a-ler' ? (onPdfComTexto ? (
+        : estado === 'a-ler' ? (onExportar ? (
           <>
             {aviso('O servidor da casa está a ler o texto. Demora até um minuto — o PDF com texto fica pronto com ele.', 'warn')}
             {descarregar('Descarregar o PDF com texto', null, null, true)}
@@ -296,11 +288,9 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
                   </ScrollView>
                 ) : aviso('Não se encontrou texto neste documento.')}
                 {aviso('Lido automaticamente — pode ter erros, sobretudo em tabelas e letra à mão. O que conta é o documento original.')}
-                {pdf ? descarregar('Descarregar o PDF com texto', porBaixo,
-                  () => descarregarDocumento(pdf))
-                  : pdf === null && onPdfComTexto && ehPDF(uri) ? descarregar('Descarregar o original', null,
-                    () => descarregarDocumento(uri))
-                    : null}
+                {onExportar && leitura.texto ? descarregar('Descarregar o PDF com texto', porBaixo, onExportar) : null}
+                {onExportar && ehPDF(uri) ? descarregar('Descarregar o original', null,
+                  () => descarregarDocumento(uri)) : null}
                 {onApagar ? botao('Apagar o texto lido', onApagar, true) : null}
               </>
             ) : (<>{aviso('O texto deste documento não foi lido.')}{onLer ? botao('Ler o texto agora', onLer) : null}</>)}
