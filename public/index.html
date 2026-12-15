@@ -10,6 +10,16 @@
     <meta name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
 
+    <!-- ⚠ O Safari do iPhone AMPLIA a página ao tocar num campo com letra
+         abaixo de 16 px, e não a volta a encolher: a nota da consulta (13 px)
+         deixava o ecrã cortado à direita (15/12/2026, captura do dono da casa).
+         São 64 dos 68 campos da app. Em vez de os passar todos a 16 — o que
+         mudava o desenho —, diz-se ao Safari que não amplie sozinho. SÓ no
+         iOS: lá o `maximum-scale` não impede ampliar com dois dedos (o Safari
+         ignora-o no gesto desde o iOS 10); no Android impediria, e o Android
+         não tem este zoom automático. Guarda: `o-iphone-nao-amplia-ao-escrever`. -->
+    <script src="sem-zoom-no-ios.js"></script>
+
     <title>Nossa Casa</title>
 
     <!-- ── Instalar no telemóvel ──────────────────────────────────────────
