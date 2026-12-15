@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.27.2';
+export const APP_VERSION = '1.27.3';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -170,6 +170,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.24.0 ──────────────────────────────────────────────────────────────
   // Anexos com PDF e o texto lido (design/anexos-pdf-e-ocr.dc.html).
+  { v: '1.27.3', d: '15/12/2026', k: 'corrigido', a: 'Saúde', t: 'O texto de um documento fotografado ao contrário saía em palavras de pernas para o ar. O servidor da casa passa a detetar a orientação da folha antes de a ler. Um documento lido antes disto lê-se outra vez com «Apagar o texto lido» e «Ler o texto agora»' },
   { v: '1.27.2', d: '15/12/2026', k: 'corrigido', a: 'A App', t: 'No iPhone, tocar num campo de texto já não amplia a página. O Safari ampliava sozinho e não voltava a encolher, e o ecrã ficava cortado à direita, com o rodapé a meio. Continua a dar para ampliar com dois dedos' },
   { v: '1.27.1', d: '15/12/2026', k: 'corrigido', a: 'A App', t: 'A pré-visualização de um PDF enche a caixa toda no telemóvel. O papel encolhia para um terço da caixa, com o resto vazio, e o texto lido e o carimbo só se viam a rolar numa faixa estreita. Vale para todos os PDF da app: as fichas de saúde e de emergência, a fatura, o extracto do mês e o PDF com texto' },
   { v: '1.27.0', d: '14/12/2026', k: 'alterado', a: 'Saúde', t: 'O «PDF com texto» tem a cara da ficha médica: a faixa do esquema com o logótipo, a marca de água, o carimbo de quem imprime — e duas secções, o documento (a fotografia já direita) e o texto lido, em letra que se lê e o Ctrl+F encontra. Abre na pré-visualização, como a ficha, antes de sair. Um original em PDF leva o texto, e o original descarrega-se ao lado. O mesmo na fatura de um equipamento e no documento de um contrato' },

@@ -118,12 +118,26 @@ function naoInstalado(err) {
 
 // O Tesseract com o português; sem o pacote da língua, com o que houver.
 // Escreve `<saida>.txt` e devolve o texto.
+//
+// ⚠ `--psm 1`: o Tesseract deteta a orientação da página (o pacote `osd`) e
+// lê-a direita. Sem isto, uma folha ao contrário saía em palavras de pernas
+// para o ar — «ap seansebns 'sieseu» por «seios … sugestivas de» (15/12/2026,
+// um relatório de TAC do dono da casa). O EXIF não salva este caso: uma folha
+// fotografada de cabeça para baixo, ou com o telemóvel deitado sobre a mesa,
+// diz «direita» e não está. Medido: na fotografia do relatório, 78 palavras
+// comuns contra 31; na `relatorio-ao-contrario.jpg`, 3 de 3 contra 0. Com
+// pouco texto a deteção não tem confiança e lê como dantes — não piora.
 function tesseract(caminho, saida) {
   try {
-    correr('tesseract', [caminho, saida, '-l', 'por', 'txt']);
+    correr('tesseract', [caminho, saida, '-l', 'por', '--psm', '1', 'txt']);
   } catch (err) {
     if (naoInstalado(err)) throw err;
-    correr('tesseract', [caminho, saida, 'txt']);
+    try {
+      correr('tesseract', [caminho, saida, '-l', 'por', 'txt']);
+    } catch (err2) {
+      if (naoInstalado(err2)) throw err2;
+      correr('tesseract', [caminho, saida, 'txt']);
+    }
   }
   return toString($os.readFile(saida + '.txt'));
 }
@@ -134,7 +148,10 @@ function tesseract(caminho, saida) {
 // PocketBase aplica a orientação (`imaging.AutoOrientation`) e reduz o tamanho,
 // sem pacote nenhum na máquina. Devolve a chave da cópia direita, ou null para
 // se ler o original; quem a pede apaga-a com `largar`.
-const LADO_PARA_LER = '3200x3200f';
+// 2000 px chegam para uma folha A4 (cerca de 170 ppp). Eram 3200: uma
+// fotografia de iPhone a 3200 px pôs a VPS (1 processador, 856 MB) sem
+// memória ao lado de um segundo PocketBase, e o sistema matou-o (15/12/2026).
+const LADO_PARA_LER = '2000x2000f';
 function direita(app, r, nome) {
   let fs = null;
   try {

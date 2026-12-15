@@ -156,11 +156,19 @@ describe('ligado nos três sítios, pela pré-visualização', () => {
 
   it('⚠ o servidor já não gera o PDF do Tesseract — só o texto («sim, tira», 14/12/2026)', () => {
     const h = ler('db/pocketbase/pb_hooks/ler-texto-comum.js').replace(/\/\/[^\n]*/g, '');
-    expect(h).toMatch(/correr\('tesseract', \[caminho, saida, '-l', 'por', 'txt'\]\)/);
+    expect(h).toMatch(/'-l', 'por', '--psm', '1', 'txt'/);
     expect(h).not.toMatch(/'txt', 'pdf'/);
     expect(h).not.toContain('pdfunite');
     expect(h).not.toContain("CAMPO_PDF + '+'");
     expect(h).not.toContain('fileFromPath');
+  });
+
+  it('⚠ a leitura deteta a orientação da página, e lê a 2000 px (15/12/2026)', () => {
+    const h = ler('db/pocketbase/pb_hooks/ler-texto-comum.js').replace(/\/\/[^\n]*/g, '');
+    expect(h).toMatch(/correr\('tesseract', \[caminho, saida, '-l', 'por', '--psm', '1', 'txt'\]\)/);
+    expect(h).toMatch(/const LADO_PARA_LER = '2000x2000f';/);
+    expect(fs.existsSync(path.join(__dirname, '..', 'db', 'pocketbase', 'relatorio-ao-contrario.jpg'))).toBe(true);
+    expect(ler('db/pocketbase/provar-texto-lido.mjs')).toMatch(/uma folha fotografada AO CONTRÁRIO lê-se direita/);
   });
 
   it('⚠ o hook repõe o que o cliente mandar nos dois campos', () => {

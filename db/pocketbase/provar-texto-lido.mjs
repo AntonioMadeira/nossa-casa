@@ -178,6 +178,23 @@ await prova('⚠ uma fotografia deitada pelo EXIF lê-se DIREITA', async () => {
   if (typeof t !== 'string' || !/Ferritina/.test(t)) throw new Error(`lido: ${JSON.stringify(t)}`);
 });
 
+// Uma folha fotografada de cabeça para baixo: o EXIF diz «direita» (não tem
+// etiqueta) e os píxeis estão a 180°. Saía «ap seansebns 'sieseu» num relatório
+// de TAC (15/12/2026). Lê-se com a deteção de orientação do Tesseract
+// (`--psm 1`); com o hook anterior, nenhuma das três palavras.
+const AO_CONTRARIO = readFileSync(new globalThis.URL('./relatorio-ao-contrario.jpg', import.meta.url));
+await prova('⚠ uma folha fotografada AO CONTRÁRIO lê-se direita', async () => {
+  await comoRita.collection('equipamentos').update(equip.id,
+    formulario({ ler_texto: 'novos' }, { 'fotos+': [AO_CONTRARIO, 'ao-contrario.jpg', 'image/jpeg'] }));
+  await lerAgora();
+  const r = await comoRita.collection('equipamentos').getOne(equip.id);
+  const t = r.textos[r.fotos[r.fotos.length - 1]];
+  if (t && t.erro && /não está instalada/.test(t.erro)) return;
+  for (const palavra of ['Ferritina', 'Hemoglobina', 'Septo']) {
+    if (typeof t !== 'string' || !t.includes(palavra)) throw new Error(`falta «${palavra}»: ${JSON.stringify(t).slice(0, 120)}`);
+  }
+});
+
 // ── O PDF com texto: já não se faz (14/12/2026) ──────────────────────────────
 // A 1.26.0 guardava, de cada imagem lida, o PDF do Tesseract com o texto
 // escondido por baixo (`pdfs_com_texto`). A 1.27.0 faz o seu na app, no molde da
