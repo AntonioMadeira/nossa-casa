@@ -6,6 +6,7 @@ import { S, R, FONT } from './theme';
 import { Label, Toggle } from './ui';
 import Icon from './Icon';
 import Sheet from './Sheet';
+import Digitalizar from './Digitalizar';
 import { ehPDF, semMarca, marcarPDF, MAX_BYTES } from './documentos';
 
 /**
@@ -13,7 +14,9 @@ import { ehPDF, semMarca, marcarPDF, MAX_BYTES } from './documentos';
  * (14/12/2026, `design/anexos-pdf-e-ocr.dc.html`): a fatura e as fotografias de
  * um equipamento, o documento de um contrato e um anexo de saúde.
  *
- * Três fontes — Fotografar, Galeria e PDF — e o interruptor «Ler o texto do
+ * Três fontes — Fotografar, Galeria e PDF — e, desde 15/12/2026, «Digitalizar»
+ * à frente delas onde se aceita um PDF (`src/Digitalizar.jsx`): a folha
+ * endireitada e sem a mesa, numa ou mais páginas. E o interruptor «Ler o texto do
  * documento», DESLIGADO por omissão. É por documento: liga-se nas análises e
  * fica desligado numa receita escrita à mão. A app lembra-se da última escolha
  * enquanto estiver aberta.
@@ -128,17 +131,26 @@ export function InterruptorDeLeitura({ t, ligado, onMudar, desativado, porque })
 }
 
 // ── As fontes ────────────────────────────────────────────────────────────────
-export function BotoesDasFontes({ t, aceitaPDF = true, onFonte, ocupado }) {
+// «Digitalizar» (15/12/2026, `design/digitalizar-documento.dc.html`) vem AO LADO
+// do «Fotografar», e só onde há quem receba um PDF (`onDigitalizado`): o anexo
+// de saúde, a fatura e o documento de um contrato — não as fotografias de um
+// equipamento, que não são folhas. E só na web, onde há câmara ao vivo e telas.
+export function BotoesDasFontes({ t, aceitaPDF = true, onFonte, ocupado, onDigitalizado }) {
+  const [aDigitalizar, setADigitalizar] = useState(false);
+  const podeDigitalizar = Platform.OS === 'web' && aceitaPDF && !!onDigitalizado;
   const fontes = [
+    ...(podeDigitalizar ? [['digitalizar', 'digitalizar', 'Digitalizar']] : []),
     ['camara', 'camera', 'Fotografar'],
     ['galeria', 'galeria', 'Galeria'],
     ...(aceitaPDF ? [['pdf', 'fileText', 'PDF']] : []),
   ];
   return (
+    <>
     <View style={{ flexDirection: 'row', gap: S.md }}>
       {fontes.map(([k, icone, rotulo]) => (
-        <Pressable key={k} onPress={() => onFonte(k)} disabled={!!ocupado} accessibilityRole="button"
-          accessibilityLabel={rotulo === 'PDF' ? 'Escolher um PDF' : rotulo === 'Galeria' ? 'Escolher da galeria' : 'Fotografar'}
+        <Pressable key={k} onPress={() => (k === 'digitalizar' ? setADigitalizar(true) : onFonte(k))} disabled={!!ocupado} accessibilityRole="button"
+          accessibilityLabel={rotulo === 'PDF' ? 'Escolher um PDF' : rotulo === 'Galeria' ? 'Escolher da galeria'
+            : rotulo === 'Digitalizar' ? 'Digitalizar um documento' : 'Fotografar'}
           style={({ pressed }) => ({ flex: 1, minHeight: 64, borderRadius: R.row, borderWidth: 1,
             borderColor: t.actBrd, backgroundColor: t.actBg, alignItems: 'center', justifyContent: 'center',
             gap: S.sm, paddingVertical: S.md, opacity: ocupado ? 0.5 : pressed ? 0.85 : 1 })}>
@@ -147,6 +159,11 @@ export function BotoesDasFontes({ t, aceitaPDF = true, onFonte, ocupado }) {
         </Pressable>
       ))}
     </View>
+    {aDigitalizar ? (
+      <Digitalizar t={t} onClose={() => setADigitalizar(false)}
+        onFeito={(uris) => { setADigitalizar(false); onDigitalizado(uris); }} />
+    ) : null}
+    </>
   );
 }
 
@@ -197,7 +214,8 @@ export function FolhaDoDocumento({ t, titulo, sub, aceitaPDF = true, varios = fa
       <InterruptorDeLeitura t={t} ligado={ler} onMudar={setLer} />
       <View style={{ gap: S.sm }}>
         <Label t={t}>{aceitaPDF ? 'Fotografia ou PDF' : 'Fotografia'}</Label>
-        <BotoesDasFontes t={t} aceitaPDF={aceitaPDF} onFonte={escolher} ocupado={ocupado} />
+        <BotoesDasFontes t={t} aceitaPDF={aceitaPDF} onFonte={escolher} ocupado={ocupado}
+          onDigitalizado={aceitaPDF ? (uris) => { onEscolhido(uris, ler); onClose(); } : undefined} />
       </View>
       {erro ? (
         <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 19, color: t.state.errTexto }}>{erro}</Text>

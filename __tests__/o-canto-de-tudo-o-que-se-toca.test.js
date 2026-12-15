@@ -144,6 +144,11 @@ const FICAM_REDONDOS = {
     'o ponto de um prazo na linha do tempo da saúde — uma marca de 14, não um alvo',
     'os pontos da posição por baixo do palco — indicadores de 6, escondidos do leitor de ecrã'],
   'src/sheets/FichaEquipamento.jsx': ['círculo da câmara numa casa vazia da galeria — desenho, não um alvo (o alvo é a casa inteira)'],
+  // O «Digitalizar» (15/12/2026): o disparo é redondo em todas as câmaras do
+  // mundo, e a dica por cima do vídeo não se toca.
+  'src/Digitalizar.jsx': ['o anel do disparo da câmara — a forma universal de tirar uma fotografia',
+    'o disco dentro do anel do disparo — desenho, o alvo é o anel de 72',
+    'a dica sobre o vídeo («Procure a folha») — não é tocável'],
   'App.jsx': ['a forma do ecrã de arranque'],
 };
 

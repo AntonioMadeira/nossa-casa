@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.27.3';
+export const APP_VERSION = '1.28.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -99,7 +99,7 @@ export const AREAS = [
       'Uma consulta por membro, com especialidade, médico e notas; o dia e a hora mudam-se depois, e o evento da agenda vai com eles',
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo; uma nota altera-se e apaga-se por quem a escreveu',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
-      'Documentos e exames anexam-se à consulta que os originou — fotografados na hora, da galeria ou em PDF — e abrem-se com um toque. Alteram-se e apagam-se como as notas, e apagar pergunta primeiro',
+      'Documentos e exames anexam-se à consulta que os originou — digitalizados (a folha direita e sem a mesa, numa ou mais páginas, num PDF feito no telemóvel), fotografados na hora, da galeria ou em PDF — e abrem-se com um toque. Alteram-se e apagam-se como as notas, e apagar pergunta primeiro',
       '«Ler o texto do documento», ligado documento a documento, pede ao servidor da casa que leia o texto do exame, para o encontrar na pesquisa — e o «Descarregar o PDF com texto» faz um documento com a cara da ficha médica: a imagem e o texto lido, que se procura fora da app. O documento não sai de casa, e o texto tem as regras dele: quem não vê o exame não vê o texto',
       'Uma consulta passa ao arquivo 24 h depois da hora marcada; no arquivo vê-se e altera-se como antes, e «Desarquivar» volta a pô-la em cima',
       'A ficha de um adulto é dele: nem o outro adulto a vê, a menos que ele a partilhe — na própria ficha, um interruptor por adulto da casa, só para leitura. Uma criança não vê a sua própria ficha',
@@ -115,7 +115,7 @@ export const AREAS = [
       'Guarda a próxima manutenção de cada equipamento',
       'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Na galeria cada fotografia tem um nome, que se muda com o lápis, e a câmara substitui-a. Tocar numa abre-a em grande, com o caixote do lixo no canto para a tirar',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
-      'A fatura e o documento do contrato podem ser fotografia ou PDF; as fotografias tiram-se na hora ou escolhem-se da galeria',
+      'A fatura e o documento do contrato podem ser fotografia ou PDF; as fotografias tiram-se na hora ou escolhem-se da galeria, e «Digitalizar» faz de uma folha fotografada um PDF direito, sem a mesa à volta',
       '«Ler o texto do documento», opcional em cada ficheiro, pede ao servidor da casa que leia a fatura, a chapa ou o contrato — para os encontrar na pesquisa pelo número da fatura ou do contrato',
     ] },
 
@@ -170,6 +170,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.24.0 ──────────────────────────────────────────────────────────────
   // Anexos com PDF e o texto lido (design/anexos-pdf-e-ocr.dc.html).
+  { v: '1.28.0', d: '15/12/2026', k: 'novo', a: 'A App', t: '«Digitalizar», ao lado do «Fotografar», no anexo de saúde, na fatura de um equipamento e no documento de um contrato. A câmara procura a folha e tira a fotografia sozinha quando ela fica parada; os cantos acertam-se com o dedo; e a página sai direita, sem a mesa e sem a sombra, em «Documento» (preto no branco, o que se lê melhor) ou em «Cor». Várias páginas juntam-se num só PDF. Tudo é feito no telemóvel — a fotografia não sai de lá antes de ser um PDF. Uma folha muito dobrada continua curva: alise-a na mesa primeiro' },
   { v: '1.27.3', d: '15/12/2026', k: 'corrigido', a: 'Saúde', t: 'O texto de um documento fotografado ao contrário saía em palavras de pernas para o ar. O servidor da casa passa a detetar a orientação da folha antes de a ler. Um documento lido antes disto lê-se outra vez com «Apagar o texto lido» e «Ler o texto agora»' },
   { v: '1.27.2', d: '15/12/2026', k: 'corrigido', a: 'A App', t: 'No iPhone, tocar num campo de texto já não amplia a página. O Safari ampliava sozinho e não voltava a encolher, e o ecrã ficava cortado à direita, com o rodapé a meio. Continua a dar para ampliar com dois dedos' },
   { v: '1.27.1', d: '15/12/2026', k: 'corrigido', a: 'A App', t: 'A pré-visualização de um PDF enche a caixa toda no telemóvel. O papel encolhia para um terço da caixa, com o resto vazio, e o texto lido e o carimbo só se viam a rolar numa faixa estreita. Vale para todos os PDF da app: as fichas de saúde e de emergência, a fatura, o extracto do mês e o PDF com texto' },

@@ -42,6 +42,9 @@ const GLOBAIS = new Set([
   'TextEncoder', 'TextDecoder', 'crypto', 'structuredClone', 'Proxy', 'Reflect',
   'localStorage', 'sessionStorage', 'window', 'document', 'navigator', 'location',
   'Image', 'FileReader', 'Blob', 'FormData', 'performance', 'alert',
+  // As contas de imagem do «Digitalizar» (15/12/2026): os vetores tipados são
+  // JavaScript, e o `ImageData` é a imagem de um `canvas` do navegador.
+  'Uint8Array', 'Uint8ClampedArray', 'Int32Array', 'Float32Array', 'Float64Array', 'ImageData',
 ]);
 
 const ficheiros = [];

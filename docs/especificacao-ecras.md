@@ -767,7 +767,7 @@ O que se afasta dela, e porquê:
 - **Anexar um documento** (1.24.0, `src/AnexarDocumento.jsx`, `design/anexos-pdf-e-ocr.dc.html`):
   a fatura, a chapa e as fotografias do equipamento, o documento do contrato e o anexo de saúde.
   Três botões comuns lado a lado — Fotografar (`camera`), Galeria (`galeria`, novo) e PDF
-  (`fileText`) — de 64 de altura, borda `actBrd`, fundo `actBg`, ícone de 20 em `titulo` e rótulo
+  (`fileText`) — e, desde 1.28.0, Digitalizar (`digitalizar`) à frente deles onde se aceita PDF —, de 64 de altura, borda `actBrd`, fundo `actBg`, ícone de 20 em `titulo` e rótulo
   de 12/600 em `actFg`; o PDF só onde é documento. «Ler o texto do documento»: uma linha de 56 com
   o título (15, `text1`) e a frase do estado (12, `text3`) e o `Toggle` de 44 à direita; por baixo,
   a caixa `subtle` com o `lock` de 16 e a frase de que o documento não sai de casa. Na fatura, na

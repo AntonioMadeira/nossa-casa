@@ -584,6 +584,15 @@ oferece o que ele recusaria.
   lido por baixo; a linha diz «texto lido» ou «a ler o texto». Uma fatura em PDF abre-se tal como
   está, em vez de se exportar.
 - A pesquisa do Início encontra também o texto lido, e diz a linha onde está («no documento: …»).
+- **Digitalizar** (1.28.0, `design/digitalizar-documento.dc.html`): a quarta fonte, à frente do
+  «Fotografar», onde se aceita um PDF (saúde, fatura, contrato) e só na web. A câmara ao vivo
+  procura a folha três vezes por segundo e tira a fotografia sozinha quando ela fica parada (ou
+  pelo botão); os quatro cantos arrastam-se, com uma lupa; e a página sai direita e sem a mesa, em
+  «Documento» (por omissão: a sombra sobe a branco e as letras ficam pretas) ou «Cor», com
+  «Rodar» e «Outra página» (até 10). «Usar» faz o PDF no telemóvel, e daí é o caminho de
+  sempre: sobe, e o servidor lê-o página a página. Sem câmara ao vivo (recusada ou sem
+  autorização do site), oferece a câmara do telemóvel e a galeria, que seguem para os mesmos
+  cantos. Não corrige a curvatura de uma folha dobrada.
 - Limites: tabelas saem desalinhadas e letra à mão quase não se lê; serve para encontrar, não para
   preencher valores.
 - **O PDF com texto** (1.26.0, `design/pdf-com-texto.dc.html`): lido o texto de uma fotografia ou de

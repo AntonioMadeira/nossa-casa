@@ -1250,7 +1250,8 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   guardado={!!anexoEmEdicao && anexoForm.foto === anexoForm.fotoOriginal}
                   onTirar={() => setAnexoForm(f => ({ ...f, foto: null }))} />
               ) : (
-                <BotoesDasFontes t={t} onFonte={escolherFotoDoAnexo} />
+                <BotoesDasFontes t={t} onFonte={escolherFotoDoAnexo}
+                  onDigitalizado={(uris) => { setErroDoAnexo(null); setAnexoForm(f => ({ ...f, foto: uris[0] })); }} />
               )}
               {anexoEmEdicao && anexoForm.fotoOriginal && !anexoForm.foto ? (
                 <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.state.warnTexto }}>

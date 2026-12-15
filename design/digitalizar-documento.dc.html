@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — Digitalizar um documento</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnDeep:#7A5200;
+  --err:#F5222D; --errTx:#A8071A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.pagina{max-width:1180px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:402px 1fr;gap:32px;align-items:start}
+h1{grid-column:1/-1;margin:0;font-size:24px}
+.intro{grid-column:1/-1;color:var(--t2);max-width:84ch;margin:0}
+.estados{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.estados button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);cursor:pointer}
+.estados button[aria-pressed=true]{border-color:var(--ac);background:var(--acBg);color:var(--acFg)}
+.tel{width:402px;height:874px;border-radius:44px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25);position:sticky;top:16px}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:44px 24px 14px}
+.cab b{display:block;font-size:18px}.cab small{color:rgba(255,255,255,.72);font-size:12px}
+.conteudo{flex:1;min-height:0;overflow:hidden;padding:16px 24px;position:relative}
+.conteudo.atras{opacity:.35}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--surface);border-top:1px solid var(--divider);display:flex;justify-content:space-around;padding:4px 8px 18px}
+.rodape div{min-width:56px;min-height:48px;display:grid;place-items:center;font-size:10.5px;color:var(--t3)}
+.rodape div.sim{color:var(--acFg);font-weight:600}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.veu{position:absolute;inset:0;background:rgba(15,15,25,.38);z-index:20}
+.folha{position:absolute;left:0;right:0;bottom:70px;max-height:calc(100% - 110px);z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.fcab{display:flex;align-items:flex-start;padding:20px 16px 8px}
+.fcab b{font-size:18px;display:block}.fcab small{display:block;font-size:12px;color:var(--t3)}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--t3);margin-top:-8px;margin-right:-8px;cursor:pointer}
+.fcorpo{padding:8px 16px 16px;overflow:auto;display:grid;gap:12px}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 12px;font-size:15px;color:var(--t2)}
+.fontes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fonte{min-height:64px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);display:grid;place-items:center;gap:4px;padding:8px 2px;font:600 12px inherit;cursor:pointer}
+.fonte svg{color:var(--ac)}
+.fonte.nova{outline:2px solid var(--ac);outline-offset:2px}
+.nota{font-size:11.5px;color:var(--t3);line-height:1.45}
+.interruptor{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.interruptor i{margin-left:auto;width:44px;height:26px;border-radius:13px;background:var(--ac);position:relative}
+.interruptor i::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.escolhido{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px 8px 8px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.escolhido canvas{width:34px;height:48px;border:1px solid var(--border);border-radius:3px;background:#fff}
+.escolhido div{flex:1}.escolhido b{display:block;font-weight:400;font-size:15px}.escolhido small{font-size:12px;color:var(--t3)}
+.primario{min-height:44px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 14px inherit;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer}
+.comum{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px inherit;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 12px}
+
+/* O ecrã de digitalizar: ocupa o lugar do conteúdo, entre o cabeçalho e o rodapé */
+.scan{flex:1;min-height:0;display:flex;flex-direction:column;background:#0d0d12;color:#fff}
+.scan.claro{background:var(--page);color:var(--t1)}
+.sbarra{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;min-height:56px}
+.sbarra b{font-size:16px}.sbarra small{display:block;font-size:12px;opacity:.72}
+.sbarra .x{color:inherit;margin:0 0 0 auto}
+.visor{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.visor canvas.foto{max-width:100%;max-height:100%;display:block}
+.visor svg.contorno{position:absolute;pointer-events:none}
+.dica{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:6px 12px;border-radius:16px;white-space:nowrap}
+.dica.ok{background:rgba(47,122,14,.85)}
+.canto{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;cursor:grab;display:grid;place-items:center;touch-action:none}
+.canto::after{content:"";width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.canto:active{cursor:grabbing}
+.lupa{position:absolute;width:96px;height:96px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.5);overflow:hidden;pointer-events:none;display:none;top:12px;left:12px}
+.lupa canvas{width:96px;height:96px}
+.lupa::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border:2px solid var(--ac);border-radius:50%}
+.sbase{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 12px}
+.disparo{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:transparent;display:grid;place-items:center;cursor:pointer}
+.disparo::after{content:"";width:56px;height:56px;border-radius:50%;background:#fff}
+.textoBotao{min-width:76px;min-height:44px;border:0;background:transparent;color:inherit;font:600 14px inherit;cursor:pointer}
+.pronta{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 16px 12px}
+.pronta .pag{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pronta .pag canvas{height:100%;width:auto;max-width:100%;object-fit:contain;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);border-radius:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{min-height:44px;border:0;background:transparent;font:600 13px inherit;color:var(--t2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acBg);color:var(--acFg)}
+.linhaBotoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.miniaturas{display:flex;gap:8px;align-items:center;min-height:52px}
+.miniaturas canvas{width:30px;height:42px;border:1px solid var(--border);border-radius:2px;background:#fff}
+.miniaturas span{font-size:12px;color:var(--t3)}
+
+.lado{display:grid;gap:20px}
+.cartao{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.cartao h2{font-size:16px;margin:0 0 8px;color:var(--acFg)}
+.cartao p,.cartao li{font-size:14px;color:var(--t2);margin:0 0 6px}
+.cartao ul,.cartao ol{padding-left:18px;margin:0}
+.cartao code{background:var(--subtle);padding:0 4px;border-radius:3px;font-size:12.5px}
+.controlos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.controlos button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);cursor:pointer}
+.controlos button[aria-pressed=true]{border-color:var(--ac);background:var(--acBg);color:var(--acFg)}
+.compara{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px}
+.compara div{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.compara b{display:block;font-size:13px;margin-bottom:4px}
+.compara p{font-size:13px}
+.sim{color:var(--okTx)}.nao{color:var(--errTx)}
+.antesDepois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.antesDepois figure{margin:0;display:grid;gap:4px}
+.antesDepois canvas{width:100%;border:1px solid var(--border);border-radius:4px;background:#fff}
+.antesDepois figcaption{font-size:12px;color:var(--t3)}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Digitalizar um documento — dentro da app</h1>
+  <p class="intro">Uma quarta fonte ao lado de <b>Fotografar</b>, <b>Galeria</b> e <b>PDF</b>. A câmara procura a folha,
+  a pessoa acerta os cantos se for preciso, e a app endireita a página, tira a mesa e a sombra, e junta as páginas num
+  <b>PDF</b>. Tudo é feito <b>no telemóvel</b>: a fotografia não sai de lá antes de ser um PDF, e o servidor da casa lê-o
+  como já lê hoje. <b>No passo 3, os cantos arrastam-se mesmo</b>, e a página do passo 4 refaz-se com eles.</p>
+
+  <div class="estados" role="group" aria-label="Passo">
+    <button data-passo="anexar" aria-pressed="true">1 · Anexar</button>
+    <button data-passo="camara" aria-pressed="false">2 · A câmara encontra a folha</button>
+    <button data-passo="cantos" aria-pressed="false">3 · Acertar os cantos</button>
+    <button data-passo="pronta" aria-pressed="false">4 · A página pronta</button>
+    <button data-passo="fim" aria-pressed="false">5 · De volta ao anexo</button>
+  </div>
+
+  <div class="tel"><div class="raiz" id="raiz">
+    <div class="cab"><b>Saúde da Família</b><small>4 consultas · 3 documentos</small></div>
+    <div id="meio" style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative"></div>
+    <div class="rodape">
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Início</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M16 12h2"/></svg>Dinheiro</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>Tarefas</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 13l2 2 4-4"/></svg>Compras</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</div>
+    </div>
+  </div></div>
+
+  <div class="lado">
+    <div class="cartao">
+      <h2>A fotografia de exemplo</h2>
+      <p>É uma folha inventada, fotografada de lado em cima de uma mesa. Mude-a para ver o que a app consegue e o que não
+      consegue fazer:</p>
+      <div class="controlos" role="group" aria-label="A fotografia de exemplo">
+        <button id="tDobra" aria-pressed="false">Folha dobrada</button>
+        <button id="tSombra" aria-pressed="true">Sombra da mão</button>
+        <button id="tTorta" aria-pressed="true">Muito de lado</button>
+      </div>
+      <div class="antesDepois" style="margin-top:12px">
+        <figure><canvas id="cmpFoto" width="240" height="320"></canvas><figcaption>A fotografia, como sai da câmara</figcaption></figure>
+        <figure><canvas id="cmpPag" width="240" height="340"></canvas><figcaption>O que vai para o PDF (modo «Documento»)</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>O que corrige — e o que não corrige</h2>
+      <ul>
+        <li class="sim"><b>A perspetiva:</b> uma folha fotografada de lado fica retangular, do tamanho de uma A4.</li>
+        <li class="sim"><b>A mesa à volta:</b> fica só a folha.</li>
+        <li class="sim"><b>A sombra e o papel amarelado</b> (modo «Documento»): o fundo fica branco e as letras ficam pretas, e o servidor lê melhor.</li>
+        <li class="sim"><b>A folha ao contrário ou deitada:</b> há o botão «Rodar», e a leitura do servidor já a endireita (1.27.3).</li>
+        <li class="nao"><b>Uma folha muito dobrada ou curvada</b> (ligue «Folha dobrada» acima): os cantos ficam no sítio,
+        mas as linhas continuam curvas. Corrigir a curvatura a sério precisa de modelos que não cabem num telemóvel, nem na
+        VPS. A solução é a de sempre: alisar a folha em cima da mesa.</li>
+      </ul>
+    </div>
+
+    <div class="cartao">
+      <h2>Como se faz por dentro</h2>
+      <ol>
+        <li><b>Encontrar a folha:</b> o <code>OpenCV.js</code> procura na imagem da câmara o maior quadrilátero, várias
+        vezes por segundo. Quando a folha fica parada um segundo, a fotografia tira-se sozinha. O botão também a tira.</li>
+        <li><b>Endireitar:</b> com os quatro cantos, uma transformação de perspetiva leva a folha para um retângulo A4. É
+        o que este simulador faz, à mão e sem biblioteca.</li>
+        <li><b>Limpar:</b> no modo «Documento», cada ponto compara-se com a média da sua vizinhança, e assim a sombra deixa
+        de contar.</li>
+        <li><b>Fazer o PDF:</b> cada página é um JPEG, e o PDF escreve-se no telemóvel (umas 60 linhas, sem biblioteca).
+        Daqui para a frente é o caminho de hoje: o PDF sobe, e o servidor lê-o página a página.</li>
+      </ol>
+    </div>
+
+    <div class="cartao">
+      <h2>O que custa</h2>
+      <ul>
+        <li><b>~9 MB do OpenCV.js</b>, descarregados <b>só</b> na primeira vez que se toca em «Digitalizar» (depois ficam
+        em cache). Quem nunca digitaliza não paga nada. Ficam no nosso servidor e não num CDN, porque a regra de
+        segurança do site só deixa correr código de <code>anossacasa.app</code>.</li>
+        <li>A regra de segurança do site precisa de mais <code>'wasm-unsafe-eval'</code>, porque o OpenCV corre em
+        WebAssembly. A mudança é pequena e fica escrita.</li>
+        <li>A câmara ao vivo na web precisa de autorização do navegador, pedida <b>no gesto</b> (a lição do
+        <code>window.open</code>). Se for recusada, «Digitalizar» abre a câmara normal, e os passos 3 e 4 funcionam com a
+        fotografia que vier.</li>
+        <li>Trabalho: 2 a 3 dias, com provas. O mais demorado é afinar a deteção com fotografias reais, de faturas,
+        relatórios e receitas.</li>
+      </ul>
+    </div>
+
+    <div class="cartao">
+      <h2>Comparado com o caminho A (Notas do iPhone)</h2>
+      <div class="compara">
+        <div><b>A · Digitalizar nas Notas</b>
+          <p class="sim">Já existe, e é muito bom (corrige alguma curvatura).</p>
+          <p class="sim">Custo zero.</p>
+          <p class="nao">Sai da app e volta: Notas → Partilhar → Guardar em Ficheiros → PDF na app.</p>
+          <p class="nao">Só no iPhone. A Rita e o Tomás precisam de saber que existe.</p></div>
+        <div><b>B · Digitalizar na app</b>
+          <p class="sim">Um toque, no sítio onde o documento é preciso.</p>
+          <p class="sim">Igual em todos os telemóveis e no computador.</p>
+          <p class="nao">Não corrige a curvatura.</p>
+          <p class="nao">9 MB na primeira vez, e 2 a 3 dias de trabalho.</p></div>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>Para decidir</h2>
+      <ol>
+        <li><b>Avança ou não</b>, ou fica só o caminho A (uma linha de ajuda no ecrã de anexar a lembrar as Notas).</li>
+        <li><b>Ao lado do «Fotografar», ou no lugar dele?</b> O desenho mostra-o ao lado. No lugar dele, toda a fotografia
+        passa pelos cantos, e uma fotografia de um equipamento (que não é uma folha) teria de os saltar.</li>
+        <li><b>Por omissão, o modo «Cor» ou «Documento»?</b> O desenho começa em «Documento», que é o que se lê melhor.
+        Uma receita com carimbo a cor ou uma fatura com logótipo pedem «Cor».</li>
+        <li><b>Os quatro sítios</b> (saúde, fatura, fotografias de um equipamento, contrato) ou só os três de documentos,
+        sem as fotografias do equipamento?</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Ícones ───────────────────────────────────────────────────────────────────
+const IC = {
+  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  galeria:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/>',
+  fileText:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  rodar:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  mais:'<path d="M12 5v14M5 12h14"/>',
+};
+const ic = (n, s = 20) => `<svg class="i" style="width:${s}px;height:${s}px" viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+// ── A fotografia de exemplo ──────────────────────────────────────────────────
+// A folha desenha-se numa tela A4 e é «fotografada» por uma homografia para
+// cima de uma mesa. O simulador depois desfaz isso com os cantos que se arrastam.
+const PW = 420, PH = 594;           // a folha (A4)
+const K = 2;                        // a fotografia tem o dobro da resolução em que aparece
+const FW = 360 * K, FH = 480 * K;
+const folha = document.createElement('canvas'); folha.width = PW; folha.height = PH;
+(function desenharFolha() {
+  const c = folha.getContext('2d');
+  c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, PW, PH);
+  c.fillStyle = '#1f3b70'; c.fillRect(28, 26, 42, 42);
+  c.fillStyle = '#222'; c.font = 'bold 17px Georgia,serif'; c.fillText('Clínica Exemplo', 80, 44);
+  c.font = '11px Georgia,serif'; c.fillStyle = '#555'; c.fillText('Serviço de Imagiologia · Rua Inventada, 12', 80, 62);
+  c.fillStyle = '#222'; c.fillRect(28, 82, PW - 56, 1.5);
+  c.font = 'bold 15px Georgia,serif'; c.fillText('RELATÓRIO DE EXAME', 28, 112);
+  c.font = '12px Georgia,serif';
+  const linhas = [
+    'Exame: tomografia computorizada (exemplo)', 'Data: 02/12/2026          Processo: 000000',
+    '', 'Técnica: aquisição helicoidal, sem contraste,', 'com reconstruções nos três planos.',
+    '', 'Descrição:', 'Estruturas avaliadas sem alterações de', 'relevo. Simetria preservada. Não se',
+    'observam lesões focais nem coleções.', 'Espessamento ligeiro da mucosa, sem', 'significado clínico provável.',
+    '', 'Conclusão:', 'Exame dentro dos parâmetros normais', 'para a idade.', '', '',
+    'O médico radiologista,', '', '        Dr. Nome Inventado',
+  ];
+  linhas.forEach((l, k) => { c.font = /^(Descrição|Conclusão|Técnica)/.test(l) ? 'bold 12px Georgia,serif' : '12px Georgia,serif'; c.fillText(l, 28, 140 + k * 19); });
+  c.strokeStyle = '#1f3b70'; c.lineWidth = 1.5; c.beginPath();
+  c.moveTo(70, 556); c.bezierCurveTo(100, 520, 120, 570, 150, 540); c.bezierCurveTo(170, 525, 190, 560, 210, 545); c.stroke();
+})();
+const pixFolha = folha.getContext('2d').getImageData(0, 0, PW, PH).data;
+
+// A homografia que leva 4 pontos `de` a 4 pontos `para` (8 equações, eliminação de Gauss).
+function homografia(de, para) {
+  const A = [], b = [];
+  for (let k = 0; k < 4; k++) {
+    const [x, y] = de[k], [u, v] = para[k];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  for (let i = 0; i < 8; i++) {
+    let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+    [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+    for (let r = i + 1; r < 8; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  const h = new Array(8);
+  for (let i = 7; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < 8; c++) s -= A[i][c] * h[c]; h[i] = s / A[i][i]; }
+  return [...h, 1];
+}
+const aplicar = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+
+const opc = { dobra: false, sombra: true, torta: true };
+let cantosReais, foto = document.createElement('canvas'); foto.width = FW; foto.height = FH;
+let pixFoto;
+
+function fotografar() {
+  cantosReais = opc.torta
+    ? [[92, 58], [318, 96], [300, 440], [40, 404]].map(([x, y]) => [x * K, y * K])
+    : [[52, 34], [312, 40], [318, 448], [44, 442]].map(([x, y]) => [x * K, y * K]);
+  const H = homografia(cantosReais, [[0, 0], [PW, 0], [PW, PH], [0, PH]]);
+  const c = foto.getContext('2d'), img = c.createImageData(FW, FH), d = img.data;
+  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+    const o = (y * FW + x) * 4;
+    let [u, v] = aplicar(H, x, y);
+    if (opc.dobra) v += 26 * Math.sin(Math.PI * u / PW) * (0.4 + 0.6 * v / PH) - 10 * Math.sin(Math.PI * u / PW);
+    let r, g, bl;
+    if (u >= 0 && u < PW && v >= 0 && v < PH) {
+      const p = ((v | 0) * PW + (u | 0)) * 4;
+      r = pixFolha[p]; g = pixFolha[p + 1]; bl = pixFolha[p + 2];
+      let luz = 0.93 - 0.1 * (v / PH);
+      if (opc.sombra) luz *= 1 - 0.42 * Math.max(0, 1 - Math.hypot(u - PW * 0.92, v - PH * 0.78) / 260);
+      if (opc.dobra) luz *= 0.86 + 0.14 * Math.sin(Math.PI * u / PW);
+      r = r * luz + 6; g = g * luz + 3; bl = bl * luz - 8;
+    } else {
+      const X = x / K, Y = y / K;
+      const veio = Math.sin(Y * 0.09 + Math.sin(X * 0.02) * 3) * 12 + Math.sin(X * 0.7 + Y * 0.05) * 4;
+      r = 128 + veio; g = 92 + veio * 0.8; bl = 62 + veio * 0.5;
+      if (opc.sombra) { const s = 1 - 0.35 * Math.max(0, 1 - Math.hypot(X - 330, Y - 440) / 160); r *= s; g *= s; bl *= s; }
+    }
+    d[o] = r; d[o + 1] = g; d[o + 2] = bl; d[o + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+  pixFoto = d;
+  // A deteção do OpenCV: o simulador sabe onde a folha está; um pouco de erro, como na vida real.
+  cantos = cantosReais.map(([x, y], k) => [x + [6, -4, 5, -7][k] * K, y + [5, 7, -6, -3][k] * K]);
+}
+
+// ── A página endireitada ─────────────────────────────────────────────────────
+const OW = 420, OH = 594;
+let cantos, modo = 'doc', rodar = 0, paginas = [];
+function endireitar(destino, md = modo) {
+  const H = homografia([[0, 0], [OW, 0], [OW, OH], [0, OH]], cantos);
+  const g = new Float32Array(OW * OH), rgb = new Uint8ClampedArray(OW * OH * 3);
+  for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+    const [u, v] = aplicar(H, x + 0.5, y + 0.5);
+    const xi = Math.min(FW - 2, Math.max(0, u | 0)), yi = Math.min(FH - 2, Math.max(0, v | 0)), fx = u - xi, fy = v - yi;
+    const k = y * OW + x;
+    for (let ch = 0; ch < 3; ch++) {
+      const a = pixFoto[(yi * FW + xi) * 4 + ch], b = pixFoto[(yi * FW + xi + 1) * 4 + ch];
+      const c2 = pixFoto[((yi + 1) * FW + xi) * 4 + ch], e = pixFoto[((yi + 1) * FW + xi + 1) * 4 + ch];
+      rgb[k * 3 + ch] = (a * (1 - fx) + b * fx) * (1 - fy) + (c2 * (1 - fx) + e * fx) * fy;
+    }
+    g[k] = 0.3 * rgb[k * 3] + 0.59 * rgb[k * 3 + 1] + 0.11 * rgb[k * 3 + 2];
+  }
+  const img = new ImageData(OW, OH), d = img.data;
+  if (md === 'doc') {
+    // limiar adaptativo: cada ponto contra a média de uma janela 25×25 (imagem integral)
+    const I = new Float64Array((OW + 1) * (OH + 1));
+    for (let y = 0; y < OH; y++) { let s = 0; for (let x = 0; x < OW; x++) { s += g[y * OW + x]; I[(y + 1) * (OW + 1) + x + 1] = I[y * (OW + 1) + x + 1] + s; } }
+    const R = 12;
+    for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+      const x0 = Math.max(0, x - R), x1 = Math.min(OW, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(OH, y + R + 1);
+      const m = (I[y1 * (OW + 1) + x1] - I[y0 * (OW + 1) + x1] - I[y1 * (OW + 1) + x0] + I[y0 * (OW + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+      const k = y * OW + x, r = g[k] / (m + 1);
+      // numa mancha escura (um logótipo) a média da vizinhança também é escura: aí decide o valor absoluto
+      const val = m < 120 ? (g[k] < 128 ? 0 : 255) : r > 0.86 ? 255 : Math.max(0, Math.min(255, (r - 0.55) / 0.31 * 255));
+      d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = val; d[k * 4 + 3] = 255;
+    }
+  } else {
+    for (let k = 0; k < OW * OH; k++) { d[k * 4] = rgb[k * 3]; d[k * 4 + 1] = rgb[k * 3 + 1]; d[k * 4 + 2] = rgb[k * 3 + 2]; d[k * 4 + 3] = 255; }
+  }
+  const tmp = document.createElement('canvas'); tmp.width = OW; tmp.height = OH; tmp.getContext('2d').putImageData(img, 0, 0);
+  const deitada = rodar % 2 === 1;
+  destino.width = deitada ? OH : OW; destino.height = deitada ? OW : OH;
+  const c = destino.getContext('2d'); c.save();
+  c.translate(destino.width / 2, destino.height / 2); c.rotate(rodar * Math.PI / 2); c.drawImage(tmp, -OW / 2, -OH / 2); c.restore();
+  return destino;
+}
+function copiar(de, para) { para.getContext('2d').drawImage(de, 0, 0, para.width, para.height); }
+
+// ── O lado: antes e depois ───────────────────────────────────────────────────
+function atualizarLado() {
+  copiar(foto, document.getElementById('cmpFoto'));
+  const t = document.createElement('canvas'); const r0 = rodar; rodar = 0; endireitar(t, 'doc'); rodar = r0;
+  const alvo = document.getElementById('cmpPag'); alvo.getContext('2d').fillStyle = '#fff';
+  alvo.getContext('2d').fillRect(0, 0, alvo.width, alvo.height); copiar(t, alvo);
+}
+
+// ── Os passos do telefone ────────────────────────────────────────────────────
+const meio = document.getElementById('meio');
+let passo = 'anexar';
+
+function folhaDeAnexar(escolhido) {
+  return `<div class="conteudo atras"></div><div class="veu"></div>
+  <div class="folha" role="dialog" aria-label="Novo documento">
+    <div class="fcab"><div><b>Novo documento</b><small>Consulta de otorrino · António</small></div>
+      <button class="x" aria-label="Fechar">${ic('close')}</button></div>
+    <div class="fcorpo">
+      <div><div class="lbl">Tipo</div><div class="campo">Relatório</div></div>
+      ${escolhido ? `
+      <div class="escolhido"><canvas id="miniFim" width="68" height="96"></canvas>
+        <div><b>Documento PDF · ${paginas.length || 1} ${paginas.length > 1 ? 'páginas' : 'página'}</b><small>Digitalizado — sobe ao guardar</small></div>
+        <button class="x" style="margin:0" aria-label="Tirar o documento escolhido">${ic('close')}</button></div>` : `
+      <div class="fontes">
+        <button class="fonte nova" data-ir="camara" aria-label="Digitalizar um documento">${ic('scan')}Digitalizar</button>
+        <button class="fonte" aria-label="Fotografar">${ic('camera')}Fotografar</button>
+        <button class="fonte" aria-label="Escolher da galeria">${ic('galeria')}Galeria</button>
+        <button class="fonte" aria-label="Escolher um PDF">${ic('fileText')}PDF</button>
+      </div>
+      <div class="nota"><b>Digitalizar</b> endireita a folha, tira a mesa e a sombra e faz um PDF. Dá para juntar várias
+      páginas num só documento.</div>`}
+      <div class="interruptor">Ler o texto do documento <i></i></div>
+      ${escolhido ? `<button class="primario">Guardar</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function render() {
+  document.querySelectorAll('.estados button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.passo === passo)));
+  if (passo === 'anexar' || passo === 'fim') {
+    meio.innerHTML = folhaDeAnexar(passo === 'fim');
+    if (passo === 'fim') { const m = document.getElementById('miniFim'); const t = endireitar(document.createElement('canvas')); m.getContext('2d').fillStyle = '#fff'; m.getContext('2d').fillRect(0, 0, 68, 96); copiar(paginas[0] || t, m); }
+  } else if (passo === 'camara' || passo === 'cantos') {
+    const cam = passo === 'camara';
+    meio.innerHTML = `<div class="scan">
+      <div class="sbarra"><div><b>${cam ? 'Digitalizar' : 'Acerte os cantos'}</b><small>${cam ? `Página ${paginas.length + 1} · aponte para a folha` : 'Arraste cada canto para o canto da folha'}</small></div>
+        <button class="x" data-ir="anexar" aria-label="Cancelar a digitalização">${ic('close')}</button></div>
+      <div class="visor" id="visor">
+        <canvas class="foto" id="fotoTel" width="${FW}" height="${FH}"></canvas>
+        <svg class="contorno" id="contorno"></svg>
+        ${cam ? `<div class="dica ok">Folha encontrada — segure firme</div>` : `<div class="lupa" id="lupa"><canvas id="lupaC" width="96" height="96"></canvas></div>`}
+      </div>
+      <div class="sbase">
+        ${cam ? `<button class="textoBotao" data-ir="anexar">Cancelar</button>
+          <button class="disparo" data-ir="cantos" aria-label="Tirar a fotografia"></button>
+          <button class="textoBotao" style="opacity:.8">Auto</button>`
+        : `<button class="textoBotao" data-ir="camara">Repetir</button>
+          <button class="primario" style="width:auto;padding:0 24px" data-ir="pronta">Continuar</button>`}
+      </div></div>`;
+    copiar(foto, document.getElementById('fotoTel'));
+    requestAnimationFrame(() => montarContorno(!cam));
+  } else if (passo === 'pronta') {
+    meio.innerHTML = `<div class="scan claro">
+      <div class="sbarra"><div><b>Página ${paginas.length + 1}</b><small>Direita, sem a mesa — pronta para o PDF</small></div>
+        <button class="x" data-ir="anexar" aria-label="Cancelar a digitalização">${ic('close')}</button></div>
+      <div class="pronta">
+        <div class="seg" role="group" aria-label="Aspeto da página">
+          <button data-modo="cor" aria-pressed="${modo === 'cor'}">Cor</button>
+          <button data-modo="doc" aria-pressed="${modo === 'doc'}">Documento</button></div>
+        <div class="pag"><canvas id="pagTel"></canvas></div>
+        <div class="linhaBotoes">
+          <button class="comum" id="bRodar">${ic('rodar')}Rodar</button>
+          <button class="comum" data-ir="cantos">Acertar os cantos</button></div>
+        <div class="linhaBotoes">
+          <button class="comum" id="bOutra">${ic('mais')}Outra página</button>
+          <button class="primario" id="bUsar">Usar ${paginas.length ? `as ${paginas.length + 1} páginas` : 'esta página'}</button></div>
+        ${paginas.length ? `<div class="miniaturas" id="minis"></div>` : ''}
+      </div></div>`;
+    endireitar(document.getElementById('pagTel'));
+    if (paginas.length) {
+      const mm = document.getElementById('minis');
+      paginas.forEach(p => { const c = document.createElement('canvas'); c.width = 60; c.height = 84; c.getContext('2d').fillStyle = '#fff'; c.getContext('2d').fillRect(0, 0, 60, 84); copiar(p, c); mm.appendChild(c); });
+      mm.insertAdjacentHTML('beforeend', `<span>já ${paginas.length === 1 ? 'tirada' : 'tiradas'} · esta é a ${paginas.length + 1}.ª</span>`);
+    }
+    meio.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { modo = b.dataset.modo; render(); });
+    document.getElementById('bRodar').onclick = () => { rodar = (rodar + 1) % 4; render(); };
+    document.getElementById('bOutra').onclick = () => { paginas.push(endireitar(document.createElement('canvas'))); rodar = 0; fotografar(); passo = 'camara'; render(); };
+    document.getElementById('bUsar').onclick = () => { paginas.push(endireitar(document.createElement('canvas'))); passo = 'fim'; render(); };
+  }
+  meio.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.ir === 'anexar') { paginas = []; rodar = 0; } passo = b.dataset.ir; render(); });
+}
+
+// O contorno e os cantos sobre a fotografia, na escala em que ela aparece.
+function montarContorno(comCantos) {
+  const visor = document.getElementById('visor'), cv = document.getElementById('fotoTel'), svg = document.getElementById('contorno');
+  if (!visor || !cv) return;
+  const rv = visor.getBoundingClientRect(), rc = cv.getBoundingClientRect(), esc = rc.width / FW;
+  const ox = rc.left - rv.left, oy = rc.top - rv.top;
+  svg.setAttribute('width', rv.width); svg.setAttribute('height', rv.height); svg.style.left = '0'; svg.style.top = '0';
+  const desenhar = () => {
+    const pts = cantos.map(([x, y]) => `${ox + x * esc},${oy + y * esc}`).join(' ');
+    svg.innerHTML = `<polygon points="${pts}" fill="rgba(114,46,209,.18)" stroke="#722ED1" stroke-width="3" stroke-linejoin="round"/>`;
+  };
+  desenhar();
+  if (!comCantos) return;
+  const lupa = document.getElementById('lupa'), lc = document.getElementById('lupaC').getContext('2d');
+  cantos.forEach((p, k) => {
+    const h = document.createElement('div'); h.className = 'canto'; h.setAttribute('role', 'slider');
+    h.setAttribute('aria-label', ['Canto de cima, à esquerda', 'Canto de cima, à direita', 'Canto de baixo, à direita', 'Canto de baixo, à esquerda'][k]);
+    const pos = () => { h.style.left = ox + p[0] * esc + 'px'; h.style.top = oy + p[1] * esc + 'px'; };
+    pos(); visor.appendChild(h);
+    h.addEventListener('pointerdown', e => { h.setPointerCapture(e.pointerId); lupa.style.display = 'block'; lupa.style.left = (p[0] < FW / 2 ? rv.width - 108 : 12) + 'px'; });
+    h.addEventListener('pointermove', e => {
+      if (!h.hasPointerCapture(e.pointerId)) return;
+      p[0] = Math.max(0, Math.min(FW, (e.clientX - rc.left) / esc)); p[1] = Math.max(0, Math.min(FH, (e.clientY - rc.top) / esc));
+      pos(); desenhar();
+      lc.imageSmoothingEnabled = false; lc.fillStyle = '#000'; lc.fillRect(0, 0, 96, 96);
+      lc.drawImage(foto, p[0] - 16 * K, p[1] - 16 * K, 32 * K, 32 * K, 0, 0, 96, 96);
+      agendarLado();
+    });
+    h.addEventListener('pointerup', () => { lupa.style.display = 'none'; atualizarLado(); });
+  });
+}
+let pedido = 0;
+function agendarLado() { if (pedido) return; pedido = requestAnimationFrame(() => { pedido = 0; atualizarLado(); }); }
+
+document.querySelectorAll('.estados button').forEach(b => b.onclick = () => {
+  if (b.dataset.passo === 'anexar') { paginas = []; rodar = 0; }
+  passo = b.dataset.passo; render();
+});
+[['tDobra', 'dobra'], ['tSombra', 'sombra'], ['tTorta', 'torta']].forEach(([id, k]) => {
+  const b = document.getElementById(id);
+  b.onclick = () => { opc[k] = !opc[k]; b.setAttribute('aria-pressed', String(opc[k])); fotografar(); atualizarLado(); render(); };
+});
+fotografar(); atualizarLado(); render();
+</script>
+</body>
+</html>

@@ -47,6 +47,13 @@ const P = {
   // `galeria` quer dizer escolher uma imagem que JÁ está no aparelho (14/12/2026),
   // ao lado da `camera`, que é tirar uma agora. Um quadro com um monte e o sol.
   galeria: 'M4 5h16v14H4z|M4 16l5-5 4 4 2.5-2.5L20 17',
+  // `digitalizar` quer dizer fotografar uma FOLHA e fazer dela um PDF direito
+  // (15/12/2026), e só isso: os quatro cantos de um enquadramento à volta de
+  // linhas de texto. A `camera` é uma fotografia qualquer.
+  digitalizar: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4|M8 9h8M8 12h8M8 15h5',
+  // `rodar` quer dizer rodar uma página um quarto de volta (15/12/2026). O
+  // `refresh` é «alternar» e «repor».
+  rodar: 'M20 11a8 8 0 1 0-2.3 5.7|M20 4v7h-7',
   // `descarregar` (14/12/2026) é trazer um documento da casa para este
   // aparelho — o PDF com texto. Não é `share` (partilhar com quem não tem a
   // app) nem `printer` (exportar para imprimir).
