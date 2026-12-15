@@ -786,7 +786,8 @@ O que se afasta dela, e porquê:
   baixo da frase dos erros, um botão comum (`actBg`/`actBrd`, rótulo de 14/700 em `actFg`, ícone
   `descarregar` de 18 em `titulo`, novo) com a segunda linha de 11,5 «A fotografia e o texto lido,
   com a cara da ficha» (num PDF, «O texto lido, com a cara da ficha — procura-se no Ctrl+F»). Só
-  aparece com texto lido. Toca-se e abre-se o `PreVisualizarPDF` «O PDF com o texto lido» (1.27.0),
+  aparece com texto lido. Toca-se e abre-se o `PreVisualizarPDF` «O PDF com o texto lido» (1.27.0; a
+  moldura enche a caixa de 430 a qualquer largura e o documento rola dentro dela, desde a 1.27.1),
   com o documento do `paginaDaApp`: secção «Documento» (a imagem, ou a frase de que o original é
   um PDF) e «Texto lido» (parágrafos de 11 pt, e a nota dos erros). Num original em PDF, também
   «Descarregar o original», numa linha. A ler, o botão aparece desligado (opacidade 0,45) e a frase

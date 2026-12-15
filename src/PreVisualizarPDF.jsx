@@ -44,8 +44,15 @@ import { guardarPDF } from './guardar-ficheiro';
 // folha — assim o que se vê é a PROPORÇÃO do papel, e não um documento
 // espremido com as linhas a partir noutros sítios.
 const LARGURA_DO_PAPEL = 760;
-const ALTURA_DA_MOLDURA = 2200;      // duas páginas, e a moldura rola por dentro
 const ALTURA_DA_CAIXA = 430;
+
+// ⚠ A ALTURA da moldura é a da caixa desfeita a escala: depois do `scale` ela
+// enche a caixa à justa, e o documento rola POR DENTRO dela. Era um valor fixo
+// (2200, «duas páginas»), e a moldura é filha de uma coluna flex com
+// `flexShrink: 1`: o navegador encolhia-a para a caixa (428) ANTES da escala, e
+// no telemóvel (0,49) o papel ocupava 209 px — um terço da caixa, e o resto
+// vazio (15/12/2026, medido a 402 px). Por isso também o `flexShrink: 0`.
+export const alturaDaMoldura = (escala) => (escala > 0 ? Math.ceil(ALTURA_DA_CAIXA / escala) : 0);
 
 export default function PreVisualizarPDF({ t, nome, html, titulo, sub, acento, onFechar }) {
   const [largura, setLargura] = useState(0);
@@ -99,7 +106,8 @@ export default function PreVisualizarPDF({ t, nome, html, titulo, sub, acento, o
               title: `Pré-visualização de ${nome}`,
               style: {
                 width: LARGURA_DO_PAPEL,
-                height: ALTURA_DA_MOLDURA,
+                height: alturaDaMoldura(escala),
+                flexShrink: 0,
                 border: 0,
                 backgroundColor: '#FFFFFF',
                 transform: `scale(${escala})`,
