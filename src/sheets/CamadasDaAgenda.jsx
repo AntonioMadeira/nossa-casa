@@ -140,8 +140,11 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
 function Formulario({ t, form, muda, criancas, membros }) {
   const chave = (v) => (v ? `d${v}` : null);
   const iso = (k) => (k ? k.slice(1) : '');
-  const data = (rotulo, campo, placeholder) => (
-    <View style={{ flexGrow: 1, flexBasis: 260, gap: S.xs }}>
+  // ⚠ `naFila`: o `flexBasis: 260` é a LARGURA numa fila e a ALTURA numa
+  // coluna. O início das aulas, sozinho na coluna do formulário, ganhava 260 px
+  // de altura — um buraco de 200 px por baixo do campo, publicado na 1.30.0.
+  const data = (rotulo, campo, placeholder, naFila) => (
+    <View style={naFila ? { flexGrow: 1, flexBasis: 260, gap: S.xs } : { gap: S.xs }}>
       {rotulo ? <Label t={t}>{rotulo}</Label> : null}
       <CampoData t={t} valor={chave(form[campo])} placeholder={placeholder}
         onChange={(k) => muda({ [campo]: iso(k) })} />
@@ -151,8 +154,8 @@ function Formulario({ t, form, muda, criancas, membros }) {
     <View style={{ gap: S.xs }}>
       <Label t={t}>{titulo}</Label>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
-        {data(null, `${campo}_de`, 'de dd/mm/aaaa')}
-        {data(null, `${campo}_ate`, 'até dd/mm/aaaa')}
+        {data(null, `${campo}_de`, 'de dd/mm/aaaa', true)}
+        {data(null, `${campo}_ate`, 'até dd/mm/aaaa', true)}
       </View>
     </View>
   );

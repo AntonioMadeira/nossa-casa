@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.30.0';
+export const APP_VERSION = '1.30.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -174,6 +174,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.30.1', d: '21/12/2026', k: 'corrigido', a: 'Agenda', t: 'No telemóvel, o formulário do ano letivo tinha um espaço vazio por baixo do «Início das aulas»' },
   { v: '1.30.0', d: '21/12/2026', k: 'novo', a: 'Agenda', t: 'O calendário escolar escreve-se na própria app: em «escola e feriados», um adulto acrescenta o ano letivo seguinte com as datas do despacho — o início das aulas, as férias do Natal, do Carnaval e da Páscoa, o último dia de aulas de cada criança e os dias sem aulas da escola (pontes, formações). Vale para toda a casa, e o regresso às aulas calcula-se. O ano que veio com a app também se pode corrigir' },
   { v: '1.30.0', d: '21/12/2026', k: 'novo', a: 'Início', t: 'A partir de 1 de julho, se o ano letivo seguinte ainda não tiver datas, o Início lembra-o aos adultos; tocar no aviso abre o formulário desse ano. O aviso desaparece quando o ano fica escrito' },
   { v: '1.29.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura», ao lado de «registar despesa»: a câmara procura o código QR da fatura e a despesa sai preenchida — o total, o IVA, a data, o NIF da loja e de quem a pediu. O código não traz o nome da loja: escreve-se uma vez e a casa lembra-o, com o envelope, para a próxima. No computador larga-se a fotografia da fatura. A fatura não sai do aparelho para ser lida, e uma fatura já registada não entra duas vezes' },
