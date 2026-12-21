@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.31.0';
+export const APP_VERSION = '1.31.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -176,6 +176,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.31.1', d: '21/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, o cartão da Saúde do Painel mostra a medicação a acabar na lista e na linha do tempo, e a frase fala do que é mais urgente — uma caixa que acaba amanhã já não fica atrás de uma receita que expira daqui a três semanas. A caixa que acaba em dois dias ou menos põe o cartão a vermelho' },
+  { v: '1.31.1', d: '21/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, na linha do tempo do Painel, a etiqueta de uma marca de hoje ou de daqui a um mês saía do cartão — por cima do menu, à esquerda. Perto das pontas encosta-se agora para dentro' },
   // O que faltava das propostas do mercado (design/o-que-o-mercado-faz-dezembro.dc.html).
   { v: '1.31.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também o PDF que a loja envia por correio: escolhe-se (ou larga-se, no computador) e o código QR procura-se na primeira, na última e na segunda página. O PDF lê-se no próprio aparelho e não sai dele' },
   { v: '1.31.0', d: '21/12/2026', k: 'novo', a: 'Início', t: 'Quando a caixa de um medicamento acaba antes da receita, o «Precisa de Si» avisa três dias antes — «Medicação a acabar», com o nome e o dia —, e continua a avisar depois de acabar enquanto a receita corre. Só o vê quem vê a ficha' },

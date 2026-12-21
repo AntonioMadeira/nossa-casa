@@ -83,8 +83,23 @@ describe('onde aparece', () => {
     expect(inicio).toMatch(/Medicação a acabar · \$\{c\.member\}/);
   });
 
-  test('o painel de Saúde do computador conta as caixas', () => {
-    expect(ler('src/desktop/Desktop.jsx')).toMatch(/caixas\.length \? `Medicação/);
+  // 1.31.1: o cartão contava a caixa na cor e escondia-a na frase, na lista e
+  // na linha do tempo — uma caixa que acabava amanhã ficava atrás de uma
+  // receita que expirava daqui a três semanas.
+  test('o painel de Saúde do computador: a cor, a frase do mais urgente, e a lista', () => {
+    const d = ler('src/desktop/Desktop.jsx');
+    expect(d).toMatch(/caixas\.some\(c => c\.dias <= 1\) \? 'err'/);
+    expect(d).toMatch(/\.reduce\(\(a, b\) => \(!a \|\| b\.dias < a\.dias \? b : a\), null\)/);
+    expect(d).toMatch(/Medicação \$\{artigoDe\(st, c\.member\)\} \$\{c\.member\} a acabar/);
+    expect(d).toMatch(/dados: \{ consultas, receitas, caixas \}/);
+    expect(d).toMatch(/\.\.\.caixas\.map\(c => \(\{ quem: c\.member, dias: c\.dias, texto: `Medicação · \$\{c\.nome\}`/);
+  });
+
+  // Vista na mesma fotografia: a etiqueta de uma marca de hoje saía do cartão.
+  test('na linha do tempo, a etiqueta perto das pontas encosta-se para dentro', () => {
+    const d = ler('src/desktop/Desktop.jsx');
+    expect(d).toMatch(/marginLeft: m\.fracao < 0\.15 \? -7 : m\.fracao > 0\.85 \? -193 : -100/);
+    expect(d).not.toMatch(/width: 200, marginLeft: -100,/);
   });
 
   test('a loja expõe a função', () => {

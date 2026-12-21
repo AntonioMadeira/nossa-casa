@@ -609,7 +609,8 @@ oferece o que ele recusaria.
     `isEvalSupported: false` e sem XFA, e não sai do aparelho.
   - *Medicação a acabar*: quando `planoDaReceita` diz que a caixa acaba antes da receita, o «Precisa
     de Si» avisa três dias antes e depois de acabar, enquanto a receita corre (`caixasAAcabarDe`,
-    com a visibilidade da ficha); o painel do computador conta-a na Saúde.
+    com a visibilidade da ficha); no computador, o cartão da Saúde do Painel põe-na na lista e na
+    linha do tempo, e a frase fala do mais urgente dos três (consulta, receita, caixa) — 1.31.1.
   - *Rotação semanal*: a tarefa guarda a segunda-feira em que a rotação começou (`tarefas.roda_desde`,
     AAAA-MM-DD, migração 1793700000; 9 provas em `provar-rotacao.mjs`), e quem a tem em cada
     semana calcula-se (`src/rotacao.js`): a criança de base mais as semanas passadas, à volta da

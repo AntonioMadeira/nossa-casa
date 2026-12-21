@@ -616,8 +616,17 @@ function areasDoPainel(st, user) {
   const consultas = consultasProximas(user);
   const receitas = receitasAExpirar(user);
   const caixas = caixasAAcabar ? caixasAAcabar(user) : [];
-  const saude = consultas.some(c => c.dias <= 1) || receitas.some(d => d.dias <= 1) ? 'err'
+  const saude = consultas.some(c => c.dias <= 1) || receitas.some(d => d.dias <= 1) || caixas.some(c => c.dias <= 1) ? 'err'
     : consultas.length || receitas.length || caixas.length ? 'warn' : 'ok';
+  // A frase fala do MAIS URGENTE dos três (21/12/2026, 1.31.1). Falava da
+  // consulta, senão da receita, senão da caixa — e uma caixa que acaba amanhã
+  // ficava atrás de uma receita que expira daqui a três semanas. Num empate,
+  // a consulta, depois a receita.
+  const fraseSaude = [
+    ...consultas.slice(0, 1).map(c => ({ dias: c.dias, texto: `Consulta ${artigoDe(st, c.member)} ${c.member} ${quandoEm(c.dias)}` })),
+    ...receitas.slice(0, 1).map(d => ({ dias: d.dias, texto: `Receita ${artigoDe(st, d.member)} ${d.member} a expirar` })),
+    ...caixas.slice(0, 1).map(c => ({ dias: c.dias, texto: `Medicação ${artigoDe(st, c.member)} ${c.member} a acabar` })),
+  ].reduce((a, b) => (!a || b.dias < a.dias ? b : a), null);
   const porComprar = allItems().filter(i => (s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done');
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros));
   const garantias = garantiasAExpirar();
@@ -636,10 +645,8 @@ function areasDoPainel(st, user) {
         : aConfirmar.length ? plural(aConfirmar.length, 'a confirmar', 'a confirmar')
         : tarefas.length ? `${tarefas.length} por fazer` : 'Nada por fazer', dados: { tarefas } },
     { k: 'saude', n: 'Saúde', icone: 'heartPulse', est: saude,
-      frase: consultas.length ? `Consulta ${artigoDe(st, consultas[0].member)} ${consultas[0].member} ${quandoEm(consultas[0].dias)}`
-        : receitas.length ? `Receita ${artigoDe(st, receitas[0].member)} ${receitas[0].member} a expirar`
-        : caixas.length ? `Medicação ${artigoDe(st, caixas[0].member)} ${caixas[0].member} a acabar` : 'Nada marcado',
-      dados: { consultas, receitas } },
+      frase: fraseSaude ? fraseSaude.texto : 'Nada marcado',
+      dados: { consultas, receitas, caixas } },
     { k: 'compras', n: 'Compras', icone: 'fileDone', est: porComprar.length > 20 ? 'warn' : 'ok',
       frase: porComprar.length ? plural(porComprar.length, 'artigo na lista', 'artigos na lista') : 'A lista está vazia',
       dados: { porComprar } },
@@ -791,8 +798,13 @@ const LinhaDoTempo = ({ t, marcas, rotulos }) => (
       <React.Fragment key={i}>
         <View style={{ position: 'absolute', left: `${m.fracao * 100}%`, top: 52, width: 14, height: 14, marginLeft: -7,
           borderRadius: R.pill, backgroundColor: m.cor }} />
-        <View style={{ position: 'absolute', left: `${m.fracao * 100}%`, top: i % 2 ? 90 : 0, width: 200, marginLeft: -100,
-          alignItems: 'center', gap: 2 }}>
+        {/* ⚠ A etiqueta tem 200 px e ficava CENTRADA na marca: uma marca de
+            hoje ou amanhã deitava metade dela para fora do cartão, por cima do
+            menu (visto a 21/12/2026, 1.31.1). Perto das pontas encosta-se à
+            marca, para dentro. */}
+        <View style={{ position: 'absolute', left: `${m.fracao * 100}%`, top: i % 2 ? 90 : 0, width: 200,
+          marginLeft: m.fracao < 0.15 ? -7 : m.fracao > 0.85 ? -193 : -100,
+          alignItems: m.fracao < 0.15 ? 'flex-start' : m.fracao > 0.85 ? 'flex-end' : 'center', gap: 2 }}>
           {m.pessoa}
           <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text1 }}>{m.texto}</Text>
         </View>
@@ -802,7 +814,7 @@ const LinhaDoTempo = ({ t, marcas, rotulos }) => (
 );
 
 function PalcoSaude({ t, st, dados, onFicha, onSaude }) {
-  const { consultas, receitas } = dados;
+  const { consultas, receitas, caixas = [] } = dados;
   const { membros } = st;
   const abrir = (quem) => (onFicha ? onFicha(quem) : onSaude && onSaude());
   const itens = [
@@ -810,8 +822,12 @@ function PalcoSaude({ t, st, dados, onFicha, onSaude }) {
       quando: `${dayLabel(c.day).replace('Hoje · ', 'hoje, ')}${c.time ? ` às ${c.time}` : ''}` })),
     ...receitas.map(d => ({ quem: d.member, dias: d.dias, texto: `Receita · ${d.title}`,
       quando: d.dias < 0 ? `expirou há ${plural(-d.dias, 'dia', 'dias')}` : d.dias === 0 ? 'expira hoje' : `expira em ${plural(d.dias, 'dia', 'dias')}` })),
+    // A caixa que acaba antes da receita (1.31.1) — a mesma lista do Início.
+    ...caixas.map(c => ({ quem: c.member, dias: c.dias, texto: `Medicação · ${c.nome}`,
+      quando: c.dias < 0 ? `a caixa acabou há ${plural(-c.dias, 'dia', 'dias')}` : c.dias === 0 ? 'a caixa acaba hoje'
+        : c.dias === 1 ? 'a caixa acaba amanhã' : `a caixa acaba em ${plural(c.dias, 'dia', 'dias')}` })),
   ].sort((a, b) => a.dias - b.dias);
-  if (!itens.length) return <Calmo t={t} titulo="Nada marcado." texto="Nenhuma consulta nos próximos dias e nenhuma receita a expirar." />;
+  if (!itens.length) return <Calmo t={t} titulo="Nada marcado." texto="Nenhuma consulta nos próximos dias, nenhuma receita a expirar e nenhuma caixa a acabar." />;
   const JANELA = 30;
   return (
     <>
