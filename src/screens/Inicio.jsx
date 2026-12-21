@@ -10,15 +10,18 @@ import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Tile, Avatar, Empty, 
 import Icon from '../Icon';
 import { prazoDoIrs } from '../fatura-qr';
 import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
+import RevisaoDaSemana from '../sheets/RevisaoDaSemana';
+import AvisoDeAniversario from '../sheets/AvisoDeAniversario';
+import { fazAnos } from '../aniversarios';
 
 // ── O «Precisa de Si» ─────────────────────────────────────────────────────────
 // A lista do que espera por quem está a olhar, por ordem de urgência. Vivia
 // dentro do Início; saiu para aqui (08/12/2026) para a versão desktop
 // (`src/desktop/`) mostrar EXATAMENTE as mesmas linhas — duas cópias da mesma
 // regra divergiam no primeiro dia. O Início do telemóvel não mudou.
-export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda, onAnoLetivo }) {
+export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda, onAnoLetivo, onSemana, onAniversario }) {
   const { s, allTasks, envelopes, acerto, acertado, oNome, trocasDeHoje, contasAVencer,
-          garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas, caixasAAcabar } = st;
+          garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas, caixasAAcabar, testesProximos } = st;
   const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
   const toConfirm = tasks.filter(x => s.pending[x.id] || st.estadoDaTarefa(x).aguarda);
   const overdue = tasks.filter(x => x.today && !s.done[x.id] && !s.pending[x.id]
@@ -74,7 +77,16 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
   // que estava errado de facto: a faixa das linhas cinzentas era o `text3` em
   // vez da linha mais clara do protótipo, e a faixa e o ícone passaram a ser
   // duas cores em todas as linhas — como lá.
-  if (toConfirm.length) needs.push({ icon: 'clock', color: t.text3, line: t.faixa,
+  // A semana de cada criança por rever (21/12/2026): ao domingo, ou quando
+  // ficou por confirmar alguma de um dia que passou. Quando há, SUBSTITUI a
+  // linha das tarefas a confirmar — duas portas para a mesma decisão é a
+  // classe que `duas-portas-para-a-mesma-decisao` guarda.
+  const semanas = st.semanasPorRever && onSemana ? st.semanasPorRever() : [];
+  semanas.forEach(sem => needs.push({ icon: 'clock', color: t.text3, line: t.faixa,
+    title: `Semana ${st.artigo ? `d${st.artigo(sem.kid)}` : 'de'} ${sem.kid} por rever`,
+    sub: `${sem.porConfirmar.length} por confirmar${st.pontosNasTarefas && sem.pontosPorConfirmar ? ` · ${plural(sem.pontosPorConfirmar, 'ponto', 'pontos')}` : ''}${sem.ficaram.length ? ` · ${sem.ficaram.length} ${sem.ficaram.length === 1 ? 'ficou' : 'ficaram'} por fazer` : ''}`,
+    go: () => onSemana(sem.kid) }));
+  if (toConfirm.length && !semanas.length) needs.push({ icon: 'clock', color: t.text3, line: t.faixa,
     title: plural(toConfirm.length, 'tarefa a confirmar', 'tarefas a confirmar'),
     sub: [...new Set(toConfirm.map(x => x.who))].join(', '), go: () => go('tarefas') });
   // As trocas de tarefas entre as crianças, de hoje: informação, não risco —
@@ -180,6 +192,18 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
     title: `Consulta · ${c.member}`,
     sub: `${c.specialty} · ${dayLabel(c.day)}${c.time ? ` às ${c.time}` : ''}`,
     go: () => (onFicha ? onFicha(c.member) : onSaude()) }));
+  // Os testes marcados das crianças, a partir de uma semana antes (21/12/2026).
+  // Azul como a consulta: é uma data a lembrar, não um prazo a falhar.
+  (testesProximos ? testesProximos(user, 7) : []).forEach(e => needs.push({ icon: 'escola', color: t.state.infoTexto, line: t.state.info,
+    title: `${e.title}${e.who ? ` · ${e.who}` : ''}`,
+    sub: dayLabel(e.day),
+    go: () => go('agenda') }));
+  // Os aniversários (21/12/2026): os dias antes que se escolheram, a quem foi
+  // escolhido. A linha abre a folha com «Prenda na lista» e «Já tratado».
+  (st.avisosDeAniversarioPara ? st.avisosDeAniversarioPara(user) : []).forEach(a => needs.push({ icon: 'bolo', color: t.state.infoTexto, line: t.state.info,
+    title: `Aniversário de ${a.nome}`,
+    sub: [dayLabel(a.dia), fazAnos(a.idade)].filter(Boolean).join(' · '),
+    go: () => (onAniversario ? onAniversario(a) : go('agenda')) }));
   if (overdue.length) needs.push({ icon: 'checkSquare', color: t.text3, line: t.faixa,
     title: plural(overdue.length, 'tarefa por fazer hoje', 'tarefas por fazer hoje'),
     sub: [...new Set(overdue.map(x => x.who))].join(', '), go: () => go('tarefas') });
@@ -213,8 +237,10 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
   // O ano letivo em falta abre a folha da Escola e Feriados aqui mesmo, já no
   // formulário desse ano — ir à Agenda e procurar o botão era um passo a mais.
   const [anoLetivo, setAnoLetivo] = useState(null);
+  const [semana, setSemana] = useState(null);
+  const [aniversario, setAniversario] = useState(null);
   const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
-    onAnoLetivo: setAnoLetivo });
+    onAnoLetivo: setAnoLetivo, onSemana: setSemana, onAniversario: setAniversario });
 
   const needsPg = usePaged(needs);
   // E as contas fixas que vencem hoje, como na Agenda: não são eventos —
@@ -462,6 +488,8 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
       </Tile>
 
       {anoLetivo ? <CamadasDaAgenda t={t} user={user} abrirAno={anoLetivo} onClose={() => setAnoLetivo(null)} /> : null}
+      {semana ? <RevisaoDaSemana t={t} kid={semana} onClose={() => setSemana(null)} /> : null}
+      {aniversario ? <AvisoDeAniversario t={t} user={user} aniversario={aniversario} onClose={() => setAniversario(null)} /> : null}
     </>
   );
 }

@@ -57,6 +57,11 @@ const P = {
   recibo: 'M6 3h12v18l-3-2-3 2-3-2-3 2z|M9 8h6|M9 12h6',
   // O feriado (21/12/2026): a bandeira. Só os feriados da Agenda.
   feriado: 'M5 21V4|M5 4h12l-2 4 2 4H5',
+  // O aniversário (21/12/2026): o bolo com uma vela. Só os aniversários.
+  bolo: 'M4 21h16|M5 21v-8h14v8|M5 16.5c2.3 1.3 4.7 1.3 7 0s4.7-1.3 7 0|M12 13V9.5|M12 7c-1-.9-1-2 0-3 1 1 1 2.1 0 3',
+  // O telefone (21/12/2026): o auscultador. Quer dizer «ligar» e mais nada —
+  // os contactos úteis e o botão de ligar das fichas.
+  telefone: 'M21 16.5v3a2 2 0 0 1-2.2 2A18 18 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.4 10.9a15 15 0 0 0 4.7 4.7l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z',
   // A escola (21/12/2026): o capelo. Só o calendário escolar.
   escola: 'M3 9l9-5 9 5-9 5z|M7 11v5c3 2 7 2 10 0v-5',
   // `rodar` quer dizer rodar uma página um quarto de volta (15/12/2026). O

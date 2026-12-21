@@ -143,6 +143,10 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     // O catálogo de produtos e os preços observados (21/12/2026), pela mesma
     // razão: apontam à `casa` e a quem os escreveu, e nada disso se apaga aqui.
     'produtos', 'precos',
+    // Os aniversários e os contactos (21/12/2026), pela mesma razão: apontam à
+    // `casa` e aos membros (quem avisar, quem escreveu), e nada disso se apaga
+    // aqui. Os `equipamentos` (que apontam aos contactos) já saíram acima.
+    'aniversarios', 'contactos',
   ];
 
   const apagadas = {};

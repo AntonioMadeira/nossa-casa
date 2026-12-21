@@ -13,6 +13,11 @@ import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas, chaveDoArtigo } from './precos';
 import { cadeiaDoNif, aplicarConfirmacao } from './fatura-linhas';
+import { semAEscrita } from './produtos-e-precos';
+import { testesProximos as testesDe, disciplinasDe } from './testes-escolares';
+import { semanaDe, pedeRevisao } from './semana-da-crianca';
+import { GRUPOS_DE_CONTACTO } from './contactos';
+import { aniversariosNaAgenda, avisosDeAniversario, podeVerAniversario, proximo as proximoAniversario, chaveTratado, problemaDoAniversario } from './aniversarios';
 import { categoriasDaCasa } from './categorias-de-equipamento';
 import { ficheiroDeEnvio } from './documentos';
 // As decisões sobre o que vai para a agenda da Google — puras, e num ficheiro
@@ -238,6 +243,8 @@ export const CAMPOS_COM_MEMBRO = [
   // O último dia de aulas de cada criança, num mapa `{ nome: dia }` dentro de
   // cada ano letivo (21/12/2026).
   { chave: 'anosLetivos', forma: 'lista', mapas: ['fimAulas'] },
+  // Quem é avisado de cada aniversário (21/12/2026).
+  { chave: 'aniversarios', forma: 'lista', campos: ['por'], listas: ['avisar'] },
 ];
 
 // Devolve o estado com o membro renomeado. Pura de propósito: assim prova-se
@@ -339,7 +346,7 @@ const DATA_KEYS = [
   'newItems', 'itemGone', 'itemEdits', 'itemOrder', 'feitas', 'listasIds', 'envelopesDaCasa', 'seccoesDaCasa', 'iconesDeSeccao', 'mes',
   'metasDaCasa', 'metaMovs', 'metasProprias', 'objetivosCofre', 'pratos', 'ementa',
   'contasFixas', 'contasPagas', 'contratos', 'trocas', 'extractos',
-  'faturas', 'nifs', 'camadasByUser', 'anosLetivos', 'produtos',
+  'faturas', 'nifs', 'camadasByUser', 'anosLetivos', 'produtos', 'aniversarios', 'aniversariosTratados', 'contactos', 'healthContactos',
   'newEquip', 'equipGone', 'equipEdits', 'schemeByUser', 'themeByUser', 'visualByUser', 'notif',
   'rotate', 'urg', 'due', 'monthName', 'monthLimits', 'monthZero', 'clearedSeeds',
   'eventGone', 'eventEdits', 'roles', 'pins', 'pontosLigados', 'ementaDesligada', 'iconesDesligados', 'pointValue', 'payDay', 'splitHalf',
@@ -748,6 +755,20 @@ export const DEMO = () => ({
   // Os anos letivos escritos pela casa (o formulário do despacho). Vazio: a
   // demonstração usa o 2026/27 que vem com a app.
   anosLetivos: [],
+  // Os aniversários da casa (21/12/2026): nome, dia e mês, e o ano só para a
+  // idade. `aniversariosTratados` é o «Já tratado» de cada um, por ano — fica
+  // neste aparelho, como o arquivo das consultas.
+  aniversarios: [
+    { id: 'aniv-avo', nome: 'Avó Teresa', dia: 27, mes: 12, ano: 1946, avisar: ['Rita', 'Tomás'], diasAntes: 7, visibilidade: 'casa', por: 'Rita' },
+    { id: 'aniv-tio', nome: 'Tio Rui', dia: 14, mes: 2, ano: null, avisar: ['Tomás'], diasAntes: 3, visibilidade: 'adultos', por: 'Tomás' },
+  ],
+  aniversariosTratados: {},
+  // Os contactos úteis da casa (21/12/2026): só os adultos.
+  contactos: [
+    { id: 'ct-pediatra', nome: 'Dra. Ana Costa', papel: 'Pediatra · Léo e Mia', telefone: '+351 912 345 678', email: '', grupo: 'Saúde' },
+    { id: 'ct-escola', nome: 'Secretaria da escola', papel: 'Léo e Mia', telefone: '+351 231 000 111', email: '', grupo: 'Escola' },
+    { id: 'ct-canalizador', nome: 'João Canalizador', papel: 'Canalização', telefone: '+351 965 432 100', email: '', grupo: 'Casa' },
+  ],
   // Os extractos dos meses que o servidor derivou (`extractosDe`): o mais
   // recente primeiro, cada um com os seus movimentos por ordem do tempo.
   //
@@ -864,6 +885,8 @@ export const DEMO = () => ({
   // descreve o defeito, e a mesma prova de fumo apanhou-o outra vez. Uma
   // consulta arquivada é `{ id: true }`; arquivar não apaga nada.
   healthArchived: {},
+  // O contacto de cada consulta, neste aparelho (21/12/2026).
+  healthContactos: {},
   googleCalendarImported: {}, // eventId -> true (track which Google Calendar events were imported)
   // ⚠ O que ainda não chegou à agenda da Google, e porquê está no
   // `agenda-google.js`. Uma escrita que falha não se engole: se «tudo o que se
@@ -910,8 +933,8 @@ export const BLANK = () => ({
   ...DEMO(), done: {}, urg: {}, due: {}, vaultMoves: [],
   clearedSeeds: true, shopHistory: [], health: [],
   healthNotes: {}, healthRecipes: {}, healthDecisions: {}, healthTomas: {}, healthAlergias: {}, googleCalendarImported: {},
-  healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, filaGoogle: [],
-  faturas: [], nifs: {}, anosLetivos: [], produtos: [],
+  healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, healthContactos: {}, filaGoogle: [],
+  faturas: [], nifs: {}, anosLetivos: [], produtos: [], aniversarios: [], aniversariosTratados: {}, contactos: [],
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -1121,6 +1144,15 @@ export function StoreProvider({ children }) {
           const nomes = new Set(la.map(p => chaveDoArtigo(p.nome)));
           return [...la, ...(x.produtos || []).filter(p => !p.idServidor && !nomes.has(chaveDoArtigo(p.nome)))];
         })(),
+        // Os aniversários e os contactos (21/12/2026): o servidor manda, e fica
+        // o que este aparelho ainda não fez subir. Um servidor sem a coleção
+        // (`undefined`) não apaga o que há.
+        aniversarios: casa.aniversarios
+          ? [...casa.aniversarios, ...(x.aniversarios || []).filter(a => !a.idServidor && String(a.id).startsWith('aniv-l-'))]
+          : (x.aniversarios || []),
+        contactos: casa.contactos
+          ? [...casa.contactos, ...(x.contactos || []).filter(c => !c.idServidor && String(c.id).startsWith('ct-l-'))]
+          : (x.contactos || []),
         precos: (() => {
           const la = casa.precos || [];
           const ids = new Set(la.map(o => o.id));
@@ -1997,6 +2029,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const allEvents = () => [...(s.clearedSeeds ? [] : EVENTS), ...s.added, ...s.health.map(h => h.event).filter(Boolean)]
     .filter(e => e && !s.eventGone[e.id])
     .map(e => ({ ...e, ...(s.eventEdits[e.id] || {}) }));
+  // Os testes marcados (21/12/2026, `src/testes-escolares.js`): os que quem
+  // pergunta pode VER, de hoje a `dias` à frente. A criança pede os dela.
+  const testesProximos = (viewer, dias = 7, quem = null) =>
+    testesDe(allEvents().filter(e => podeVerEvento(e, viewer, quadro)), { quem, dias, diasAte: daysUntil });
+  const disciplinasDaCasa = () => disciplinasDe(allEvents());
   // Como allTasks: sementes do código, sobrepostas pelas edições do utilizador.
   // As sementes são só de leitura, por isso editar é gravar um remendo.
   // ⚠ As OUTRAS fotografias (06/12/2026) são uma LISTA, e não se sobrepõem como
@@ -2110,6 +2147,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(campos.warrantyEnd !== undefined ? { garantiaAte: campos.warrantyEnd } : {}),
       ...(campos.maint !== undefined ? { manutencao: campos.maint } : {}),
       ...(campos.maintDate !== undefined ? { manutencaoAte: campos.maintDate } : {}),
+      // O contacto (21/12/2026): só o de um contacto que já está no servidor.
+      ...(campos.contacto !== undefined ? { contacto: (contactoDaCasa(campos.contacto) || {}).idServidor || '' } : {}),
     }).catch(() => {});
   };
 
@@ -2926,10 +2965,129 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const diasDaCasaPara = (viewer, de, ate) => {
     const criancas = Object.keys(quadro).filter(n => quadro[n] && quadro[n].kid);
     const escolar = calendarioEscolar(s.anosLetivos || []);
-    return diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas: camadasDe(viewer), criancas, escolar }).map(d => ({
+    const camadas = camadasDe(viewer);
+    const eCrianca = !!(quadro[viewer] && quadro[viewer].kid);
+    return [
+      ...diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas, criancas, escolar }),
+      ...(camadas.aniversarios === false ? [] : aniversariosNaAgenda(s.aniversarios || [], { de, ate, eCrianca })),
+    ].map(d => ({
       id: d.id, day: d.day, time: '', title: d.nome, who: d.quem, owner: null,
       diaDaCasa: d.tipo,
     }));
+  };
+
+  // ── Os aniversários (21/12/2026) ────────────────────────────────────────
+  //
+  // Uma camada da Agenda e um aviso no «Precisa de Si» de quem foi escolhido,
+  // os dias antes que se escolheram. A app não guarda a data de nascimento de
+  // ninguém: os da casa escrevem-se aqui como os outros, se se quiser.
+  // Só os adultos escrevem; uma criança vê os da «casa toda» e é avisada dos
+  // que a avisam. A prenda nunca lhe aparece.
+  const eCriancaNaCasa = (quem) => !!(quadro[quem] && quadro[quem].kid);
+  const aniversariosDaCasa = (viewer) => (s.aniversarios || [])
+    .filter(a => podeVerAniversario(a, eCriancaNaCasa(viewer)))
+    // ⚠ O `dia` e o `ano` do próximo NÃO se espalham por cima: o formulário
+    // lê daqui o dia do mês e o ano de nascimento.
+    .map(a => { const p = proximoAniversario(a, TODAY_KEY); return { ...a, quando: p.dia, faltam: p.faltam, idade: p.idade }; })
+    .sort((x, y) => x.faltam - y.faltam || x.nome.localeCompare(y.nome, 'pt'));
+  const avisosDeAniversarioPara = (viewer) => avisosDeAniversario(s.aniversarios || [],
+    { hoje: TODAY_KEY, quem: viewer, eCrianca: eCriancaNaCasa(viewer), tratados: s.aniversariosTratados || {} });
+  const tratarAniversario = (viewer, id, ano) => set(x => ({
+    aniversariosTratados: { ...(x.aniversariosTratados || {}), [chaveTratado(viewer, id, ano)]: true } }));
+  // A prenda vai para a lista em «Só os adultos» — é uma prenda.
+  const prendaNaLista = (viewer, aniv) => {
+    if (eCriancaNaCasa(viewer)) return null;
+    const id = criarArtigo({ label: `Prenda para ${aniv.nome}`, by: viewer, vis: 'adultos' });
+    tratarAniversario(viewer, aniv.id, aniv.ano);
+    return id;
+  };
+  // Guarda (cria ou altera). Devolve o problema em palavras, ou null.
+  const guardarAniversario = async (f, quem) => {
+    if (eCriancaNaCasa(quem)) return 'Só os adultos escrevem aniversários.';
+    const erro = problemaDoAniversario(f, TODAY.y);
+    if (erro) return erro;
+    const limpo = {
+      nome: String(f.nome).trim().slice(0, 80), dia: Number(f.dia), mes: Number(f.mes),
+      ano: f.ano === '' || f.ano == null ? null : Number(f.ano),
+      avisar: (f.avisar || []).filter(n => quadro[n]), diasAntes: Number(f.diasAntes) || 0,
+      visibilidade: f.visibilidade === 'adultos' ? 'adultos' : 'casa', por: f.por || quem,
+    };
+    const antes = f.id ? (s.aniversarios || []).find(a => a.id === f.id) : null;
+    const id = antes ? antes.id : `aniv-l-${Date.now()}`;
+    const idServidor = antes ? antes.idServidor || null : null;
+    set(x => ({
+      aniversarios: [...(x.aniversarios || []).filter(a => a.id !== id), { ...limpo, id, idServidor }],
+      registo: maisRegisto(x, `Aniversário de ${limpo.nome} ${antes ? 'alterado' : 'acrescentado'}`, 'Agenda'),
+    }));
+    if (sync && sync.ligado()) {
+      const ses = sync.sessao();
+      if (ses) {
+        try {
+          const r = await sync.guardarAniversario({
+            id: idServidor, casa: ses.casa, nome: limpo.nome, dia: limpo.dia, mes: limpo.mes, ano: limpo.ano,
+            avisar: limpo.avisar.map(idDoMembro).filter(Boolean), dias_antes: limpo.diasAntes,
+            visibilidade: limpo.visibilidade, por: ses.membro,
+          });
+          if (r && r.id) set(x => ({ aniversarios: (x.aniversarios || []).map(a => (a.id === id ? { ...a, idServidor: r.id } : a)) }));
+        } catch (e) {
+          return 'O servidor da casa não aceitou o aniversário. Tente outra vez.';
+        }
+      }
+    }
+    return null;
+  };
+  const apagarAniversario = (id) => {
+    const a = (s.aniversarios || []).find(z => z.id === id);
+    if (!a) return;
+    set(x => ({ aniversarios: (x.aniversarios || []).filter(z => z.id !== id),
+      registo: maisRegisto(x, `Aniversário de ${a.nome} apagado`, 'Agenda') }));
+    if (sync && a.idServidor) sync.apagarAniversario(a.idServidor).catch(() => {});
+  };
+
+  // ── Os contactos úteis (21/12/2026) ─────────────────────────────────────
+  //
+  // O pediatra, a secretaria da escola, o canalizador. Só os adultos — o
+  // servidor não devolve uma linha a uma criança. Um equipamento e uma
+  // consulta apontam para um deles (`contacto`), e a ficha ganha «Ligar».
+  // O contacto vive fora da ficha de saúde: é uma pessoa, não um dado clínico.
+  const contactosDaCasa = () => [...(s.contactos || [])].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+  const contactoDaCasa = (id) => (id ? (s.contactos || []).find(c => c.id === id || c.idServidor === id) || null : null);
+  const guardarContacto = async (f, quem) => {
+    if (eCriancaNaCasa(quem)) return 'Só os adultos escrevem contactos.';
+    const nome = String(f.nome || '').trim();
+    if (!nome) return 'Escreva o nome.';
+    if (!String(f.telefone || '').trim() && !String(f.email || '').trim()) return 'Escreva o telefone ou o e-mail.';
+    const limpo = {
+      nome: nome.slice(0, 80), papel: String(f.papel || '').trim().slice(0, 80),
+      telefone: String(f.telefone || '').trim().slice(0, 30), email: String(f.email || '').trim().slice(0, 120),
+      grupo: GRUPOS_DE_CONTACTO.includes(f.grupo) ? f.grupo : 'Outros',
+    };
+    const antes = f.id ? (s.contactos || []).find(c => c.id === f.id) : null;
+    const id = antes ? antes.id : `ct-l-${Date.now()}`;
+    const idServidor = antes ? antes.idServidor || null : null;
+    set(x => ({
+      contactos: [...(x.contactos || []).filter(c => c.id !== id), { ...limpo, id, idServidor }],
+      registo: maisRegisto(x, `Contacto ${limpo.nome} ${antes ? 'alterado' : 'acrescentado'}`, 'Gestão da Casa'),
+    }));
+    if (sync && sync.ligado()) {
+      const ses = sync.sessao();
+      if (ses) {
+        try {
+          const r = await sync.guardarContacto({ id: idServidor, casa: ses.casa, ...limpo, por: ses.membro });
+          if (r && r.id) set(x => ({ contactos: (x.contactos || []).map(c => (c.id === id ? { ...c, idServidor: r.id } : c)) }));
+        } catch (e) {
+          return 'O servidor da casa não aceitou o contacto. Tente outra vez.';
+        }
+      }
+    }
+    return null;
+  };
+  const apagarContacto = (id) => {
+    const c = (s.contactos || []).find(z => z.id === id);
+    if (!c) return;
+    set(x => ({ contactos: (x.contactos || []).filter(z => z.id !== id),
+      registo: maisRegisto(x, `Contacto ${c.nome} apagado`, 'Gestão da Casa') }));
+    if (sync && c.idServidor) sync.apagarContacto(c.idServidor).catch(() => {});
   };
 
   // ── Os anos letivos escritos pela casa (21/12/2026) ─────────────────────
@@ -3096,6 +3254,29 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // artigo novo na lista de compras. Não é uma adivinha: é a casa a lembrar-se
   // do que ela própria escolheu.
   const produtoDaCasa = (nome) => (s.produtos || []).find(p => !p.ignorar && chaveDoArtigo(p.nome) === chaveDoArtigo(nome)) || null;
+
+  // ── Produtos e Preços (21/12/2026) ──────────────────────────────────────
+  //
+  // As duas correções da ficha de um produto: o corredor, e soltar uma escrita
+  // de fatura que ficou mal ligada (a próxima fatura volta a perguntar o que
+  // ela é). O nome NÃO se muda aqui: os preços guardam-se pela chave do nome,
+  // e mudá-lo deixava o histórico para trás.
+  const mudarProduto = (nome, mudar) => {
+    const antes = produtoDaCasa(nome);
+    if (!antes) return;
+    const depois = mudar(antes);
+    set(x => ({ produtos: (x.produtos || []).map(p => (p === antes || (p.nome === antes.nome && !p.ignorar) ? { ...p, ...depois } : p)) }));
+    if (!(sync && sync.ligado())) return;
+    const ses = sync.sessao();
+    if (!ses) return;
+    sync.guardarProduto({ id: antes.idServidor, casa: ses.casa, nome: depois.nome, corredor: depois.corredor,
+      ignorar: depois.ignorar, lidos: depois.lidos, por: ses.membro })
+      .then((r) => { if (r && r.id && !antes.idServidor) set(x => ({ produtos: (x.produtos || []).map(z => (z.nome === antes.nome ? { ...z, idServidor: r.id } : z)) })); })
+      .catch(() => {});
+  };
+  const corredorDoProduto = (nome, corredor) => mudarProduto(nome, p => ({
+    ...p, corredor: corredor && corredor !== SEM_CORREDOR ? corredor : null }));
+  const soltarEscrita = (nome, escrita) => mudarProduto(nome, p => semAEscrita(p, escrita));
 
   // ── Os contratos e as renovações ────────────────────────────────────────
   //
@@ -5260,6 +5441,49 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     }
   };
 
+  // ── Rever a semana de uma criança (21/12/2026) ──────────────────────────
+  //
+  // Os últimos sete dias dela — o por confirmar, o confirmado, o que ficou —
+  // e confirmar de uma vez (`src/semana-da-crianca.js`). Confirmar é o mesmo
+  // gesto de sempre, linha a linha: a linha do servidor ganha o
+  // `confirmada_em` e os pontos passam a contar (INVARIANTE #2). Calcula-se
+  // tudo antes do `set`, e o `set` é UM: vários `tapTask` seguidos liam o
+  // mesmo estado e o último apagava os outros.
+  const semanaDaCrianca = (kid) => semanaDe(kid, {
+    tarefas: allTasks(), feitas: s.feitas || {}, pending: s.pending || {}, hoje: TODAY_KEY.replace(/^d/, ''),
+  });
+  const semanasPorRever = () => criancas.map(semanaDaCrianca)
+    .filter(sem => pedeRevisao(sem, TODAY_KEY.replace(/^d/, '')));
+  const confirmarSemana = (kid, chaves) => {
+    const sem = semanaDaCrianca(kid);
+    const escolhidas = sem.porConfirmar.filter(l => (chaves || []).includes(l.chave));
+    if (!escolhidas.length) return;
+    const hoje = TODAY_KEY.replace(/^d/, '');
+    const agora = new Date().toISOString();
+    const deHoje = escolhidas.filter(l => l.dia === hoje).map(l => l.tarefa);
+    set(x => ({
+      feitas: escolhidas.reduce((f, l) => (f[l.chave] ? { ...f, [l.chave]: { ...f[l.chave], confirmada: true, confirmadaEm: agora } } : f), { ...(x.feitas || {}) }),
+      pending: deHoje.reduce((p, id) => ({ ...p, [id]: false }), { ...(x.pending || {}) }),
+      done: deHoje.reduce((d, id) => ({ ...d, [id]: true }), { ...(x.done || {}) }),
+      registo: maisRegisto(x, `Semana de ${kid} revista: ${escolhidas.length === 1 ? 'uma tarefa confirmada' : `${escolhidas.length} tarefas confirmadas`}`, 'Tarefas'),
+    }));
+    if (!sync) return;
+    const ses = sync.sessao();
+    if (!ses) return;
+    for (const l of escolhidas) {
+      if (l.linha) { sync.confirmarTarefaFeita(l.linha, ses.membro).catch(() => {}); continue; }
+      // Marcada hoje e ainda sem linha: sobe já confirmada, como o adulto faz.
+      const tarefa = tarefaNoServidor(l.tarefa);
+      if (!tarefa) continue;
+      sync.marcarTarefaFeita({ casa: ses.casa, tarefa, dia: TODAY_KEY, marcadaPor: ses.membro })
+        .then((r) => { if (r && r.id) {
+          set(x => ({ feitas: { ...x.feitas, [`${tarefa}|${hoje}`]: { id: r.id, confirmada: true } } }));
+          sync.confirmarTarefaFeita(r.id, ses.membro).catch(() => {});
+        } })
+        .catch(() => {});
+    }
+  };
+
   // ── A troca de tarefas entre irmãos ─────────────────────────────────────
   //
   // «O lixo pelas plantas, só hoje.» Uma linha por troca, do dia (`trocas`);
@@ -6451,6 +6675,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     return true;
   };
 
+  // O contacto de uma consulta (21/12/2026): neste aparelho, como o arquivar —
+  // a saúde não sobe. O contacto é dos `contactos` da casa.
+  const contactoDaConsulta = (healthId, contactoId) => set(x => ({
+    healthContactos: { ...(x.healthContactos || {}), [healthId]: contactoId || null },
+  }));
   const arquivarConsulta = (healthId, arquivar = true) => {
     set(x => ({
       healthArchived: { ...(x.healthArchived || {}), [healthId]: !!arquivar },
@@ -7248,6 +7477,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     // resposta certa enquanto não houver o que comparar.
     compararLojas: (artigos) => compararLojas(s.precos || [], artigos, s.stores || []),
     podeVerEvento: (e, viewer) => podeVerEvento(e, viewer, quadro),
+    testesProximos, disciplinasDaCasa, semanaDaCrianca, semanasPorRever, confirmarSemana,
     podeEditarEvento: (e, viewer) => podeEditarEvento(e, viewer, quadro),
     editarEvento, removerEvento, idsGoogleDaCasa, eventoJaNaCasa, eventosQueSairamDaGoogle,
     lojaDoPlano, diaDoPlano,
@@ -7266,7 +7496,9 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita,
+    aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
+    contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
     marcarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
     seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,

@@ -143,6 +143,8 @@ Scroll container `padding: 16px`, column, gap 24px.
 - **Section `Orçamento de Agosto`** — tappable white card radius 8: label `Disponível` (Inter 600 12px `#67769B`) over amount (Roboto 28px/1.2 `#434343`), right-aligned `de 2 400,00 € / orçamento` (Inter 12px `#6A7282`, `white-space: nowrap`); an 8px progress track `#F0F2F5` with a solid `#1890FF` fill at the spent percentage; then a pace line (Inter 12px `#6A7282`).
 - **Note tile** — `background: var(--c-grey-1); border: 1px solid var(--c-grey-3); border-radius: 6px; padding: 14px 16px`, infoCircle icon 22px `#6A7282` + 15px/1.5 text. Copy switches between the outstanding settle-up amount and "As contas entre a Rita e o Tomás estão acertadas."
 
+**1.33.0** (`design/cinco-do-mercado.dc.html`): *Precisa de Si* gains three rows — a school test (`escola`, info colours, «Teste de X · criança», day label), a birthday (`bolo`, info colours, «Aniversário de X», day · «faz N anos»; opens the sheet *Aniversário de X* with *Já tratado* and Primary *Prenda na lista*), and *Semana d{o/a} X por rever* (`clock`, gray; replaces the «por confirmar» row; opens *A Semana d{o/a} X*: 52 px checkbox rows under *Por Confirmar · N*, gray *Ficou por Fazer · N*, footer *Depois* + Primary *Confirmar N · X pontos*).
+
 ### 7. Dinheiro
 
 - **Perfil Financeiro** card (radius 8, `padding: 18px 16px`): heading Roboto Bold 20px `#67769B`, then a 2-column grid (gap 16px 12px) of label/value pairs — `Orçamento` 2 400,00 €, `Gasto até 20/08` (live), `Disponível` (live, `#389E0D`), `Poupança do mês` 150,00 €. Labels Inter 600 12px `#67769B`, values Roboto 20px `#434343`. Then the 8px progress bar and pace line.
@@ -184,6 +186,8 @@ Baseline points before task completions: Léo 14, Mia 11.
 - **Footer bar** (white, top divider, `padding: 12px 16px 10px`): a single tonal 44px `Iniciar Compras` — the creation action moved into the list.
 
 Seed items — 13 rows across the four sections with `est`, `real`, provenance and a `staple` flag; full list in the prototype's `ITEMS` array. Total estimate 37,00 €.
+
+**1.33.0**: under the list, a 52 px row *Produtos e preços* («N produtos · o que a casa pagou, loja a loja», caret) when the house has products; on the computer a side section *Produtos e Preços*. The sheet lists products per corridor (SectionTitle «Corredor · N»), 52 px rows: name, «last price no {loja} · dd/mm», right the cheapest price with the shop in `okTexto` or «só aqui» / «o mais barato» in `text3`; a search field above 12 products. Tapping opens the product sheet (back arrow 44 px in the header): a sentence («No Continente subiu **0,10 €** desde setembro. O mais barato é o Lidl.»), a 160 px SVG chart with one line per shop (colour **and** dash: `titulo` solid, `infoTexto` 6-4, `warnTexto` 2-4, `text2` dash-dot; a single purchase is a dot) and a legend, *Por Loja* rows, a *Corredor* `CampoDeEscolha`, and *Nas Faturas* rows with a *Soltar* text button (76 × 44).
 
 ### 10. Compras — Modo Compras (full screen)
 
@@ -227,6 +231,8 @@ Fields, in order:
 4. Then the **share block** — `#FAFAFA` card, `1px solid #D9D9D9`, radius 8, padding 16: a 24px icon (home when shared, lock when private), `Partilhar com a família` (16px) over a hint (Inter 12px/1.5), and a **toggle** on the right: 52 × 30 pill track (`#001529` on, `#D9D9D9` off), `padding: 3px`, with a 24px white knob (shadow `elev-1`) justified to the end when on. Footer CTA `Guardar Evento`.
 
 Hints: on → *"Fica visível para os 4 membros da casa e entra na Agenda de todos."*; off → *"Fica apenas no calendário da Rita. Ninguém mais o vê."*
+
+**1.33.0**: when the house has children, a toggle *É um teste* below the date; on, the *Responsáveis* section gives way to *O Teste*: *De quem* (child avatars) and *Disciplina* (`CampoDeEscolha` of ten subjects plus the house's own, and «Outra…» → a text field); the title fills itself («Teste de Matemática»). The sheet *escola e feriados* is now *Camadas da Agenda* (entry «escola, feriados e aniversários»): a third toggle *Aniversários*, a section *Aniversários* (rows with `bolo`, «dd/mm · faz N anos · daqui a N dias») and a tinted button *Novo aniversário*, which opens *Novo Aniversário* in place: Nome, Dia (`NumField`, 88 px) + Mês (`CampoDeEscolha`), Ano (para a idade), Avisar (member balls, several), Com antecedência (`CampoDeEscolha`), Quem vê (`Segmented`: A casa toda / Os adultos); footer *Voltar* (+ *Apagar* when editing) + Primary *Guardar*.
 
 ### 13b. Popup: Dia e hora
 
@@ -312,6 +318,8 @@ Seed equipment: Máquina de lavar roupa Bosch (Eletrodomésticos, 12/03/2025, Wo
 - **Fotografias:** a 2-column grid of two image drop targets (radius 8, height 130px) captioned `Fatura de compra` and `Equipamento e n.º de série`. Each is per-equipment (ids `nc-fat-{id}` / `nc-eq-{id}`). In production these are camera captures / gallery picks, uploaded to file storage; the record keeps only a reference.
 - **Details card:** label/value rows — `Preço de compra`, `Data de compra`, `Onde`, `Manutenção`.
 - **Footer:** `Agendar Manutenção` (orange 56px, calendar icon); `Exportar Fatura` (outline 48px, printer icon) which becomes `Fatura Exportada` plus a green confirmation line — *"Fatura enviada para {email} em PDF, com o registo de compra e a garantia."*; `Remover Equipamento` (destructive outline 48px).
+
+**1.33.0**: a *Contacto* field (`CampoDeEscolha` of the house contacts, «Nenhum» first) with a tinted *Ligar* button (`telefone` icon, 44 px) when the contact has a phone. The same field sits in an expanded consultation in *Saúde*, after *Dia e hora*. *Gestão da Casa* gains a fifth tab *Contactos* (tab padding 5, measured: the strip ends at 339 px on a 402 px phone): groups Saúde/Escola/Casa/Família/Outros, 52 px rows (name; papel · telefone) with a 44 px `telefone` button at the right, and the dashed *novo contacto*; the sheet *Novo Contacto*: Nome, Papel, Telefone, E-mail, Grupo; footer (*Apagar* +) Primary *Guardar contacto*. Child app, *Tarefas*: *Os Meus Testes* and *Aniversários* sections above *Trocas*.
 
 ### 23. Sheet: Registar Equipamento
 

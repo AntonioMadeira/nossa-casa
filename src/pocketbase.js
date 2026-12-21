@@ -893,7 +893,10 @@ const COLECOES = ['casas', 'membros', 'eventos', 'tarefas', 'tarefas_feitas',
   // Os produtos da casa e os preços pagos (21/12/2026): o que a fatura do
   // supermercado traz. Só os adultos os leem — a uma criança o servidor
   // devolve vazio, e o modo criança não tem preços.
-  'produtos', 'precos'];
+  'produtos', 'precos',
+  // Os aniversários (a criança lê os da «casa toda») e os contactos úteis (só
+  // os adultos: a uma criança o servidor devolve vazio), 21/12/2026.
+  'aniversarios', 'contactos'];
 
 // ── As coleções que CRESCEM sem fim, e o que delas se lê ─────────────────────
 //

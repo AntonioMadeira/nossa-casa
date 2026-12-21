@@ -393,6 +393,22 @@ export async function puxarCasa() {
     outros: Array.isArray(a.outros) ? a.outros : [],
     por: nomeDoMembro[a.por] || null,
   }));
+  // ── Os aniversários e os contactos úteis (21/12/2026) ─────────────────────
+  //
+  // Quem é avisado vem por NOME (no servidor é pelo id). Um servidor sem as
+  // coleções devolve `undefined`, e a loja guarda o que tem.
+  const aniversarios = casa.aniversarios ? casa.aniversarios.map(a => ({
+    id: a.id, idServidor: a.id, nome: a.nome,
+    dia: Number(a.dia) || 1, mes: Number(a.mes) || 1, ano: Number(a.ano) > 0 ? Number(a.ano) : null,
+    avisar: (Array.isArray(a.avisar) ? a.avisar : []).map(id => nomeDoMembro[id]).filter(Boolean),
+    diasAntes: Number(a.dias_antes) || 0,
+    visibilidade: a.visibilidade === 'adultos' ? 'adultos' : 'casa',
+    por: nomeDoMembro[a.por] || null,
+  })) : undefined;
+  const contactos = casa.contactos ? casa.contactos.map(c => ({
+    id: c.id, idServidor: c.id, nome: c.nome, papel: c.papel || '',
+    telefone: c.telefone || '', email: c.email || '', grupo: c.grupo || 'Outros',
+  })) : undefined;
   // ── Os produtos da casa e os preços pagos (21/12/2026) ────────────────────
   //
   // O produto é o que a fatura passou a trazer: um nome da casa, o corredor e
@@ -944,6 +960,8 @@ export async function puxarCasa() {
     // O texto lido de cada ficheiro, pelo nome dele (14/12/2026) — escrito só
     // pelo servidor. Ver `leituraDe` em `src/documentos.js`.
     textos: textosDaLinha(e),
+    // O contacto de assistência (21/12/2026): o id da linha de `contactos`.
+    contacto: e.contacto || null,
   }));
 
   // ── Os contratos e as renovações ──────────────────────────────────────────
@@ -1019,6 +1037,8 @@ export async function puxarCasa() {
     pratos,
     ementa,
     anosLetivos,
+    aniversarios,
+    contactos,
     produtos,
     precos,
     contasFixas,
@@ -1153,6 +1173,30 @@ export async function guardarAnoLetivo({ id, casa, ano, ...campos }) {
   const c = servidor.pb.collection('anos_letivos');
   const ja = id ? { id } : await c.getFirstListItem(servidor.pb.filter('ano = {:a}', { a: ano })).catch(() => null);
   return ja ? c.update(ja.id, { ano, ...campos }) : c.create({ casa, ano, ...campos });
+}
+
+// Um aniversário (21/12/2026). Com `id` altera; sem ele cria. Sobe direto, e
+// não pela fila: quem chama diz «o servidor não aceitou» e a pessoa tenta.
+export async function guardarAniversario({ id, casa, ...campos }) {
+  if (!ligado()) return null;
+  const c = servidor.pb.collection('aniversarios');
+  return id ? c.update(id, campos) : c.create({ casa, ...campos });
+}
+export async function apagarAniversario(idNoServidor) {
+  if (!ligado() || !idNoServidor) return { pendente: true };
+  return servidor.pb.collection('aniversarios').delete(idNoServidor);
+}
+
+// Um contacto útil (21/12/2026), pela mesma regra.
+export async function guardarContacto({ id, casa, nome, papel, telefone, email, grupo, por }) {
+  if (!ligado()) return null;
+  const c = servidor.pb.collection('contactos');
+  const campos = { nome, papel, telefone, email, grupo };
+  return id ? c.update(id, campos) : c.create({ casa, ...campos, por: por || null });
+}
+export async function apagarContacto(idNoServidor) {
+  if (!ligado() || !idNoServidor) return { pendente: true };
+  return servidor.pb.collection('contactos').delete(idNoServidor);
 }
 
 // Um produto da casa (21/12/2026). Um por nome (índice único): com `id`
@@ -1865,6 +1909,7 @@ export async function alterarEquipamento(idNoServidor, campos) {
   if ('garantiaAte' in campos) linha.garantia_ate = isoDeDMY(campos.garantiaAte);
   if ('manutencao' in campos) linha.manutencao = campos.manutencao || '';
   if ('manutencaoAte' in campos) linha.manutencao_ate = isoDeDMY(campos.manutencaoAte);
+  if ('contacto' in campos) linha.contacto = campos.contacto || '';
   return servidor.pb.collection('equipamentos').update(idNoServidor, linha);
 }
 

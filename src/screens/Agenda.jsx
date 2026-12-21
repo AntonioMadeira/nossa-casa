@@ -62,7 +62,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
   const sinalDoDia = (e, tamanho) => (
     <View style={{ width: tamanho, height: tamanho, borderRadius: R.pill, backgroundColor: t.subtle,
       alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={e.diaDaCasa === 'escola' ? 'escola' : 'feriado'} size={Math.max(16, Math.round(tamanho * 0.5))} color={t.titulo} />
+      <Icon name={e.diaDaCasa === 'escola' ? 'escola' : e.diaDaCasa === 'aniversario' ? 'bolo' : 'feriado'} size={Math.max(16, Math.round(tamanho * 0.5))} color={t.titulo} />
     </View>
   );
 
@@ -474,7 +474,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
         }} />
         <AddButton t={t} label="importar do google" onPress={() => setGoogleSheetOpen(true)} />
         {/* As camadas (21/12/2026): os feriados e o calendário escolar. */}
-        <AddButton t={t} icone="feriado" label="escola e feriados" onPress={() => setCamadasAberta(true)} />
+        <AddButton t={t} icone="feriado" label="escola, feriados e aniversários" onPress={() => setCamadasAberta(true)} />
       </View>
 
       </>)}

@@ -167,14 +167,14 @@ describe('Responsáveis: entre os adultos, um ou mais', () => {
   });
 
   test('e são vários, não um', () => {
-    expect(fonte).toMatch(/responsaveis: form\.responsaveis/);
+    expect(fonte).toMatch(/responsaveis: quem/);
     expect(fonte).not.toMatch(/responsible: form\./);
   });
 
   // Um evento sem ninguém encarregue não é um compromisso, é um lembrete que
   // ninguém leu.
   test('não se guarda sem pelo menos um', () => {
-    expect(fonte).toMatch(/canSave = form\.title\.trim\(\) && form\.day && form\.responsaveis\.length > 0/);
+    expect(fonte).toMatch(/canSave = form\.title\.trim\(\) && form\.day && quem\.length > 0/);
   });
 
   test('a linha do evento lê-se como se fala', () => {
@@ -186,7 +186,9 @@ describe('Responsáveis: entre os adultos, um ou mais', () => {
   });
 
   test('e é ela que vai para o `who` do evento', () => {
-    expect(fonte).toMatch(/who: listaEmPortugues\(form\.responsaveis\)/);
+    expect(fonte).toMatch(/who: listaEmPortugues\(quem\)/);
+    // Num teste (21/12/2026) os responsáveis dão lugar à criança.
+    expect(fonte).toMatch(/const quem = form\.teste \? \(form\.crianca \? \[form\.crianca\] : \[\]\) : form\.responsaveis/);
   });
 
   // Renomear um membro tem de percorrer a LISTA, não só os campos de um nome.

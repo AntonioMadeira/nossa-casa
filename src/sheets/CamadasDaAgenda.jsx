@@ -7,6 +7,8 @@ import Icon from '../Icon';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoData from '../CampoData';
 import Sheet from '../Sheet';
+import NovoAniversario from './NovoAniversario';
+import { fazAnos } from '../aniversarios';
 import { FERIADOS_MUNICIPAIS, FERIAS_DO_DESPACHO, formularioDoAno } from '../calendario-da-casa';
 
 /**
@@ -24,7 +26,7 @@ import { FERIADOS_MUNICIPAIS, FERIAS_DO_DESPACHO, formularioDoAno } from '../cal
  * publicar uma versão nova. Abre-se DENTRO desta folha, e não numa segunda.
  */
 export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
-  const { camadasDe, mudarPreferencia, anosLetivosDaCasa, guardarAnoLetivo, adultos, criancas, membros, artigo } = useStore();
+  const { camadasDe, mudarPreferencia, anosLetivosDaCasa, guardarAnoLetivo, adultos, criancas, membros, artigo, aniversariosDaCasa } = useStore();
   const c = camadasDe(user);
   const mudar = (campos) => mudarPreferencia(user, { camadas: { ...c, ...campos } });
   const { lista, falta, seguinte } = anosLetivosDaCasa();
@@ -37,6 +39,13 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
   const [form, setForm] = useState(() => (abrirAno && adulto ? deAno(abrirAno) : null));
   const [erro, setErro] = useState(null);
   const [aGuardar, setAGuardar] = useState(false);
+  // O aniversário aberto: `true` é um novo, um objeto é um a alterar.
+  const [aniv, setAniv] = useState(null);
+
+  if (aniv) {
+    return <NovoAniversario t={t} user={user} aniversario={aniv === true ? null : aniv}
+      onVoltar={() => setAniv(null)} onClose={onClose} />;
+  }
 
   if (form) {
     const muda = (campos) => { setErro(null); setForm(f => ({ ...f, ...campos })); };
@@ -50,7 +59,7 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
       <Sheet t={t} title={`Ano Letivo ${form.ano}`} sub="Escreva as datas do despacho ou da escola" onClose={onClose}
         action={(
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-            <BotaoDeTexto t={t} rotulo="Voltar" etiqueta="Voltar à Escola e Feriados" onPress={() => { setErro(null); setForm(null); }} />
+            <BotaoDeTexto t={t} rotulo="Voltar" etiqueta="Voltar às camadas da Agenda" onPress={() => { setErro(null); setForm(null); }} />
             <View style={{ flex: 1 }}>
               <Primary t={t} comum disabled={aGuardar} label={`Guardar ${form.ano}`} onPress={guardar} />
             </View>
@@ -83,15 +92,17 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
     ? (a.por ? `Escrito ${artigo(a.por) === 'a' ? 'pela' : 'pelo'} ${a.por}` : 'Escrito na app')
     : 'As datas do despacho');
   const seta = adulto ? <Icon name="caretRight" size={18} color={t.text3} /> : null;
+  const aniversarios = aniversariosDaCasa ? aniversariosDaCasa(user) : [];
 
   return (
-    <Sheet t={t} title="Escola e Feriados" sub="O que aparece na sua Agenda, como dias inteiros" onClose={onClose}
+    <Sheet t={t} title="Camadas da Agenda" sub="O que aparece na sua Agenda, como dias inteiros" onClose={onClose}
       action={adulto ? (
         <Primary t={t} comum icon="plus" label={`Acrescentar ${seguinte}`} onPress={() => setForm(deAno(seguinte))} />
       ) : null}>
       <View>
         {interruptor('Feriados nacionais', 'Os treze do Código do Trabalho — a Páscoa e o Corpo de Deus calculam-se', c.nacionais, 'nacionais')}
         {interruptor('Calendário escolar', 'Férias e regresso às aulas, dos anos letivos abaixo', c.escola, 'escola')}
+        {interruptor('Aniversários', 'Os da lista abaixo, todos os anos', c.aniversarios !== false, 'aniversarios')}
       </View>
       <CampoDeEscolha t={t} rotulo="Feriado municipal" titulo="Feriado municipal"
         sub="O do concelho onde vive ou trabalha"
@@ -114,6 +125,30 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
               <Pill label="Falta" fg={t.state.warnTexto} bg={t.surface} border={t.state.warn} />{seta}
             </View>}
             onPress={adulto ? () => setForm(vazio(falta)) : undefined} last />
+        ) : null}
+      </View>
+
+      <View>
+        <SectionTitle t={t}>Aniversários</SectionTitle>
+        {aniversarios.length === 0 ? (
+          <Text style={{ paddingVertical: S.sm, fontFamily: FONT.ui, fontSize: 13, lineHeight: 19, color: t.text3 }}>
+            {adulto ? 'Ainda nenhum. A app não guarda a data de nascimento de ninguém: os da casa escrevem-se aqui como os outros, se se quiser.'
+              : 'Ainda nenhum. Os aniversários são escritos pelos adultos da casa.'}
+          </Text>
+        ) : aniversarios.map((a, i) => (
+          <Row key={a.id} t={t} icon="bolo" iconColor={t.titulo} title={a.nome}
+            sub={[`${String(a.dia).padStart(2, '0')}/${String(a.mes).padStart(2, '0')}`, fazAnos(a.idade),
+              a.faltam === 0 ? 'hoje' : a.faltam === 1 ? 'amanhã' : `daqui a ${a.faltam} dias`,
+              a.visibilidade === 'adultos' ? 'só os adultos' : null].filter(Boolean).join(' · ')}
+            right={seta} onPress={adulto ? () => setAniv(a) : undefined} last={!adulto && i === aniversarios.length - 1} />
+        ))}
+        {adulto ? (
+          <Pressable onPress={() => setAniv(true)} accessibilityRole="button" accessibilityLabel="Novo aniversário"
+            style={({ pressed }) => ({ marginTop: S.sm, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
+              borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg, borderRadius: R.row, opacity: pressed ? 0.7 : 1 })}>
+            <Icon name="plus" size={18} color={t.titulo} />
+            <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Novo aniversário</Text>
+          </Pressable>
         ) : null}
       </View>
 

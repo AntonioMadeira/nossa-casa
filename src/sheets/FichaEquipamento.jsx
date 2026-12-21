@@ -15,6 +15,7 @@ import { lerComoDataURI } from '../ler-imagem';
 import PreVisualizarPDF from '../PreVisualizarPDF';
 import { CATEGORIAS_DE_EQUIPAMENTO, categoriasDaCasa } from '../categorias-de-equipamento';
 import CampoDeEscolha from '../CampoDeEscolha';
+import { BotaoLigar } from './ContactosDaCasa';
 import { FolhaDoDocumento, MiniaturaDoDocumento, TextoLido, abrirDocumento } from '../AnexarDocumento';
 import { ehPDF, leituraDe, nomeNoServidor } from '../documentos';
 
@@ -44,7 +45,7 @@ const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip,
-          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura } = useStore();
+          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura, contactosDaCasa, contactoDaCasa } = useStore();
   // A folha de escolher (14/12/2026): `{ campo }` para a fatura e a chapa,
   // `{ mais: true }` para acrescentar fotografias, `{ substituir: foto }`.
   const [aEscolher, setAEscolher] = useState(null);
@@ -466,6 +467,29 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           <CampoData t={t} valor={chaveDeDMY(form.warrantyEnd)}
             onChange={(k) => setForm(f => ({ ...f, warrantyEnd: k ? dmyDeChave(k) : '' }))} />
         </View>
+
+        {/* O contacto de assistência (21/12/2026): um dos contactos da casa, e
+            «Ligar» ao lado quando tem telefone. */}
+        {(() => {
+          const lista = contactosDaCasa ? contactosDaCasa() : [];
+          const escolhido = contactoDaCasa ? contactoDaCasa(equip.contacto) : null;
+          return (
+            <View style={{ gap: S.xs }}>
+              <Label t={t}>Contacto</Label>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <CampoDeEscolha t={t} rotulo="Contacto" titulo="Contacto" sub={`Quem chamar para ${equip.name}`}
+                    valor={escolhido ? escolhido.id : ''} porEscolher="Nenhum"
+                    vazio="Ainda não há contactos. Escrevem-se em Gestão da Casa › Contactos."
+                    opcoes={[{ valor: '', titulo: 'Nenhum' },
+                      ...lista.map(c => ({ valor: c.id, titulo: c.nome, sub: [c.papel, c.telefone].filter(Boolean).join(' · ') }))]}
+                    aoEscolher={(v) => editEquip(equip.id, { contacto: v || null })} />
+                </View>
+                {escolhido ? <BotaoLigar t={t} contacto={escolhido} comTexto /> : null}
+              </View>
+            </View>
+          );
+        })()}
 
         {/* Manutenção marcada, se houver */}
         {equip.maint ? (

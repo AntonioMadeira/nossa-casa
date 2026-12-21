@@ -3,7 +3,8 @@ import { View, Text, ScrollView, Pressable, TextInput, useColorScheme } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from './store';
 import { buildTheme, onChrome, S, R, FONT, SCHEMES, corDoMembro, chromeDaCrianca, elev, LARGURA_APP } from './theme';
-import { EUR, parseKey, pad2, plural, legendaDaTarefa, TODAY_KEY } from './format';
+import { EUR, parseKey, pad2, plural, legendaDaTarefa, TODAY_KEY, dayLabel } from './format';
+import { fazAnos } from './aniversarios';
 import Icon from './Icon';
 import { MarcaDeAgua } from './ui';
 import { Card, SectionTitle, Pill, Empty, Label, Primary, Tile, Row, Avatar, avatarDe, Linha, BotaoCompacto, NumField, MarcaDeEstado, MARCA_DA_CRIANCA } from './ui';
@@ -336,6 +337,13 @@ function KidTasksView({ t, kid, tasks }) {
   // a referência 28 mostra 14, e descia à medida que a criança trabalhava —
   // exactamente ao contrário do que um contador de pontos deve fazer.
   const weekPts = st.kidPts[kid] || 0;
+  // Os testes dela, nas duas semanas que vêm (21/12/2026, «a criança vê os
+  // testes»). Só a data e a disciplina: sem nota, sem contagem decrescente a
+  // vermelho. O servidor só devolve os que ela pode ver.
+  const testes = st.testesProximos ? st.testesProximos(kid, 14, kid) : [];
+  // Os aniversários de que ela é avisada (21/12/2026). Sem prenda: a prenda
+  // vai para a lista em «Só os adultos», e isso é deles.
+  const aniversarios = st.avisosDeAniversarioPara ? st.avisosDeAniversarioPara(kid) : [];
 
   return (
     <ScrollView style={{ flex: 1, minHeight: 0 }}
@@ -377,6 +385,52 @@ function KidTasksView({ t, kid, tasks }) {
           ) : null}
         </View>
       </View>
+
+      {testes.length > 0 ? (
+        <View style={{ marginTop: S.xl, gap: S.md }}>
+          <View style={{ paddingHorizontal: 16 }}>
+            <SectionTitle t={t}>Os Meus Testes</SectionTitle>
+          </View>
+          <View style={{ marginHorizontal: 16 }}>
+            {testes.map((e, i) => (
+              <Linha key={e.id} t={t} last={i === testes.length - 1}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+                  <Icon name="escola" size={20} color={t.titulo} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{e.disciplina || e.title}</Text>
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+                      {`${dayLabel(e.day)}${e.dias > 1 ? ` · daqui a ${plural(e.dias, 'dia', 'dias')}` : ''}`}
+                    </Text>
+                  </View>
+                </View>
+              </Linha>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      {aniversarios.length > 0 ? (
+        <View style={{ marginTop: S.xl, gap: S.md }}>
+          <View style={{ paddingHorizontal: 16 }}>
+            <SectionTitle t={t}>Aniversários</SectionTitle>
+          </View>
+          <View style={{ marginHorizontal: 16 }}>
+            {aniversarios.map((a, i) => (
+              <Linha key={a.id} t={t} last={i === aniversarios.length - 1}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+                  <Icon name="bolo" size={20} color={t.titulo} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{a.nome}</Text>
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+                      {[a.faltam === 0 ? 'Hoje' : dayLabel(a.dia), fazAnos(a.idade)].filter(Boolean).join(' · ')}
+                    </Text>
+                  </View>
+                </View>
+              </Linha>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       {/* As trocas de hoje — só quando há alguma que lhe diga respeito. */}
       {trocas.length > 0 ? (

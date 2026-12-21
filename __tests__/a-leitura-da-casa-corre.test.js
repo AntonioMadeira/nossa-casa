@@ -70,6 +70,8 @@ const mockCasa = {
   ementa: [{ id: 'em1', dia: `${HOJE} 00:00:00.000Z`, prato: 'pr1' }],
   anos_letivos: [{ id: 'al1', ano: '2027/28', inicio: '2027-09-14', natal_de: '2027-12-17', natal_ate: '2028-01-02',
     carnaval_de: '', carnaval_ate: '', pascoa_de: '', pascoa_ate: '', fim_aulas: { m3: '2028-06-11' }, outros: [], por: 'm1' }],
+  aniversarios: [{ id: 'an1', casa: 'c1', nome: 'Avó Teresa', dia: 27, mes: 12, ano: 1946, avisar: ['m1'], dias_antes: 7, visibilidade: 'casa', por: 'm1' }],
+  contactos: [{ id: 'co1', casa: 'c1', nome: 'Dra. Ana Costa', papel: 'Pediatra', telefone: '+351 912 345 678', email: '', grupo: 'Saúde', por: 'm1' }],
   produtos: [{ id: 'pd1', nome: 'Iogurte natural', corredor: 'Frescos', ignorar: false,
     lidos: [{ nif: '502011475', texto: 'IOG NAT PACK4' }], por: 'm1' }],
   precos: [{ id: 'pc1', artigo: 'iogurte natural', rotulo: 'Iogurte natural', loja: 'Lidl', valor: 0.99,

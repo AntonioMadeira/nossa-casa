@@ -79,6 +79,15 @@ const semear = async (casa, dono) => {
     lidos: [{ nif: '502011475', texto: 'LEITE M/G 1L' }], por: dono.id });
   await tenta('precos', { artigo: 'leite meio-gordo', loja: 'Continente', valor: 0.89,
     dia: '2026-12-21', origem: 'fatura', por: dono.id });
+  // Os aniversários e os contactos (21/12/2026): a mesma forma — apontam à casa
+  // e aos membros, que ficam. O equipamento aponta ao contacto, e sai antes.
+  await tenta('aniversarios', { nome: 'Avó Lurdes', dia: 3, mes: 5, ano: 1950,
+    avisar: [dono.id], dias_antes: 7, visibilidade: 'casa', por: dono.id });
+  await tenta('contactos', { nome: 'Dr. Prova', papel: 'Pediatra', telefone: '+351 239 000 000',
+    email: 'pediatra@exemplo.pt', grupo: 'Saúde', por: dono.id });
+  if (feitos.contactos) {
+    await tenta('equipamentos', { nome: 'Caldeira', contacto: feitos.contactos });
+  }
 
   return feitos;
 };
@@ -92,7 +101,7 @@ const quantos = async (casa) => {
   for (const c of ['eventos', 'tarefas', 'envelopes', 'lojas', 'especialidades',
     'episodios_saude', 'notas_saude', 'receitas_saude', 'decisoes_saude',
     'tomas_saude', 'alergias_saude', 'anexos', 'nifs_membros', 'anos_letivos',
-    'produtos', 'precos']) {
+    'produtos', 'precos', 'aniversarios', 'contactos', 'equipamentos']) {
     try {
       n += (await admin.collection(c).getFullList({ filter: `casa = "${casa.id}"` })).length;
     } catch (e) { /* segue */ }
@@ -156,6 +165,13 @@ await prova('o calendário escolar foi semeado nas duas casas — senão a limpe
 // E pela mesma razão, os produtos e os preços.
 await prova('os produtos e os preços foram semeados nas duas casas — senão a limpeza deles não se prova', () => {
   for (const c of ['produtos', 'precos']) {
+    if (!dadosA[c] || !dadosB[c]) throw new Error(`${c} não foi semeado`);
+  }
+});
+
+// E os aniversários, os contactos, e o equipamento que aponta a um contacto.
+await prova('os aniversários e os contactos foram semeados nas duas casas — senão a limpeza deles não se prova', () => {
+  for (const c of ['aniversarios', 'contactos', 'equipamentos']) {
     if (!dadosA[c] || !dadosB[c]) throw new Error(`${c} não foi semeado`);
   }
 });

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — As cinco escolhidas (21/12/2026)</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnTx:#7A5200;
+  --err:#F5222D; --errBg:#FFF1F0; --errTx:#A8071A; --info:#1890FF; --infoTx:#0958D9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+.topo{max-width:1320px;margin:0 auto;padding:28px 24px 8px}
+h1{margin:0 0 4px;font-size:24px}
+.intro{color:var(--t2);max-width:100ch;margin:0 0 10px}
+.fluxo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 4px;font-size:13px;color:var(--t2)}
+.fluxo span{background:var(--surface);border:1px solid var(--divider);border-radius:8px;padding:6px 10px}
+.fluxo span.aqui{border-color:var(--ac);background:var(--acBg);color:var(--acFg);font-weight:700}
+.regras{max-width:1320px;margin:0 auto;padding:4px 24px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.regras div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--t2)}
+.regras b{display:block;font-size:12px;color:var(--slate);margin-bottom:2px}
+.grelha{max-width:1320px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:repeat(3,402px);gap:28px;justify-content:center}
+.ideia{display:flex;flex-direction:column}.ideia .tel{margin-top:auto}
+.ideia h2{margin:8px 0 2px;font-size:19px}
+.ideia p{margin:0 0 6px;color:var(--t2);font-size:13.5px}
+.pc{display:grid;gap:8px;margin:8px 0 12px}
+.pc div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--t2)}
+.pc b{display:block;font-size:12px;color:var(--slate);margin-bottom:2px}
+.pc ul{margin:0;padding-left:18px}
+.rec{outline:2px solid var(--ac);outline-offset:6px;border-radius:12px}
+.rot{font:700 12px inherit;color:var(--acFg);margin:0 0 6px}
+
+/* Telemóvel 402 × 874 */
+.tel{width:402px;height:874px;border-radius:44px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:40px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab b{display:block;font-size:19px;line-height:1.2}.cab small{color:rgba(255,255,255,.72);font-size:12px;font-weight:600}
+.conteudo{flex:1;min-height:0;position:relative}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--chrome);display:flex;justify-content:space-around;padding:6px 4px 14px}
+.rodape div{min-width:64px;min-height:48px;display:grid;place-items:center;font-size:11px;color:rgba(255,255,255,.66);font-weight:600}
+.rodape div.sim{color:#fff}
+.veu{position:absolute;inset:0;background:rgba(15,15,25,.38);z-index:20}
+.folha{position:absolute;left:0;right:0;bottom:0;top:6px;z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.fcab{display:flex;align-items:flex-start;padding:16px 16px 4px}
+.fcab b{font-size:19px;display:block;font-weight:500}.fcab small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;color:var(--t3);margin-top:-8px;margin-right:-8px;font-size:20px}
+.fcorpo{flex:1;min-height:0;overflow:hidden;padding:4px 16px 8px;display:flex;flex-direction:column;gap:8px;position:relative}
+.fcorpo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--card))}
+.facao{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--divider)}
+.btxt{min-width:76px;min-height:44px;display:grid;place-items:center;font:600 14px inherit;color:var(--acFg)}
+.prim{flex:1;min-height:48px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 15px inherit;display:grid;place-items:center}
+
+.talao{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 14px}
+.talao b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+.talao small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.talao .tot{display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--divider);font-size:14px}
+.talao .tot strong{font-size:16px}
+.bate{font-size:12px;font-weight:600;color:var(--okTx);display:flex;gap:6px;align-items:center}
+.etq{font-size:11px;font-weight:700;color:var(--okTx);background:var(--okBg);border-radius:999px;padding:1px 8px}
+.sec{display:flex;align-items:center;gap:8px;margin:6px 0 0;font:600 13px inherit;color:var(--acFg)}
+.sec::after{content:"";flex:1;height:1px;background:var(--divider)}
+.sec small{color:var(--t3);font-weight:600}
+.l{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--divider);font-size:14.5px}
+.l .t{min-width:0;flex:1}
+.l .t small{display:block;font-size:11.5px;color:var(--t3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l .p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.l .p small{display:block;font-size:11px;font-weight:700}
+.sobe{color:var(--errTx)}.desce{color:var(--okTx)}
+.estado{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.e-lig{background:var(--ok)}.e-novo{background:var(--warn)}.e-ign{background:var(--border)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px 12px;font-size:14px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.campo .seta{margin-left:auto;color:var(--t3)}
+.campo.por{border-color:var(--warn);background:var(--warnBg);color:var(--warnTx);font-weight:600}
+.novoBloco{border:1px solid var(--divider);border-left:4px solid var(--warn);border-radius:6px;padding:8px 10px;display:grid;gap:6px;background:var(--surface)}
+.novoBloco .cima{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.novoBloco .cima small{display:block;font-size:11.5px;color:var(--t3);font-weight:600}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mini{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);display:grid;place-items:center}
+.mini.ac{border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+.resumo{display:flex;gap:6px;flex-wrap:wrap}
+.resumo span{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;border:1px solid}
+.r-lig{color:var(--okTx);border-color:var(--ok)!important;background:var(--okBg)}
+.r-novo{color:var(--warnTx);border-color:var(--warn)!important;background:var(--warnBg)}
+.r-ign{color:var(--t3);border-color:var(--border)!important;background:var(--subtle)}
+.passo{font-size:12px;font-weight:700;color:var(--slate)}
+.barraP{height:6px;border-radius:3px;background:var(--subtle);overflow:hidden}.barraP i{display:block;height:100%;background:var(--ac)}
+.grande{border:1px solid var(--divider);border-radius:10px;background:var(--surface);padding:14px;display:grid;gap:10px}
+.grande .nome{font-size:13px;color:var(--t3);font-weight:600}
+.grande .lido{font:600 17px ui-monospace,Consolas,monospace;color:var(--t1)}
+.grande .preco{font-size:22px;font-weight:600}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.dica{font-size:12px;color:var(--t3)}
+.nota{max-width:1320px;margin:0 auto;padding:0 24px 40px;color:var(--t2);font-size:13.5px}
+.nota h2{font-size:17px;margin:0 0 4px}
+.nota li{margin:2px 0}
+
+.nota p{max-width:100ch}.nota ol{color:var(--t2)}
+</style>
+</head>
+<body>
+<div class="topo">
+<h1>As cinco escolhidas — como ficam</h1>
+<p class="intro">Propostas 4, 5, 9, 12 e 13 de <code>design/o-que-o-mercado-faz-dezembro-2.dc.html</code>, escolhidas a 21/12/2026.
+Dois ecrãs de cada, no telemóvel (402 px), com o cabeçalho e o rodapé à vista. Os nomes e números são de demonstração.
+No computador seguem o desenho calmo de sempre: as folhas num diálogo ao centro.</p>
+</div>
+
+<!-- ═════════════ 4 ═════════════ -->
+<div class="nota"><h2>4. Produtos e Preços</h2>
+<p>Um sítio onde se veem os produtos que as faturas foram criando — em <b>Compras</b>, numa linha «produtos e preços» por baixo da lista.
+Tocar num abre o que a casa pagou por ele, mês a mês, uma linha por loja. Aqui também se corrige o nome, o corredor, e as escritas das lojas
+que ficaram mal ligadas.</p></div>
+<div class="grelha">
+<div class="ideia">
+  <p class="rot">Compras › produtos e preços</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Compras</b><small>Sábado, 10:30 · Continente</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Produtos e Preços</b><small>23 produtos · o que a casa pagou</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="campo" style="color:var(--t3)">Procurar um produto</div>
+          <div class="sec">Frescos <small>6</small></div>
+          <div class="l"><div class="t">Iogurte natural<small>1,29 € no Continente · 19/12</small></div><div class="p">0,99 €<small class="desce">Lidl</small></div></div>
+          <div class="l"><div class="t">Leite meio-gordo<small>0,79 €/un no Continente · 19/12</small></div><div class="p">0,69 €<small class="desce">Lidl</small></div></div>
+          <div class="l"><div class="t">Queijo flamengo<small>2,39 € no Continente · 19/12</small></div><div class="p">2,39 €<small style="color:var(--t3)">só aqui</small></div></div>
+          <div class="sec">Frutas &amp; Legumes <small>4</small></div>
+          <div class="l"><div class="t">Banana<small>1,19 €/kg no Continente · 19/12</small></div><div class="p">0,99 €/kg<small class="desce">Intermarché</small></div></div>
+          <div class="l"><div class="t">Tomate cherry<small>2,19 € no Continente · 19/12</small></div><div class="p">2,19 €<small style="color:var(--t3)">só aqui</small></div></div>
+          <div class="sec">Casa <small>3</small></div>
+          <div class="l"><div class="t">Detergente da loiça<small>2,79 € no Continente · 19/12</small></div><div class="p">2,79 €<small style="color:var(--t3)">o mais barato</small></div></div>
+        </div>
+        <div class="facao"><div class="prim" style="flex:1">Fechar</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div>Dinheiro</div><div>Tarefas</div><div class="sim">Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia">
+  <p class="rot">Tocar num produto</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Compras</b><small>Sábado, 10:30 · Continente</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Iogurte Natural</b><small>Frescos · 9 compras desde setembro</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div style="font-size:14px;color:var(--t2)">No Continente subiu <b style="color:var(--errTx)">0,10 €</b> desde setembro. O mais barato é o Lidl.</div>
+          <svg viewBox="0 0 370 150" style="width:100%;height:auto;flex:0 0 auto;background:var(--surface);border:1px solid var(--divider);border-radius:8px">
+            <g stroke="#E7E9EE"><line x1="34" y1="20" x2="360" y2="20"/><line x1="34" y1="60" x2="360" y2="60"/><line x1="34" y1="100" x2="360" y2="100"/></g>
+            <g font-size="10" fill="#656C7C"><text x="4" y="24">1,30</text><text x="4" y="64">1,10</text><text x="4" y="104">0,90</text>
+              <text x="40" y="140">set</text><text x="120" y="140">out</text><text x="200" y="140">nov</text><text x="280" y="140">dez</text></g>
+            <polyline fill="none" stroke="#722ED1" stroke-width="2.5" points="44,42 124,42 204,30 300,22 350,22"/>
+            <polyline fill="none" stroke="#13A8A8" stroke-width="2.5" stroke-dasharray="6 4" points="44,82 124,86 204,80 300,82"/>
+            <polyline fill="none" stroke="#B37A00" stroke-width="2.5" stroke-dasharray="2 4" points="124,62 204,58 300,56"/>
+            <g fill="#722ED1"><circle cx="350" cy="22" r="3.5"/></g>
+          </svg>
+          <div style="display:flex;gap:12px;font-size:12px;color:var(--t2);flex-wrap:wrap">
+            <span><b style="color:#722ED1">—</b> Continente</span><span><b style="color:#13A8A8">- -</b> Lidl</span><span><b style="color:#B37A00">···</b> Intermarché</span></div>
+          <div class="sec">Por loja</div>
+          <div class="l"><div class="t">Lidl<small>último a 12/12 · 3 vezes</small></div><div class="p">0,99 €<small class="desce">o mais barato</small></div></div>
+          <div class="l"><div class="t">Intermarché<small>último a 30/11 · 2 vezes</small></div><div class="p">1,09 €</div></div>
+          <div class="l"><div class="t">Continente<small>último a 19/12 · 4 vezes</small></div><div class="p">1,29 €<small class="sobe">+0,10 €</small></div></div>
+          <div class="sec">Nas faturas</div>
+          <div class="l"><div class="t">IOG NAT PACK4<small>Continente</small></div><div class="btxt" style="min-width:64px">Soltar</div></div>
+        </div>
+        <div class="facao"><div class="btxt">Corredor</div><div class="prim">Fechar</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div>Dinheiro</div><div>Tarefas</div><div class="sim">Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia"><div class="pc">
+<div><b>As linhas</b>Cor e traço diferentes por loja — a cor sozinha não chega a quem não distingue cores. Uma loja com uma compra só é um ponto.</div>
+<div><b>«Soltar»</b>Tira uma escrita da fatura do produto: a próxima fatura volta a perguntar o que ela é. É como se corrige uma ligação errada.</div>
+<div><b>Quem vê</b>Só os adultos — o modo criança não tem preços. No computador abre num diálogo ao centro, com o gráfico mais largo.</div>
+<div><b>Precisa de</b>Nada novo no servidor: os <code>produtos</code> e os <code>precos</code> da 1.32.0.</div>
+</div></div>
+</div>
+
+<!-- ═════════════ 5 ═════════════ -->
+<div class="nota"><h2>5. Rever a semana das tarefas</h2>
+<p>Ao domingo, o «Precisa de Si» junta numa linha o que ficou por confirmar de cada criança. Abre-se a semana inteira — o que se fez, o que
+espera confirmação (já marcado), o que ficou por fazer — e confirma-se tudo de um toque. Desmarca-se o que não foi bem feito.</p></div>
+<div class="grelha">
+<div class="ideia">
+  <p class="rot">Início, ao domingo</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Bom dia, Rita</b><small>Domingo, 20 de dezembro</small></div></div>
+    <div class="conteudo" style="padding:12px 16px;display:grid;gap:8px;align-content:start;background:var(--page)">
+      <div class="sec" style="margin:0">Precisa de Si <small>2</small></div>
+      <div class="l" style="border:1px solid var(--divider);border-left:4px solid var(--warn);border-radius:6px;background:var(--surface);padding:0 12px;min-height:56px">
+        <div class="t">Semana do Léo por rever<small>5 por confirmar · 12 pontos · 1 ficou por fazer</small></div><div class="p" style="color:var(--t3)">›</div></div>
+      <div class="l" style="border:1px solid var(--divider);border-left:4px solid var(--warn);border-radius:6px;background:var(--surface);padding:0 12px;min-height:56px">
+        <div class="t">Semana da Mia por rever<small>3 por confirmar · 8 pontos</small></div><div class="p" style="color:var(--t3)">›</div></div>
+      <div class="sec">Hoje <small>3</small></div>
+      <div class="l"><div class="t">Regar as plantas<small>Mia · 2 pontos</small></div></div>
+      <div class="l"><div class="t">Pôr a mesa<small>Léo · 2 pontos</small></div></div>
+    </div>
+    <div class="rodape"><div class="sim">Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia">
+  <p class="rot">A semana de uma criança</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Bom dia, Rita</b><small>Domingo, 20 de dezembro</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>A Semana do Léo</b><small>14 a 20 de dezembro · 9 feitas, 5 por confirmar</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="sec">Por confirmar <small>5 · 12 pontos</small></div>
+          <div class="l"><span style="width:22px;height:22px;border-radius:5px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px">✓</span><div class="t">Fazer a cama<small>sábado · 2 pontos</small></div></div>
+          <div class="l"><span style="width:22px;height:22px;border-radius:5px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px">✓</span><div class="t">Arrumar os brinquedos<small>sexta · 3 pontos</small></div></div>
+          <div class="l"><span style="width:22px;height:22px;border-radius:5px;border:2px solid var(--border)"></span><div class="t">Pôr a roupa no cesto<small>quinta · 2 pontos · desmarcada</small></div></div>
+          <div class="l"><span style="width:22px;height:22px;border-radius:5px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px">✓</span><div class="t">Pôr a mesa<small>quarta · 2 pontos</small></div></div>
+          <div class="l"><span style="width:22px;height:22px;border-radius:5px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px">✓</span><div class="t">Tirar o lixo<small>segunda · 3 pontos</small></div></div>
+          <div class="sec">Ficou por fazer <small>1</small></div>
+          <div class="l"><div class="t" style="color:var(--t2)">Arrumar o quarto<small>quarta · urgente</small></div></div>
+          <div class="sec">Já confirmadas <small>9 · 21 pontos</small></div>
+        </div>
+        <div class="facao"><div class="btxt">Depois</div><div class="prim">Confirmar 4 · 10 pontos</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div class="sim">Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia"><div class="pc">
+<div><b>Quando</b>A linha aparece ao domingo (e fica até ser revista). Nos outros dias, confirmar continua tarefa a tarefa, como hoje.</div>
+<div><b>Sem vermelho</b>O que ficou por fazer está em cinzento e sem número: é informação para o adulto, não um castigo. A app da criança não mostra isto.</div>
+<div><b>O botão conta</b>«Confirmar 4 · 10 pontos» muda quando se desmarca — o total é a soma do que se vê.</div>
+<div><b>Precisa de</b>Nada novo: as <code>tarefas_feitas</code> e o confirmar de sempre.</div>
+</div></div>
+</div>
+
+<!-- ═════════════ 9 ═════════════ -->
+<div class="nota"><h2>9. Aniversários</h2>
+<p>Uma camada nova da Agenda, ao lado dos feriados e da escola, e uma lista em <b>Agenda › escola e feriados</b> (que passa a «camadas»).
+O aviso chega aos escolhidos, os dias antes que se escolheram, e oferece pôr a prenda na lista — em «Só os adultos», que é uma prenda.</p></div>
+<div class="grelha">
+<div class="ideia">
+  <p class="rot">O aviso, uma semana antes</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Bom dia, Rita</b><small>Domingo, 20 de dezembro</small></div></div>
+    <div class="conteudo" style="padding:12px 16px;display:grid;gap:8px;align-content:start;background:var(--page)">
+      <div class="sec" style="margin:0">Precisa de Si <small>1</small></div>
+      <div style="border:1px solid var(--divider);border-left:4px solid var(--info);border-radius:6px;background:var(--surface);padding:10px 12px;display:grid;gap:8px">
+        <div style="font-size:14.5px">Aniversário da Avó Teresa<small style="display:block;font-size:11.5px;color:var(--t3);font-weight:600">domingo, 27/12 · faz 80 anos</small></div>
+        <div class="dois"><div class="mini ac">Prenda na lista</div><div class="mini">Já tratado</div></div>
+      </div>
+      <div class="sec">Agenda · 27/12</div>
+      <div class="l"><span class="estado" style="background:var(--info)"></span><div class="t">Aniversário · Avó Teresa<small>o dia todo · 80 anos</small></div></div>
+      <div class="l"><span class="estado" style="background:var(--ac)"></span><div class="t">Almoço em casa da avó<small>13:00 · Rita</small></div></div>
+    </div>
+    <div class="rodape"><div class="sim">Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia">
+  <p class="rot">Agenda › camadas › Aniversários › novo</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Agenda</b><small>Dezembro de 2026</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Novo Aniversário</b><small>Aparece na Agenda todos os anos</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="lbl">Nome</div><div class="campo" style="color:var(--t1)">Avó Teresa</div>
+          <div class="dois"><div><div class="lbl">Dia</div><div class="campo" style="color:var(--t1)">27/12</div></div>
+            <div><div class="lbl">Ano (para a idade)</div><div class="campo" style="color:var(--t1)">1946</div></div></div>
+          <div class="lbl">Avisar</div>
+          <div style="display:flex;gap:16px;align-items:center"><span style="width:44px;height:44px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;outline:2px solid var(--ac);outline-offset:2px">R</span>
+            <span style="width:44px;height:44px;border-radius:50%;background:#13A8A8;color:#fff;display:grid;place-items:center;font-weight:700;outline:2px solid var(--ac);outline-offset:2px">T</span>
+            <span style="width:44px;height:44px;border-radius:50%;background:#1677FF;color:#fff;display:grid;place-items:center;font-weight:700;opacity:.45">L</span>
+            <span style="width:44px;height:44px;border-radius:50%;background:#0B2A6B;color:#fff;display:grid;place-items:center;font-weight:700;opacity:.45">M</span></div>
+          <div class="lbl">Com antecedência</div><div class="campo" style="color:var(--t1)">Uma semana antes<span class="seta">⌄</span></div>
+          <div class="lbl">Quem vê</div>
+          <div class="dois"><div class="mini ac">A casa toda</div><div class="mini">Os adultos</div></div>
+        </div>
+        <div class="facao"><div class="btxt">Cancelar</div><div class="prim">Guardar aniversário</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div class="sim">Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia"><div class="pc">
+<div><b>A idade</b>Só se se escrever o ano. Sem ano, diz «Aniversário · Avó Teresa» e mais nada.</div>
+<div><b>As crianças</b>Também podem ser avisadas (o aniversário do colega), e veem os da «casa toda» na Agenda delas. A prenda nunca lhes aparece.</div>
+<div><b>Os da casa</b>A app não guarda a data de nascimento de ninguém, e assim fica: os da casa escrevem-se aqui como os outros, se se quiser.</div>
+<div><b>Precisa de</b>Uma coleção pequena, <code>aniversarios</code> (nome, dia, mês, ano, avisar, dias antes, visibilidade), com provas.</div>
+</div></div>
+</div>
+
+<!-- ═════════════ 12 ═════════════ -->
+<div class="nota"><h2>12. Contactos úteis</h2>
+<p>Em <b>Gestão da Casa</b>, uma aba nova «Contactos», por grupos. Cada linha liga com um toque. A consulta e o equipamento ganham um campo
+«Contacto», que escolhe desta lista — e a ficha deles passa a ter o botão de ligar.</p></div>
+<div class="grelha">
+<div class="ideia">
+  <p class="rot">Gestão da Casa › Contactos</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Gestão da Casa</b><small>Família Bengui</small></div></div>
+    <div class="conteudo" style="padding:12px 16px;display:grid;gap:6px;align-content:start;background:var(--page)">
+      <div style="display:flex;gap:14px;font:600 13px inherit;color:var(--t3);border-bottom:1px solid var(--divider)"><span style="min-height:44px;display:grid;place-items:center">Orçamento</span><span style="min-height:44px;display:grid;place-items:center">Membros</span><span style="min-height:44px;display:grid;place-items:center">Envelopes</span><span style="min-height:44px;display:grid;place-items:center">Listas</span><span style="min-height:44px;display:grid;place-items:center;color:var(--acFg);border-bottom:2px solid var(--ac)">Contactos</span></div>
+      <div class="sec">Saúde <small>2</small></div>
+      <div class="l"><div class="t">Dra. Ana Costa<small>Pediatra · Léo e Mia</small></div><div class="mini" style="width:44px;min-height:44px">☎</div></div>
+      <div class="l"><div class="t">Centro de Saúde<small>Médico de família</small></div><div class="mini" style="width:44px;min-height:44px">☎</div></div>
+      <div class="sec">Escola <small>2</small></div>
+      <div class="l"><div class="t">Secretaria da escola<small>Léo e Mia</small></div><div class="mini" style="width:44px;min-height:44px">☎</div></div>
+      <div class="l"><div class="t">Prof.ª Marta<small>Explicadora · Léo</small></div><div class="mini" style="width:44px;min-height:44px">☎</div></div>
+      <div class="sec">Casa <small>2</small></div>
+      <div class="l"><div class="t">João Canalizador<small>Canalização</small></div><div class="mini" style="width:44px;min-height:44px">☎</div></div>
+      <div class="l"><div class="t">Assistência Bosch<small>Máquina de lavar</small></div><div class="mini" style="width:44px;min-height:44px">☎</div></div>
+      <div class="mini ac" style="margin-top:6px">+ Novo contacto</div>
+    </div>
+    <div class="rodape"><div>Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia">
+  <p class="rot">Na ficha de um equipamento</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Equipamentos</b><small>12 · 1 garantia a expirar</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Máquina de Lavar</b><small>Cozinha · comprada a 14/03/2024</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="l"><div class="t">Garantia<small>até 14/03/2027 · faltam 83 dias</small></div></div>
+          <div class="l"><div class="t">Manutenção<small>limpar o filtro · a cada 3 meses</small></div></div>
+          <div class="sec">Contacto</div>
+          <div class="l"><div class="t">Assistência Bosch<small>a escolher em Contactos</small></div><div class="mini ac" style="min-width:88px;min-height:44px">Ligar</div></div>
+          <div class="sec">Documentos</div>
+          <div class="l"><div class="t">Fatura<small>PDF · 1 página</small></div></div>
+          <div class="l"><div class="t">Chapa<small>N.º de série</small></div></div>
+        </div>
+        <div class="facao"><div class="btxt">Apagar</div><div class="prim">Alterar</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia"><div class="pc">
+<div><b>O ícone</b>Precisa de um ícone novo, <code>telefone</code> — o ☎ dos desenhos é só para se ver o lugar. Nenhum dos atuais quer dizer «ligar».</div>
+<div><b>Quem vê</b>Os adultos. As crianças não têm a aba (e não precisam do canalizador).</div>
+<div><b>A consulta</b>Ganha o mesmo campo: a Dra. Ana Costa na consulta do Léo, com «Ligar». O contacto vive fora da ficha de saúde — é uma pessoa, não um dado clínico.</div>
+<div><b>Precisa de</b>Uma coleção, <code>contactos</code> (nome, papel, telefone, e-mail, grupo), e um campo <code>contacto</code> em <code>equipamentos</code> e nas consultas.</div>
+</div></div>
+</div>
+
+<!-- ═════════════ 13 ═════════════ -->
+<div class="nota"><h2>13. Testes marcados</h2>
+<p>Um evento da Agenda pode ser um <b>teste</b>: liga-se «É um teste», escolhe-se a criança e a disciplina. Uma semana antes, o adulto vê-o no
+«Precisa de Si»; e a criança vê os seus no cimo das Tarefas dela, sem nota nem pressão — só a data.</p></div>
+<div class="grelha">
+<div class="ideia">
+  <p class="rot">Agenda › novo evento</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Agenda</b><small>Janeiro de 2027</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Novo Evento</b><small>Quinta, 07/01/2027</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="lbl">Título</div><div class="campo" style="color:var(--t1)">Teste de Matemática</div>
+          <div class="dois"><div><div class="lbl">Dia</div><div class="campo" style="color:var(--t1)">07/01/2027</div></div><div><div class="lbl">Hora</div><div class="campo" style="color:var(--t3)">sem hora</div></div></div>
+          <div class="l" style="border:0"><div class="t">É um teste<small>Avisa uma semana antes</small></div>
+            <span style="width:52px;height:30px;border-radius:15px;background:var(--ac);position:relative;display:inline-block"><i style="position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff"></i></span></div>
+          <div class="lbl">De quem</div>
+          <div class="dois"><div class="mini">Léo</div><div class="mini ac">Mia</div></div>
+          <div class="lbl">Disciplina</div><div class="campo" style="color:var(--t1)">Matemática<span class="seta">⌄</span></div>
+          <div class="lbl">Quem vê</div><div class="dois"><div class="mini ac">A casa toda</div><div class="mini">Os adultos</div></div>
+        </div>
+        <div class="facao"><div class="btxt">Cancelar</div><div class="prim">Guardar evento</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div>Dinheiro</div><div>Tarefas</div><div>Compras</div><div class="sim">Agenda</div></div>
+  </div></div>
+</div>
+<div class="ideia">
+  <p class="rot">Na app da Mia, no separador Tarefas</p>
+  <div class="tel"><div class="raiz">
+    <div class="cab" style="background:#0B2A6B"><div><b>Olá, Mia</b><small>Quinta, 31 de dezembro</small></div></div>
+    <div class="conteudo" style="padding:12px 16px;display:grid;gap:8px;align-content:start;background:var(--page)">
+      <div class="sec" style="margin:0">Os meus testes <small>2</small></div>
+      <div class="l"><span class="estado" style="background:var(--info)"></span><div class="t">Matemática<small>quinta, 07/01 · daqui a uma semana</small></div></div>
+      <div class="l"><span class="estado" style="background:var(--info)"></span><div class="t">Estudo do Meio<small>terça, 12/01</small></div></div>
+      <div class="sec">Hoje <small>2</small></div>
+      <div class="l"><div class="t">Regar as plantas<small>2 pontos</small></div></div>
+      <div class="l"><div class="t">Fazer a cama<small>2 pontos</small></div></div>
+    </div>
+    <div class="rodape" style="background:#0B2A6B"><div class="sim">Tarefas</div><div>Compras</div><div>O Meu Cofre</div></div>
+  </div></div>
+</div>
+<div class="ideia"><div class="pc">
+<div><b>O aviso do adulto</b>No «Precisa de Si», a partir de 7 dias antes: «Teste de Matemática da Mia · quinta, 07/01».</div>
+<div><b>As disciplinas</b>Uma lista que cresce com os anos — um campo de escolha, com «Outra» para escrever. Ficam guardadas para a próxima.</div>
+<div><b>Sem nota</b>A app não pergunta a nota do teste. Se um dia quiser, é outra conversa — é dado escolar de um menor.</div>
+<div><b>Precisa de</b>O <code>etiqueta</code> do evento já existe no servidor e a interface não o usa: «teste:Matemática». Nada novo nas coleções.</div>
+</div></div>
+</div>
+
+<div class="nota"><h2>Ordem que proponho para fazer</h2>
+<ol><li><b>13. Testes</b> e <b>5. Rever a semana</b> — sem nada novo no servidor.</li>
+<li><b>4. Produtos e Preços</b> — também sem nada novo; o gráfico é o maior trabalho.</li>
+<li><b>9. Aniversários</b> e <b>12. Contactos</b> — uma coleção nova cada, com as provas do servidor.</li></ol>
+<p>Uma pergunta: nos testes, a criança vê os seus na app dela (a app da criança não tem Agenda — apareceriam no cimo das Tarefas)?</p></div>
+
+</body>
+</html>

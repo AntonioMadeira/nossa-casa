@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — O que o mercado faz (terceira pesquisa, dezembro de 2026)</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8;
+  --okTx:#2F7A0E; --okBg:#EEF9E6; --warnBg:#FFF7E0; --warnDeep:#7A5200; --errTx:#A8071A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--t1);font:15px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--t3);margin:0 0 24px}
+h2.parte{font-size:19px;margin:40px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--acBrd);color:var(--acFg)}
+p{margin:0 0 10px;color:var(--t2)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--divider);vertical-align:top}
+th{background:var(--subtle);font-size:12px;color:var(--slate);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+.sim{color:var(--okTx);font-weight:600}.nao{color:var(--errTx);font-weight:600}
+.grupo{font-size:13px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;margin:28px 0 10px}
+.prop{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:0 0 12px}
+.prop.rec{border:2px solid var(--acBrd)}
+.prop h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.prop h3 .n{color:var(--acFg)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--t2);background:var(--surface)}
+.tag.pequeno{background:var(--okBg);border-color:#BAE7A3;color:var(--okTx)}
+.tag.medio{background:var(--warnBg);border-color:#F5D98B;color:var(--warnDeep)}
+.tag.grande{background:#FDECEE;border-color:#F3B6BD;color:var(--errTx)}
+.tag.rec{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.prop dl{display:grid;grid-template-columns:132px 1fr;gap:4px 12px;margin:0;font-size:14px}
+.prop dt{color:var(--slate);font-weight:600;font-size:12.5px;padding-top:2px}
+.prop dd{margin:0;color:var(--t2)}
+.prop a{color:var(--acFg)}
+.aviso{background:var(--warnBg);border:1px solid #F5D98B;border-radius:8px;padding:10px 14px;font-size:13.5px;color:var(--warnDeep);margin:12px 0}
+ul{margin:0 0 10px;padding-left:20px;color:var(--t2)}li{margin:0 0 6px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cartao{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.cartao h4{margin:0 0 8px;font-size:15px;color:var(--acFg)}
+@media (max-width:760px){.duas{grid-template-columns:1fr}.prop dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>O que o mercado faz — terceira volta</h1>
+<p class="sub">Pesquisa de 21/12/2026, à tarde: três leitores em paralelo (compras, preços e despensa; casa, contas a dois e
+documentos; família, crianças e agenda), cerca de 45 apps, com as fontes citadas. Não repete as 13 propostas de setembro
+(<code>o-que-o-mercado-faz.dc.html</code>) nem as 12 da manhã (<code>o-que-o-mercado-faz-dezembro.dc.html</code>).</p>
+
+<h2 class="parte">Primeiro, como a app está</h2>
+<p>Versão 1.32.0, publicada hoje: a fatura do supermercado traz os produtos e avisa quando outra loja vendeu mais barato.
+O servidor da casa está saudável, as 2968 provas da app e as 831 do servidor passam (as 3 que falham são as da Google, do
+ambiente). Das 12 propostas desta manhã estão feitas cinco — o QR da fatura, o IRS, o calendário escolar e os feriados, a
+medicação a acabar e a rotação entre irmãos. As sete restantes continuam em espera, e as 13 de setembro também.</p>
+
+<table>
+<tr><th>O que a pesquisa trouxe</th><th>Na Nossa Casa</th></tr>
+<tr><td>Total estimado da lista por loja (Listonic, Kabaz da KuantoKusta)</td><td class="sim">Já existe — Compras, estimativa e «sai mais barato no…»</td></tr>
+<tr><td>Ementa → lista, a desmarcar o que há em casa; pratos pelos ingredientes comprados (Paprika, Mealime)</td><td>A ementa saiu da interface por decisão sua (setembro) — fica de fora</td></tr>
+<tr><td>Juro dos pais no cofre (GoHenry, FamZoo)</td><td>Já proposto em setembro (n.º 4)</td></tr>
+<tr><td>Despesas a meias</td><td>Só 50/50 — a repartição proporcional é nova (proposta 4)</td></tr>
+<tr><td>Recolhas de segurança dos equipamentos (Centriq)</td><td>Fica de fora: cada consulta sai de casa</td></tr>
+<tr><td>Registo diário do humor da criança (Goally)</td><td>Fica de fora: é dado de saúde de um menor</td></tr>
+</table>
+
+<h2 class="parte">O que proponho, por ordem</h2>
+
+<p class="grupo">Só com o que a casa já tem — sem dado novo</p>
+
+<div class="prop rec"><h3><span class="n">1.</span> As contas fixas do mês em três estados</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag rec">Recomendo</span><span class="tag">Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>Cada conta fixa do mês aparece paga, por pagar, ou <b>paga com outro valor</b> — a âmbar, com a diferença («a luz veio 12,40 € acima»). A divergência é o que interessa saber.</dd>
+<dt>Quem faz</dt><dd>Monarch Money, «Recurring» (<a href="https://help.monarch.com/hc/en-us/articles/4890751141908">ajuda</a>)</dd>
+<dt>Precisa de</dt><dd>Nada novo: os pagamentos já trazem a âncora <code>conta_fixa</code>.</dd>
+</dl></div>
+
+<div class="prop rec"><h3><span class="n">2.</span> Os contratos avisam quando sobem e quando se pode renegociar</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag rec">Recomendo</span><span class="tag">Equipamentos · Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>«A internet subiu 3,00 € este mês»; o custo anual de todas as assinaturas e contratos numa linha; e, quando a fidelização acaba, «pode renegociar». A app avisa — nunca age sozinha.</dd>
+<dt>Quem faz</dt><dd>Rocket Money, Bobby (<a href="https://help.rocketmoney.com/en/articles/9744501-bill-negotiation-savings-process">Rocket Money</a>)</dd>
+<dt>Precisa de</dt><dd>Nada novo: os pagamentos da conta fixa e a data de fidelização do contrato.</dd>
+</dl></div>
+
+<div class="prop rec"><h3><span class="n">3.</span> «Costuma comprar leite a cada 6 dias»</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag rec">Recomendo</span><span class="tag">Compras</span></div>
+<dl>
+<dt>O que é</dt><dd>Com as faturas a trazer os produtos e as datas, a lista propõe o que costuma faltar: «Leite — costuma comprar a cada 6 dias; a última foi há 8». Propõe, não põe; um toque junta.</dd>
+<dt>Quem faz</dt><dd>Listonic (<a href="https://apps.apple.com/us/app/-/id331302745">App Store</a>), Pantry Check, «Produtos frequentes» do Continente Siga</dd>
+<dt>Precisa de</dt><dd>Nada novo: os <code>precos</code> por produto e dia. Só depois de umas semanas de faturas.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">4.</span> O preço de um produto ao longo do tempo, uma linha por loja</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Compras</span></div>
+<dl>
+<dt>O que é</dt><dd>Tocar num produto abre o que a casa pagou por ele, mês a mês, em cada loja: «o azeite subiu 30 % no Continente em três meses». O complemento do aviso «mais barato».</dd>
+<dt>Quem faz</dt><dd>Grocy (<a href="https://grocy.info/changelog">changelog</a>)</dd>
+<dt>Precisa de</dt><dd>Nada novo. Falta só um sítio onde se veem os produtos da casa — hoje vivem só na fatura.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">5.</span> Rever as tarefas da semana de uma vez</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Tarefas</span></div>
+<dl>
+<dt>O que é</dt><dd>Ao domingo, o adulto vê a semana de cada criança numa folha — o feito, o por confirmar, o que ficou — e confirma tudo de uma vez, em vez de tarefa a tarefa.</dd>
+<dt>Quem faz</dt><dd>SuperParent (<a href="https://apps.apple.com/ca/app/superparent-smart-parenting/id6504366893">App Store</a>), Choretastic</dd>
+<dt>Precisa de</dt><dd>Nada novo. (A fotografia como prova, que estas apps também têm, não proponho: é imagem de menores.)</dd>
+</dl></div>
+
+<p class="grupo">Um dado novo, pequeno</p>
+
+<div class="prop rec"><h3><span class="n">6.</span> A mesada paga-se sozinha, com aviso na véspera</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag rec">Recomendo</span><span class="tag">Tarefas · Cofre</span></div>
+<dl>
+<dt>O que é</dt><dd>Por criança: um valor fixo, ou proporcional às tarefas feitas, ou tudo-ou-nada, num dia da semana. Na véspera, o «Precisa de Si» diz «Amanhã: mesada da Mia, 3,50 €» — e no dia entra no cofre como movimento.</dd>
+<dt>Quem faz</dt><dd>Greenlight (<a href="https://greenlight.com/how-greenlight-makes-chores-allowance-easier">fabricante</a>)</dd>
+<dt>Precisa de</dt><dd>A regra por criança (valor, dia, tipo). O pagamento é um movimento do cofre (INVARIANTE #2), com chave por semana para não pagar duas vezes.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">7.</span> Despesas a meias numa proporção da casa (60/40)</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>Uma percentagem definida uma vez, que todas as despesas partilhadas usam — dois rendimentos diferentes raramente se dividem a meio.</dd>
+<dt>Quem faz</dt><dd>Splitwise, divisão predefinida (<a href="https://apps.apple.com/us/app/splitwise/id458023433">App Store</a>); Halfway</dd>
+<dt>Precisa de</dt><dd>Um campo na casa. O acerto continua a ser soma de movimentos.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">8.</span> Limpezas por necessidade, não por data</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Tarefas</span></div>
+<dl>
+<dt>O que é</dt><dd>«A casa de banho a cada 7 dias»: a tarefa sobe sozinha de «sem pressa» para «normal» e para «urgente» à medida que o tempo passa desde a última vez — e a ordem por urgência já faz o resto.</dd>
+<dt>Quem faz</dt><dd>Tody (<a href="https://apps.apple.com/app/id595339588">App Store</a>)</dd>
+<dt>Precisa de</dt><dd>O intervalo ideal na tarefa. A última vez está nas <code>tarefas_feitas</code>.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">9.</span> Aniversários com antecedência</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag">Agenda</span></div>
+<dl>
+<dt>O que é</dt><dd>Avós, primos, colegas da escola: nome, dia, e quem é avisado e quantos dias antes. Uma camada da agenda, como os feriados; o aviso pode pôr «prenda para …» na lista, em «Só os adultos».</dd>
+<dt>Quem faz</dt><dd>Cozi Gold (<a href="https://www.cozi.com/blog/introducing-birthday-tracker-cozi-gold">blogue</a>)</dd>
+<dt>Precisa de</dt><dd>Uma coleção pequena (nome, dia, avisar quem).</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">10.</span> Documentos de identidade com validade</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Gestão da Casa</span></div>
+<dl>
+<dt>O que é</dt><dd>Cartão de Cidadão, passaporte e carta de cada um, com aviso antes de expirar — o CC das crianças renova-se mais vezes, e o passaporte só se lembra na véspera da viagem.</dd>
+<dt>Quem faz</dt><dd>DocReminder (<a href="https://apps.apple.com/us/app/docreminder/id6755967762">App Store</a>), RenewalKit</dd>
+<dt>Precisa de</dt><dd>Uma coleção pequena: o tipo e a validade. <b>Sem o número do documento</b>, que não faz falta para avisar.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">11.</span> Marcar a refeição da cantina até à véspera</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag">Agenda · Início</span></div>
+<dl>
+<dt>O que é</dt><dd>Em muitos municípios, sem marcação até às 16 h do dia útil anterior não há refeição, e sem saldo no cartão não se marca. A app lembra na véspera, sabendo das férias e dos feriados que já conhece.</dd>
+<dt>Quem faz</dt><dd>GIAE / SIGA, pelas normas municipais (<a href="https://cm-seixal.pt/sites/default/files/documents/plataforma_siga.pdf">Seixal</a>, <a href="https://www.cm-odivelas.pt/cmodivelas/uploads/writer_file/document/334/guia_pratico_de_aquisicao_de_refeicoes_escolares.pdf">Odivelas</a>)</dd>
+<dt>Precisa de</dt><dd>A hora-limite da escola de cada criança. Não lê a plataforma — lembra.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">12.</span> Contactos úteis da casa</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag">Gestão da Casa</span></div>
+<dl>
+<dt>O que é</dt><dd>Pediatra, escola, ama, explicador, canalizador, a assistência da máquina — num sítio, e ligados à consulta ou ao equipamento que os usa: um toque para ligar.</dd>
+<dt>Quem faz</dt><dd>FamilyWall «Important Contacts» (<a href="https://apps.apple.com/us/app/id496889629">App Store</a>), Cozi Gold</dd>
+<dt>Precisa de</dt><dd>Uma coleção nova, só adultos.</dd>
+</dl></div>
+
+<p class="grupo">Maiores, ou com uma pergunta antes</p>
+
+<div class="prop"><h3><span class="n">13.</span> Testes marcados de cada filho</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Agenda</span></div>
+<dl>
+<dt>O que é</dt><dd>Um evento do tipo «teste», com aviso na semana anterior — «a pergunta de todos os domingos». Escrito à mão; o Inovar não se lê por trás.</dd>
+<dt>Quem faz</dt><dd>O Inovar mostra as marcações (<a href="https://sites.google.com/view/apeeds/alunos/inovar">APEE</a>), sem planeamento</dd>
+<dt>Precisa de</dt><dd>Uma etiqueta nova no evento.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">14.</span> Preço ao quilo e aviso de reduflação</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag">Compras</span></div>
+<dl>
+<dt>O que é</dt><dd>Cada produto com a quantidade líquida (1 kg, 6 × 1 L): o «mais barato» passa a comparar ao quilo também nos pacotes, e a app avisa quando a embalagem encolheu e o preço ficou.</dd>
+<dt>Quem faz</dt><dd>Unit Price Comparison, Grocy (conversões)</dd>
+<dt>Precisa de</dt><dd>A quantidade por produto — às vezes vem na linha da fatura («1KG»), outras escreve-se uma vez.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">15.</span> Obras de valorização, para as mais-valias</h3>
+<div class="tags"><span class="tag pequeno">Pequeno</span><span class="tag">Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>Marcar uma despesa como obra na casa, com a fatura anexa, e ver o total. Na venda, o art. 51.º do CIRS soma ao valor de aquisição as obras dos 12 anos anteriores, se houver fatura — e ninguém as guarda 12 anos.</dd>
+<dt>Fonte</dt><dd><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs51.aspx">CIRS, art. 51.º</a>; HomeZada regista as obras</dd>
+<dt>Precisa de</dt><dd>Uma marca na despesa. O anexo já existe.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">16.</span> Leituras dos contadores</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag">Equipamentos</span></div>
+<dl>
+<dt>O que é</dt><dd>Lembrete na janela de leitura da fatura, o registo de cada leitura e o consumo por mês. Fora do prazo, a fatura vem estimada; uma leitura extraordinária custa cerca de 7,87 € + IVA (<a href="https://selectra.pt/energia/empresas/e-redes/leituras">Selectra</a>).</dd>
+<dt>Precisa de</dt><dd>Dados novos (as leituras). Não serve a quem já tem contador inteligente.</dd>
+</dl></div>
+
+<div class="prop"><h3><span class="n">17.</span> Validades «leves» dos frescos</h3>
+<div class="tags"><span class="tag medio">Médio</span><span class="tag">Compras</span></div>
+<dl>
+<dt>O que é</dt><dd>Um prazo por omissão por produto (o iogurte, 20 dias) contado da fatura: «comprado há 18 dias». Ninguém escreve datas — é aproximado, e diz-o.</dd>
+<dt>Quem faz</dt><dd>Grocy, KitchenPal</dd>
+<dt>Precisa de</dt><dd>Os dias por omissão em cada produto.</dd>
+</dl></div>
+
+<h2 class="parte">Padrões de desenho que vale a pena trazer</h2>
+<div class="duas">
+<div class="cartao"><h4>Avisar na véspera, antes do automático</h4><p>A Greenlight avisa o adulto um dia antes de pagar a mesada. Encaixa no «Precisa de Si»: tudo o que a app fizer sozinha anuncia-se antes, não depois.</p></div>
+<div class="cartao"><h4>Três estados, e a divergência a cor</h4><p>Paga, por pagar, paga com outro valor (Monarch). A cor vai para o que mudou, não para o que correu bem.</p></div>
+<div class="cartao"><h4>A origem de cada número</h4><p>Cada preço na lista diz de onde veio — «da fatura de 19/12, Continente». A casa já o faz na estimativa; vale estender aos produtos.</p></div>
+<div class="cartao"><h4>Quem mudou o quê</h4><p>As críticas ao Cozi pedem-no explicitamente. A casa tem o registo; o aviso pode citá-lo («A Rita mudou a hora do dentista»).</p></div>
+</div>
+
+<h2 class="parte">O que a pesquisa confirma nas escolhas da casa</h2>
+<ul>
+<li><b>Nada de inventário à mão.</b> As apps de despensa morrem de «too much life admin». Tudo o que é de compras deve sair das faturas — a 1.32.0 vai por aí.</li>
+<li><b>Nunca tirar o que já se tinha.</b> O Cozi passou o calendário grátis a 30 dias com uma semana de aviso; os utilizadores sentiram-se reféns (<a href="https://ca.trustpilot.com/review/cozi.com">Trustpilot</a>).</li>
+<li><b>Registar nunca tem atrito.</b> O Splitwise grátis passou a 3–4 despesas por dia e perdeu gente para o Tricount (<a href="https://www.moneycrashers.com/splitwise-review/">Money Crashers</a>).</li>
+<li><b>A app avisa, a pessoa decide.</b> O Rocket Money renegocia em nome do cliente e cobra 35–60 % da poupança; há queixas de alterações não autorizadas.</li>
+</ul>
+
+<h2 class="parte">O que NÃO proponho copiar</h2>
+<ul>
+<li>Publicidade e «ofertas» dentro da lista (Bring!, Listonic — «full of ads»).</li>
+<li>Assistentes de IA que leem o e-mail da família (Ohai, Ollie, Skylight Sidekick): os documentos não saem de casa.</li>
+<li>Fotografia como prova da tarefa feita: imagens de menores a acumular no servidor.</li>
+<li>Recolhas de segurança automáticas: cada consulta sai de casa — só se o dono da casa o decidir.</li>
+<li>Registo do humor da criança: dado de saúde de um menor.</li>
+<li>Um dilúvio de notificações (FamilyWall): agrupar, e deixar escolher o que chega ao telefone.</li>
+</ul>
+
+<div class="aviso">As fontes são sobretudo páginas dos próprios fabricantes e críticas nas lojas de aplicações, não verificação
+independente. Duas páginas (críticas do Bring! e um artigo sobre o Grocy) não abriram; o que se diz delas vem de resumos.</div>
+</main>
+</body>
+</html>

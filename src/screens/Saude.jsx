@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
 import { DE } from '../data';
 import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField } from '../ui';
+import { BotaoLigar } from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
@@ -378,6 +379,31 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   </View>
                 );
               })()}
+
+              {/* O contacto da consulta (21/12/2026): um dos contactos da casa,
+                  com «Ligar». Vive fora da ficha de saúde — é uma pessoa, não
+                  um dado clínico — e fica neste aparelho, porque a saúde não
+                  sobe (`healthContactos`, como o arquivar). Só para quem
+                  escreve nesta ficha e vê os contactos: os adultos. */}
+              {!soLeitura && st.contactosDaCasa ? (() => {
+                const escolhido = st.contactoDaCasa((s.healthContactos || {})[record.id]);
+                return (
+                  <View style={{ gap: S.sm }}>
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.slate }}>Contacto</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <CampoDeEscolha t={t} rotulo="Contacto" titulo="Contacto" sub={`Quem ligar sobre ${record.specialty}`}
+                          valor={escolhido ? escolhido.id : ''} porEscolher="Nenhum"
+                          vazio="Ainda não há contactos. Escrevem-se em Gestão da Casa › Contactos."
+                          opcoes={[{ valor: '', titulo: 'Nenhum' },
+                            ...st.contactosDaCasa().map(c => ({ valor: c.id, titulo: c.nome, sub: [c.papel, c.telefone].filter(Boolean).join(' · ') }))]}
+                          aoEscolher={(v) => st.contactoDaConsulta(record.id, v || null)} />
+                      </View>
+                      {escolhido ? <BotaoLigar t={t} contacto={escolhido} comTexto /> : null}
+                    </View>
+                  </View>
+                );
+              })() : null}
 
               {/* Receitas com aviso de expiração */}
               {recipes.length > 0 && (

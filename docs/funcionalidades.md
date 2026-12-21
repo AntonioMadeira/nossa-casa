@@ -610,6 +610,23 @@ oferece o que ele recusaria.
   compara-se o quilo. O Continente e o Lidl reconhecem-se pelo NIF; o Intermarché na primeira fatura de cada
   loja. Limites: o leitor foi escrito sem faturas verdadeiras à frente (a soma das linhas contra o total diz
   quando falha) e uma fotografia dá só o código, não os produtos.
+- **Testes marcados** (1.33.0, `design/cinco-do-mercado.dc.html`): um evento com «É um teste» leva a criança e a
+  disciplina (etiqueta `teste:<disciplina>`), e o título escreve-se sozinho. O Início avisa uma semana antes; a
+  criança vê os seus nas Tarefas, duas semanas antes. Sem notas: a app não pede a nota do teste.
+- **Rever a semana** (1.33.0): as tarefas de cada criança marcadas por confirmar nos últimos sete dias, o que ficou
+  por fazer (só as que se repetem, e só com servidor) e «Confirmar N · X pontos» para todas. Aparece no Início ao
+  domingo, ou quando sobra uma de um dia passado, no lugar da linha «por confirmar».
+- **Produtos e Preços** (1.33.0): em Compras, os produtos que as faturas criaram, por corredor, com o último preço
+  e a loja mais barata; a ficha de cada um tem o gráfico do que a casa pagou (uma linha por loja, cor e traço), a
+  tabela por loja, o corredor e as escritas das faturas com «Soltar». Só os adultos. O nome não se muda: os preços
+  guardam-se pela chave do nome.
+- **Aniversários** (1.33.0): coleção `aniversarios` (nome, dia, mês, ano opcional, quem avisar, dias antes,
+  visibilidade «casa» ou «adultos»). Camada da Agenda todos os anos (o 29/02 cai a 28 nos anos comuns), aviso no
+  Início com «Prenda na lista» (um artigo «Só os adultos») e «Já tratado» (por pessoa e por ano, neste aparelho).
+  A criança é avisada nas Tarefas e vê os da casa toda; a prenda nunca. A app não guarda datas de nascimento.
+- **Contactos úteis** (1.33.0): coleção `contactos` (nome, papel, telefone, e-mail, grupo), só adultos, na aba
+  «Contactos» da Gestão da Casa, com o telefone a um toque. Um equipamento aponta para um
+  (`equipamentos.contacto`); uma consulta também, mas só neste aparelho — a saúde não sobe.
 - **O que faltava das propostas do mercado** (1.31.0, `design/o-que-o-mercado-faz-dezembro.dc.html`):
   - *Fatura em PDF*: «Ler fatura» aceita o PDF da loja. O pdf.js não entra no pacote da app — vive
     em `public/pdfjs/` (copiado do `pdfjs-dist` das devDependencies por `npm run pdfjs:copiar`) e só

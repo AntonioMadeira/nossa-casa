@@ -116,6 +116,10 @@ const NOSSAS = [
   // O catálogo de produtos da casa e os preços observados (21/12/2026) apontam
   // a quem os escreveu: antes dos `membros`.
   'produtos', 'precos',
+  // Os aniversários e os contactos da casa (21/12/2026) apontam a quem os
+  // escreveu (e os aniversários a quem avisar): antes dos `membros`. ⚠ E os
+  // `contactos` DEPOIS dos `equipamentos`, que lhes apontam (`contacto`).
+  'aniversarios', 'contactos',
   'envelopes', 'tarefas_feitas', 'tarefas', 'membros', 'casas'];
 
 // ── Uma casa habitada não se apaga ───────────────────────────────────────────
@@ -1059,6 +1063,81 @@ await criar({
   deleteRule: `${DA_CASA} && ${ADULTO}`,
 });
 
+// ── Os aniversários e os contactos da casa ───────────────────────────────────
+//
+// Os aniversários (21/12/2026): o dia e o mês de cada um, o ano se se souber
+// (para dizer a idade), quem avisar e com quantos dias de antecedência. Não são
+// eventos: repetem-se todos os anos sem ninguém os escrever outra vez.
+//
+// ⚠ `visibilidade` — `casa` (toda a gente, crianças incluídas) ou `adultos`
+// (o aniversário de quem se prepara uma surpresa, ou de alguém que a criança
+// não precisa de ver). Imposto AQUI e não no ecrã (INVARIANTE #3): a criança
+// não recebe a linha «adultos», nem pela lista nem pelo id.
+// ⚠ Só os ADULTOS escrevem. A criança lê os da casa e mais nada.
+// ⚠ Âncoras: `avisar` — TODAS as pessoas da lista são desta casa (numa relação
+// múltipla o `=` exige-o de cada uma; o `?=` bastava-se com uma); `por` é quem
+// escreve, e mais ninguém. Ao ALTERAR, pelo corpo (os campos simples de uma
+// `updateRule` são os da linha guardada), e o corpo não muda a `casa`.
+// ⚠ Nasce também na tabela `COLECOES` do `acrescentar-campos.mjs` e na
+// migração 1793900000 — os três sítios.
+const AVISAR_DA_CASA = '(avisar:length = 0 || avisar.casa = @request.auth.casa)';
+const AVISAR_DA_CASA_NO_CORPO = '(@request.body.avisar:isset = false || @request.body.avisar:length = 0 || @request.body.avisar.casa = @request.auth.casa)';
+await criar({
+  name: 'aniversarios', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    txt('nome', { required: true, max: 80 }),
+    num('dia', { required: true, min: 1, max: 31, onlyInt: true }),
+    num('mes', { required: true, min: 1, max: 12, onlyInt: true }),
+    // Opcional: sem ano, a app não diz a idade.
+    num('ano', { min: 1900, max: 2100, onlyInt: true }),
+    rel('avisar', ids.membros, { maxSelect: 20 }),
+    num('dias_antes', { min: 0, max: 30, onlyInt: true }),
+    sel('visibilidade', ['casa', 'adultos'], { required: true }),
+    rel('por', ids.membros),
+  ],
+  listRule: `${DA_CASA} && (visibilidade = "casa" || ${ADULTO})`,
+  viewRule: `${DA_CASA} && (visibilidade = "casa" || ${ADULTO})`,
+  createRule: `${DA_CASA} && ${ADULTO} && por = @request.auth.id && ${AVISAR_DA_CASA}`,
+  updateRule: `${DA_CASA} && ${ADULTO}`
+    + ' && (@request.body.por:isset = false || @request.body.por = @request.auth.id)'
+    + ` && ${AVISAR_DA_CASA_NO_CORPO}`
+    + ' && @request.body.casa:isset = false',
+  deleteRule: `${DA_CASA} && ${ADULTO}`,
+});
+
+// Os contactos da casa (21/12/2026): o pediatra, a escola, o canalizador — o
+// nome, o papel, o telefone, o e-mail, e um grupo para os arrumar. Um
+// equipamento pode apontar para o contacto de quem o assiste (`contacto`).
+//
+// ⚠ Só os ADULTOS, em TODAS as operações. A criança não lê nem uma linha: são
+// telefones e e-mails de terceiros, e nada disto chega ao modo criança
+// (INVARIANTE #3: não chega ao aparelho).
+// ⚠ O `por` é ancorado como nos `produtos`: na criação pelo campo, na alteração
+// pelo CORPO. O corpo não muda a `casa`.
+// ⚠ Nasce ANTES dos `equipamentos`, para o `equipamentos.contacto` ter para onde
+// apontar na criação. Também na tabela `COLECOES` do `acrescentar-campos.mjs` e
+// na migração 1793900000 — os três sítios.
+await criar({
+  name: 'contactos', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    txt('nome', { required: true, max: 80 }),
+    txt('papel', { max: 80 }),
+    txt('telefone', { max: 30 }),
+    txt('email', { max: 120 }),
+    sel('grupo', ['Saúde', 'Escola', 'Casa', 'Família', 'Outros']),
+    rel('por', ids.membros),
+  ],
+  listRule: `${DA_CASA} && ${ADULTO}`,
+  viewRule: `${DA_CASA} && ${ADULTO}`,
+  createRule: `${DA_CASA} && ${ADULTO} && (por = "" || por.casa = @request.auth.casa)`,
+  updateRule: `${DA_CASA} && ${ADULTO}`
+    + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
+    + ' && @request.body.casa:isset = false',
+  deleteRule: `${DA_CASA} && ${ADULTO}`,
+});
+
 // INVARIANTE #2: tabela de inserções. Sem updateRule nem deleteRule — não há
 // regra que os permita, portanto o servidor recusa-os.
 await criar({
@@ -1134,11 +1213,18 @@ await criar({
     // O PDF com texto (14/12/2026): só o servidor o escreve — `pb_hooks/ler-texto-comum.js`.
     fich('pdfs_com_texto', { maxSelect: 10, maxSize: 20971520 }),
     json('pdfs_texto', { maxSize: 20000 }),
+    // O contacto de quem assiste o aparelho (21/12/2026). Também em
+    // `acrescentar-campos.mjs` (CAMPOS e REGRAS) e na migração `1793900000`.
+    rel('contacto', ids.contactos),
   ],
   listRule: `${DA_CASA} && ${ADULTO}`,
   viewRule: `${DA_CASA} && ${ADULTO}`,
-  createRule: `${DA_CASA} && ${ADULTO}`,
-  updateRule: `${DA_CASA} && ${ADULTO}`,
+  // ⚠ O `contacto` é ancorado à casa: uma adulta de outra casa não aponta o
+  // equipamento dela para um contacto desta, nem esta para um contacto dela. Ao
+  // ALTERAR, pelo corpo — os campos simples da `updateRule` são os guardados.
+  createRule: `${DA_CASA} && ${ADULTO} && (contacto = "" || contacto.casa = @request.auth.casa)`,
+  updateRule: `${DA_CASA} && ${ADULTO}`
+    + ' && (@request.body.contacto:isset = false || @request.body.contacto = "" || @request.body.contacto.casa = @request.auth.casa)',
   deleteRule: `${DA_CASA} && ${ADULTO}`,
 });
 

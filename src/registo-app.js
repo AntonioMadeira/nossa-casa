@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.32.0';
+export const APP_VERSION = '1.33.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -36,6 +36,7 @@ export const AREAS = [
     o: 'O resumo do dia, e o primeiro ecrã de quem abre a app.',
     faz: [
       'Mostra o que precisa de si hoje: prazos a acabar, tarefas por confirmar e contas por acertar',
+      'Os testes da escola da semana, os aniversários de que é avisado, e a semana de cada criança por rever — que se confirma de uma vez',
       'Traz a agenda e as tarefas de hoje, e o estado do orçamento do mês',
       'O avatar abre o Perfil; terminar sessão fica no cabeçalho',
     ] },
@@ -72,6 +73,8 @@ export const AREAS = [
       '«Alternar entre as crianças» passa a tarefa à criança seguinte todas as segundas-feiras, em todos os telemóveis da casa',
       'Os irmãos trocam tarefas entre si, só para o dia: um propõe, o outro aceita ou recusa, um adulto pode anular',
       'Os pontos viram semanada no Dinheiro, ao valor que a casa definir, e podem ser desligados',
+      'A semana de cada criança revê-se de uma vez: as marcadas por confirmar dos últimos sete dias, o que ficou por fazer, e um botão que as confirma todas. Ao domingo — ou quando sobra uma de um dia que já passou — aparece no Início',
+      'Uma criança vê nas suas Tarefas os testes das próximas duas semanas e os aniversários de que é avisada',
     ] },
 
   { area: 'Compras', icon: 'storefront',
@@ -86,6 +89,7 @@ export const AREAS = [
       'Fechar a conta regista a despesa e guarda a ida no histórico',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
+      '«Produtos e preços», por baixo da lista: os produtos que as faturas criaram, por corredor, com o último preço e a loja mais barata. A ficha de cada um tem o gráfico do que a casa pagou, uma linha por loja, e corrige o corredor e as escritas das faturas («Soltar»). Só os adultos',
     ] },
 
   { area: 'Agenda', icon: 'calendar',
@@ -96,14 +100,17 @@ export const AREAS = [
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
       'Uma data que já passou avisa, ao marcar',
-      'Os feriados nacionais, o do concelho (qualquer um dos 308) e as férias da escola aparecem como dias inteiros; cada um escolhe os seus em «escola e feriados»',
-      'O calendário escolar de cada ano escreve-o um adulto, em «escola e feriados», com as datas do despacho; a partir de julho, o Início lembra o ano que falta',
+      'Os feriados nacionais, o do concelho (qualquer um dos 308), as férias da escola e os aniversários aparecem como dias inteiros; cada um escolhe os seus em «escola, feriados e aniversários»',
+      'O calendário escolar de cada ano escreve-o um adulto, em «escola, feriados e aniversários», com as datas do despacho; a partir de julho, o Início lembra o ano que falta',
+      'Os aniversários escrevem-se lá também: nome, dia e mês, o ano só para a idade, quem é avisado e com que antecedência, e quem vê. O aviso oferece «Prenda na lista» (em «Só os adultos») e «Já tratado». A app não guarda a data de nascimento de ninguém da casa',
+      'Um evento pode ser um teste da escola: «É um teste», de que criança e a disciplina — o título escreve-se sozinho. Aparece no Início uma semana antes, e a criança vê-o nas Tarefas dela',
     ] },
 
   { area: 'Saúde', icon: 'heartPulse',
     o: 'As fichas de saúde da família — a área mais fechada da app.',
     faz: [
       'Uma consulta por membro, com especialidade, médico e notas; o dia e a hora mudam-se depois, e o evento da agenda vai com eles',
+      'Uma consulta pode ter um contacto da casa, com «Ligar». O contacto fica neste telemóvel — a saúde não sobe —, e é uma pessoa, não um dado clínico',
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo; uma nota altera-se e apaga-se por quem a escreveu',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
       'Quando a caixa acaba antes da receita, o Início avisa três dias antes',
@@ -121,6 +128,7 @@ export const AREAS = [
       'Data de compra, loja, preço e fim da garantia',
       'Avisa quando uma garantia está a acabar',
       'Guarda a próxima manutenção de cada equipamento',
+      'Cada equipamento pode ter o contacto de assistência, um dos contactos da casa, com «Ligar» na ficha',
       'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Na galeria cada fotografia tem um nome, que se muda com o lápis, e a câmara substitui-a. Tocar numa abre-a em grande, com o caixote do lixo no canto para a tirar',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
       'A fatura e o documento do contrato podem ser fotografia ou PDF; as fotografias tiram-se na hora ou escolhem-se da galeria, e «Digitalizar» faz de uma folha fotografada um PDF direito, sem a mesa à volta',
@@ -135,6 +143,7 @@ export const AREAS = [
       'O rendimento mensal, os envelopes e os limites de cada um',
       'O valor do ponto, o dia de pagamento da semanada e se as despesas se dividem a meias',
       'As listas da casa, na aba «Listas»: as lojas e as categorias de equipamento (renomear uma categoria leva os equipamentos com ela; só se apaga vazia). As especialidades médicas gerem-se em «Marcar consulta»',
+      'Os contactos úteis, na aba «Contactos»: o pediatra, a escola, o canalizador — por grupos, com o telefone a um toque. Só os adultos os veem',
     ] },
 
   { area: 'Perfil', icon: 'user',
@@ -178,6 +187,11 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.33.0', d: '21/12/2026', k: 'novo', a: 'Agenda', t: 'Um evento pode ser um teste da escola: «É um teste», de que criança e a disciplina, e o título escreve-se sozinho. O Início avisa uma semana antes, e a criança vê os seus nas Tarefas, duas semanas antes' },
+  { v: '1.33.0', d: '21/12/2026', k: 'novo', a: 'Tarefas', t: 'A semana de cada criança revê-se de uma vez: as tarefas marcadas por confirmar dos últimos sete dias, o que ficou por fazer, e «Confirmar» para todas. Ao domingo, ou quando sobra uma de um dia que já passou, aparece no Início no lugar das «por confirmar»' },
+  { v: '1.33.0', d: '21/12/2026', k: 'novo', a: 'Compras', t: '«Produtos e preços», por baixo da lista: os produtos das faturas por corredor, com o último preço e onde é mais barato. Cada um abre o gráfico do que a casa pagou, uma linha por loja (cor e traço), a tabela por loja, o corredor e as escritas das faturas, com «Soltar» para uma mal ligada' },
+  { v: '1.33.0', d: '21/12/2026', k: 'novo', a: 'Agenda', t: 'Os aniversários: uma camada nova da Agenda, todos os anos, com a idade quando se escreve o ano. Quem é escolhido recebe o aviso os dias antes que se escolheram, com «Prenda na lista» (em «Só os adultos») e «Já tratado». As crianças também podem ser avisadas, e veem os da casa toda. «Escola e feriados» passa a «Camadas da Agenda»' },
+  { v: '1.33.0', d: '21/12/2026', k: 'novo', a: 'Gestão da Casa', t: 'Os contactos úteis, numa aba nova «Contactos»: por grupos (Saúde, Escola, Casa, Família), com o telefone a um toque. Um equipamento e uma consulta podem ter o seu contacto, com «Ligar» na ficha. Só os adultos os veem' },
   { v: '1.32.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: 'O PDF de uma fatura de supermercado traz agora os produtos e os preços. Em «Confirmar a Fatura» ficam em três montes: Novos (o nome corrige-se e o corredor escolhe-se — a app não o adivinha), Reconhecidos (com a diferença para a última vez nessa loja) e Ignorados (o saco, fechado). A casa aprende a escrita de cada loja, e a fatura seguinte já se reconhece. Por baixo do total, a soma das linhas lidas diz se bate' },
   { v: '1.32.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: 'Quando outra loja vendeu o mesmo produto mais barato — pelo que a casa lá pagou —, a fatura avisa: «Mais barato no Lidl: 0,99 €» em cada linha e, no cimo, quantos produtos e quanto se poupava. Ao peso compara-se o quilo, e ao pacote a unidade' },
   { v: '1.32.0', d: '21/12/2026', k: 'alterado', a: 'Compras', t: 'O histórico de preços e os produtos da casa passam a viver no servidor e são os mesmos nos dois telemóveis — antes cada um tinha os seus. Um artigo novo na lista com o nome de um produto já arrumado vem com o corredor dele' },

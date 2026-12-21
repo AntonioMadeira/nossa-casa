@@ -234,6 +234,9 @@ nosso.despesa = await admin.collection('despesas').create({
   casa: casa.id, envelope: nosso.envelope.id, valor: 12, pagador: rita.id, idem_key: 'anc-irs-nossa' });
 deles.despesa = await admin.collection('despesas').create({
   casa: outra.id, envelope: deles.envelope.id, valor: 12, pagador: nela.id, idem_key: 'anc-irs-deles' });
+// Os contactos (21/12/2026): o canalizador desta casa, para a vizinha tentar
+// pôr o equipamento dela a apontar-lhe.
+nosso.contacto = await admin.collection('contactos').create({ casa: casa.id, nome: 'Canalizador', grupo: 'Casa' });
 
 // Uma tentativa por relação: os campos mínimos, com a relação a apontar para
 // DENTRO desta casa e o `casa` da linha na casa DELA.
@@ -345,6 +348,15 @@ const ATAQUES = [
   // um preço dela em nome da Rita.
   ['produtos', 'por', { nome: 'Leite', por: () => rita.id }],
   ['precos', 'por', { artigo: 'leite', loja: 'Lidl', valor: 0.79, dia: '2026-12-21', origem: 'fatura', por: () => rita.id }],
+  // Os aniversários, os contactos e o contacto de um equipamento (21/12/2026).
+  // A vizinha não pede que a Rita seja avisada de um aniversário dela (nem
+  // misturando-a com quem é da casa dela — o `=` numa relação múltipla exige-o
+  // de cada pessoa), não assina um aniversário nem um contacto em nome da Rita,
+  // e não aponta o equipamento dela para o canalizador desta casa.
+  ['aniversarios', 'avisar', { nome: 'X', dia: 1, mes: 1, visibilidade: 'casa', por: '@eu', avisar: () => [nela.id, rita.id] }],
+  ['aniversarios', 'por', { nome: 'X', dia: 1, mes: 1, visibilidade: 'casa', por: () => rita.id }],
+  ['contactos', 'por', { nome: 'X', por: () => rita.id }],
+  ['equipamentos', 'contacto', { nome: 'Caldeira', contacto: () => nosso.contacto.id }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {

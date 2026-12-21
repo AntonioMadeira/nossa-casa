@@ -3,7 +3,9 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore, VISIBILIDADES } from '../store';
 import CampoData from '../CampoData';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Opcao, Tile, SectionTitle } from '../ui';
+import { Label, Primary, Opcao, Tile, SectionTitle, Toggle } from '../ui';
+import CampoDeEscolha from '../CampoDeEscolha';
+import { eTeste, disciplinaDe, etiquetaDeTeste, tituloDoTeste } from '../testes-escolares';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import { useAcaoDaFolha } from '../Sheet';
 import Confirm from '../Confirm';
@@ -16,7 +18,7 @@ import * as servidor from '../pocketbase';
 // ganha um campo, a outra não — e depois um evento criado e um evento editado
 // já não são a mesma coisa.
 export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
-  const { set, s, adultos, membros: MEMBROS, editarEvento, removerEvento, criarEvento } = useStore();
+  const { set, s, adultos, criancas, membros: MEMBROS, editarEvento, removerEvento, criarEvento, disciplinasDaCasa } = useStore();
   const aEditar = !!evento;
   const [aApagar, setAApagar] = useState(false);
   const [aLigar, setALigar] = useState(false);
@@ -64,6 +66,11 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
     responsaveis: evento.responsaveis
       || (evento.responsible ? [evento.responsible] : []),
     visibilidade: evento.visibilidade || (evento.shared ? 'familia' : 'so-eu'),
+    // Um teste (21/12/2026, `src/testes-escolares.js`): a criança é o «quem»
+    // do evento, e a disciplina vai na etiqueta.
+    teste: eTeste(evento),
+    crianca: eTeste(evento) ? (evento.who || null) : null,
+    disciplina: disciplinaDe(evento),
   } : {
     title: '',
     day: null,
@@ -77,7 +84,21 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
     // evento não fica responsável por ele: escolhe quem fica.
     responsaveis: MEMBROS[user] && !MEMBROS[user].kid ? [user] : [],
     visibilidade: 'familia',
+    teste: false,
+    crianca: null,
+    disciplina: '',
   });
+  // «Outra» disciplina: escreve-se, e fica para a próxima.
+  const [outraDisciplina, setOutraDisciplina] = useState(false);
+  const disciplinas = disciplinasDaCasa();
+  // Escolher a disciplina propõe o título, enquanto ele for o proposto (ou vazio).
+  const mudarDisciplina = (d) => setForm(f => ({
+    ...f, disciplina: d,
+    title: !f.title.trim() || f.title === tituloDoTeste(f.disciplina) ? tituloDoTeste(d) : f.title,
+  }));
+  // Quem fica no «quem» do evento: a criança, num teste; os adultos, nos outros.
+  const quem = form.teste ? (form.crianca ? [form.crianca] : []) : form.responsaveis;
+  const etiqueta = form.teste ? etiquetaDeTeste(form.disciplina) : (aEditar && eTeste(evento) ? '' : undefined);
   const [confirming, setConfirming] = useState(false);
 
   // ⚠ Isto TEM de vir depois do `form`, e estava antes.
@@ -120,7 +141,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
   }, [preFillDay]);
 
   const handleSave = () => {
-    if (!form.title.trim() || !form.day || !form.responsaveis.length) return;
+    if (!form.title.trim() || !form.day || !quem.length || (form.teste && !form.disciplina.trim())) return;
     setConfirming(true);
   };
 
@@ -138,9 +159,10 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
         title: form.title,
         day: form.day,
         time: form.time,
-        who: listaEmPortugues(form.responsaveis),
-        responsaveis: form.responsaveis,
+        who: listaEmPortugues(quem),
+        responsaveis: quem,
         visibilidade: form.visibilidade,
+        ...(etiqueta !== undefined ? { tag: etiqueta } : {}),
       };
       // ⚠ A Google era empurrada AQUI, e agora é o `editarEvento` da loja que a
       // empurra. A folha deixa de esperar por ela: a app guarda, e o que não
@@ -163,11 +185,12 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
       day: form.day,
       time: form.time,
       // `who` é a linha que a Agenda mostra por baixo do título.
-      who: listaEmPortugues(form.responsaveis),
-      responsaveis: form.responsaveis,
+      who: listaEmPortugues(quem),
+      responsaveis: quem,
       owner: user,
       visibilidade: form.visibilidade,
       manual: true,
+      ...(etiqueta ? { tag: etiqueta } : {}),
     };
 
     // ⚠ Pelo `criarEvento` da loja, que o manda para o servidor da casa E para
@@ -181,14 +204,14 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
     criarEvento(event);
     set(s => ({
       added: (s.added || []).map(e => (e.id === event.id
-        ? { ...e, responsaveis: form.responsaveis, manual: true } : e)),
+        ? { ...e, responsaveis: quem, manual: true } : e)),
     }));
 
     setConfirming(false);
     onClose();
   };
 
-  const canSave = form.title.trim() && form.day && form.responsaveis.length > 0;
+  const canSave = form.title.trim() && form.day && quem.length > 0 && (!form.teste || form.disciplina.trim());
 
   return (
     <View style={{ gap: S.lg }}>
@@ -240,7 +263,53 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
         </View>
       </View>
 
+      {/* ── Um teste (21/12/2026) ──────────────────────────────────────────
+          Só numa casa com crianças. Ligado, o «quem» passa a ser a criança e
+          a disciplina vai na etiqueta; a criança vê-o no cimo das Tarefas e o
+          adulto no «Precisa de Si», uma semana antes. */}
+      {criancas.length ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>É um teste</Text>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+              Avisa uma semana antes, e a criança vê-o nas Tarefas
+            </Text>
+          </View>
+          <Toggle t={t} on={form.teste} label="É um teste"
+            onPress={() => setForm(f => ({ ...f, teste: !f.teste,
+              crianca: f.crianca || (criancas.length === 1 ? criancas[0] : null) }))} />
+        </View>
+      ) : null}
+
+      {form.teste ? (
+        <>
+          <SectionTitle t={t}>O Teste</SectionTitle>
+          <View style={{ gap: S.sm }}>
+            <Label t={t}>De quem</Label>
+            <EscolherPessoa t={t} membros={criancas} MEMBERS={MEMBROS} valor={form.crianca}
+              onEscolher={(v) => setForm(f => ({ ...f, crianca: v }))} />
+          </View>
+          {outraDisciplina ? (
+            <View style={{ gap: S.sm }}>
+              <Label t={t}>Disciplina</Label>
+              <TextInput accessibilityLabel="Disciplina" value={form.disciplina} autoFocus maxLength={40}
+                onChangeText={mudarDisciplina} placeholder="Ex: Educação Visual" placeholderTextColor={t.text3}
+                style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15, color: t.text2,
+                  borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card }} />
+            </View>
+          ) : (
+            <CampoDeEscolha t={t} rotulo="Disciplina" titulo="Disciplina" sub="Do teste"
+              valor={form.disciplina}
+              opcoes={[...disciplinas.map(d => ({ valor: d, titulo: d })), { valor: '__outra__', titulo: 'Outra…' }]}
+              aoEscolher={(v) => {
+                if (v === '__outra__') { setOutraDisciplina(true); mudarDisciplina(''); } else mudarDisciplina(v);
+              }} />
+          )}
+        </>
+      ) : null}
+
       {/* ── Quem ─────────────────────────────────────────────────────────── */}
+      {form.teste ? null : (<>
       <SectionTitle t={t}>{form.responsaveis.length > 1 ? 'Os Responsáveis' : 'O Responsável'}</SectionTitle>
       <View style={{ gap: S.sm }}>
         {/* A bola de cada pessoa, como nos filtros (15/09/2026); `varios`
@@ -254,6 +323,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
             : `${listaEmPortugues(form.responsaveis)} — toque outra vez para tirar.`}
         </Text>
       </View>
+      </>)}
 
       {/* A agenda da Google vem ANTES do «Quem vê».
 

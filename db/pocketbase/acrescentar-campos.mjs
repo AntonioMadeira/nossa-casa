@@ -154,6 +154,10 @@ const CAMPOS = [
   ['preferencias', 'agenda_camadas', { type: 'json', maxSize: 500 }],
   // A rotação semanal de uma tarefa entre as crianças (21/12/2026).
   ['tarefas', 'roda_desde', { type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }],
+  // O contacto de quem assiste um equipamento (21/12/2026). ⚠ A coleção
+  // `contactos` nasce na lista `COLECOES` abaixo, que corre ANTES destes campos;
+  // e a âncora à casa está na linha dos `equipamentos` da tabela `REGRAS`.
+  ['equipamentos', 'contacto', { type: 'relation', alvo: 'contactos', maxSelect: 1, cascadeDelete: false }],
 ];
 
 // As coleções que nasceram depois da base. A definição é a MESMA do
@@ -518,6 +522,59 @@ const COLECOES = [
       deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
     },
   },
+  // Os aniversários da casa (21/12/2026). A mesma definição do
+  // `criar-colecoes.mjs`, letra a letra. A criança lê os de `visibilidade =
+  // "casa"` e mais nenhum; só os adultos escrevem. `avisar` — todas as pessoas
+  // da lista são desta casa; `por` é quem escreve. Na alteração, pelo CORPO.
+  {
+    nome: 'aniversarios',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'nome', type: 'text', required: true, max: 80 },
+      { name: 'dia', type: 'number', required: true, min: 1, max: 31, onlyInt: true },
+      { name: 'mes', type: 'number', required: true, min: 1, max: 12, onlyInt: true },
+      { name: 'ano', type: 'number', min: 1900, max: 2100, onlyInt: true },
+      { name: 'avisar', type: 'relation', alvo: 'membros', maxSelect: 20, cascadeDelete: false },
+      { name: 'dias_antes', type: 'number', min: 0, max: 30, onlyInt: true },
+      { name: 'visibilidade', type: 'select', values: ['casa', 'adultos'], maxSelect: 1, required: true },
+      { name: 'por', type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false },
+    ],
+    regras: {
+      listRule: 'casa = @request.auth.casa && (visibilidade = "casa" || @request.auth.papel != "crianca")',
+      viewRule: 'casa = @request.auth.casa && (visibilidade = "casa" || @request.auth.papel != "crianca")',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && por = @request.auth.id'
+        + ' && (avisar:length = 0 || avisar.casa = @request.auth.casa)',
+      updateRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"'
+        + ' && (@request.body.por:isset = false || @request.body.por = @request.auth.id)'
+        + ' && (@request.body.avisar:isset = false || @request.body.avisar:length = 0 || @request.body.avisar.casa = @request.auth.casa)'
+        + ' && @request.body.casa:isset = false',
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+    },
+  },
+  // Os contactos da casa (21/12/2026). A mesma definição do
+  // `criar-colecoes.mjs`, letra a letra. ⚠ Só os adultos, em TODAS as operações
+  // — a criança não lê nem uma linha. O `por` ancora-se como nos `produtos`.
+  {
+    nome: 'contactos',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'nome', type: 'text', required: true, max: 80 },
+      { name: 'papel', type: 'text', max: 80 },
+      { name: 'telefone', type: 'text', max: 30 },
+      { name: 'email', type: 'text', max: 120 },
+      { name: 'grupo', type: 'select', values: ['Saúde', 'Escola', 'Casa', 'Família', 'Outros'], maxSelect: 1 },
+      { name: 'por', type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false },
+    ],
+    regras: {
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (por = "" || por.casa = @request.auth.casa)',
+      updateRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"'
+        + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
+        + ' && @request.body.casa:isset = false',
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+    },
+  },
 ];
 
 // ⚠ O que uma coleção NÃO pode ter. `[coleção, campo, porquê]`.
@@ -652,6 +709,13 @@ const REGRAS = [
   ['notas_saude', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
   ['receitas_saude', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
   ['decisoes_saude', { listRule: EPISODIO_LER, viewRule: EPISODIO_LER }],
+  // O contacto de um equipamento (21/12/2026): ancorado à casa, ao criar pelo
+  // campo e ao alterar pelo CORPO. O texto é o do `criar-colecoes.mjs`.
+  ['equipamentos', {
+    createRule: `${DA_CASA} && ${ADULTO} && (contacto = "" || contacto.casa = @request.auth.casa)`,
+    updateRule: `${DA_CASA} && ${ADULTO}`
+      + ' && (@request.body.contacto:isset = false || @request.body.contacto = "" || @request.body.contacto.casa = @request.auth.casa)',
+  }],
 ];
 
 const idDaColecao = async (nome) => (await pb.collections.getOne(nome)).id;

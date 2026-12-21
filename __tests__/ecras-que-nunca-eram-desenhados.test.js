@@ -122,9 +122,16 @@ const ECRAS = [
   // por artigo, e o botão que acrescenta o que ficou marcado à lista de hoje.
   // O IRS do ano e as camadas da Agenda (21/12/2026).
   ['IRS do Ano',         '../src/sheets/IrsDoAno', { anoInicial: 2026 }],
-  ['Escola e Feriados',  '../src/sheets/CamadasDaAgenda', {}],
+  ['Camadas da Agenda',  '../src/sheets/CamadasDaAgenda', {}],
+  ['Aviso de Aniversário', '../src/sheets/AvisoDeAniversario', { user: 'Rita', aniversario: { id: 'aniv-avo', nome: 'Avó Teresa', dia: 'd2026-12-27', ano: 2026, faltam: 6, idade: 80 } }],
+  ['Contactos da Casa',  '../src/sheets/ContactosDaCasa', { user: 'Rita' }],
+  ['Novo Aniversário',   '../src/sheets/NovoAniversario', { user: 'Rita', onVoltar: () => {} }],
   // O formulário do despacho, aberto num ano que ainda não existe (21/12/2026).
   ['Ano Letivo',         '../src/sheets/CamadasDaAgenda', { abrirAno: '2027/28' }],
+  // A semana de uma criança, para rever de uma vez (21/12/2026).
+  // Produtos e Preços (21/12/2026).
+  ['Produtos e Preços', '../src/sheets/ProdutosEPrecos', {}],
+  ['Semana da Criança',  '../src/sheets/RevisaoDaSemana', { kid: 'Léo' }],
   ['Ida às Compras',     '../src/sheets/IdaAsCompras', { ida: { at: Date.parse('2026-08-31T18:00:00Z'), store: 'Continente de Belém', who: 'António', items: 4, total: 62.4, artigos: [{ rotulo: 'Leite meio-gordo', corredor: 'Laticínios' }, { rotulo: 'Pão de forma', corredor: 'Padaria' }] } }],
 ];
 

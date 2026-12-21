@@ -78,6 +78,10 @@ const NUNCA_VAZIAS = {
     'o campo «Acrescentar um passo» está sempre por baixo do título, haja passos ou não',
   'src/sheets/PartesDaTarefa.jsx :: Quem Vê':
     'o segmentado das três escolhas fixas está sempre lá; a lista das pessoas é só a do campo «Escolher»',
+  // Os testes marcados (21/12/2026): «De quem» e a disciplina estão sempre lá,
+  // e o interruptor «É um teste» só aparece quando a casa tem crianças.
+  'src/sheets/NovoEvento.jsx :: O Teste':
+    'os dois campos estão sempre por baixo do título, e a secção só existe numa casa com crianças',
   'src/screens/Perfil.jsx :: Avisos':
     'o resumo diário está sempre lá, e a fila dos avisos das tarefas é a constante `AVISOS`',
 };

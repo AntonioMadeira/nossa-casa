@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, mesComAno, mesSeguinte, dmyDeChave } from '../format';
 import { Card, SectionTitle, Linha, Label, Primary, AddButton, Row, Tap, Avatar, Tile, Segmented, Toggle, Pill, Choice, Empty, avatarDe, NumField, BotaoCompacto } from '../ui';
+import ContactosDaCasa from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
@@ -575,11 +576,17 @@ export default function Gestao({ t, user, onClose }) {
             // lojas E as categorias de equipamento. Uma quinta aba não cabe
             // (ver o comentário acima), e as duas são listas da casa.
             { key: 'lojas', label: 'Listas' },
+            // A quinta aba voltou (21/12/2026), por escolha do dono da casa no
+            // desenho de `design/cinco-do-mercado.dc.html`: os contactos úteis.
+            // Mede-se a faixa a 402 px depois de qualquer mudança aqui.
+            { key: 'contactos', label: 'Contactos' },
           ].map(({ key, label }) => (
             <Pressable key={key} onPress={() => setTab(key)}
               accessibilityRole="tab" accessibilityLabel={label}
               accessibilityState={{ selected: tab === key }} aria-selected={tab === key}
-              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 10,
+              // ⚠ 5 e não 10 desde a quinta aba (21/12/2026): com 10 a faixa
+              // acabava em 393 e a coluna de um telefone de 360 acaba em 344.
+              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 5,
                 alignItems: 'center', justifyContent: 'flex-end', paddingBottom: S.sm,
                 borderBottomWidth: tab === key ? 2 : 0,
                 borderBottomColor: tab === key ? t.titulo : 'transparent' }}>
@@ -593,6 +600,7 @@ export default function Gestao({ t, user, onClose }) {
         {tab === 'membros' && renderMembersTab()}
         {tab === 'envelopes' && renderEnvelopesTab()}
         {tab === 'lojas' && renderShopsTab()}
+        {tab === 'contactos' && <ContactosDaCasa t={t} user={user} />}
 
         {/* ⚠ Era um `Pressable` com o rótulo em `t.accent` a 14 px — a cor do
             esquema num rótulo pequeno, que falha 4,5:1 em seis dos doze temas

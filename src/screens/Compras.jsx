@@ -13,6 +13,7 @@ import ListaArrastavel, { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import NovoArtigo from '../sheets/NovoArtigo';
 import GerirArtigo from '../sheets/GerirArtigo';
 import IdaAsCompras from '../sheets/IdaAsCompras';
+import ProdutosEPrecos from '../sheets/ProdutosEPrecos';
 
 // A lista partilhada. O modo de loja saiu daqui para ModoCompras.jsx: era um
 // <Modal>, que no react-native-web escapa à raiz da app e tapava o rodapé.
@@ -30,6 +31,8 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
   // A ida às compras que se vai repetir, à espera de confirmação. Trinta
   // artigos acrescentados sem aviso são uma lista que ninguém reconhece.
   const [aRepetir, setARepetir] = useState(null);
+  const [produtosAbertos, setProdutosAbertos] = useState(false);
+  const nProdutos = (s.produtos || []).filter(p => !p.ignorar).length;
   const [gerir, setGerir] = useState(null);   // id do artigo com a folha aberta
 
   // ── Dois adultos na mesma loja ────────────────────────────────────────────
@@ -117,6 +120,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
     if (pedido.folha === 'novo') setSheetOpen(true);
     else if (pedido.folha === 'partilhar') setAPartilhar(true);
     else if (pedido.folha === 'gerir') setGerir(pedido.id);
+    else if (pedido.folha === 'produtos') setProdutosAbertos(true);
   }, [pedido]);
 
   return (
@@ -419,6 +423,24 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         <AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} />
         <AddButton t={t} label="iniciar compras na loja" onPress={onModoCompras} />
       </>)}
+
+      {/* Produtos e Preços (21/12/2026): os produtos que as faturas criaram, e
+          o que a casa pagou por eles, loja a loja. Só aparece quando há. */}
+      {!soFolhas && nProdutos ? (
+        <Pressable onPress={() => setProdutosAbertos(true)} accessibilityRole="button"
+          accessibilityLabel={`Produtos e preços · ${plural(nProdutos, 'produto', 'produtos')}`}
+          style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12,
+            paddingHorizontal: S.xs, opacity: pressed ? 0.6 : 1, borderBottomWidth: 1, borderBottomColor: t.divider })}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>Produtos e preços</Text>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+              {`${plural(nProdutos, 'produto', 'produtos')} · o que a casa pagou, loja a loja`}
+            </Text>
+          </View>
+          <Icon name="caretRight" size={18} color={t.text3} />
+        </Pressable>
+      ) : null}
+      {produtosAbertos ? <ProdutosEPrecos t={t} onClose={() => setProdutosAbertos(false)} /> : null}
 
       {!soFolhas && s.shopHistory.length ? (
         <View>

@@ -101,11 +101,13 @@ describe('⚠ a faixa de abas da Gestão cabe num telemóvel', () => {
   // Larguras do TEXTO de cada rótulo, medidas no navegador a 12 px/600 na
   // fonte da app. A largura da aba é `max(44, texto + 2 × enchimento)` — o 44
   // é o `minWidth`, e é ele que segura a «Lojas».
-  const TEXTO = { orcamento: 64, membros: 55, envelopes: 60, lojas: 31 };
+  const TEXTO = { orcamento: 64, membros: 55, envelopes: 60, lojas: 36, contactos: 62 };
   const MARGEM = 16;   // o enchimento da coluna, à esquerda da primeira aba
 
-  it('são quatro abas', () => {
-    expect(chaves).toEqual(['orcamento', 'membros', 'envelopes', 'lojas']);
+  // A quinta aba voltou em 21/12/2026: os Contactos, por escolha do dono da
+  // casa. Coube baixando o enchimento para 5 — medido no navegador.
+  it('são cinco abas', () => {
+    expect(chaves).toEqual(['orcamento', 'membros', 'envelopes', 'lojas', 'contactos']);
   });
 
   it('nenhuma desce dos 44, em nenhuma direção (INVARIANTE #5)', () => {

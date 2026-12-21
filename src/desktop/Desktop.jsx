@@ -18,6 +18,8 @@ import { contaDosPassos } from '../sheets/PartesDaTarefa';
 import ComprasMobile from '../screens/Compras';
 import AgendaMobile from '../screens/Agenda';
 import { anoDoIrs } from '../sheets/IrsDoAno';
+import RevisaoDaSemana from '../sheets/RevisaoDaSemana';
+import AvisoDeAniversario from '../sheets/AvisoDeAniversario';
 import { prazoDoIrs } from '../fatura-qr';
 
 // ── A versão desktop (08/12/2026) ────────────────────────────────────────────
@@ -307,8 +309,10 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
   const hora = agoraNaApp().getHours();
   const saudacao = hora < 13 ? 'Bom dia' : hora < 20 ? 'Boa tarde' : 'Boa noite';
   const gastar = podeGastarHoje(remaining, TODAY);
+  const [semana, setSemana] = useState(null);
+  const [aniversario, setAniversario] = useState(null);
   const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
-    onAnoLetivo: (ano) => setPedidoA(pedidoDe('camadas', { ano })) });
+    onAnoLetivo: (ano) => setPedidoA(pedidoDe('camadas', { ano })), onSemana: setSemana, onAniversario: setAniversario });
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros))
     .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   const tarefas = allTasks().filter(x => x.today && !st.estadoDaTarefa(x).arquivada);
@@ -418,6 +422,8 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
       )}
       <TarefasMobile t={t} user={user} soFolhas pedido={pedidoT} />
       <AgendaMobile t={t} user={user} soFolhas pedido={pedidoA} />
+      {semana ? <RevisaoDaSemana t={t} kid={semana} onClose={() => setSemana(null)} /> : null}
+      {aniversario ? <AvisoDeAniversario t={t} user={user} aniversario={aniversario} onClose={() => setAniversario(null)} /> : null}
     </>
   );
 }
@@ -1254,6 +1260,14 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
               </Linha>
             </Seccao>
           ) : null,
+          (s.produtos || []).some(p => !p.ignorar) ? (
+            <Seccao key="pp" t={t} titulo="Produtos e Preços">
+              <Linha t={t} onPress={() => pedir('produtos')} label="Ver os produtos e o que a casa pagou">
+                <Texto t={t} flex tamanho={14}>{`${plural((s.produtos || []).filter(p => !p.ignorar).length, 'produto', 'produtos')} · o que a casa pagou`}</Texto>
+                <Icon name="caretRight" size={16} color={t.text3} />
+              </Linha>
+            </Seccao>
+          ) : null,
           <Seccao key="p" t={t} titulo="Partilhar a Lista">
             <Linha t={t} onPress={() => pedir('partilhar')} label="Criar um endereço só de leitura">
               <Texto t={t} flex tamanho={14}>Um endereço só de leitura, por uma hora</Texto>
@@ -1314,7 +1328,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
                 {doDia(k).map(e => e.diaDaCasa ? (
                   <Linha key={e.id} t={t}>
                     <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>Dia todo</Text>
-                    <Icon name={e.diaDaCasa === 'escola' ? 'escola' : 'feriado'} size={18} color={t.titulo} />
+                    <Icon name={e.diaDaCasa === 'escola' ? 'escola' : e.diaDaCasa === 'aniversario' ? 'bolo' : 'feriado'} size={18} color={t.titulo} />
                     <Texto t={t} flex>{e.title}</Texto>
                     <Nota t={t}>{e.who}</Nota>
                   </Linha>
@@ -1346,8 +1360,8 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
               </Linha>
             ))}
           </Seccao>,
-          <Seccao key="e" t={t} titulo="Escola e Feriados">
-            <Linha t={t} onPress={() => setPedido(pedidoDe('camadas'))} label="Escolher os feriados e o calendário escolar">
+          <Seccao key="e" t={t} titulo="Camadas da Agenda">
+            <Linha t={t} onPress={() => setPedido(pedidoDe('camadas'))} label="Escolher os feriados, o calendário escolar e os aniversários">
               <Texto t={t} flex tamanho={14}>{st.camadasDe(user).municipal ? `Feriado de ${st.camadasDe(user).municipal}` : 'Feriados e escola'}</Texto>
               <Icon name="caretRight" size={16} color={t.text3} />
             </Linha>
@@ -1386,7 +1400,7 @@ export default function DesktopShell(props) {
   const ativas = st.allTasks().filter(x => !st.estadoDaTarefa(x).arquivada
     && !st.s.done[x.id] && !st.estadoDaTarefa(x).concluida);
   const needs = precisaDeSi(st, t, { user, go: irPara, onEquip: props.onEquip, onFicha: props.onFicha, onSaude: props.onSaude,
-    agendaPorLigar: props.agendaPorLigar, onLigarAgenda: props.onLigarAgenda });
+    agendaPorLigar: props.agendaPorLigar, onLigarAgenda: props.onLigarAgenda, onSemana: () => {} });
   const contagens = {
     inicio: needs.length || '',
     tarefas: (quem ? ativas.filter(x => x.who === quem) : ativas).length || '',
