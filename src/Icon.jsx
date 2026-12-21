@@ -51,6 +51,14 @@ const P = {
   // (15/12/2026), e só isso: os quatro cantos de um enquadramento à volta de
   // linhas de texto. A `camera` é uma fotografia qualquer.
   digitalizar: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4|M8 9h8M8 12h8M8 15h5',
+  // O código QR de uma fatura (21/12/2026) — ler uma fatura, e mais nada.
+  codigoQr: 'M4 4h6v6H4z|M14 4h6v6h-6z|M4 14h6v6H4z|M14 14h2v2h-2z|M18 18h2v2h-2z|M18 14h2|M14 20h2',
+  // O IRS do ano (21/12/2026): o talão com o recorte em baixo. Só o IRS.
+  recibo: 'M6 3h12v18l-3-2-3 2-3-2-3 2z|M9 8h6|M9 12h6',
+  // O feriado (21/12/2026): a bandeira. Só os feriados da Agenda.
+  feriado: 'M5 21V4|M5 4h12l-2 4 2 4H5',
+  // A escola (21/12/2026): o capelo. Só o calendário escolar.
+  escola: 'M3 9l9-5 9 5-9 5z|M7 11v5c3 2 7 2 10 0v-5',
   // `rodar` quer dizer rodar uma página um quarto de volta (15/12/2026). O
   // `refresh` é «alternar» e «repor».
   rodar: 'M20 11a8 8 0 1 0-2.3 5.7|M20 4v7h-7',

@@ -67,6 +67,9 @@ const semear = async (casa, dono) => {
     await tenta('receitas_saude', { episodio: feitos.episodios_saude, nome: 'Ferro' });
   }
   await tenta('alergias_saude', { membro: dono.id, nome: 'amendoim', gravidade: 'grave' });
+  // O NIF (21/12/2026): aponta à casa e ao membro, que ficam — a mesma forma
+  // das alergias, e por isso semeado e contado aqui.
+  await tenta('nifs_membros', { membro: dono.id, nif: '123456789' });
 
   return feitos;
 };
@@ -79,7 +82,7 @@ const quantos = async (casa) => {
   // que pode sobreviver ao «Começar de Zero» sem esta prova reparar.
   for (const c of ['eventos', 'tarefas', 'envelopes', 'lojas', 'especialidades',
     'episodios_saude', 'notas_saude', 'receitas_saude', 'decisoes_saude',
-    'tomas_saude', 'alergias_saude', 'anexos']) {
+    'tomas_saude', 'alergias_saude', 'anexos', 'nifs_membros']) {
     try {
       n += (await admin.collection(c).getFullList({ filter: `casa = "${casa.id}"` })).length;
     } catch (e) { /* segue */ }

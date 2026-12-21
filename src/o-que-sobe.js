@@ -119,6 +119,8 @@ export const O_QUE_SOBE = {
   healthDocsGone: ['local', 'Lápides de anexos-semente apagados neste dispositivo; um anexo do servidor apaga-se lá.'],
 
   // ── Equipamentos ──────────────────────────────────────────────────────────
+  faturas: ['linhas', 'Os campos da fatura na MESMA linha de `despesas` (21/12/2026): `nif_emitente`, `nif_adquirente`, `atcud`, `iva`, `data_fatura`, `categoria_irs` e `pessoa_irs`; e a marca «confirmada no e-Fatura» é uma linha de `irs_confirmadas`, que se cria e se apaga. A lista local é a deste aparelho; com servidor, o IRS do ano lê-se de lá (`lerIrs`).', 'lerIrs'],
+  nifs: ['linhas', 'A coleção `nifs_membros`: uma linha por pessoa, com índice único (21/12/2026). Dado pessoal — só os adultos da casa a leem, e uma criança recebe vazio do servidor.', 'guardarNif'],
   contratos: ['linhas', 'A coleção `contratos`: nome, fornecedor, quando renova, fidelização, quem trata e o documento na própria linha. O documento sobe à parte, num `update` com ficheiro, porque a fila serializa em JSON; até subir fica «só aqui».', 'contratoDaCasa'],
   newEquip: ['linhas', 'A coleção `equipamentos`. Existia desde o início e ninguém escrevia nela: a garantia da máquina de lavar era conhecida de um telefone só. As fotografias (`fatura`, `foto`) sobem à parte, num `update` com ficheiro (`fotografiaDoEquipamento`), porque a fila serializa em JSON; até subirem a ficha diz «só neste aparelho». As outras, até seis (`fotos`), juntam-se com `fotos+` e tiram-se com `fotos-` (`maisUmaFotoDoEquipamento`, `tirarFotoDoEquipamento`).', 'equipamentoDaCasa'],
   equipEdits: ['campo', 'As alterações de um equipamento vão para a própria linha. O mapa existe porque uma SEMENTE não se pode editar no sítio.', 'alterarEquipamento'],
@@ -128,6 +130,7 @@ export const O_QUE_SOBE = {
   schemeByUser: ['campo', 'O `esquema_cor` da linha de `preferencias` de cada um. É a única coleção que NÃO é da casa: a regra é `membro = @request.auth.id`, e nem quem administra vê as dos outros.', 'preferenciasDoMembro'],
   themeByUser: ['campo', 'O `aspeto` da mesma linha — claro, escuro ou sistema. Os valores são os mesmos dos dois lados, e por isso não há tabela de tradução.', 'preferenciasDoMembro'],
   notif: ['campo', 'Os avisos, na mesma linha: `resumo_ativo`, `resumo_hora` e `aviso_prazo_dias`. Cada um escolhe os seus, e ninguém escolhe pelos outros.', 'preferenciasDoMembro'],
+  camadasByUser: ['campo', 'O `agenda_camadas` da linha de `preferencias` de cada um (21/12/2026): se vê os feriados nacionais, qual o feriado municipal e se vê o calendário escolar. É uma escolha de quem olha, como o esquema de cor — a Rita pode querer o feriado de Lisboa e o Tomás o de Oeiras, onde trabalha.', 'preferenciasDoMembro'],
   visualByUser: ['local', 'Se cada um tem o visual novo ligado — o cabeçalho claro, o rodapé em pílula e o Início com o «Agora». É uma experiência que se liga no Perfil, e fica neste aparelho: a coleção `preferencias` não tem campo para ela, e o servidor ignoraria em silêncio um que não conhece.'],
   clearedSeeds: ['local', 'Se as sementes de demonstração já saíram deste dispositivo. É um facto sobre este telefone, não sobre a casa.'],
   deDemonstracao: ['local', 'Se a app está a correr com a família de demonstração. É o oposto de ter servidor — por definição não sobe.'],

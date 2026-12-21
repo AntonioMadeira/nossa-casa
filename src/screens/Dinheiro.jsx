@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
 import { RAIO } from '../visual-novo';
-import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY } from '../format';
+import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY, TODAY } from '../format';
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import CampoDeEscolha from '../CampoDeEscolha';
@@ -16,6 +16,9 @@ import Cofre from '../sheets/Cofre';
 import NovaContaFixa from '../sheets/NovaContaFixa';
 import GerirContaFixa from '../sheets/GerirContaFixa';
 import ExtractoDoMes from '../sheets/ExtractoDoMes';
+import IrsDoAno, { anoDoIrs } from '../sheets/IrsDoAno';
+import LerFatura from '../LerFatura';
+import { prazoDoIrs } from '../fatura-qr';
 import { estadoDaConta, totalDasContas } from '../contas-fixas';
 
 // ⚠ O `NumField` mudou-se para o `ui.jsx`, e continua a ser importado daqui
@@ -326,6 +329,29 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
             </Pressable>
           );
         })()}
+
+        {/* O IRS do ano (21/12/2026): a mesma porta do extracto, por baixo
+            dele — é o mesmo dinheiro, visto pelo lado das Finanças. */}
+        {(() => {
+          const prazo = prazoDoIrs(TODAY);
+          const ano = anoDoIrs();
+          return (
+            <Pressable onPress={() => setSheet('irs')} accessibilityRole="button"
+              accessibilityLabel={`IRS de ${ano}`}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md,
+                minHeight: 44, paddingTop: S.md, borderTopWidth: 1, borderTopColor: t.divider, opacity: pressed ? 0.6 : 1 })}>
+              <Icon name="recibo" size={20} color={t.titulo} />
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 14.5, color: t.text2 }}>{`IRS de ${ano}`}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: prazo ? t.state.warnTexto : t.text3 }}>
+                  {prazo ? `confirmar no e-Fatura até 25/02 · ${prazo.dias === 1 ? 'falta 1 dia' : `faltam ${prazo.dias} dias`}`
+                    : 'faturas com NIF, por pessoa'}
+                </Text>
+              </View>
+              <Icon name="caretRight" size={18} color={t.text3} />
+            </Pressable>
+          );
+        })()}
       </Card>
 
       {/* Registar despesa é a acção mais frequente deste ecrã e estava no fim
@@ -335,7 +361,15 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
           Tarefas, da Agenda e dos Equipamentos (revisão de 14/09/2026). Era
           uma linha com «+» dentro de um cartão: a terceira forma de
           «acrescentar» na mesma app. */}
-      <AddButton t={t} label="registar despesa" onPress={() => setSheet('despesa')} />
+      {/* E «ler fatura» ao lado (21/12/2026, o desenho B): a câmara lê o
+          código QR e a despesa sai preenchida. Só na web — a câmara ao vivo é
+          a do navegador. */}
+      <View style={{ flexDirection: 'row', gap: S.md }}>
+        <View style={{ flex: 1 }}><AddButton t={t} label="registar despesa" onPress={() => setSheet('despesa')} /></View>
+        {Platform.OS === 'web' ? (
+          <View style={{ flex: 1 }}><AddButton t={t} icone="codigoQr" label="ler fatura" onPress={() => setSheet('fatura')} /></View>
+        ) : null}
+      </View>
 
       {/* ⚠ Aqui estava uma TERCEIRA porta para «Abrir o mês»: uma `Row` com
           ícone e seta, debaixo do título «Envelopes», a abrir a mesma folha que
@@ -912,6 +946,10 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
           </Sheet>
         );
       })() : null}
+
+      {/* Ler uma fatura e o IRS do ano (21/12/2026). */}
+      {sheet === 'fatura' ? <LerFatura t={t} user={user} onClose={() => setSheet(null)} /> : null}
+      {sheet === 'irs' ? <IrsDoAno t={t} onClose={() => setSheet(null)} /> : null}
 
       {/* Register Expense Sheet */}
       {/* O botão é comum: acrescenta uma linha, não fecha nem apaga nada. */}

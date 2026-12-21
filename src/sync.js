@@ -938,6 +938,8 @@ export async function puxarCasa() {
       // Os avisos das tarefas, em minutos (02/12/2026). Sem escolha, 1 h antes.
       avisos: Array.isArray(minhaPref.avisos_tarefas) ? minhaPref.avisos_tarefas : [60],
     },
+    // As camadas da Agenda (21/12/2026). Sem linha, ficam as por omissão.
+    camadas: minhaPref.agenda_camadas && typeof minhaPref.agenda_camadas === 'object' ? minhaPref.agenda_camadas : null,
   } : null;
 
   // O mês, na forma da loja. O `monthLimits` é o `limites` da linha — um objeto
@@ -1028,13 +1030,72 @@ export async function movimentoDeCofre({ casa, membro, tipo, valor, motivo, data
 // `contaFixa` é a conta que esta despesa paga, quando é o caso; `idemKey` é a
 // chave que faz a SEGUNDA do mês colidir — `conta-fixa:<id>:<AAAA-MM>`. Sem
 // chave dada, a fila põe uma ao acaso, como sempre pôs.
-export async function despesa({ casa, envelope, valor, pagador, descricao, data, divideMeias, contaFixa, idemKey }) {
+// `fatura` (21/12/2026): os campos da leitura do código QR, já com os nomes do
+// servidor — `nif_emitente`, `nif_adquirente`, `atcud`, `iva`, `data_fatura`,
+// `categoria_irs`, `pessoa_irs`. Na MESMA linha: a fatura é a despesa, e uma
+// segunda coleção seria uma segunda verdade sobre o mesmo dinheiro.
+export async function despesa({ casa, envelope, valor, pagador, descricao, data, divideMeias, contaFixa, idemKey, fatura }) {
   if (!ligado()) return { enviadas: 0, pendentes: 0 };
   return servidor.escrever.criar('despesas', {
     casa, envelope, valor, pagador, descricao, data, divide_meias: divideMeias,
     conta_fixa: contaFixa || null,
     ...(idemKey ? { idem_key: idemKey } : {}),
+    ...(fatura || {}),
   });
+}
+
+// ── O IRS do ano (21/12/2026) ────────────────────────────────────────────────
+//
+// As despesas com fatura de um ano, as que já se marcaram como confirmadas no
+// e-Fatura, e o NIF de cada pessoa. Lê-se À PARTE da casa: a leitura da casa
+// traz só o mês aberto, e o IRS precisa do ano inteiro — 264 despesas ao fim
+// de um ano não justificam descer todas a cada cinco minutos.
+//
+// O ano decide-se pela `data_fatura` (a data do documento, que é a do
+// e-Fatura) e, sem ela, pela `data` da despesa.
+//
+// ⚠ As anuladas saem: uma despesa corrige-se anulando e recriando, e a anulada
+// e a que anula contavam as duas.
+//
+// Não há filtro de quem vê: uma criança recebe vazio das três coleções, porque
+// as regras o dizem — não porque este código o decida.
+export async function lerIrs(ano) {
+  if (!ligado()) return null;
+  const pb = servidor.pb;
+  const de = `${ano}-01-01 00:00:00`;
+  const ate = `${ano + 1}-01-01 00:00:00`;
+  const filtro = pb.filter(
+    '(nif_emitente != "" && ((data_fatura >= {:de} && data_fatura < {:ate}) || (data_fatura = "" && data >= {:de} && data < {:ate}))) || anula_id != ""',
+    { de, ate });
+  const [linhas, confirmadas, nifs] = await Promise.all([
+    pb.collection('despesas').getFullList({ batch: 500, filter: filtro }),
+    pb.collection('irs_confirmadas').getFullList({ batch: 500 }).catch(() => []),
+    pb.collection('nifs_membros').getFullList({ batch: 100 }).catch(() => []),
+  ]);
+  const anuladas = new Set(linhas.filter(d => d.anula_id).map(d => d.anula_id));
+  const despesas = linhas.filter(d => d.nif_emitente && !d.anula_id && !anuladas.has(d.id));
+  return { despesas, confirmadas, nifs };
+}
+
+// Marcar uma fatura como confirmada no e-Fatura é CRIAR uma linha; desmarcar é
+// apagá-la. Direto e sem fila: é um estado que se vê no ecrã, e a fila só sabe
+// criar.
+export async function confirmarNoEfatura({ casa, despesa, por }) {
+  if (!ligado()) return null;
+  return servidor.pb.collection('irs_confirmadas').create({ casa, despesa, por });
+}
+export async function desconfirmarNoEfatura(id) {
+  if (!ligado() || !id) return null;
+  return servidor.pb.collection('irs_confirmadas').delete(id);
+}
+
+// O NIF de uma pessoa: uma linha por membro (índice único). Existe → altera.
+export async function guardarNif({ casa, membro, nif }) {
+  if (!ligado() || !membro) return null;
+  const c = servidor.pb.collection('nifs_membros');
+  const ja = await c.getFirstListItem(servidor.pb.filter('membro = {:m}', { m: membro })).catch(() => null);
+  if (!nif) return ja ? c.delete(ja.id) : null;
+  return ja ? c.update(ja.id, { nif }) : c.create({ casa, membro, nif });
 }
 
 export async function transferenciaEntreEnvelopes({ casa, de, para, valor, mes, por }) {
@@ -1652,7 +1713,7 @@ export async function alterarMes(idNoServidor, campos) {
 // Os valores do `aspeto` são os MESMOS dos dois lados — `claro`, `escuro`,
 // `sistema` — e por isso não há tabela de tradução. Se um dia divergirem, é
 // aqui que a tradução entra, e não em dois sítios.
-export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoAtivo, resumoHora, avisoPrazoDias, avisosTarefas }) {
+export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoAtivo, resumoHora, avisoPrazoDias, avisosTarefas, agendaCamadas }) {
   if (!ligado() || !membro) return { pendente: true };
   const linha = { membro };
   if (esquemaCor !== undefined) linha.esquema_cor = Number(esquemaCor) || 0;
@@ -1661,6 +1722,8 @@ export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoA
   if (resumoHora !== undefined) linha.resumo_hora = resumoHora || '';
   if (avisoPrazoDias !== undefined) linha.aviso_prazo_dias = Number(avisoPrazoDias) || 0;
   if (avisosTarefas !== undefined) linha.avisos_tarefas = Array.isArray(avisosTarefas) ? avisosTarefas : [];
+  // As camadas da Agenda (21/12/2026): feriados nacionais, municipal, escola.
+  if (agendaCamadas !== undefined) linha.agenda_camadas = agendaCamadas || {};
 
   // ⚠ Direto, sem fila. Uma preferência é um ESTADO, não um movimento: duas
   // escritas fora de ordem deixavam a antiga a ganhar, e a fila só sabe criar.

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — O que o mercado faz (dezembro de 2026)</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8;
+  --okTx:#2F7A0E; --okBg:#EEF9E6; --warnBg:#FFF7E0; --warnDeep:#7A5200; --errTx:#A8071A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--t1);font:15px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--t3);margin:0 0 24px}
+h2.parte{font-size:19px;margin:40px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--acBrd);color:var(--acFg)}
+p{margin:0 0 10px;color:var(--t2)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--divider);vertical-align:top}
+th{background:var(--subtle);font-size:12px;color:var(--slate);text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+.sim{color:var(--okTx);font-weight:600}.nao{color:var(--errTx);font-weight:600}
+.grupo{font-size:13px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;margin:28px 0 10px}
+.prop{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:0 0 12px}
+.prop h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.prop h3 .n{color:var(--acFg)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--t2);background:var(--surface)}
+.tag.pequeno{background:var(--okBg);border-color:#BAE7A3;color:var(--okTx)}
+.tag.medio{background:var(--warnBg);border-color:#F5D98B;color:var(--warnDeep)}
+.tag.grande{background:#FDECEE;border-color:#F3B6BD;color:var(--errTx)}
+.tag.setembro{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.prop dl{display:grid;grid-template-columns:132px 1fr;gap:4px 12px;margin:0;font-size:14px}
+.prop dt{color:var(--slate);font-weight:600;font-size:12.5px;padding-top:2px}
+.prop dd{margin:0;color:var(--t2)}
+.prop a{color:var(--acFg)}
+.aviso{background:var(--warnBg);border:1px solid #F5D98B;border-radius:8px;padding:10px 14px;font-size:13.5px;color:var(--warnDeep);margin:12px 0}
+ul{margin:0 0 10px;padding-left:20px;color:var(--t2)}li{margin:0 0 6px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cartao{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.cartao h4{margin:0 0 8px;font-size:15px;color:var(--acFg)}
+@media (max-width:760px){.duas{grid-template-columns:1fr}.prop dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>O que o mercado faz — e o que a Nossa Casa pode aprender</h1>
+<p class="sub">Pesquisa de 21/12/2026: três leitores em paralelo (organização familiar e tarefas; dinheiro em família; casa,
+documentos e saúde), cerca de 45 apps, com as fontes citadas. Continua a de 13/09/2026
+(<code>design/o-que-o-mercado-faz.dc.html</code>) e não repete as 13 propostas dela — só as retoma quando alguma coisa mudou.</p>
+
+<h2 class="parte">Primeiro, como a app está</h2>
+<p>A app em produção está saudável: a VPS está ligada há três dias e meio, sem quedas de rede nem falta de memória, o servidor
+da casa não registou nenhum erro nesse tempo, e o site abre sem erros. Desde setembro a app ganhou a versão desktop com o Painel,
+os documentos lidos e pesquisáveis, o «Digitalizar», os contratos, o extracto do mês, as tarefas com passos, notas e «Escolher»
+quem vê, e a ficha de emergência em PDF.</p>
+
+<table>
+<tr><th>O que o mercado repete</th><th>Quem faz</th><th>Nossa Casa</th></tr>
+<tr><td>Cor por pessoa, «hoje» como porta de entrada</td><td>Cozi, Skylight, Hearth, FamilyWall</td><td class="sim">Já faz</td></tr>
+<tr><td>Tarefa → a criança marca → o adulto aprova → pontos e mesada</td><td>Homey, BusyKid, Acorns Early, OurHome</td><td class="sim">Já faz</td></tr>
+<tr><td>Receita → ementa → lista de compras</td><td>Skylight Sidekick, Cozi, Hearth</td><td class="sim">Já faz (sem sugestão automática)</td></tr>
+<tr><td>Envelopes, acerto entre o casal, contas fixas</td><td>YNAB, Goodbudget, Honeydue, Splitwise</td><td class="sim">Já faz</td></tr>
+<tr><td>Garantias, manutenções e documentos da casa</td><td>HomeZada, Centriq, Sortly</td><td class="sim">Já faz</td></tr>
+<tr><td>Digitalizar e ler documentos (OCR), pesquisa pelo conteúdo</td><td>Paperless-ngx, Adobe Scan, Genius Scan</td><td class="sim">Já faz, e no aparelho e em casa</td></tr>
+<tr><td>Medicação com tomas marcadas</td><td>MyTherapy, Medisafe, Apple Saúde</td><td class="sim">Já faz</td></tr>
+<tr><td><b>Fotografia, PDF ou email → eventos em rascunho</b> (a tendência de 2026)</td><td>Skylight, Hearth, Cozi Max, Ohai, FamilyWall v12</td><td class="nao">Não faz</td></tr>
+<tr><td>Calendário escolar e feriados carregados de uma vez</td><td>Ohai, FamilyWall</td><td class="nao">Não faz</td></tr>
+<tr><td>Provisões anuais que se enchem até uma data</td><td>YNAB (targets)</td><td class="nao">Não faz</td></tr>
+<tr><td>Ecrã de parede na cozinha</td><td>Skylight, Hearth (hardware a 300 € ou mais)</td><td class="nao">Não faz (o Painel está perto)</td></tr>
+</table>
+
+<h2 class="parte">O que proponho, por ordem</h2>
+<p>Ordenado pelo que serve uma família portuguesa de quatro, e pelo custo. Os tamanhos são relativos ao que já se fez aqui:
+<b>pequeno</b> é um dia, <b>médio</b> dois ou três, <b>grande</b> uma semana ou mais. Nenhuma destas precisa de enviar dados para fora de casa.</p>
+
+<div class="grupo">Portugal — o que nenhuma app estrangeira faz</div>
+
+<div class="prop"><h3><span class="n">1.</span> Ler o QR da fatura e criar a despesa já preenchida</h3>
+<div class="tags"><span class="tag medio">médio</span><span class="tag">Dinheiro · Equipamentos</span></div>
+<dl>
+<dt>O que é</dt><dd>Toda a fatura portuguesa tem um QR com campos com nome: o NIF de quem vende e de quem compra, a data, o ATCUD, as bases e
+o IVA por taxa, e o total. Aponta-se a câmara e a despesa (ou a data de compra de um equipamento) aparece preenchida, para confirmar.</dd>
+<dt>Quem faz</dt><dd>A especificação é pública por lei (<a href="https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523">Portaria 195/2020</a>);
+a tabela dos campos vem da <a href="https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_160750657258.html">documentação da NetSuite</a>
+e das <a href="https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00084.aspx">FAQ da AT</a>.</dd>
+<dt>Porque serve</dt><dd>Ler um QR é mais barato e mais certo do que ler texto numa fotografia, e usa a câmara do «Digitalizar».</dd>
+<dt>Limites</dt><dd>O QR não traz os artigos nem o setor. O documento técnico da AT não se conseguiu abrir (404), e o separador dos campos
+(«*» ou «;») fica por confirmar numa fatura real. Os NIF são dados pessoais: ficam no servidor da casa.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">2.</span> O dossiê do IRS: despesas dedutíveis por categoria e por pessoa</h3>
+<div class="tags"><span class="tag medio">médio</span><span class="tag">Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>Cada despesa leva a categoria do IRS (saúde, educação, habitação, despesas gerais, IVA de faturas) e a pessoa
+(o NIF do QR diz em nome de quem saiu). No fim do ano há um resumo para conferir no e-Fatura, com um aviso em fevereiro:
+as faturas confirmam-se até 25/02 e uma despesa de saúde à taxa normal precisa da receita associada até 15/02
+(<a href="https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00346.aspx">AT, FAQ 346</a>).</dd>
+<dt>Porque serve</dt><dd>É dinheiro que a família recupera, e é trabalho que hoje se faz à pressa em fevereiro.</dd>
+<dt>Limites</dt><dd>Não há API do e-Fatura para particulares: a conferência é uma lista para marcar à mão. As percentagens e os tetos mudam
+com cada Orçamento do Estado e não se fixam no código. Uma despesa marcada «saúde» é um dado de saúde: entra no travão da saúde.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">3.</span> O calendário escolar e os feriados, numa camada que se liga</h3>
+<div class="tags"><span class="tag pequeno">pequeno</span><span class="tag">Agenda</span></div>
+<dl>
+<dt>O que é</dt><dd>As interrupções letivas de 2026/27 e os feriados nacionais (e o municipal) entram na Agenda de uma vez, como uma camada que
+se mostra ou esconde.</dd>
+<dt>Quem faz</dt><dd>O Ohai pede o calendário da escola uma vez (<a href="https://www.ohai.ai/how-it-works/">ohai.ai</a>); o FamilyWall importa-o de um endereço.</dd>
+<dt>Porque serve</dt><dd>As datas são as mesmas para o país todo, e ninguém as devia escrever à mão. Alimenta também a proposta 4.</dd></dl></div>
+
+<div class="grupo">Pequenas, e que se sentem todas as semanas</div>
+
+<div class="prop"><h3><span class="n">4.</span> As tarefas recorrentes param nas férias</h3>
+<div class="tags"><span class="tag pequeno">pequeno</span><span class="tag">Tarefas</span></div>
+<dl>
+<dt>O que é</dt><dd>Uma tarefa recorrente pode «parar nas férias escolares» (pela camada da proposta 3) ou saltar um dia concreto.</dd>
+<dt>Quem faz</dt><dd>O Hearth pausa as rotinas nas férias (<a href="https://hearthdisplay.com/blogs/hearth-at-home/the-magic-of-hearth-s-routines">Hearth</a>);
+no FamilyWall pede-se para saltar datas.</dd>
+<dt>Porque serve</dt><dd>«Preparar a mochila» em agosto é ruído — e uma tarefa falhada que não devia existir.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">5.</span> Provisões que se enchem até uma data</h3>
+<div class="tags"><span class="tag pequeno">pequeno a médio</span><span class="tag">Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>Um envelope com um valor e uma data — o IMI em maio, o seguro do carro em outubro, os livros em setembro, o Natal — que diz
+quanto pôr de parte por mês para lá chegar. Continua a ser uma soma de movimentos (invariante 2).</dd>
+<dt>Quem faz</dt><dd>O YNAB, com os targets por data (<a href="https://support.ynab.com/en_us/getting-started-with-targets-ryAEP08xC.md">YNAB</a>).</dd>
+<dt>Porque serve</dt><dd>As contas fixas cobrem o que é mensal; as anuais são as que apanham a família desprevenida.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">6.</span> A medicação avisa antes de acabar</h3>
+<div class="tags"><span class="tag pequeno">pequeno</span><span class="tag">Saúde</span></div>
+<dl>
+<dt>O que é</dt><dd>A caixa da receita desce a cada toma marcada; quando faltam poucos dias, o «Precisa de Si» avisa um adulto para comprar ou
+pedir a renovação da receita.</dd>
+<dt>Quem faz</dt><dd>MyTherapy (<a href="https://apps.apple.com/gb/app/id662170995">App Store</a>), Medisafe.</dd>
+<dt>Porque serve</dt><dd>As tomas e a caixa já existem; falta só a conta. Fica dentro do travão da saúde.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">7.</span> Rodar uma tarefa entre os irmãos</h3>
+<div class="tags"><span class="tag pequeno">pequeno a médio</span><span class="tag">Tarefas</span></div>
+<dl>
+<dt>O que é</dt><dd>«Pôr a mesa» passa do Léo para a Mia todas as semanas, sozinha. Hoje só se troca uma tarefa por um dia.</dd>
+<dt>Lição das queixas</dt><dd>No OurHome, quando uma criança falha a rotação para, e tem de se repor à mão — «a rotação deve continuar
+independentemente» (<a href="https://justuseapp.com/en/app/879717020/ourhome-chores-and-rewards/reviews">críticas</a>). Aqui roda pelo calendário, não pela conclusão.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">8.</span> A referência Multibanco guardada na conta fixa</h3>
+<div class="tags"><span class="tag pequeno">pequeno</span><span class="tag">Dinheiro</span></div>
+<dl>
+<dt>O que é</dt><dd>Entidade, referência e montante na própria conta fixa, com «copiar» — para pagar no homebanking sem procurar o papel.</dd>
+<dt>O que não dá</dt><dd>Gerar referências ou pagar por MB WAY só existe para comerciantes (<a href="https://www.pay.sibs.com/en/solutions/api-market/api-sibs-gateway">SIBS</a>).</dd></dl></div>
+
+<div class="grupo">Maiores, e com mais valor</div>
+
+<div class="prop"><h3><span class="n">9.</span> Uma circular da escola vira eventos em rascunho, que um adulto aprova</h3>
+<div class="tags"><span class="tag medio">médio</span><span class="tag setembro">era a 13 de setembro — a condição resolveu-se</span><span class="tag">Agenda</span></div>
+<dl>
+<dt>O que é</dt><dd>Digitaliza-se a circular (ou o PDF da escola); o servidor da casa lê o texto, encontra as datas, e a Agenda mostra eventos
+em <b>rascunho</b>, que um adulto confirma, corrige ou deita fora. Nada se grava sozinho.</dd>
+<dt>Quem faz</dt><dd>É a funcionalidade do ano: Skylight Magic Import (<a href="https://techcrunch.com/2026/01/07/skylight-debuts-calendar-2-to-keep-your-family-organized">TechCrunch</a>),
+Hearth Helper, Cozi Max, Ohai, FamilyWall v12. O TimeTree Event Scan nem está disponível na UE.</dd>
+<dt>Porque agora</dt><dd>Em setembro esperava a decisão «ler no aparelho ou deixar a imagem sair de casa». Desde a 1.24 a leitura é feita no
+servidor da casa, e desde a 1.28 há o «Digitalizar». A peça que falta é encontrar datas em português num texto — regras, sem IA.</dd>
+<dt>Lição das queixas</dt><dd>O Skylight grava primeiro e manda um «desfazer» por email; uma fotografia com um calendário ao fundo vira
+eventos (<a href="https://skylight.zendesk.com/hc/en-us/articles/47278643288091">ajuda Skylight</a>). O modelo certo é o do Hearth: rascunhos.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">10.</span> O crescimento das crianças nas curvas da OMS</h3>
+<div class="tags"><span class="tag medio">médio</span><span class="tag">Saúde</span></div>
+<dl>
+<dt>O que é</dt><dd>Peso, altura e perímetro cefálico registados na consulta, desenhados sobre as curvas de percentis.</dd>
+<dt>Quem faz</dt><dd>GrowthKit, AnthroCharts. O Boletim de Saúde Infantil português usa as curvas da OMS de 2006
+(<a href="https://www.cuf.pt/mais-saude/curvas-de-percentis-aprenda-interpreta-las">CUF</a>).</dd>
+<dt>Porque serve</dt><dd>As curvas são públicas, a conta faz-se no aparelho, e o dado fica na ficha — que a criança não lê.</dd></dl></div>
+
+<div class="prop"><h3><span class="n">11.</span> Autorizações da escola, com prazo e «assinada»</h3>
+<div class="tags"><span class="tag pequeno">pequeno a médio</span><span class="tag">Agenda · Tarefas</span></div>
+<dl>
+<dt>O que é</dt><dd>Digitaliza-se a autorização; fica «por assinar» com o prazo, aparece no «Precisa de Si», e quando um adulto a assina fica
+o registo de quem e quando (e o PDF assinado, se for o caso).</dd>
+<dt>Quem faz</dt><dd>ParentSquare, do lado da escola (<a href="https://www.parentsquare.com/?p=19414">ParentSquare</a>).</dd></dl></div>
+
+<div class="prop"><h3><span class="n">12.</span> O Painel num tablet na cozinha</h3>
+<div class="tags"><span class="tag pequeno">pequeno a médio</span><span class="tag">Desktop</span></div>
+<dl>
+<dt>O que é</dt><dd>Um modo «parede» do Painel: só de leitura, sempre aceso, atualiza-se sozinho, letra grande, a agenda do dia e as tarefas
+de cada um — num tablet antigo, sem comprar um Skylight.</dd>
+<dt>Quem faz</dt><dd>Skylight Calendar 2 (com ícones para as crianças que ainda não leem) e Hearth (um passo de cada vez).</dd>
+<dt>Cuidado</dt><dd>Um ecrã sempre aceso mostra a casa a quem lá entrar: só o que é «A casa toda», nunca o privado nem o dinheiro.</dd></dl></div>
+
+<div class="grupo">Mais tarde, ou só se fizer falta</div>
+<table>
+<tr><th>Ideia</th><th>Quem faz</th><th>Porque não já</th></tr>
+<tr><td>Documentos que entram por email (a caixa da casa lida pelo servidor)</td><td>Paperless-ngx, Docspell</td><td>Pede uma caixa de correio própria e as credenciais dela no servidor; vale mais depois da 9</td></tr>
+<tr><td>Comentar uma despesa, um evento ou uma tarefa</td><td>Honeydue, TimeTree</td><td>Útil a dois, mas é uma conversa a mais; sem notificações, só um contador</td></tr>
+<tr><td>Ementa sugerida a partir dos pratos da casa, sem repetir as últimas duas semanas</td><td>Skylight Sidekick</td><td>Pequena sem IA; espera que a ementa se use todas as semanas</td></tr>
+<tr><td>Escrever «amanhã às 18h dentista do Léo» e ver o evento antes de gravar</td><td>Todoist Ramble, Ohai</td><td>O próprio Todoist acertava 62 % das vezes; regras em pt-PT chegam, mas é trabalho</td></tr>
+<tr><td>Valor do recheio comparado com o capital do seguro</td><td>HomeZada</td><td>Depende do inventário com valor (setembro, 7)</td></tr>
+<tr><td>Limpezas por necessidade (uma barra por divisão, em vez de um prazo)</td><td>Tody, Sweepy</td><td>Outra forma de pensar as tarefas; só se a casa a pedir</td></tr>
+<tr><td>Importar o extrato do banco (CSV ou OFX) e casá-lo com as despesas</td><td>Toshl, Boonzi</td><td>A alternativa realista ao open banking; só se a escrita à mão cansar</td></tr>
+<tr><td>Divisões além dos 50/50 (60/40, por artigo)</td><td>Splitwise</td><td>Só se o casal dividir por proporção</td></tr>
+</table>
+
+<h2 class="parte">Padrões de desenho que vale a pena trazer</h2>
+<div class="duas">
+<div class="cartao"><h4>Rascunho antes de gravar</h4><p>Tudo o que a app adivinha (de um QR, de uma circular, de uma frase) aparece primeiro como rascunho, com
+o que se percebeu à vista, e só se grava com um toque. É a queixa número um das apps com IA: gravam sozinhas e erram.</p></div>
+<div class="cartao"><h4>Um contador, não um alerta</h4><p>O FamilyWall é criticado pelas notificações a mais; pedem um número de não lidos. O «Precisa de Si» já é
+isto — vale a pena mantê-lo como o único sítio que chama.</p></div>
+<div class="cartao"><h4>Imagens para quem ainda não lê</h4><p>O Skylight mostra a tarefa com um pictograma, para a criança a marcar sozinha. Na app da criança
+servia aos mais novos.</p></div>
+<div class="cartao"><h4>Um passo de cada vez</h4><p>O Hearth mostra uma tarefa com passos como cartões, um a seguir ao outro. Na app da criança, os passos
+que já existem podiam ver-se assim.</p></div>
+</div>
+
+<h2 class="parte">O que a pesquisa confirma nas escolhas da casa</h2>
+<ul>
+<li><b>Digitalizar no aparelho:</b> a Microsoft retirou o Lens em 2026, e o substituto não guarda as digitalizações no telemóvel
+(<a href="https://www.windowscentral.com/software-apps/microsoft-lens-is-dead-microsoft-wants-you-on-onedrive-but-it-doesnt-let-you-save-scans-locally">Windows Central</a>).</li>
+<li><b>Escrever à mão, sem banco:</b> a GoCardless deixou de aceitar contas novas para dados bancários em julho de 2025
+(<a href="https://actualbudget.org/docs/advanced/bank-sync/gocardless/">Actual Budget</a>), e as outras não têm preço para particulares.</li>
+<li><b>A fila sem ligação:</b> a queixa mais repetida é a sincronização — o Cozi chega a demorar 48 h a pôr um evento na Google.</li>
+<li><b>Sem anúncios nem partilha paga:</b> é a queixa principal do Cozi gratuito, do Tody e do Sweepy.</li>
+<li><b>A saúde não sai de casa:</b> as apps de saúde familiar vivem todas na nuvem; aqui não havia nenhuma que servisse.</li>
+<li><b>O SNS 24</b> tem o boletim de vacinas e as receitas, mas nota 2,8 e não exporta nada estruturado; o padrão útil é anexar o PDF do
+comprovativo à ficha da criança, o que a app já faz.</li>
+</ul>
+
+<h2 class="parte">O que NÃO proponho copiar</h2>
+<ul>
+<li>IA na nuvem a ler documentos ou dados de menores. Se um dia entrar IA, o modelo é o do TimeTree: desligada por omissão, e a correr na VPS.</li>
+<li>Open banking: dados bancários a sair de casa, consentimentos a renovar, e sem preço para particulares.</li>
+<li>Avisos de interação entre medicamentos: precisava da base do Infarmed sempre em dia, e é risco clínico.</li>
+<li>Correlações de sintomas (Bearable) e resumos por IA de documentos (Adobe Scan): pouco para uma família de quatro.</li>
+<li>O que setembro já excluiu: competição entre irmãos, mascotes e moedas, cartões com dinheiro, localização, publicidade, o tudo-em-um.</li>
+</ul>
+
+<div class="aviso">Ressalvas das fontes: as afirmações sobre o Tody, o Joon e o Apple Lembretes vêm de excertos de pesquisa e não de páginas lidas.
+As percentagens do IRS vêm de resumos. O separador do QR da fatura não está confirmado. Nada disto entra no código sem ser verificado.</div>
+</main>
+</body>
+</html>

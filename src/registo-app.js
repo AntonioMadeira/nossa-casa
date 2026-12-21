@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.28.0';
+export const APP_VERSION = '1.29.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -53,6 +53,8 @@ export const AREAS = [
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
       'O extracto de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
+      'Ler uma fatura pelo código QR, com a câmara ou uma fotografia: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
+      'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. Em fevereiro, o Início conta os dias até 25/02',
     ] },
 
   { area: 'Tarefas', icon: 'checkSquare',
@@ -91,6 +93,7 @@ export const AREAS = [
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
       'Uma data que já passou avisa, ao marcar',
+      'Os feriados nacionais, o do concelho e as férias da escola aparecem como dias inteiros; cada um escolhe os seus em «escola e feriados»',
     ] },
 
   { area: 'Saúde', icon: 'heartPulse',
@@ -168,6 +171,12 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  // ── 1.29.0 ───────────────────────────────────────────────
+  // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.29.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura», ao lado de «registar despesa»: a câmara procura o código QR da fatura e a despesa sai preenchida — o total, o IVA, a data, o NIF da loja e de quem a pediu. O código não traz o nome da loja: escreve-se uma vez e a casa lembra-o, com o envelope, para a próxima. No computador larga-se a fotografia da fatura. A fatura não sai do aparelho para ser lida, e uma fatura já registada não entra duas vezes' },
+  { v: '1.29.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: 'O IRS do ano, por baixo do extracto: as faturas com o NIF de cada pessoa, por categoria, e as que não têm NIF de ninguém à parte (não contam). Cada fatura tem uma caixa para marcar que já se confirmou no e-Fatura — a app não fala com as Finanças, a marca é de quem lá foi ver. No computador, uma tabela com as categorias e as pessoas. O NIF de cada pessoa guarda-se aí, e só os adultos o veem' },
+  { v: '1.29.0', d: '21/12/2026', k: 'novo', a: 'Início', t: 'De 1 a 25 de fevereiro, o Início conta os dias até ao fim do prazo para confirmar as faturas no e-Fatura, e lembra as receitas da farmácia até dia 15' },
+  { v: '1.29.0', d: '21/12/2026', k: 'novo', a: 'Agenda', t: 'Os feriados nacionais, o feriado do concelho e as férias da escola aparecem na Agenda como dias inteiros, no telemóvel e no computador. Cada um liga e desliga os seus em «escola e feriados». As datas da escola de 2026/27 ainda se estão a confirmar no Diário da República' },
   // ── 1.24.0 ──────────────────────────────────────────────────────────────
   // Anexos com PDF e o texto lido (design/anexos-pdf-e-ocr.dc.html).
   { v: '1.28.0', d: '15/12/2026', k: 'novo', a: 'A App', t: '«Digitalizar», ao lado do «Fotografar», no anexo de saúde, na fatura de um equipamento e no documento de um contrato. A câmara procura a folha e tira a fotografia sozinha quando ela fica parada; os cantos acertam-se com o dedo; e a página sai direita, sem a mesa e sem a sombra, em «Documento» (preto no branco, o que se lê melhor) ou em «Cor». Várias páginas juntam-se num só PDF. Tudo é feito no telemóvel — a fotografia não sai de lá antes de ser um PDF. Uma folha muito dobrada continua curva: alise-a na mesa primeiro' },

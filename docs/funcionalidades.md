@@ -584,6 +584,17 @@ oferece o que ele recusaria.
   lido por baixo; a linha diz «texto lido» ou «a ler o texto». Uma fatura em PDF abre-se tal como
   está, em vez de se exportar.
 - A pesquisa do Início encontra também o texto lido, e diz a linha onde está («no documento: …»).
+- **Ler fatura, IRS e escola/feriados** (1.29.0, `design/fatura-irs-escola.dc.html`, a mistura
+  B + C/D + A): o código QR da fatura lê-se no aparelho (`src/fatura-qr.js`, `src/LerFatura.jsx`)
+  e a despesa leva `nif_emitente`, `nif_adquirente`, `atcud`, `iva`, `data_fatura`,
+  `categoria_irs` e `pessoa_irs` na mesma linha; o IRS do ano é a soma por pessoa e categoria
+  (`resumoDoIrs`), com a confirmação no e-Fatura marcada à mão (`irs_confirmadas`) e o NIF de
+  cada pessoa em `nifs_membros` (só adultos); de 1 a 25 de fevereiro, o Início conta os dias. Os
+  feriados nacionais (a Páscoa calcula-se), o municipal e o calendário escolar são linhas de dia
+  inteiro na Agenda (`src/calendario-da-casa.js`), por camadas de cada um
+  (`preferencias.agenda_camadas`). Limites: um PDF não se lê ainda (uma captura serve); a lista
+  de concelhos é curta; as datas da escola de 2026/27 vêm de um despacho que não se conseguiu ler
+  no Diário da República e estão por confirmar.
 - **Digitalizar** (1.28.0, `design/digitalizar-documento.dc.html`): a quarta fonte, à frente do
   «Fotografar», onde se aceita um PDF (saúde, fatura, contrato) e só na web. A câmara ao vivo
   procura a folha três vezes por segundo e tira a fotografia sozinha quando ela fica parada (ou

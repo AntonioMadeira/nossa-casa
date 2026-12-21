@@ -67,6 +67,7 @@ const FICAM_REDONDOS = {
   'src/screens/Agenda.jsx': [
     'pontos dos eventos de um dia, 5 px',
     'discos de cor da legenda, 10 px',
+    'o disco do feriado e da escola no lugar da bola da pessoa (21/12/2026) — desenho, o alvo é a linha',
   ],
   'src/CampoData.jsx': ['disco do dia escolhido no calendário'],
   // O extracto do mês (17/09/2026): cada movimento leva a bola de quem o fez, e
@@ -149,6 +150,8 @@ const FICAM_REDONDOS = {
   'src/Digitalizar.jsx': ['o anel do disparo da câmara — a forma universal de tirar uma fotografia',
     'o disco dentro do anel do disparo — desenho, o alvo é o anel de 72',
     'a dica sobre o vídeo («Procure a folha») — não é tocável'],
+  // Ler uma fatura (21/12/2026): a dica sobre o vídeo, como a do «Digitalizar».
+  'src/LerFatura.jsx': ['a dica sobre o vídeo («Aponte ao código») — não é tocável'],
   'App.jsx': ['a forma do ecrã de arranque'],
 };
 

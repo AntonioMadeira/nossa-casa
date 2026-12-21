@@ -17,6 +17,8 @@ import TarefasMobile, { URG } from '../screens/Tarefas';
 import { contaDosPassos } from '../sheets/PartesDaTarefa';
 import ComprasMobile from '../screens/Compras';
 import AgendaMobile from '../screens/Agenda';
+import { anoDoIrs } from '../sheets/IrsDoAno';
+import { prazoDoIrs } from '../fatura-qr';
 
 // ── A versão desktop (08/12/2026) ────────────────────────────────────────────
 //
@@ -453,6 +455,8 @@ function DinheiroDesktop({ t, user, onEquip }) {
           ? <BotaoFantasma t={t} label={`Fechar ${mes}`} icone="check" onPress={() => pedir('closeMonth')} />
           : <BotaoFantasma t={t} label={`Abrir ${mesSeguinte(mes)}`} onPress={() => pedir('openMonth')} />) : null}
         <BotaoFantasma t={t} label="Mover entre envelopes" icone="swap" onPress={() => pedir('mover')} />
+        {/* Ler uma fatura (21/12/2026): no computador, larga-se a fotografia. */}
+        <BotaoFantasma t={t} label="Ler fatura" icone="codigoQr" onPress={() => pedir('fatura')} />
         <BotaoPrincipal t={t} label="Registar despesa" onPress={() => pedir('despesa')} />
       </Cabecalho>
       {budget > 0 ? (
@@ -511,6 +515,10 @@ function DinheiroDesktop({ t, user, onEquip }) {
               onPress={acertado ? null : () => pedir('settle')} acao="Acertar contas" />
             <Valor t={t} rotulo="Extracto" valor={plural(nMov, 'movimento', 'movimentos')}
               onPress={() => pedir('extracto')} acao="Ver o extracto" />
+            {/* O IRS do ano (21/12/2026), por pessoa — e, em fevereiro, o prazo. */}
+            <Valor t={t} rotulo={`IRS de ${anoDoIrs()}`}
+              valor={prazoDoIrs(TODAY) ? `até 25/02 · ${plural(prazoDoIrs(TODAY).dias, 'dia', 'dias')}` : 'por pessoa'}
+              onPress={() => pedir('irs')} acao={`Ver o IRS de ${anoDoIrs()}`} />
             {metas.map(g => (
               <Valor key={g.id} t={t} rotulo={g.name || g.nome}
                 valor={`${EUR(Number(g.at) || 0)} de ${EUR(Number(g.of) || 0)}`} />
@@ -1253,7 +1261,10 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
   const seg = new Date(hoje); seg.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) + deslocamento * 7);
   const dias = Array.from({ length: 7 }, (_, k) => { const d = new Date(seg); d.setDate(seg.getDate() + k); return d; });
   const chave = (d) => dkey(d.getFullYear(), d.getMonth(), d.getDate());
-  const visiveis = allEvents().filter(e => podeVerEvento(e, user, membros) && vaiAo(e, quem));
+  // E os feriados e a escola da semana (21/12/2026) — de toda a gente, e por
+  // isso fora do filtro do «Quem».
+  const visiveis = [...allEvents().filter(e => podeVerEvento(e, user, membros) && vaiAo(e, quem)),
+    ...st.diasDaCasaPara(user, chave(dias[0]), chave(dias[6]))];
   const doDia = (k) => visiveis.filter(e => e.day === k).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   const fim = dias[6];
   const intervalo = seg.getMonth() === fim.getMonth()
@@ -1281,7 +1292,14 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
               <Seccao key={k} t={t} titulo={`${nomeDoDia(d)}${ehHoje ? ' · hoje' : ''}`} cor={ehHoje ? t.actFg : t.text1}
                 contagem={doDia(k).length}
                 acao={<Ligacao t={t} label={`Agendar ${nomeDoDia(d)}`} onPress={() => setPedido(pedidoDe('novo', { dia: k }))} />}>
-                {doDia(k).map(e => (
+                {doDia(k).map(e => e.diaDaCasa ? (
+                  <Linha key={e.id} t={t}>
+                    <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>Dia todo</Text>
+                    <Icon name={e.diaDaCasa === 'escola' ? 'escola' : 'feriado'} size={18} color={t.titulo} />
+                    <Texto t={t} flex>{e.title}</Texto>
+                    <Nota t={t}>{e.who}</Nota>
+                  </Linha>
+                ) : (
                   <Linha key={e.id} t={t} onPress={() => abrirEvento(e.id)} label={`Abrir ${e.title}`}>
                     <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
                     <View style={{ width: S.xs, height: 22, borderRadius: R.sm, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
@@ -1308,6 +1326,12 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
                 <Nota t={t}>{c ? plural(c, 'evento', 'eventos') : '—'}</Nota>
               </Linha>
             ))}
+          </Seccao>,
+          <Seccao key="e" t={t} titulo="Escola e Feriados">
+            <Linha t={t} onPress={() => setPedido(pedidoDe('camadas'))} label="Escolher os feriados e o calendário escolar">
+              <Texto t={t} flex tamanho={14}>{st.camadasDe(user).municipal ? `Feriado de ${st.camadasDe(user).municipal}` : 'Feriados e escola'}</Texto>
+              <Icon name="caretRight" size={16} color={t.text3} />
+            </Linha>
           </Seccao>,
           <Seccao key="g" t={t} titulo="Google Calendar">
             <Linha t={t} onPress={() => setPedido(pedidoDe('importar'))} label="Importar do Google">

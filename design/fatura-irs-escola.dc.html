@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — Fatura pelo código, IRS e calendário escolar: cinco desenhos</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnTx:#7A5200;
+  --err:#F5222D; --errBg:#FFF1F0; --errTx:#A8071A;
+  --rita:#722ED1; --tomas:#13A8A8; --leo:#1890FF; --mia:#0B1F5C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+.topo{max-width:1220px;margin:0 auto;padding:28px 24px 8px}
+h1{margin:0 0 4px;font-size:24px}
+.intro{color:var(--t2);max-width:92ch;margin:0 0 16px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.barra span{font:600 12px inherit;color:var(--slate);min-width:84px}
+.barra button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);cursor:pointer}
+.barra button[aria-pressed=true]{border-color:var(--ac);background:var(--acBg);color:var(--acFg)}
+.ideia{max-width:1220px;margin:8px auto 0;padding:0 24px}
+.ideia h2{margin:8px 0 2px;font-size:19px}
+.ideia p{margin:0 0 6px;color:var(--t2);max-width:110ch}
+.prosContras{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 0}
+.prosContras div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:12px 16px;font-size:13.5px;color:var(--t2)}
+.prosContras b{display:block;font-size:12px;color:var(--slate);margin-bottom:4px}
+.prosContras ul{margin:0;padding-left:18px}
+.palco{max-width:1220px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:402px 1fr;gap:28px;align-items:start}
+.rot{font:600 12px inherit;color:var(--slate);margin:0 0 8px}
+
+/* ---------- Telemóvel (402 × 874, como o protótipo) ---------- */
+.tel{width:402px;height:874px;border-radius:44px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:40px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab b{display:block;font-size:19px;line-height:1.2}.cab small{color:rgba(255,255,255,.72);font-size:12px;font-weight:600}
+.cab .eu{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--t1);display:grid;place-items:center;font-weight:700}
+.conteudo{flex:1;min-height:0;overflow:hidden;padding:16px;position:relative}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--chrome);display:flex;justify-content:space-around;padding:6px 4px 14px}
+.rodape div{min-width:64px;min-height:48px;display:grid;place-items:center;font-size:11px;color:rgba(255,255,255,.66);font-weight:600}
+.rodape div.sim{color:#fff}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.veu{position:absolute;inset:0;background:rgba(15,15,25,.38);z-index:20}
+.folha{position:absolute;left:0;right:0;bottom:68px;max-height:calc(100% - 120px);z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.fcab{display:flex;align-items:flex-start;padding:18px 16px 6px}
+.fcab b{font-size:19px;display:block;font-weight:500}.fcab small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;color:var(--t3);margin-top:-8px;margin-right:-8px}
+.fcorpo{padding:6px 16px 16px;overflow:hidden;display:grid;gap:10px}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 12px;font-size:15px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.campo.cheio{border-color:var(--acBrd)}
+.campo .seta{margin-left:auto;color:var(--t3)}
+.valor{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+.valor div{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);display:grid;place-items:center;font-size:17px;color:var(--acFg)}
+.valor div.n{color:var(--t1)}
+.primario{min-height:44px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 14px inherit;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 12px}
+.primario.tracejado{border-style:dashed}
+.comum{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+.novo{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+.cartao{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px 16px}
+.sec{display:flex;align-items:center;gap:8px;margin:16px 0 0;font:600 13px inherit;color:var(--acFg)}
+.sec::after{content:"";flex:1;height:1px;background:var(--divider)}
+.sec small{color:var(--t3);font-weight:600;order:1}
+.sec em{font-style:normal;order:3;color:var(--acFg)}
+.sec::after{order:2}
+.linha{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--divider);padding:6px 0;font-size:15px}
+.linha .d{margin-left:auto;text-align:right;color:var(--t2);font-size:13.5px;white-space:nowrap}
+.linha small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.linha .t{min-width:0}
+.linha.pouca{min-height:44px;font-size:14px;color:var(--t2)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px inherit;flex:0 0 auto}
+.dia{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--divider);font-size:15px}
+.dia .h{width:46px;color:var(--t2);font-size:14px;font-weight:600}
+.pastilha{border:1px solid var(--leo);color:#0958D9;border-radius:999px;font:600 12px inherit;padding:3px 10px;margin-left:auto}
+.todoDia{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--divider);font-size:14px;color:var(--t2)}
+.todoDia .marca{width:46px;font-size:11px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.02em}
+.barraEsc{height:8px;border-radius:4px;background:var(--subtle);overflow:hidden}
+.barraEsc i{display:block;height:100%;background:var(--ac)}
+.aviso{border-radius:10px;padding:12px 14px;background:var(--warnBg);color:var(--warnTx);font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.aviso b{display:block;color:var(--t1);font-size:14.5px}
+.okc{border-radius:10px;padding:10px 12px;background:var(--okBg);color:var(--okTx);font-size:13px;display:flex;gap:8px;align-items:center;font-weight:600}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;margin-top:10px}
+.semana div{padding:6px 0;border-radius:8px;font-size:11px;color:var(--t3);font-weight:600;line-height:1.3}
+.semana div b{display:block;font-size:19px;color:var(--t1);font-weight:500}
+.semana div.hoje{background:var(--ac);color:#fff}.semana div.hoje b{color:#fff}
+.semana div.fer{background:var(--warnBg);color:var(--warnTx)}
+.semana div.fer b{color:var(--warnTx)}
+.faixa{margin-top:6px;border-radius:6px;background:var(--acBg);color:var(--acFg);font:600 11.5px inherit;padding:4px 8px;text-align:center}
+.talao{background:#fff;border:1px solid var(--divider);border-radius:6px;padding:14px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--t2);position:relative}
+.talao::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:radial-gradient(circle at 6px 0,transparent 5px,#fff 5.5px) 0 0/12px 6px repeat-x}
+.talao .tl{display:flex;justify-content:space-between}
+.talao .tt{font-weight:700;color:var(--t1);border-top:1px dashed var(--border);margin-top:6px;padding-top:6px}
+.visor{position:absolute;inset:0;background:#0d0d12;color:#fff;display:flex;flex-direction:column;z-index:10}
+.visor .sb{display:flex;align-items:center;padding:6px 8px 6px 16px;min-height:56px}
+.visor .sb b{font-size:16px}.visor .sb small{display:block;font-size:12px;opacity:.72}
+.visor .alvo{flex:1;display:grid;place-items:center;position:relative;background:linear-gradient(160deg,#2a2a30,#121216)}
+.qr{width:150px;height:150px;background:
+  conic-gradient(from 90deg at 30% 30%,#111 25%,#fff 0) 0 0/18px 18px;border:10px solid #fff;outline:3px solid var(--ok);outline-offset:14px;opacity:.9}
+.visor .dica{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(47,122,14,.85);font-size:13px;padding:6px 12px;border-radius:16px;white-space:nowrap}
+.visor .lidas{background:#17171c;padding:10px 16px 12px;font-size:13px}
+.visor .lidas div{display:flex;justify-content:space-between;min-height:36px;align-items:center;border-bottom:1px solid #2b2b33}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg div{min-height:44px;display:grid;place-items:center;font:600 13px inherit;color:var(--t2)}
+.seg div.sim{background:var(--acBg);color:var(--acFg)}
+.caixa{width:22px;height:22px;border-radius:6px;border:1.75px solid var(--border);display:grid;place-items:center;flex:0 0 auto}
+.caixa.v{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.alvoCaixa{width:44px;height:44px;display:grid;place-items:center;margin-left:-11px;margin-right:-11px}
+.mes{display:grid;grid-template-columns:repeat(7,1fr);gap:0;font-size:12px}
+.mes div{min-height:44px;border-top:1px solid var(--divider);padding:4px;color:var(--t2);position:relative}
+.mes div.cab7{min-height:auto;border:0;color:var(--t3);font-weight:700;font-size:11px;text-align:center}
+.mes div.fora{color:#B8BCC6}
+.mes div.fer{background:var(--warnBg)}
+.mes div.esc::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:4px;background:var(--acBrd)}
+.mes div.hoje span{background:var(--ac);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center}
+.mes div i{display:block;font-style:normal;font-size:10px;color:var(--warnTx);font-weight:600;line-height:1.2;margin-top:2px}
+
+/* ---------- Computador (1200 × 760, reduzido) ---------- */
+.webMoldura{width:744px;height:471px;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.2);background:#fff;position:relative}
+.webMoldura .barraNav{height:0}
+.web{width:1200px;height:760px;transform:scale(.62);transform-origin:0 0;display:flex;background:var(--page);position:absolute;top:0;left:0}
+.menu{width:232px;flex:0 0 auto;background:#fff;border-right:1px solid var(--divider);padding:22px 14px;display:flex;flex-direction:column;gap:2px}
+.menu .marca{display:flex;align-items:center;gap:10px;margin:0 6px 18px}
+.menu .marca i{width:40px;height:40px;border-radius:50%;background:var(--chrome)}
+.menu .marca b{display:block;font-size:19px;font-weight:500}.menu .marca small{font-size:12px;color:var(--t3);font-weight:600}
+.menu .it{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px;color:var(--t1)}
+.menu .it span{margin-left:auto;font-size:12px;color:var(--t3);font-weight:600}
+.menu .it.sim{background:var(--acBg);color:var(--acFg)}
+.menu .quem{margin:18px 12px 4px;font-size:12px;color:var(--t3);font-weight:600}
+.webPrincipal{flex:1;padding:24px 48px;position:relative;overflow:hidden}
+.migalha{font-size:13px;color:var(--t2);font-weight:600}.migalha a{color:var(--acFg)}
+.wcab{display:flex;align-items:flex-end;gap:8px;margin-top:20px}
+.wcab .sub{font:600 13px inherit;color:var(--acFg)}
+.wcab h3{margin:0;font-size:28px;font-weight:500}
+.wcab .acoes{margin-left:auto;display:flex;gap:8px}
+.bp{min-height:36px;border-radius:18px;background:var(--ac);color:#fff;font:600 14px inherit;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+.bc{min-height:36px;border-radius:18px;border:1px solid var(--border);background:#fff;color:var(--t1);font:600 14px inherit;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.bc.tinta{border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+.wresumo{margin-top:16px;font-size:14px;color:var(--t2);display:flex;gap:24px}
+.wresumo b{color:var(--t1);font-weight:600}
+.wcols{display:grid;grid-template-columns:1fr 320px;gap:48px;margin-top:8px}
+.tabela{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.tabela th{font:600 12px inherit;color:var(--slate);text-align:right;padding:6px 8px;border-bottom:1px solid var(--divider)}
+.tabela th:first-child,.tabela td:first-child{text-align:left;padding-left:0}
+.tabela td{padding:12px 8px;border-bottom:1px solid var(--divider);text-align:right;color:var(--t2)}
+.tabela td:first-child{color:var(--t1)}
+.tabela tr.tot td{font-weight:700;color:var(--t1)}
+.modal{position:absolute;inset:0;background:rgba(15,15,25,.38);display:grid;place-items:center;z-index:5}
+.modal .caixaM{width:520px;background:var(--card);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:20px 24px;display:grid;gap:12px}
+.modal .caixaM.larga{width:760px}
+.solta{border:2px dashed var(--acBrd);border-radius:12px;background:var(--acBg);color:var(--acFg);display:grid;place-items:center;text-align:center;min-height:150px;font:600 15px inherit;padding:16px}
+.solta small{display:block;color:var(--t3);font-weight:600;font-size:12.5px;margin-top:4px}
+.ressalva{max-width:1220px;margin:0 auto 40px;padding:0 24px;color:var(--t3);font-size:13px}
+.ressalva div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:12px 16px}
+</style>
+</head>
+<body>
+<div class="topo">
+  <h1>Fatura pelo código, IRS e calendário escolar — cinco desenhos</h1>
+  <p class="intro">As três funcionalidades escolhidas (1, 2 e 3 da pesquisa de 21/12/2026), desenhadas de cinco maneiras.
+  Todas seguem a app de hoje: cabeçalho e rodapé sempre à vista no telemóvel, menu lateral no computador, botões
+  no esquema da pessoa (aqui o Violeta da Rita), listas planas com títulos de secção e régua, euros com espaço
+  inquebrável. O que é novo em cada ecrã está <span class="novo" style="padding:0 4px">contornado</span>.
+  Escolha o desenho e a funcionalidade nos botões; pode misturar — por exemplo a fatura do A com o IRS do C.</p>
+  <div class="barra" id="bDes"><span>Desenho</span></div>
+  <div class="barra" id="bFun"><span>Funcionalidade</span></div>
+</div>
+<div class="ideia" id="ideia"></div>
+<div class="palco">
+  <div><p class="rot">Telemóvel · 402 px</p><div class="tel"><div class="raiz" id="tel"></div></div></div>
+  <div><p class="rot">Computador · 1200 px e mais (reduzido a 62 %)</p><div class="webMoldura"><div class="web" id="web"></div></div>
+    <div id="notaWeb" style="font-size:13px;color:var(--t3);margin-top:12px;max-width:744px"></div></div>
+</div>
+<div class="ressalva"><div><b style="color:var(--t2)">Ressalvas.</b> Os valores, NIF e ATCUD são inventados. As datas da
+escola são ilustrativas: as de 2026/27 têm de ser confirmadas no despacho do calendário escolar antes de entrarem na app.
+O e-Fatura não tem acesso para particulares — a confirmação lá é sempre feita à mão por quem declara; a app só
+lembra e marca. Nenhum destes desenhos envia a fatura para fora de casa: o código é lido no próprio telemóvel ou computador.</div></div>
+
+<script>
+const eur = n => { let [i,d] = Math.abs(n).toFixed(2).split('.'); i = i.replace(/\B(?=(\d{3})+(?!\d))/g,' '); return (n<0?'−':'') + i + ',' + d + ' €'; };
+const P = {
+  qr:'M4 4h6v6H4z|M14 4h6v6h-6z|M4 14h6v6H4z|M14 14h2v2h-2z|M18 18h2v2h-2z|M14 18h2|M18 14h2',
+  x:'M6 6l12 12|M18 6L6 18', seta:'M9 6l6 6-6 6', baixo:'M6 9l6 6 6-6', mais:'M12 5v14|M5 12h14', menos:'M5 12h14',
+  casa:'M4 11l8-7 8 7v9H4z', carteira:'M4 7h16v12H4z|M16 13h2', tarefas:'M5 5h14v14H5z|M9 12l2 2 4-4', compras:'M7 3h10v18H7z|M10 8h4|M10 12h4',
+  agenda:'M4 6h16v14H4z|M4 10h16|M8 3v4|M16 3v4', painel:'M4 19l5-6 4 3 7-9', check:'M5 12l5 5 9-10', camara:'M4 8h4l2-3h4l2 3h4v11H4z|M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+  doc:'M7 3h7l4 4v14H7z|M14 3v4h4', aviso:'M12 4l9 16H3z|M12 10v4|M12 17v.5', escola:'M3 9l9-5 9 5-9 5z|M7 11v5c3 2 7 2 10 0v-5', bandeira:'M5 21V4|M5 4h12l-2 4 2 4H5',
+  imagem:'M4 5h16v14H4z|M4 16l5-5 4 4 3-3 4 4', relogio:'M12 7v5l3 2|M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18'
+};
+const ic = (n, s='') => `<svg class="i" viewBox="0 0 24 24" style="${s}">${P[n].split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+const COR = { R:'var(--rita)', T:'var(--tomas)', L:'var(--leo)', M:'var(--mia)' };
+const av = l => `<span class="av" style="background:${COR[l]}">${l}</span>`;
+const sec = (t, extra='', dir='') => `<div class="sec">${t}${extra?`<small>${extra}</small>`:''}${dir?`<em>${dir}</em>`:''}</div>`;
+const linha = (esq, dir='', sub='', pre='', cls='') => `<div class="linha ${cls}">${pre}<div class="t">${esq}${sub?`<small>${sub}</small>`:''}</div><div class="d">${dir}</div>${dir!==null?ic('seta','color:var(--t3);width:16px'):''}</div>`;
+const linhaSemSeta = (esq, dir='', sub='', pre='', cls='') => `<div class="linha ${cls}">${pre}<div class="t">${esq}${sub?`<small>${sub}</small>`:''}</div><div class="d">${dir}</div></div>`;
+
+const ABAS = [['Início','casa'],['Dinheiro','carteira'],['Tarefas','tarefas'],['Compras','compras'],['Agenda','agenda']];
+function tel({ titulo, sub, ativo, corpo, folha='', sobre='' }) {
+  return `<div class="cab">${ic(ABAS.find(a=>a[0]===ativo)?.[1]||'casa','width:24px;height:24px')}<div><b>${titulo}</b><small>${sub}</small></div><div class="eu">R</div></div>
+  <div class="conteudo">${corpo}${sobre}</div>
+  ${folha ? `<div class="veu"></div><div class="folha">${folha}</div>` : ''}
+  <div class="rodape">${ABAS.map(([n,i])=>`<div class="${n===ativo?'sim':''}">${ic(i)}${n}</div>`).join('')}</div>`;
+}
+const fcab = (t, s) => `<div class="fcab"><div><b>${t}</b><small>${s}</small></div><div class="x">${ic('x')}</div></div>`;
+
+const MENU = [['Início','casa',5],['Painel','painel',''],['Dinheiro','carteira',''],['Tarefas','tarefas',4],['Compras','compras',13],['Agenda','agenda',2]];
+function web({ ativo, sub, titulo, acoes='', resumo='', principal='', lado='', modal='', semLado=false }) {
+  return `<div class="menu"><div class="marca"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div>
+    ${MENU.map(([n,i,c])=>`<div class="it ${n===ativo?'sim':''}">${ic(i)}${n}<span>${c}</span></div>`).join('')}
+    <div class="quem">Quem</div>
+    ${[['T','Tomás',1],['L','Léo',2],['M','Mia',1]].map(([l,n,c])=>`<div class="it">${av(l)}${n}<span>${c}</span></div>`).join('')}
+  </div>
+  <div class="webPrincipal">
+    <div class="migalha"><a>Início</a> &nbsp;›&nbsp; ${ativo}</div>
+    <div class="wcab"><div><div class="sub">${sub}</div><h3>${titulo}</h3></div><div class="acoes">${acoes}</div></div>
+    ${resumo?`<div class="wresumo">${resumo}</div>`:''}
+    ${semLado ? principal : `<div class="wcols"><div>${principal}</div><div>${lado}</div></div>`}
+    ${modal}
+  </div>`;
+}
+
+// ---------- Peças partilhadas ----------
+const FATURA = { loja:'Supermercado do Bairro, Lda.', nif:'509 123 456', data:'19/12/2026', atcud:'JJ3K7M2P-1423', total:47.83, iva:[[6,31.20,1.87],[23,9.78,2.25]], comprador:'Rita' };
+const resumoDinheiroTel = `<div class="cartao"><div class="lbl">Disponível</div><div style="display:flex;align-items:baseline"><span style="font-size:32px;color:var(--okTx)">${eur(383)}</span><span style="margin-left:auto;font-size:12.5px;color:var(--t2);text-align:right">${eur(1387)} gastos<br>de ${eur(1770)}</span></div><div class="barraEsc" style="margin-top:8px"><i style="width:78%"></i></div></div>`;
+const envelopesTel = sec('Envelopes','dia 21 de 31') + linha('Mercearia',`resta ${eur(138)}`) + linha('Crianças &amp; escola',`<span style="color:var(--errTx)">resta ${eur(22)}</span>`) + linha('Casa &amp; contas',`resta ${eur(214)}`);
+const envelopesWeb = sec('Envelopes','dia 21 de 31 · o traço é onde deviam estar hoje') + [['Mercearia',412,550],['Crianças &amp; escola',318,340],['Casa &amp; contas',486,700],['Sair &amp; lazer',171,180]].map(([n,g,o])=>linhaSemSeta(n,`${eur(g)} de ${eur(o)} &nbsp; <b style="color:var(--t1)">resta ${eur(o-g)}</b>`)).join('');
+const ladoDinheiro = (extra='') => sec('Dezembro','','Nova meta') + linha('Contas entre nós','O Tomás deve ' + eur(86.5)) + linha('Extracto','0 movimentos') + extra + linha('Equipamentos','4 · 1 garantia a expirar');
+const resumoWeb = `<span>Disponível <b>${eur(383)}</b></span><span>Gasto <b>${eur(1387)} de ${eur(1770)}</b></span><span>Por atribuir <b>${eur(1430)}</b></span>`;
+const acoesDinheiro = (extra='') => `<span class="bc">${ic('check','width:16px')}Fechar Dezembro</span>${extra}<span class="bp">${ic('mais','width:16px')}Registar despesa</span>`;
+
+const lidoDaFatura = (compacto) => `<div class="lbl">Lido da fatura</div>
+  ${linhaSemSeta(FATURA.loja, FATURA.data, `NIF ${FATURA.nif} · ATCUD ${FATURA.atcud}`, ic('doc','color:var(--titulo,var(--ac))'), 'pouca')}
+  ${compacto?'':linhaSemSeta('IVA', `${eur(4.12)}`, '6 % sobre ' + eur(31.20) + ' · 23 % sobre ' + eur(9.78), '', 'pouca')}`;
+
+const despesaCampos = (valor, envelope, sugerido) => `
+  <div class="lbl">Valor</div>
+  <div class="valor"><div>${ic('menos')}</div><div class="n ${valor?'':''}">${eur(valor||0)}</div><div>${ic('mais')}</div></div>
+  <div class="lbl">Envelope${sugerido?` <span style="font-weight:600;color:var(--t3)">· sugerido pela loja</span>`:''}</div>
+  <div class="campo ${sugerido?'cheio':''}">${envelope}<span class="seta">${ic('baixo')}</span></div>
+  <div class="lbl">Quem pagou</div>
+  <div style="display:flex;gap:16px">${av('R')}${av('T')}</div>`;
+
+// Semana do telemóvel
+const semanaTel = (fer, faixa) => `<div class="cartao"><div style="display:flex;align-items:center"><b style="font-size:17px;font-weight:500">Dezembro de 2026</b><span style="margin-left:auto;font:600 13px inherit;color:var(--acFg)">Ver mês</span></div>
+  <div class="semana">${[['Seg',21,'hoje'],['Ter',22],['Qua',23],['Qui',24],['Sex',25,fer?'fer':''],['Sáb',26],['Dom',27]].map(([d,n,c])=>`<div class="${c||''}">${d}<b>${n}</b>${c==='fer'?'Natal':''}</div>`).join('')}</div>
+  ${faixa?`<div class="faixa novo">Férias do Natal · Léo e Mia · até 01/01/2027</div>`:''}</div>`;
+const eventosTel = (topo='') => `${sec('Hoje · Segunda, 21/12')}${topo}
+  <div class="dia"><span class="h">08:40</span>${av('T')}<div>Levar o Léo à escola<small style="display:block;font-size:12px;color:var(--t3);font-weight:600">Tomás</small></div></div>
+  <div class="dia"><span class="h">15:30</span>${av('R')}<div>Ballet da Mia<small style="display:block;font-size:12px;color:var(--t3);font-weight:600">Rita · até às 16:30</small></div></div>`;
+const dia25 = (estilo) => `${sec('Sexta, 25/12')}<div class="todoDia ${estilo||''}"><span class="marca">Todo o dia</span>${ic('bandeira','color:var(--warn)')}<span>Natal · feriado nacional</span></div>`;
+
+// ================= OS CINCO DESENHOS =================
+const D = {
+A: { nome:'A · Discreto', ideia:'Tudo entra pelas portas que já existem. Nenhum botão novo no ecrã principal: o código lê-se dentro da folha «Registar despesa», o IRS é mais uma linha na coluna do mês, e a escola e os feriados são linhas de «todo o dia» na Agenda, como uma conta fixa já é.',
+  pros:['Nada novo para aprender: quem regista despesas à mão continua igual','O menor custo de implementação e de manutenção','Cabe nas regras do desenho sem uma exceção'],
+  contras:['A leitura do código fica a um toque a mais (abrir a folha primeiro)','O IRS fica escondido o ano inteiro — só se lembra dele quem o procura'],
+  1: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', ativo:'Dinheiro', corpo: resumoDinheiroTel + envelopesTel,
+      folha: fcab('Registar Despesa','Entra no envelope e na conta entre os dois') + `<div class="fcorpo">
+        <div class="primario novo">${ic('qr')}Ler o código da fatura</div>
+        ${lidoDaFatura(true).replace('<div class="lbl">','<div class="lbl novo" style="outline-offset:1px">')}
+        ${despesaCampos(FATURA.total,'Mercearia',true)}
+        <div class="primario">Registar despesa</div></div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', titulo:'Dinheiro', acoes: acoesDinheiro(), resumo: resumoWeb, principal: envelopesWeb, lado: ladoDinheiro(),
+      modal:`<div class="modal"><div class="caixaM">${fcab('Registar Despesa','Entra no envelope e na conta entre os dois').replace('class="fcab"','class="fcab" style="padding:0"')}
+        <div class="primario novo">${ic('imagem')}Ler o código de uma fotografia ou PDF</div>
+        ${lidoDaFatura(false)}${despesaCampos(FATURA.total,'Mercearia',true)}<div class="primario">Registar despesa</div></div></div>` }),
+    nota:'No computador não há câmara à mão: o mesmo botão pede uma fotografia ou o PDF da fatura (o que chega por e-mail) e lê o código de lá.'
+  }),
+  2: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', ativo:'Dinheiro', corpo: resumoDinheiroTel + sec('Dezembro') + linha('Contas entre nós','O Tomás deve '+eur(86.5)) + `<div class="novo">${linha('IRS de 2026', eur(2184), '41 faturas · 6 sem NIF de ninguém')}</div>` + linha('Equipamentos','4'),
+      folha: fcab('IRS de 2026','Despesas com NIF da casa, por categoria') + `<div class="fcorpo">
+        ${sec('Saúde')}${linhaSemSeta('Farmácia e consultas',eur(1240),'18 faturas')}
+        ${sec('Educação')}${linhaSemSeta('Livros e explicações',eur(332),'5 faturas')}
+        ${sec('Despesas gerais familiares')}${linhaSemSeta('Supermercado, luz, água',eur(486),'14 faturas')}
+        ${sec('IVA de faturas')}${linhaSemSeta('Restaurantes e oficina',eur(126),'4 faturas')}
+        <div class="primario">Ver as 41 faturas</div></div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', titulo:'Dinheiro', acoes: acoesDinheiro(), resumo: resumoWeb, principal: envelopesWeb,
+      lado: ladoDinheiro(`<div class="novo">${linha('IRS de 2026', eur(2184))}</div>`) }),
+    nota:'O IRS é uma linha na coluna do mês, como o «Extracto». A lembrança de fevereiro aparece no Início como qualquer outro aviso, e some quando se toca nela.'
+  }),
+  3: () => ({
+    tel: tel({ titulo:'Agenda', sub:'21 – 27 de dezembro de 2026', ativo:'Agenda', corpo: semanaTel(false,false) + eventosTel(`<div class="todoDia novo"><span class="marca">Todo o dia</span>${ic('escola','color:var(--leo)')}<span>Férias do Natal · Léo e Mia</span></div>`) + `<div class="novo">${dia25()}</div>` }),
+    web: web({ ativo:'Agenda', sub:'21 – 27 de dezembro de 2026', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+      principal: sec('Seg 21 · hoje','2','Agendar Seg 21') + `<div class="todoDia novo"><span class="marca">Todo o dia</span>${ic('escola','color:var(--leo)')}Férias do Natal · Léo e Mia · até 01/01/2027</div>` + linhaSemSeta('08:40 &nbsp; Levar o Léo à escola','Tomás') + linhaSemSeta('15:30 &nbsp; Ballet da Mia','Rita') + `<div class="novo">${dia25()}</div>`,
+      lado: sec('Calendários','esta semana') + linhaSemSeta('Rita','2 eventos','',`<span class="av" style="width:12px;height:12px;background:var(--rita)"></span>`) + linhaSemSeta('Tomás','2 eventos','',`<span class="av" style="width:12px;height:12px;background:var(--tomas)"></span>`) + `<div class="novo">${linha('Escola e feriados','Lisboa · 2026/27')}</div>` }),
+    nota:'Uma linha «Escola e feriados» na coluna dos calendários escolhe o concelho (o feriado municipal) e as escolas. Os dias aparecem como linhas de «todo o dia», sem hora.'
+  })
+},
+B: { nome:'B · Câmara primeiro', ideia:'A fatura é a porta principal: o Dinheiro ganha um segundo botão, «Ler fatura», que abre a câmara diretamente e mostra o talão para confirmar. O IRS é uma vista do Dinheiro, ao lado do mês. Na Agenda, o feriado pinta o dia na tira da semana e as férias escolares são uma faixa por baixo.',
+  pros:['Registar uma compra passa a ser dois toques: ler e confirmar','O talão mostra exatamente o que a fatura diz antes de entrar','O feriado vê-se de relance, sem descer a lista'],
+  contras:['Dois botões de entrada no Dinheiro em vez de um','A faixa das férias ocupa 24 px a mais no cartão da semana','O segmento «IRS» vive ao lado do mês o ano inteiro'],
+  1: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', ativo:'Dinheiro', corpo: resumoDinheiroTel + envelopesTel,
+      sobre:`<div class="visor"><div class="sb"><div><b>Ler fatura</b><small>Aponte ao código quadrado, no fundo da fatura</small></div><div class="x" style="color:#fff;margin:0 0 0 auto">${ic('x')}</div></div>
+        <div class="alvo"><div class="dica">Fatura lida</div><div class="qr"></div></div></div>`,
+      folha: fcab('Confirmar a fatura','Lida agora · nada saiu do telemóvel') + `<div class="fcorpo">
+        <div class="talao novo"><div style="font-weight:700;color:var(--t1)">${FATURA.loja}</div><div>NIF ${FATURA.nif} · ${FATURA.data}</div>
+        <div class="tl" style="margin-top:6px"><span>Base 6 %</span><span>${eur(31.20)}</span></div><div class="tl"><span>Base 23 %</span><span>${eur(9.78)}</span></div><div class="tl"><span>IVA</span><span>${eur(4.12)}</span></div>
+        <div class="tl tt"><span>Total</span><span>${eur(47.83)}</span></div></div>
+        <div class="lbl" style="margin-top:6px">Envelope · sugerido pela loja</div><div class="campo cheio">Mercearia<span class="seta">${ic('baixo')}</span></div>
+        <div class="primario">Registar ${eur(47.83)}</div></div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', titulo:'Dinheiro', acoes: acoesDinheiro(`<span class="bc tinta novo">${ic('qr','width:16px')}Ler fatura</span>`), resumo: resumoWeb, principal: envelopesWeb, lado: ladoDinheiro(),
+      modal:`<div class="modal"><div class="caixaM larga" style="grid-template-columns:1fr 1fr;align-items:start">
+        <div style="display:grid;gap:12px"><b style="font-size:19px;font-weight:500">Ler fatura</b><div class="solta novo">${ic('imagem','width:32px;height:32px')}Largue aqui a fotografia ou o PDF da fatura<small>ou carregue para escolher · lê-se neste computador</small></div></div>
+        <div style="display:grid;gap:10px"><div class="talao"><div style="font-weight:700;color:var(--t1)">${FATURA.loja}</div><div>NIF ${FATURA.nif} · ${FATURA.data}</div><div class="tl"><span>IVA</span><span>${eur(4.12)}</span></div><div class="tl tt"><span>Total</span><span>${eur(47.83)}</span></div></div>
+        <div class="campo cheio">Mercearia<span class="seta">${ic('baixo')}</span></div><div class="primario">Registar ${eur(47.83)}</div></div></div></div>` }),
+    nota:'O telemóvel mostra a câmara e, assim que lê, o talão sobe por cima; o computador recebe a fotografia ou o PDF largado na caixa.'
+  }),
+  2: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'IRS de 2026 · a declarar em 2027', ativo:'Dinheiro', corpo: `<div class="seg novo"><div>Dezembro</div><div class="sim">IRS de 2026</div></div>
+      <div class="cartao" style="margin-top:12px"><div class="lbl">Despesas com NIF da casa</div><div style="font-size:30px">${eur(2184)}</div><div style="font-size:12.5px;color:var(--t3);font-weight:600">41 faturas · última a ${FATURA.data}</div></div>
+      ${[['Saúde',1240,1600],['Despesas gerais familiares',486,1600],['Educação',332,1600],['IVA de faturas',126,1600]].map(([n,v,m])=>`<div style="margin-top:14px"><div style="display:flex;font-size:15px"><span>${n}</span><span style="margin-left:auto;color:var(--t2)">${eur(v)}</span></div><div class="barraEsc" style="margin-top:6px"><i style="width:${v/m*100}%"></i></div></div>`).join('')}` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta', titulo:'Dinheiro', acoes:`<div class="seg novo" style="width:300px"><div>Dezembro</div><div class="sim">IRS de 2026</div></div>`, semLado:true,
+      principal:`<div class="wresumo">Despesas com NIF da casa <b>${eur(2184)}</b><span>41 faturas</span></div>
+      <div class="wcols"><div>${sec('Por categoria')}${[['Saúde',1240],['Despesas gerais familiares',486],['Educação',332],['IVA de faturas',126]].map(([n,v])=>`<div class="linha"><span style="width:240px">${n}</span><div class="barraEsc" style="flex:1"><i style="width:${v/1600*100}%"></i></div><span class="d" style="width:110px">${eur(v)}</span></div>`).join('')}</div>
+      <div>${sec('Fevereiro de 2027')}${linhaSemSeta('Confirmar no e-Fatura','até 25/02')}${linhaSemSeta('Receitas da farmácia','até 15/02')}</div></div>` }),
+    nota:'No computador, o segmento troca o título do Dinheiro entre o mês e o ano fiscal; as datas de fevereiro ficam na coluna do lado.'
+  }),
+  3: () => ({
+    tel: tel({ titulo:'Agenda', sub:'21 – 27 de dezembro de 2026', ativo:'Agenda', corpo: `<div class="novo">${semanaTel(true,true)}</div>` + eventosTel() }),
+    web: web({ ativo:'Agenda', sub:'21 – 27 de dezembro de 2026', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`, semLado:true,
+      principal: `<div class="novo" style="margin-top:16px"><div class="semana" style="margin:0">${[['Seg',21,'hoje'],['Ter',22],['Qua',23],['Qui',24],['Sex',25,'fer'],['Sáb',26],['Dom',27]].map(([d,n,c])=>`<div class="${c||''}">${d}<b>${n}</b>${c==='fer'?'Natal':''}</div>`).join('')}</div><div class="faixa">Férias do Natal · Léo e Mia · até 01/01/2027</div></div>` +
+        sec('Seg 21 · hoje','2','Agendar Seg 21') + linhaSemSeta('08:40 &nbsp; Levar o Léo à escola','Tomás') + linhaSemSeta('15:30 &nbsp; Ballet da Mia','Rita') }),
+    nota:'O computador ganha a mesma tira da semana por cima da lista — hoje não a tem, porque a lista já mostra os dias.'
+  })
+},
+C: { nome:'C · Por pessoa', ideia:'Tudo se organiza por quem: a fatura reconhece o NIF de quem a pediu e diz logo a quem conta para o IRS; o IRS é uma lista de pessoas, cada uma com as suas categorias; e a escola é um calendário de cada criança, na cor dela.',
+  pros:['Responde à pergunta que se faz em abril: «quanto é que eu tenho?»','Apanha a fatura sem NIF no momento, quando ainda se pode pedir outra','Cada criança pode ter a sua escola e as suas férias'],
+  contras:['Precisa de guardar o NIF de cada membro na casa (dado pessoal, fica no servidor da casa)','Mais linhas no IRS do que uma vista por categoria'],
+  1: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', ativo:'Dinheiro', corpo: resumoDinheiroTel + envelopesTel,
+      folha: fcab('Registar Despesa','Lida da fatura de ' + FATURA.data) + `<div class="fcorpo">
+        <div class="okc novo">${av('L')}<span>Fatura em nome do Léo · conta para o IRS dele (Educação)</span></div>
+        ${linhaSemSeta('Livraria Central, Lda.', eur(64.90), `NIF 507 654 321 · ATCUD KX82LQ9A-88`, ic('doc','color:var(--ac)'), 'pouca')}
+        ${despesaCampos(64.90,'Crianças &amp; escola',true)}
+        <div class="primario">Registar despesa</div></div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', titulo:'Dinheiro', acoes: acoesDinheiro(), resumo: resumoWeb, principal: envelopesWeb, lado: ladoDinheiro(),
+      modal:`<div class="modal"><div class="caixaM"><b style="font-size:19px;font-weight:500">Registar Despesa</b>
+        <div class="aviso novo">${ic('aviso','color:var(--warn)')}<div><b>Fatura sem NIF</b>Foi passada a consumidor final: não conta para o IRS de ninguém. Ainda pode pedir à loja uma com o NIF.</div></div>
+        ${linhaSemSeta('Café da Esquina', eur(12.40), 'NIF 516 222 333 · ' + FATURA.data, ic('doc','color:var(--ac)'), 'pouca')}
+        ${despesaCampos(12.40,'Sair &amp; lazer',true)}<div class="primario">Registar despesa</div></div></div>` }),
+    nota:'O NIF de cada pessoa guarda-se no Perfil, no servidor da casa. A fatura sem NIF avisa logo — é o único momento em que ainda dá para pedir outra.'
+  }),
+  2: () => ({
+    tel: tel({ titulo:'IRS de 2026', sub:'Por pessoa · a declarar em 2027', ativo:'Dinheiro', corpo:
+      [['R','Rita',1240,'Saúde '+eur(980)+' · Gerais '+eur(260)],['T','Tomás',612,'Gerais '+eur(486)+' · IVA '+eur(126)],['L','Léo · dependente',332,'Educação '+eur(332)],['M','Mia · dependente',0,'Sem faturas com o NIF da Mia']]
+      .map(([l,n,v,s])=>linha(n, eur(v), s, av(l))).join('') + `<div class="novo" style="margin-top:16px">${sec('Saúde da Rita')}${linhaSemSeta('Farmácia Avenida', eur(38.20), '12/12/2026')}${linhaSemSeta('Clínica do Restelo', eur(65), '02/12/2026')}${linhaSemSeta('Farmácia Avenida', eur(14.75), '28/11/2026')}</div>` }),
+    web: web({ ativo:'Dinheiro', sub:'IRS de 2026 · a declarar em 2027', titulo:'IRS por pessoa', acoes:`<span class="bc">Exportar para conferir</span>`, semLado:true,
+      principal:`<table class="tabela novo"><tr><th>Categoria</th><th>${av('R')}</th><th>${av('T')}</th><th>${av('L')}</th><th>${av('M')}</th><th>Casa</th></tr>
+        ${[['Saúde',980,0,0,0],['Educação',0,0,332,0],['Despesas gerais familiares',260,486,0,0],['IVA de faturas',0,126,0,0]].map(([n,...v])=>`<tr><td>${n}</td>${v.map(x=>`<td>${x?eur(x):'—'}</td>`).join('')}<td>${eur(v.reduce((a,b)=>a+b,0))}</td></tr>`).join('')}
+        <tr class="tot"><td>Total</td><td>${eur(1240)}</td><td>${eur(612)}</td><td>${eur(332)}</td><td>—</td><td>${eur(2184)}</td></tr></table>
+        <p style="font-size:13px;color:var(--t3)">6 faturas sem NIF ficam de fora · uma coluna por pessoa, uma linha por categoria</p>` }),
+    nota:'No computador cabe a tabela inteira: categorias nas linhas, pessoas nas colunas. O total da casa é a soma do que se mostra.'
+  }),
+  3: () => ({
+    tel: tel({ titulo:'Agenda', sub:'21 – 27 de dezembro de 2026', ativo:'Agenda', corpo: semanaTel(false,false) +
+      `<div style="display:flex;gap:14px;font-size:13px;font-weight:600;color:var(--t2);margin-top:12px;flex-wrap:wrap"><span><span class="av" style="width:10px;height:10px;display:inline-block;background:var(--rita)"></span> Rita</span><span><span class="av" style="width:10px;height:10px;display:inline-block;background:var(--leo)"></span> Léo</span><span class="novo" style="padding:0 4px">${ic('escola','width:14px;color:var(--leo)')} Escola do Léo</span><span class="novo" style="padding:0 4px">${ic('escola','width:14px;color:var(--mia)')} Escola da Mia</span></div>` +
+      eventosTel(`<div class="todoDia novo" style="border-left:3px solid var(--leo);padding-left:8px">${ic('escola','color:var(--leo)')}Léo · sem aulas até 04/01</div><div class="todoDia novo" style="border-left:3px solid var(--mia);padding-left:8px">${ic('escola','color:var(--mia)')}Mia · sem aulas até 04/01</div>`) }),
+    web: web({ ativo:'Agenda', sub:'21 – 27 de dezembro de 2026', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+      principal: sec('Seg 21 · hoje','2','Agendar Seg 21') + `<div class="todoDia novo" style="border-left:3px solid var(--leo);padding-left:8px">${ic('escola','color:var(--leo)')}Léo · sem aulas até 04/01 · Escola Básica do Restelo</div><div class="todoDia novo" style="border-left:3px solid var(--mia);padding-left:8px">${ic('escola','color:var(--mia)')}Mia · sem aulas até 04/01 · Jardim de Infância do Bairro</div>` + linhaSemSeta('08:40 &nbsp; Levar o Léo à escola','Tomás') + dia25(),
+      lado: sec('Calendários','esta semana') + linhaSemSeta('Rita','2 eventos') + linhaSemSeta('Léo','1 evento') + `<div class="novo">${linha('Escola do Léo','Restelo')}${linha('Escola da Mia','Jardim de Infância')}${linha('Feriados','Lisboa')}</div>` }),
+    nota:'Cada criança tem a sua escola — se um dia tiverem calendários diferentes (um no privado, outro no público), cada um tem o seu.'
+  })
+},
+D: { nome:'D · Prazos', ideia:'O centro é o calendário fiscal. Em fevereiro, o Início ganha um cartão com a contagem até 25/02 e uma lista para ir marcando o que já se confirmou no e-Fatura. A fatura lida entra como um talão de uma linha. Na Agenda, uma secção «A seguir» lista os próximos feriados e interrupções antes dos eventos.',
+  pros:['Resolve o problema real: o prazo de fevereiro que se esquece','A marcação à mão é honesta — a app não finge que fala com a AT','«A seguir» responde a «quando é que eles voltam às aulas?» sem procurar'],
+  contras:['O cartão de fevereiro ocupa o topo do Início durante umas semanas','A lista de confirmação pede disciplina para ir marcando'],
+  1: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', ativo:'Dinheiro', corpo: resumoDinheiroTel + `<div class="primario tracejado novo" style="margin-top:12px">${ic('qr')}ler fatura ou registar despesa</div>` + envelopesTel,
+      folha: fcab('Fatura lida','Toque no que estiver mal para corrigir') + `<div class="fcorpo">
+        ${linha(FATURA.loja, eur(47.83), FATURA.data + ' · IVA ' + eur(4.12), ic('doc','color:var(--ac)'))}
+        ${linha('Envelope','Mercearia','sugerido pela loja')}${linha('Quem pagou','Rita')}${linha('Para o IRS','Despesas gerais · Rita')}
+        <div class="primario">Registar ${eur(47.83)}</div></div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', titulo:'Dinheiro', acoes: acoesDinheiro(), resumo: resumoWeb, principal: envelopesWeb,
+      lado: `<div class="novo">${sec('Fatura lida')}${linhaSemSeta(FATURA.loja, eur(47.83), FATURA.data)}${linha('Envelope','Mercearia')}${linha('Para o IRS','Gerais · Rita')}<div class="primario" style="margin-top:12px">Registar ${eur(47.83)}</div></div>` + ladoDinheiro() }),
+    nota:'Num ecrã largo, a fatura largada ou lida aparece na coluna do lado, por cima do mês, sem tapar os envelopes.'
+  }),
+  2: () => ({
+    tel: tel({ titulo:'Boa tarde, Rita', sub:'Domingo, 21 de fevereiro de 2027', ativo:'Início', corpo: `<div class="aviso novo">${ic('relogio','color:var(--warn)')}<div><b>IRS · faltam 4 dias</b>Confirme no e-Fatura até 25/02. Vão 9 de 13 faturas marcadas.<div class="barraEsc" style="margin-top:8px;background:#fff"><i style="width:69%;background:var(--warn)"></i></div></div></div>
+      ${sec('Por confirmar no e-Fatura','4')}
+      ${[['Clínica do Restelo',65,'Saúde · Rita'],['Farmácia Avenida',38.2,'Saúde · Rita · receita até 15/02'],['Livraria Central',64.9,'Educação · Léo'],['Oficina Lopes',182,'IVA de faturas · Tomás']].map(([n,v,s],k)=>`<div class="linha"><span class="alvoCaixa"><span class="caixa"></span></span><div class="t">${n}<small>${s}</small></div><div class="d">${eur(v)}</div></div>`).join('')}
+      ${sec('Já confirmadas','9')}<div class="linha"><span class="alvoCaixa"><span class="caixa v">${ic('check','width:14px')}</span></span><div class="t">Supermercado do Bairro<small>Gerais · Rita</small></div><div class="d">${eur(47.83)}</div></div>` }),
+    web: web({ ativo:'Painel', sub:'Domingo, 21 de fevereiro de 2027', titulo:'Painel', acoes:``,
+      principal: `<div class="aviso novo" style="margin-top:12px">${ic('relogio','color:var(--warn)')}<div><b>IRS · faltam 4 dias para 25/02</b>9 de 13 faturas marcadas como confirmadas no e-Fatura. A app não fala com a AT: a confirmação é feita lá, e marcada aqui.</div></div>` +
+        sec('Por confirmar','4') + [['Clínica do Restelo',65,'Saúde · Rita'],['Livraria Central',64.9,'Educação · Léo'],['Oficina Lopes',182,'IVA de faturas · Tomás']].map(([n,v,s])=>`<div class="linha"><span class="alvoCaixa"><span class="caixa"></span></span><div class="t">${n}<small>${s}</small></div><div class="d">${eur(v)}</div></div>`).join(''),
+      lado: sec('Datas do IRS') + linhaSemSeta('Associar receitas','até 15/02') + linhaSemSeta('Confirmar faturas','até 25/02') + linhaSemSeta('Entregar a declaração','abril a junho') }),
+    nota:'Fora de fevereiro, o cartão não existe; a lista vive no Dinheiro. Em fevereiro sobe ao Início e ao Painel, com a contagem.'
+  }),
+  3: () => ({
+    tel: tel({ titulo:'Agenda', sub:'21 – 27 de dezembro de 2026', ativo:'Agenda', corpo: semanaTel(false,false) + `<div class="novo">${sec('A seguir')}
+      ${linhaSemSeta('Natal','Sex 25/12','feriado nacional',ic('bandeira','color:var(--warn)'),'pouca')}
+      ${linhaSemSeta('Ano Novo','Sex 01/01','feriado nacional',ic('bandeira','color:var(--warn)'),'pouca')}
+      ${linhaSemSeta('Regresso às aulas','Seg 04/01','Léo e Mia',ic('escola','color:var(--leo)'),'pouca')}</div>` + eventosTel() }),
+    web: web({ ativo:'Agenda', sub:'21 – 27 de dezembro de 2026', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+      principal: sec('Seg 21 · hoje','2','Agendar Seg 21') + linhaSemSeta('08:40 &nbsp; Levar o Léo à escola','Tomás') + linhaSemSeta('15:30 &nbsp; Ballet da Mia','Rita'),
+      lado: `<div class="novo">${sec('Escola e feriados','a seguir')}${linhaSemSeta('Natal','Sex 25/12')}${linhaSemSeta('Ano Novo','Sex 01/01')}${linhaSemSeta('Regresso às aulas','Seg 04/01')}${linhaSemSeta('Carnaval','Ter 09/02')}${linhaSemSeta('Férias da Páscoa','a partir de 22/03')}</div>` + sec('Calendários','esta semana') + linhaSemSeta('Rita','2 eventos') }),
+    nota:'As datas não se misturam com os eventos: ficam numa lista curta, a das próximas cinco.'
+  })
+},
+E: { nome:'E · Dossier', ideia:'O IRS é um ecrã próprio, um dossier do ano: quanto há em cada categoria, a dedução estimada em euros contra o teto, e um botão para descarregar tudo em PDF para conferir com o e-Fatura. A leitura de faturas é em série (várias de uma vez). A Agenda ganha a vista de mês com os feriados pintados e as aulas como uma linha por baixo.',
+  pros:['O retrato mais completo — serve para preparar a declaração','Ler em série despacha a gaveta das faturas de uma vez','A vista de mês mostra os períodos escolares inteiros'],
+  contras:['A dedução estimada é uma conta da app — pode divergir da AT e tem de o dizer','É o desenho que dá mais trabalho a construir e a manter atualizado com as regras do IRS'],
+  1: () => ({
+    tel: tel({ titulo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', ativo:'Dinheiro', corpo: resumoDinheiroTel + envelopesTel,
+      sobre:`<div class="visor"><div class="sb"><div><b>Ler faturas</b><small>Uma a seguir à outra · 3 lidas</small></div><div class="x" style="color:#fff;margin:0 0 0 auto">${ic('x')}</div></div>
+        <div class="alvo"><div class="dica">Lida · ${eur(64.90)}</div><div class="qr"></div></div>
+        <div class="lidas novo"><div><span>${FATURA.loja}</span><b>${eur(47.83)}</b></div><div><span>Farmácia Avenida</span><b>${eur(38.20)}</b></div><div><span>Livraria Central</span><b>${eur(64.90)}</b></div>
+        <div style="border:0;padding-top:8px"><span class="primario" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Rever as 3 e registar</span></div></div></div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Conta conjunta · Dezembro de 2026', titulo:'Dinheiro', acoes: acoesDinheiro(`<span class="bc tinta novo">${ic('qr','width:16px')}Ler faturas</span>`), resumo: resumoWeb, principal: envelopesWeb, lado: ladoDinheiro(),
+      modal:`<div class="modal"><div class="caixaM larga"><b style="font-size:19px;font-weight:500">Ler faturas</b>
+        <div class="solta" style="min-height:90px">Largue aqui as fotografias ou os PDF · várias de uma vez</div>
+        <table class="tabela novo"><tr><th>Fatura</th><th>Data</th><th>Envelope</th><th>Valor</th></tr>
+        <tr><td>${FATURA.loja}</td><td>${FATURA.data}</td><td>Mercearia</td><td>${eur(47.83)}</td></tr>
+        <tr><td>Farmácia Avenida</td><td>12/12/2026</td><td>Casa &amp; contas</td><td>${eur(38.20)}</td></tr>
+        <tr><td style="color:var(--errTx)">recibo-luz.pdf · sem código</td><td>—</td><td>—</td><td>—</td></tr></table>
+        <div class="primario">Registar as 2 lidas · ${eur(86.03)}</div></div></div>` }),
+    nota:'A que não tem código não se perde: fica na lista com o nome do ficheiro, para registar à mão.'
+  }),
+  2: () => ({
+    tel: tel({ titulo:'IRS de 2026', sub:'Dossier · a declarar em 2027', ativo:'Dinheiro', corpo: `<div class="cartao"><div class="lbl">Dedução estimada</div><div style="font-size:30px">${eur(612.40)}</div><div style="font-size:12.5px;color:var(--t3);font-weight:600">Conta da app — confira sempre no Portal das Finanças</div></div>
+      ${[['Saúde',186,1000],['Despesas gerais familiares',500,500],['Educação',99.6,800],['IVA de faturas',26.8,250]].map(([n,v,m])=>`<div style="margin-top:14px"><div style="display:flex;font-size:15px"><span>${n}</span><span style="margin-left:auto;color:var(--t2);font-size:13.5px">${eur(v)} de ${eur(m)}</span></div><div class="barraEsc" style="margin-top:6px"><i style="width:${v/m*100}%;${v>=m?'background:var(--ok)':''}"></i></div></div>`).join('')}
+      <div class="primario novo" style="margin-top:16px">${ic('doc')}Descarregar o dossier em PDF</div>` }),
+    web: web({ ativo:'Dinheiro', sub:'Dossier · a declarar em 2027', titulo:'IRS de 2026', acoes:`<span class="bc tinta novo">${ic('doc','width:16px')}Descarregar em PDF</span>`,
+      resumo:`<span>Despesas <b>${eur(2184)}</b></span><span>Dedução estimada <b>${eur(612.40)}</b></span><span>Faturas <b>41</b></span>`,
+      principal: sec('Por categoria','dedução estimada contra o teto') + [['Saúde',186,1000],['Despesas gerais familiares',500,500],['Educação',99.6,800],['IVA de faturas',26.8,250]].map(([n,v,m])=>`<div class="linha"><span style="width:240px">${n}</span><div class="barraEsc" style="flex:1"><i style="width:${v/m*100}%;${v>=m?'background:var(--ok)':''}"></i></div><span class="d" style="width:170px">${eur(v)} de ${eur(m)}</span></div>`).join(''),
+      lado: sec('Fevereiro de 2027') + linhaSemSeta('Receitas','até 15/02') + linhaSemSeta('e-Fatura','até 25/02') + sec('Por pessoa') + linhaSemSeta('Rita',eur(1240)) + linhaSemSeta('Tomás',eur(612)) + linhaSemSeta('Léo',eur(332)) }),
+    nota:'Os tetos são os da lei para 2026 e têm de ser revistos todos os anos — é o custo deste desenho. Tudo em euros, as barras ficam.'
+  }),
+  3: () => {
+    const dias = []; const ini = 30; // a grelha começa a 30/11 (segunda)
+    for (let k=0;k<35;k++){ const d=new Date(2026,10,30+k); const n=d.getDate(), m=d.getMonth();
+      let c = m!==11 ? 'fora' : ''; let t='';
+      if (m===11 && n===8){c+=' fer';t='Imaculada Conceição'} if (m===11&&n===1){c+=' fer';t='Restauração'} if (m===11&&n===25){c+=' fer';t='Natal'} if (m===0&&n===1){c+=' fer';t='Ano Novo'}
+      if ((m===11&&n>=21)||(m===0&&n<=3)) c+=' esc'; if (m===11&&n===21) c+=' hoje';
+      dias.push(`<div class="${c}"><span>${n}</span>${t?`<i>${t}</i>`:''}</div>`); }
+    const grelha = `<div class="mes novo">${['S','T','Q','Q','S','S','D'].map(d=>`<div class="cab7">${d}</div>`).join('')}${dias.join('')}</div>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--t3);font-weight:600;margin-top:8px"><span><span style="display:inline-block;width:12px;height:12px;background:var(--warnBg);border:1px solid var(--warn);vertical-align:-2px"></span> feriado</span><span><span style="display:inline-block;width:16px;height:4px;background:var(--acBrd);vertical-align:2px"></span> sem aulas</span></div>`;
+    return {
+      tel: tel({ titulo:'Agenda', sub:'Dezembro de 2026', ativo:'Agenda', corpo: `<div class="cartao"><div style="display:flex"><b style="font-size:17px;font-weight:500">Dezembro de 2026</b><span style="margin-left:auto;font:600 13px inherit;color:var(--acFg)">Ver semana</span></div>${grelha}</div>` + eventosTel() }),
+      web: web({ ativo:'Agenda', sub:'Dezembro de 2026', titulo:'Agenda', acoes:`<span class="bc">Semana</span><span class="bc tinta">Mês</span><span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+        principal: `<div style="margin-top:16px">${grelha.replace(/min-height:44px/g,'')}</div>`, lado: sec('Seg 21 · hoje') + linhaSemSeta('08:40 &nbsp; Levar o Léo à escola','Tomás') + linhaSemSeta('15:30 &nbsp; Ballet da Mia','Rita') + `<div class="novo">${sec('Escola e feriados')}${linha('Concelho','Lisboa')}${linha('Calendário escolar','2026/27')}</div>` }),
+      nota:'A vista de mês é nova na Agenda (hoje há a semana e o «Ver mês» do cartão). Os feriados pintam o dia; os períodos sem aulas são um traço por baixo.'
+    };
+  }
+}
+};
+
+let des = 'A', fun = 1;
+const NOMES_F = { 1:'1 · Fatura pelo código', 2:'2 · IRS', 3:'3 · Escola e feriados' };
+function pinta() {
+  document.querySelectorAll('#bDes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===des));
+  document.querySelectorAll('#bFun button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k==String(fun)));
+  const d = D[des], r = d[fun]();
+  document.getElementById('tel').innerHTML = r.tel;
+  document.getElementById('web').innerHTML = r.web;
+  document.getElementById('notaWeb').textContent = r.nota || '';
+  document.getElementById('ideia').innerHTML = `<h2>${d.nome}</h2><p>${d.ideia}</p>
+    <div class="prosContras"><div><b>A favor</b><ul>${d.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b>Contra</b><ul>${d.contras.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+  history.replaceState(null,'','#'+des+fun);
+}
+for (const k of Object.keys(D)) { const b=document.createElement('button'); b.dataset.k=k; b.textContent=D[k].nome; b.onclick=()=>{des=k;pinta()}; document.getElementById('bDes').append(b); }
+for (const k of [1,2,3]) { const b=document.createElement('button'); b.dataset.k=k; b.textContent=NOMES_F[k]; b.onclick=()=>{fun=k;pinta()}; document.getElementById('bFun').append(b); }
+const h = location.hash.slice(1); if (/^[A-E][123]$/.test(h)) { des=h[0]; fun=+h[1]; }
+pinta();
+</script>
+</body>
+</html>

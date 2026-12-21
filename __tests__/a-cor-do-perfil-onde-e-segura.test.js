@@ -102,7 +102,10 @@ describe('⚠ o código usa os tokens que esta prova mede', () => {
     // ⚠ As chaves ESCAPADAS. `size={18}` num regex é «o caractere anterior
     // repetido 18 vezes», não duas chaves — e a prova falhou sobre código que
     // estava certo. É a terceira vez hoje que uma expressão me engana.
-    expect(bloco).toMatch(/<Icon name="plus" size=\{18\} color=\{t\.titulo\} \/>/);
+    // Desde 21/12/2026 o ícone é um parâmetro — o «ler fatura» leva o código
+    // QR —, e o «+» é o valor por omissão. A cor continua a mesma para os dois.
+    expect(bloco).toMatch(/<Icon name=\{icone\} size=\{18\} color=\{t\.titulo\} \/>/);
+    expect(bloco).toMatch(/icone = 'plus'/);
   });
 
   it('⚠ e o rótulo NÃO leva a cor do esquema', () => {

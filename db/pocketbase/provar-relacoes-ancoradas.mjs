@@ -227,6 +227,13 @@ deles.crianca = await mk(outra, 'Filho', 'crianca', { ...s('246813') });
 deles.tarefa = await admin.collection('tarefas').create({ casa: outra.id, titulo: 'Arrumar', atribuido_a: deles.crianca.id, pontos: 1 });
 deles.envelope2 = await admin.collection('envelopes').create({ casa: outra.id, nome: 'Lazer deles', limite_base: 50 });
 deles.meta = await admin.collection('metas').create({ casa: outra.id, nome: 'Bicicleta', alvo: 300 });
+// O dossier do IRS (21/12/2026): uma despesa desta casa, para a vizinha a
+// tentar confirmar no e-Fatura, e uma DELA, para o ataque ao `por` ter a
+// despesa legítima.
+nosso.despesa = await admin.collection('despesas').create({
+  casa: casa.id, envelope: nosso.envelope.id, valor: 12, pagador: rita.id, idem_key: 'anc-irs-nossa' });
+deles.despesa = await admin.collection('despesas').create({
+  casa: outra.id, envelope: deles.envelope.id, valor: 12, pagador: nela.id, idem_key: 'anc-irs-deles' });
 
 // Uma tentativa por relação: os campos mínimos, com a relação a apontar para
 // DENTRO desta casa e o `casa` da linha na casa DELA.
@@ -323,6 +330,13 @@ const ATAQUES = [
   // Quem vê uma tarefa «escolher» (10/12/2026): a vizinha não partilha uma
   // tarefa dela com a Rita, que é de outra casa (`ve.casa`).
   ['tarefas', 've', { titulo: 'X', recorrencia: 'uma_vez', autor: '@eu', visibilidade: 'escolher', ve: () => [rita.id] }],
+  // O dossier do IRS (21/12/2026). A vizinha não põe uma despesa dela no IRS
+  // do nosso Léo, não escreve o NIF da Rita, não confirma no e-Fatura uma
+  // despesa desta casa, nem assina a confirmação dela em nome da Rita.
+  ['despesas', 'pessoa_irs', { valor: 9, pagador: '@eu', idem_key: 'anc-irs', envelope: () => deles.envelope.id, pessoa_irs: () => leo.id }],
+  ['nifs_membros', 'membro', { nif: '123456789', membro: () => rita.id }],
+  ['irs_confirmadas', 'despesa', { por: '@eu', despesa: () => nosso.despesa.id }],
+  ['irs_confirmadas', 'por', { despesa: () => deles.despesa.id, por: () => rita.id }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {

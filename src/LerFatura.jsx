@@ -1,0 +1,348 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, TextInput, useWindowDimensions } from 'react-native';
+import jsQR from 'jsqr';
+import { useStore } from './store';
+import { S, R, FONT, corSobre } from './theme';
+import { EUR } from './format';
+import { Primary, Label, Toggle, Avatar, avatarDe } from './ui';
+import { EscolherPessoa } from './FiltroDeMembros';
+import CampoDeEscolha from './CampoDeEscolha';
+import Icon from './Icon';
+import Sheet from './Sheet';
+import { useIsDesktop } from './desktop/useIsDesktop';
+import {
+  lerCodigoDaFatura, pessoaDoNif, nifValido, formatarNif, CATEGORIAS_IRS, CONSUMIDOR_FINAL,
+} from './fatura-qr';
+
+/**
+ * Ler uma fatura pelo código QR (21/12/2026, o desenho B de
+ * `design/fatura-irs-escola.dc.html`; «avança com a mistura que recomendaste»).
+ *
+ * Dois passos dentro de UMA folha — o cabeçalho e o rodapé da app ficam à
+ * vista (INVARIANTE #1):
+ *
+ *   ler        a câmara ao vivo procura o código cinco vezes por segundo; ou,
+ *              no computador, larga-se a fotografia da fatura (ou escolhe-se).
+ *   confirmar  o talão com o que o código diz, o nome da loja (que o código
+ *              não traz), o envelope e o IRS, e «Registar».
+ *
+ * O código lê-se AQUI, no navegador (`jsqr`): a fatura não sai do aparelho.
+ * Só na WEB, como o «Digitalizar» — é o `getUserMedia` e o `canvas`.
+ *
+ * ⚠ PDF ainda não: ler o código de um PDF obriga a desenhá-lo primeiro, e isso
+ * é uma biblioteca de um megabyte. Uma fotografia ou captura do PDF serve.
+ */
+
+const QUALQUER_IMAGEM = 'image/' + '*';
+const LADO_AO_VIVO = 960;     // o lado maior da imagem onde se procura o código
+const LADO_DA_IMAGEM = 2000;
+
+const novaImagem = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+// Procura o código numa imagem (vídeo, fotografia), reduzida a `lado`.
+function codigoEm(fonte, W, H, lado, inversao = 'dontInvert') {
+  const f = Math.min(1, lado / Math.max(W, H));
+  const w = Math.max(1, Math.round(W * f)), h = Math.max(1, Math.round(H * f));
+  const c = novaImagem(w, h).getContext('2d', { willReadFrequently: true });
+  c.drawImage(fonte, 0, 0, w, h);
+  const r = jsQR(c.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: inversao });
+  return r ? r.data : null;
+}
+
+const ddmmaaaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+export default function LerFatura({ t, user, onClose }) {
+  const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida } = useStore();
+  const desktop = useIsDesktop();
+  const { height: altJanela } = useWindowDimensions();
+  const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
+
+  const [etapa, setEtapa] = useState('ler');          // ler | confirmar
+  const [semCamara, setSemCamara] = useState(desktop ? 'No computador, largue aqui a fotografia da fatura — ou escolha-a.' : null);
+  const [dica, setDica] = useState(null);
+  const [erro, setErro] = useState(null);
+  const [fatura, setFatura] = useState(null);
+  const [form, setForm] = useState(null);
+  const [porCima, setPorCima] = useState(false);       // a arrastar um ficheiro por cima
+
+  const video = useRef(null);
+  const fluxo = useRef(null);
+  const inputImagem = useRef(null);
+
+  const pararCamara = () => {
+    if (fluxo.current) fluxo.current.getTracks().forEach((tr) => tr.stop());
+    fluxo.current = null;
+  };
+  useEffect(() => pararCamara, []);
+
+  // O código lido: ou é uma fatura, e passa-se ao talão, ou diz-se porquê não.
+  const lido = (texto) => {
+    const f = lerCodigoDaFatura(texto);
+    if (!f) { setDica('Este código não é de uma fatura portuguesa.'); return false; }
+    pararCamara();
+    const conhecida = lojaConhecida(f.nifEmitente) || {};
+    const nomes = envelopes.map(e => e.name);
+    const pessoa = pessoaDoNif(f.nifAdquirente, s.nifs);
+    setFatura(f);
+    setForm({
+      loja: conhecida.nome || '',
+      envelope: nomes.includes(conhecida.envelope) ? conhecida.envelope
+        : (nomes.includes('Mercearia') ? 'Mercearia' : nomes[0] || null),
+      categoria: conhecida.categoria || 'gerais',
+      pessoa,
+      donoDoNif: pessoa,           // para o NIF que ninguém da casa tem, ainda
+      pagador: adultos.includes(user) ? user : adultos[0],
+      meias: true,
+    });
+    setEtapa('confirmar');
+    return true;
+  };
+
+  // ── A câmara ao vivo ──────────────────────────────────────────────────────
+  useEffect(() => {
+    if (etapa !== 'ler' || desktop) return undefined;
+    let vivo = true;
+    const md = typeof navigator !== 'undefined' && navigator.mediaDevices;
+    if (!md || !md.getUserMedia) {
+      setSemCamara('Este navegador não deixa a app usar a câmara ao vivo. Pode escolher uma fotografia da fatura.');
+      return undefined;
+    }
+    md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .then((st) => {
+        if (!vivo) { st.getTracks().forEach((tr) => tr.stop()); return; }
+        fluxo.current = st; setSemCamara(null);
+        const v = video.current;
+        if (v) { v.srcObject = st; v.play().catch(() => {}); }
+      })
+      .catch(() => { if (vivo) setSemCamara('A câmara não abriu. Pode escolher uma fotografia da fatura.'); });
+    return () => { vivo = false; pararCamara(); };
+  }, [etapa, desktop]);
+
+  // Cinco vezes por segundo, numa cópia de 960 px.
+  useEffect(() => {
+    if (etapa !== 'ler' || semCamara) return undefined;
+    const id = setInterval(() => {
+      const v = video.current;
+      if (!v || !v.videoWidth) return;
+      const texto = codigoEm(v, v.videoWidth, v.videoHeight, LADO_AO_VIVO);
+      if (texto) lido(texto);
+    }, 200);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapa, semCamara]);
+
+  // ── Uma imagem: a fotografia escolhida ou largada ─────────────────────────
+  const daImagem = (ficheiro) => {
+    if (!ficheiro) return;
+    setErro(null); setDica(null);
+    if (!String(ficheiro.type || '').startsWith('image/')) {
+      setErro('Isto não é uma imagem. Num PDF, faça uma captura da página com o código e largue-a aqui.');
+      return;
+    }
+    const url = URL.createObjectURL(ficheiro);
+    const img = new window.Image();
+    img.onload = () => {
+      // Grande primeiro, e se não der, mais pequena e com as cores trocadas:
+      // um código pequeno numa fotografia grande lê-se melhor ampliado, e um
+      // código impresso a branco sobre escuro só se lê invertido.
+      const texto = codigoEm(img, img.naturalWidth, img.naturalHeight, LADO_DA_IMAGEM, 'attemptBoth')
+        || codigoEm(img, img.naturalWidth, img.naturalHeight, 1000, 'attemptBoth');
+      URL.revokeObjectURL(url);
+      if (!texto) { setErro('Não se encontrou o código QR nesta imagem. Tente uma fotografia mais perto do código.'); return; }
+      if (!lido(texto)) setErro('O código desta imagem não é de uma fatura portuguesa.');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); setErro('Não foi possível abrir esta imagem.'); };
+    img.src = url;
+  };
+
+  const fechar = () => { pararCamara(); onClose(); };
+  const outra = () => { setFatura(null); setForm(null); setErro(null); setDica(null); setEtapa('ler'); };
+
+  // ── O registo ─────────────────────────────────────────────────────────────
+  const nifSemDono = fatura && fatura.nifAdquirente !== CONSUMIDOR_FINAL && !pessoaDoNif(fatura.nifAdquirente, s.nifs);
+  const repetida = fatura && fatura.atcud
+    ? (s.faturas || []).find(f => f.atcud && f.atcud === fatura.atcud && f.nifEmitente === fatura.nifEmitente) : null;
+  const registar = () => {
+    const f = fatura;
+    const pessoa = nifSemDono ? (form.donoDoNif || null) : form.pessoa;
+    // O NIF de quem a casa ainda não sabia fica guardado — a próxima fatura
+    // dessa pessoa já se reconhece sozinha.
+    if (nifSemDono && form.donoDoNif && nifValido(f.nifAdquirente)) guardarNif(form.donoDoNif, f.nifAdquirente);
+    registarDespesa({
+      envelope: form.envelope, valor: f.total, descricao: form.loja.trim(),
+      pagador: form.pagador, divideMeias: form.meias,
+      fatura: {
+        nifEmitente: f.nifEmitente, nifAdquirente: f.nifAdquirente, atcud: f.atcud, iva: f.iva,
+        data: f.data, loja: form.loja.trim(),
+        categoria: f.nifAdquirente === CONSUMIDOR_FINAL ? 'nenhuma' : form.categoria,
+        pessoa,
+      },
+    });
+    fechar();
+  };
+
+  // ── O desenho ─────────────────────────────────────────────────────────────
+  const sobreVisor = corSobre(t.chrome);
+  const botaoDeTexto = (rotulo, fn, etiqueta) => (
+    <Pressable onPress={fn} accessibilityRole="button" accessibilityLabel={etiqueta || rotulo}
+      style={({ pressed }) => ({ minWidth: 76, minHeight: 44, alignItems: 'center', justifyContent: 'center',
+        paddingHorizontal: S.sm, opacity: pressed ? 0.6 : 1 })}>
+      <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>{rotulo}</Text>
+    </Pressable>
+  );
+
+  const entradaDaImagem = React.createElement('input', { ref: inputImagem, type: 'file', accept: QUALQUER_IMAGEM,
+    onChange: (e) => { daImagem(e.target.files && e.target.files[0]); e.target.value = ''; }, style: { display: 'none' } });
+
+  const visor = semCamara ? React.createElement('div', {
+    onDragOver: (e) => { e.preventDefault(); setPorCima(true); },
+    onDragLeave: () => setPorCima(false),
+    onDrop: (e) => { e.preventDefault(); setPorCima(false); daImagem(e.dataTransfer.files && e.dataTransfer.files[0]); },
+    style: { height: ALTURA, borderRadius: R.card, border: `2px dashed ${t.actBrd}`, background: porCima ? t.actBg : t.subtle,
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: S.md, padding: S.xl, boxSizing: 'border-box' },
+  },
+  <Icon name="codigoQr" size={32} color={t.titulo} />,
+  <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: t.text2, textAlign: 'center', maxWidth: 360 }}>{semCamara}</Text>,
+  <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3, textAlign: 'center' }}>O código lê-se neste aparelho — a fatura não sai daqui.</Text>,
+  ) : (
+    <View style={{ height: ALTURA, borderRadius: R.card, overflow: 'hidden', backgroundColor: t.chrome }}>
+      {React.createElement('video', { ref: video, playsInline: true, muted: true, autoPlay: true,
+        style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' } })}
+      <View pointerEvents="none" style={{ position: 'absolute', top: S.md, left: 0, right: 0, alignItems: 'center' }}>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: corSobre('#000000'), paddingHorizontal: S.md, paddingVertical: 6,
+          borderRadius: R.pill, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.6)' }}>
+          {dica || 'Aponte ao código quadrado, no fundo da fatura'}
+        </Text>
+      </View>
+      <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', width: 180, height: 180,
+        marginLeft: -90, marginTop: -90, borderWidth: 3, borderColor: sobreVisor, borderRadius: R.card, opacity: 0.85 }} />
+    </View>
+  );
+
+  if (etapa === 'ler') {
+    return (
+      <Sheet t={t} title="Ler Fatura" sub={desktop ? 'Largue a fotografia da fatura' : 'Aponte ao código QR da fatura'} onClose={fechar}
+        action={(
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            {botaoDeTexto('Cancelar', fechar, 'Cancelar a leitura')}
+            <View style={{ flex: 1, maxWidth: 240 }}>
+              <Primary t={t} comum label={desktop ? 'Escolher a imagem' : 'Da galeria'}
+                onPress={() => inputImagem.current && inputImagem.current.click()} />
+            </View>
+          </View>
+        )}>
+        {entradaDaImagem}
+        {visor}
+        {erro ? <Aviso t={t} texto={erro} /> : null}
+      </Sheet>
+    );
+  }
+
+  // ── O talão ───────────────────────────────────────────────────────────────
+  const f = fatura;
+  const consumidorFinal = f.nifAdquirente === CONSUMIDOR_FINAL;
+  const linhaDoTalao = (a, b, forte) => (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
+      <Text style={{ fontFamily: forte ? FONT.display : FONT.ui, fontSize: forte ? 15 : 13, color: forte ? t.text1 : t.text2 }}>{a}</Text>
+      <Text style={{ fontFamily: forte ? FONT.display : FONT.ui, fontSize: forte ? 15 : 13, color: forte ? t.text1 : t.text2 }}>{b}</Text>
+    </View>
+  );
+  const quemTexto = consumidorFinal ? null
+    : nifSemDono ? null
+      : `Fatura em nome de ${form.pessoa}`;
+
+  return (
+    <Sheet t={t} title={f.motivo ? 'Fatura Lida' : 'Confirmar a Fatura'} sub="Lida agora · nada saiu deste aparelho" onClose={fechar}
+      action={f.motivo ? (
+        <Primary t={t} comum label="Ler outra fatura" onPress={outra} />
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+          {botaoDeTexto('Ler outra', outra, 'Ler outra fatura')}
+          <View style={{ flex: 1 }}>
+            <Primary t={t} comum disabled={!form.envelope || !!repetida} label={`Registar ${EUR(f.total)}`} onPress={registar} />
+          </View>
+        </View>
+      )}>
+      <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.card, backgroundColor: t.surface, padding: S.lg, gap: S.xs }}>
+        <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{form.loja || 'Loja por identificar'}</Text>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+          {`NIF ${formatarNif(f.nifEmitente)} · ${ddmmaaaa(f.data)}${f.numero ? ` · ${f.numero}` : ''}`}
+        </Text>
+        <View style={{ height: 1, backgroundColor: t.divider, marginVertical: S.sm }} />
+        {linhaDoTalao('IVA', EUR(f.iva))}
+        {linhaDoTalao('Total', EUR(f.total), true)}
+      </View>
+
+      {f.motivo ? <Aviso t={t} texto={f.motivo} /> : (
+        <>
+          {repetida ? <Aviso t={t} texto={`Esta fatura já foi registada (${ddmmaaaa(repetida.data)}). Registá-la outra vez gastava o dinheiro duas vezes.`} /> : null}
+
+          <View style={{ gap: S.sm }}>
+            <Label t={t}>Nome da loja</Label>
+            <TextInput value={form.loja} onChangeText={(v) => setForm(x => ({ ...x, loja: v.slice(0, 60) }))}
+              placeholder="O código não traz o nome — a casa lembra-o daqui em diante"
+              placeholderTextColor={t.text3} accessibilityLabel="Nome da loja"
+              style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row, paddingHorizontal: S.md,
+                fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
+          </View>
+
+          {/* Para o IRS de quem: o NIF da fatura diz — ou diz que não diz. */}
+          {consumidorFinal ? (
+            <Aviso t={t} texto="Fatura sem NIF: não conta para o IRS de ninguém. Ainda pode pedir à loja uma com o NIF." />
+          ) : nifSemDono ? (
+            <CampoDeEscolha t={t} rotulo={`De quem é o NIF ${formatarNif(f.nifAdquirente)}?`} titulo="De quem é este NIF"
+              sub="Fica guardado para as próximas faturas"
+              valor={form.donoDoNif || ''}
+              opcoes={[...Object.keys(MEMBERS).map(n => ({ valor: n, titulo: n })), { valor: '', titulo: 'De ninguém da casa' }]}
+              aoEscolher={(v) => setForm(x => ({ ...x, donoDoNif: v || null }))} />
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
+              <Avatar {...avatarDe(form.pessoa, MEMBERS[form.pessoa], t.text3)} size={28} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{quemTexto}</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>Conta para o IRS desta pessoa, no e-Fatura</Text>
+              </View>
+            </View>
+          )}
+          {consumidorFinal ? null : (
+            <CampoDeEscolha t={t} rotulo="Para o IRS" titulo="Para o IRS"
+              sub="A categoria final é a do e-Fatura; a casa lembra esta para a loja"
+              valor={form.categoria}
+              opcoes={CATEGORIAS_IRS.map(c => ({ valor: c.id, titulo: c.nome }))}
+              aoEscolher={(v) => setForm(x => ({ ...x, categoria: v }))} />
+          )}
+
+          <CampoDeEscolha t={t} rotulo="Envelope" titulo="Envelope" sub="Onde esta despesa entra"
+            valor={form.envelope}
+            opcoes={envelopes.map(e => ({ valor: e.name, titulo: e.name }))}
+            aoEscolher={(v) => setForm(x => ({ ...x, envelope: v }))} />
+
+          <View style={{ gap: S.md }}>
+            <Label t={t}>Quem pagou</Label>
+            <EscolherPessoa t={t} membros={adultos} valor={form.pagador} MEMBERS={MEMBERS}
+              onEscolher={(v) => setForm(x => ({ ...x, pagador: v }))} />
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Dividir a meias</Text>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+                {form.meias ? `Metade (${EUR(f.total / 2)}) entra na conta entre os dois.` : 'A despesa fica a cargo de quem pagou.'}
+              </Text>
+            </View>
+            <Toggle t={t} on={form.meias} label="Dividir a meias" onPress={() => setForm(x => ({ ...x, meias: !x.meias }))} />
+          </View>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+// Um aviso de uma linha: o ícone e o texto, sem caixa de cor.
+function Aviso({ t, texto }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
+      <Icon name="warning" size={20} color={t.state.warnTexto} />
+      <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.text2 }}>{texto}</Text>
+    </View>
+  );
+}

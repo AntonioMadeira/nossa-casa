@@ -9,11 +9,13 @@ import Icon from '../Icon';
 import Sheet from '../Sheet';
 import NovoEvento from '../sheets/NovoEvento';
 import ImportarGoogle from '../sheets/ImportarGoogle';
+import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
 
 // `abrir` é o id de um evento cuja folha de edição deve estar aberta à
 // chegada.
 export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, pedido = null }) {
-  const { s, allEvents, membros: MEMBERS, podeVerEvento, podeEditarEvento, contasNaAgenda } = useStore();
+  const { s, allEvents, membros: MEMBERS, podeVerEvento, podeEditarEvento, contasNaAgenda, diasDaCasaPara } = useStore();
+  const [camadasAberta, setCamadasAberta] = useState(false);
   const [open, setOpen] = useState(false);
   const [ym, setYm] = useState({ y: TODAY.y, m: TODAY.m });
   const [sel, setSel] = useState(null);
@@ -45,8 +47,22 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
   // eventos: não se editam nem se apagam daqui (a conta gere-se no Dinheiro),
   // e só um adulto as recebe — a loja devolve vazio a uma criança, tal como o
   // servidor. Por isso a edição pergunta primeiro se a linha É um evento.
-  const mine = [...allEvents().filter(e => podeVerEvento(e, user)), ...contasNaAgenda(user)];
-  const editavel = (e) => !e.contaFixa && podeEditarEvento(e, user);
+  //
+  // E os feriados e a escola (21/12/2026), como linhas de «dia todo»: um ano
+  // para a frente, e o mês que se estiver a ver na grelha. Também não são
+  // eventos — vêm de uma conta e de uma tabela (`calendario-da-casa.js`).
+  const daqui = (y, m, d) => dkey(y, m, d);
+  const mine = [...allEvents().filter(e => podeVerEvento(e, user)), ...contasNaAgenda(user),
+    ...diasDaCasaPara(user, daqui(TODAY.y, TODAY.m - 1, 1), daqui(TODAY.y + 1, TODAY.m, TODAY.d))];
+  const editavel = (e) => !e.contaFixa && !e.diaDaCasa && podeEditarEvento(e, user);
+  // O sinal de uma linha de «dia todo»: a bandeira do feriado ou o capelo da
+  // escola, no lugar da bola da pessoa — não é de ninguém, é do calendário.
+  const sinalDoDia = (e, tamanho) => (
+    <View style={{ width: tamanho, height: tamanho, borderRadius: R.pill, backgroundColor: t.subtle,
+      alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={e.diaDaCasa === 'escola' ? 'escola' : 'feriado'} size={Math.max(16, Math.round(tamanho * 0.5))} color={t.titulo} />
+    </View>
+  );
 
   // ── Os próximos cinco, quando o dia está vazio (30/11/2026) ─────────────
   //
@@ -93,7 +109,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
         ) : null}
       </View>
       <View style={{ width: 44, alignItems: 'center' }}>
-        <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} size={44} />
+        {e.diaDaCasa ? sinalDoDia(e, 44) : <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} size={44} />}
         {i < n - 1 ? (
           <View style={{ flex: 1, width: 2, minHeight: S.lg, marginVertical: S.xs, backgroundColor: t.border }} />
         ) : null}
@@ -102,9 +118,11 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
         <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 16, fontWeight: '600', color: t.text1 }}>{e.title}</Text>
         <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{e.who}</Text>
       </View>
-      <View style={{ paddingTop: S.md }}>
-        <PastilhaVisibilidade t={t} evento={e} />
-      </View>
+      {e.diaDaCasa ? null : (
+        <View style={{ paddingTop: S.md }}>
+          <PastilhaVisibilidade t={t} evento={e} />
+        </View>
+      )}
     </Pressable>
   ) : (
     <Linha key={e.id} t={t} last={i === n - 1}>
@@ -123,12 +141,12 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
             <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
           ) : null}
         </View>
-        <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />
+        {e.diaDaCasa ? sinalDoDia(e, 24) : <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />}
         <View style={{ flex: 1, gap: 2 }}>
           <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{e.title}</Text>
           <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{e.who}</Text>
         </View>
-        <PastilhaVisibilidade t={t} evento={e} />
+        {e.diaDaCasa ? null : <PastilhaVisibilidade t={t} evento={e} />}
         {editavel(e)
           ? <Icon name="caretRight" size={18} color={t.text3} />
           : null}
@@ -193,6 +211,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
     if (!pedido) return;
     if (pedido.folha === 'novo') { setPreFillDay(pedido.dia || null); setSheetOpen(true); }
     else if (pedido.folha === 'importar') setGoogleSheetOpen(true);
+    else if (pedido.folha === 'camadas') setCamadasAberta(true);
   }, [pedido]);
 
   return (
@@ -394,7 +413,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
           ) : selEvents.map(e => (
             <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
               <Text style={{ width: 42, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
-              <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />
+              {e.diaDaCasa ? sinalDoDia(e, 24) : <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />}
               <Text numberOfLines={2} style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{e.title}</Text>
             </View>
           ))}
@@ -452,6 +471,8 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
           setSheetOpen(true);
         }} />
         <AddButton t={t} label="importar do google" onPress={() => setGoogleSheetOpen(true)} />
+        {/* As camadas (21/12/2026): os feriados e o calendário escolar. */}
+        <AddButton t={t} icone="feriado" label="escola e feriados" onPress={() => setCamadasAberta(true)} />
       </View>
 
       </>)}
@@ -475,6 +496,8 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
           <NovoEvento t={t} user={user} evento={editar} onClose={() => setEditar(null)} />
         </Sheet>
       ) : null}
+
+      {camadasAberta ? <CamadasDaAgenda t={t} user={user} onClose={() => setCamadasAberta(false)} /> : null}
 
       {googleSheetOpen ? (
         <Sheet t={t} title="Importar do Google" sub="Sincronizar eventos do Google Calendar"

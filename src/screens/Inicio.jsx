@@ -8,6 +8,7 @@ import { RAIO, agoraOuASeguir, daquiA, podeGastarHoje } from '../visual-novo';
 
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Tile, Avatar, Empty, usePaged, Pager, PastilhaVisibilidade, avatarDe, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
+import { prazoDoIrs } from '../fatura-qr';
 
 // ── O «Precisa de Si» ─────────────────────────────────────────────────────────
 // A lista do que espera por quem está a olhar, por ordem de urgência. Vivia
@@ -107,6 +108,14 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
         go: () => go('dinheiro') });
     }
   });
+  // O IRS em fevereiro (21/12/2026, o prazo do desenho D): de 1 a 25, a
+  // contagem até ao último dia de confirmar as faturas no e-Fatura. Âmbar — é
+  // um prazo a aproximar-se. Leva ao Dinheiro, onde está a linha do IRS.
+  const prazoIrs = prazoDoIrs(TODAY);
+  if (prazoIrs) needs.push({ icon: 'recibo', color: t.state.warnTexto, line: t.state.warn,
+    title: `IRS de ${prazoIrs.ano} · ${prazoIrs.dias === 0 ? 'último dia' : `${prazoIrs.dias === 1 ? 'falta' : 'faltam'} ${plural(prazoIrs.dias, 'dia', 'dias')}`}`,
+    sub: prazoIrs.receitas != null ? 'Receitas até 15/02 · faturas no e-Fatura até 25/02' : 'Confirmar as faturas no e-Fatura até 25/02',
+    go: () => go('dinheiro') });
   // ⚠ O NOME INTEIRO (25/09/2026). Isto dizia
   // `String(e.name).split(' ').slice(0, 2).join(' ')` — as duas primeiras
   // palavras — e «Máquina de lavar roupa» e «Máquina de lavar loiça» ficavam

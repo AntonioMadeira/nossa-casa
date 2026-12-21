@@ -68,6 +68,7 @@ Os acrescentos desde 30/11/2026, com as suas provas:
 
 | O quê | Onde | Provas |
 |---|---|---|
+| A fatura pelo código QR, o dossier do IRS e as camadas da agenda (21/12/2026) | `despesas.nif_emitente/nif_adquirente/atcud/iva/data_fatura/categoria_irs/pessoa_irs` (a `createRule` ganha `pessoa_irs.casa`); `nifs_membros` (um NIF de nove algarismos por membro; dado pessoal, a criança não lê nada, e ao alterar o corpo não muda a `casa` nem o `membro`); `irs_confirmadas` (a fatura confirmada à mão no e-Fatura, uma por despesa, assinada por quem confirma); `preferencias.agenda_camadas`; as duas coleções entram no «Começar de Zero» pelo nome; migração 1793500000, ensaiada sobre uma base do guião anterior: 0 diferenças, regra a regra, contra uma base do zero | `provar-irs`, `provar-relacoes-ancoradas`, `provar-limpar-casa` |
 | Ficheiros protegidos (anexos, contratos, faturas, fotos) | `fich(…, protected)`, migração 1792400000 | `provar-anexo-sobe`, `provar-contratos` |
 | Bloqueio do PIN por conta | `pb_hooks/bloqueio-de-tentativas.pb.js` | `provar-bloqueio-de-tentativas` |
 | «Começar de Zero» com todos os administradores | `pb_hooks/limpar-casa.pb.js` | `provar-limpar-casa` |

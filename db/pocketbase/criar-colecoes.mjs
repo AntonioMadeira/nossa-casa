@@ -94,6 +94,10 @@ const NOSSAS = [
   // confere que toda a coleção criada está nesta lista.
   'ementa', 'pratos',
   'acertos', 'transferencias', 'artigos', 'listas_compras', 'lojas', 'seccoes',
+  // ⚠ A confirmação no e-Fatura (21/12/2026) aponta à despesa e a quem
+  // confirmou: ANTES das `despesas` e dos `membros`, senão a limpeza para com
+  // «existing reference in irs_confirmadas».
+  'irs_confirmadas',
   'registo', 'meses', 'preferencias', 'equipamentos', 'cofre_movimentos', 'despesas',
   // ⚠ `contas_fixas` DEPOIS das `despesas` e ANTES dos `envelopes`: a despesa
   // aponta para a conta (`conta_fixa`), e a conta aponta para o envelope.
@@ -104,6 +108,8 @@ const NOSSAS = [
   'trocas_tarefas',
   // O objetivo do cofre aponta à criança: antes dos `membros`.
   'objetivos_cofre',
+  // O NIF de cada um (21/12/2026) aponta ao membro: antes dos `membros`.
+  'nifs_membros',
   'envelopes', 'tarefas_feitas', 'tarefas', 'membros', 'casas'];
 
 // ── Uma casa habitada não se apaga ───────────────────────────────────────────
@@ -828,6 +834,23 @@ await criar({
     // ⚠ O sexto campo que nasceu nos DOIS sítios — a tabela `CAMPOS` do
     // `acrescentar-campos.mjs` tem a mesma linha.
     rel('conta_fixa', ids.contas_fixas),
+    // A fatura lida pelo código QR (21/12/2026): os dois NIF, o ATCUD, o IVA e a data
+    // que o código traz, e a dedução do IRS onde ela conta — a categoria e a
+    // pessoa. São o que o dossier do IRS soma no fim do ano; o valor continua a
+    // ser o `valor`, e a despesa continua a não se editar. A pessoa é opcional e
+    // SEM cascata: sair da casa não apaga o dinheiro que já saiu.
+    // ⚠ Nascem também na tabela `CAMPOS` do `acrescentar-campos.mjs` e na
+    // migração 1793500000 — os três sítios.
+    txt('nif_emitente', { max: 9 }),
+    txt('nif_adquirente', { max: 9 }),
+    txt('atcud', { max: 70 }),
+    num('iva'),
+    // A data da PRÓPRIA fatura, lida do código. É ela que decide o ano do IRS;
+    // o `data` de cima é a do orçamento, e pode não coincidir (a fatura de 30
+    // de dezembro lançada a 2 de janeiro).
+    data('data_fatura'),
+    sel('categoria_irs', ['gerais', 'saude', 'educacao', 'habitacao', 'lares', 'iva_faturas', 'nenhuma']),
+    rel('pessoa_irs', ids.membros),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_despesa_idem ON despesas (casa, idem_key)'],
   listRule: `${DA_CASA} && ${ADULTO}`,
@@ -838,11 +861,63 @@ await criar({
   // contra um envelope DESTA — e o orçamento desta casa mostrava-a gasta.
   // E o `conta_fixa.casa` pela mesma razão — é uma regra que mudou depois da
   // base, e por isso está também na tabela `REGRAS` do `acrescentar-campos`.
+  // E o `pessoa_irs.casa` (21/12/2026), pela mesma razão e com o mesmo par: uma
+  // adulta de outra casa não põe uma fatura dela no IRS de alguém desta.
   createRule: `${DA_CASA} && ${ADULTO} && pagador.papel != "crianca"`
     + ` && envelope.casa = @request.auth.casa && pagador.casa = @request.auth.casa`
-    + ` && (conta_fixa = "" || conta_fixa.casa = @request.auth.casa)`,
+    + ` && (conta_fixa = "" || conta_fixa.casa = @request.auth.casa)`
+    + ` && (pessoa_irs = "" || pessoa_irs.casa = @request.auth.casa)`,
   updateRule: null,     // não se edita uma despesa; anula-se
   deleteRule: null,
+});
+
+// ── O dossier do IRS ─────────────────────────────────────────────────────────
+//
+// O NIF de cada pessoa da casa (21/12/2026). É o que deixa a app dizer «esta
+// fatura é do Léo» ao ler o NIF do adquirente no código QR, e agrupar o dossier
+// por pessoa. Um por membro, pelo índice único.
+//
+// ⚠ É um dado pessoal, e a criança não lê NADA — nem o seu: as cinco regras
+// exigem adulto. E `membro.casa`, e não só o `casa` da linha, que é escolhido
+// por quem escreve. Ao alterar, os campos simples são os da linha GUARDADA: o
+// corpo não pode trazer outra `casa` nem outro `membro`, senão uma linha desta
+// casa mudava-se para fora dela (a mesma lição da troca de tarefas).
+await criar({
+  name: 'nifs_membros', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    rel('membro', ids.membros, { required: true, cascadeDelete: true }),
+    txt('nif', { required: true, pattern: '^[0-9]{9}$' }),
+  ],
+  indexes: ['CREATE UNIQUE INDEX idx_nif_por_membro ON nifs_membros (membro)'],
+  listRule: `${DA_CASA} && ${ADULTO} && membro.casa = @request.auth.casa`,
+  viewRule: `${DA_CASA} && ${ADULTO} && membro.casa = @request.auth.casa`,
+  createRule: `${DA_CASA} && ${ADULTO} && membro.casa = @request.auth.casa`,
+  updateRule: `${DA_CASA} && ${ADULTO} && membro.casa = @request.auth.casa`
+    + ' && @request.body.casa:isset = false && @request.body.membro:isset = false',
+  deleteRule: `${DA_CASA} && ${ADULTO} && membro.casa = @request.auth.casa`,
+});
+
+// Uma fatura marcada à mão como «confirmada no e-Fatura» (21/12/2026). Não é
+// um campo da despesa porque a despesa não se edita (INVARIANTE #2): confirmar
+// é ACRESCENTAR uma linha, e desconfirmar é apagá-la. Uma por despesa, pelo
+// índice único — uma segunda confirmação colide em vez de duplicar.
+//
+// ⚠ `despesa.casa` e `por = @request.auth.id`: ninguém confirma a fatura de
+// outra casa, nem assina em nome de outra pessoa. Não se altera.
+await criar({
+  name: 'irs_confirmadas', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    rel('despesa', ids.despesas, { required: true, cascadeDelete: true }),
+    rel('por', ids.membros, { required: true }),
+  ],
+  indexes: ['CREATE UNIQUE INDEX idx_irs_por_despesa ON irs_confirmadas (despesa)'],
+  listRule: `${DA_CASA} && ${ADULTO}`,
+  viewRule: `${DA_CASA} && ${ADULTO}`,
+  createRule: `${DA_CASA} && ${ADULTO} && despesa.casa = @request.auth.casa && por = @request.auth.id`,
+  updateRule: null,
+  deleteRule: `${DA_CASA} && ${ADULTO} && despesa.casa = @request.auth.casa`,
 });
 
 // INVARIANTE #2: tabela de inserções. Sem updateRule nem deleteRule — não há
@@ -980,6 +1055,11 @@ await criar({
     // lista — «1 h antes, e 1 dia antes». Vão para a agenda Google de quem cria
     // a tarefa. Nasce também na tabela `CAMPOS` e na migração 1792800000.
     json('avisos_tarefas', { maxSize: 2000 }),
+    // As camadas da agenda (21/12/2026): `{ nacionais, municipal, escola }` —
+    // os feriados nacionais, o feriado municipal de um concelho, e o calendário
+    // escolar. É de cada um, como o esquema de cor. Nasce também na tabela
+    // `CAMPOS` e na migração 1793500000.
+    json('agenda_camadas', { maxSize: 500 }),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_pref_membro ON preferencias (membro)'],
   // As preferências são de cada um e de mais ninguém.

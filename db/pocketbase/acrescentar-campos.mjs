@@ -139,6 +139,19 @@ const CAMPOS = [
   ['casas', 'responsabilidade_versao', { type: 'text', max: 20 }],
   ['casas', 'responsabilidade_aceite_em', { type: 'text', max: 40 }],
   ['casas', 'responsabilidade_por', { type: 'text', max: 120 }],
+  // A fatura lida pelo código QR e o dossier do IRS (21/12/2026): os dois NIF,
+  // o ATCUD, o IVA, a categoria de dedução e a pessoa a quem a fatura conta.
+  // ⚠ A `pessoa_irs` leva âncora na `createRule` — a linha das `despesas` na
+  // tabela `REGRAS` abaixo, que corre DEPOIS dos campos.
+  ['despesas', 'nif_emitente', { type: 'text', max: 9 }],
+  ['despesas', 'nif_adquirente', { type: 'text', max: 9 }],
+  ['despesas', 'atcud', { type: 'text', max: 70 }],
+  ['despesas', 'iva', { type: 'number' }],
+  ['despesas', 'data_fatura', { type: 'date' }],
+  ['despesas', 'categoria_irs', { type: 'select', values: ['gerais', 'saude', 'educacao', 'habitacao', 'lares', 'iva_faturas', 'nenhuma'], maxSelect: 1 }],
+  ['despesas', 'pessoa_irs', { type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false }],
+  // As camadas da agenda (21/12/2026): feriados nacionais, o municipal, a escola.
+  ['preferencias', 'agenda_camadas', { type: 'json', maxSize: 500 }],
 ];
 
 // As coleções que nasceram depois da base. A definição é a MESMA do
@@ -380,6 +393,45 @@ const COLECOES = [
       deleteRule: 'casa = @request.auth.casa && dono = @request.auth.id',
     },
   },
+  // O NIF de cada pessoa da casa (21/12/2026). A mesma definição do
+  // `criar-colecoes.mjs`, letra a letra: dado pessoal, a criança não lê nada, e
+  // ao alterar o corpo não muda a `casa` nem o `membro`.
+  {
+    nome: 'nifs_membros',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'membro', type: 'relation', alvo: 'membros', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'nif', type: 'text', required: true, pattern: '^[0-9]{9}$' },
+    ],
+    indexes: ['CREATE UNIQUE INDEX idx_nif_por_membro ON nifs_membros (membro)'],
+    regras: {
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && membro.casa = @request.auth.casa',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && membro.casa = @request.auth.casa',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && membro.casa = @request.auth.casa',
+      updateRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && membro.casa = @request.auth.casa'
+        + ' && @request.body.casa:isset = false && @request.body.membro:isset = false',
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && membro.casa = @request.auth.casa',
+    },
+  },
+  // A fatura confirmada à mão no e-Fatura (21/12/2026). A mesma definição do
+  // `criar-colecoes.mjs`. ⚠ Aponta às `despesas`, que já existem em qualquer
+  // casa a andar — a relação resolve-se aqui, antes dos campos.
+  {
+    nome: 'irs_confirmadas',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'despesa', type: 'relation', alvo: 'despesas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'por', type: 'relation', alvo: 'membros', maxSelect: 1, required: true, cascadeDelete: false },
+    ],
+    indexes: ['CREATE UNIQUE INDEX idx_irs_por_despesa ON irs_confirmadas (despesa)'],
+    regras: {
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && despesa.casa = @request.auth.casa && por = @request.auth.id',
+      updateRule: null,
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && despesa.casa = @request.auth.casa',
+    },
+  },
 ];
 
 // ⚠ O que uma coleção NÃO pode ter. `[coleção, campo, porquê]`.
@@ -490,7 +542,9 @@ const REGRAS = [
   ['despesas', {
     createRule: `${DA_CASA} && ${ADULTO} && pagador.papel != "crianca"`
       + ' && envelope.casa = @request.auth.casa && pagador.casa = @request.auth.casa'
-      + ' && (conta_fixa = "" || conta_fixa.casa = @request.auth.casa)',
+      + ' && (conta_fixa = "" || conta_fixa.casa = @request.auth.casa)'
+      // E desde 21/12/2026 a pessoa a quem a fatura conta no IRS.
+      + ' && (pessoa_irs = "" || pessoa_irs.casa = @request.auth.casa)',
   }],
   // A quarta (12/09/2026): a consulta prende ao `membro.casa`. Uma adulta de
   // outra casa criava uma consulta a uma criança desta — a etiqueta `casa` era

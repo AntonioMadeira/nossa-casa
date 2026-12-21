@@ -789,7 +789,9 @@ export const PastilhaTocavel = ({ t, label, fg, bg, border, icon = 'check', onPr
 // ⚠ E o rótulo sobe de `text3` para `text2`, o que é uma correção e não um
 // gosto: `text3` sobre a página dá 4,31 no Violeta claro, abaixo dos 4,5.
 // O `text2` dá 8,82.
-export const AddButton = ({ t, label, onPress }) => (
+// `icone` (21/12/2026): o «ler fatura» do Dinheiro é o mesmo botão com o
+// código QR em vez do «+». Por omissão, o «+» de sempre.
+export const AddButton = ({ t, label, onPress, icone = 'plus' }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
     style={({ pressed }) => (novo(t) ? {
       minHeight: 52, borderRadius: RAIO_LINHA, borderWidth: 1, borderColor: t.actBrd,
@@ -802,7 +804,7 @@ export const AddButton = ({ t, label, onPress }) => (
     })}>
     {/* ⚠ O «+» no `titulo` e o rótulo no `text2`, também no visual novo: são
         os tokens medidos em `a-cor-do-perfil-onde-e-segura` nos doze temas. */}
-    <Icon name="plus" size={18} color={t.titulo} />
+    <Icon name={icone} size={18} color={t.titulo} />
     <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: novo(t) ? '700' : '400',
       color: t.text2 }}>{label}</Text>
   </Pressable>

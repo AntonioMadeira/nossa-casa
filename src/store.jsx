@@ -5,6 +5,8 @@ import { TASKS, ITEMS, EVENTS, EQUIP, ENV_BASE, SECTIONS, SEM_CORREDOR, MEMBERS,
 import { TODAY_KEY, TODAY, MONTHS, dueInfo, daysUntil, warrantyDaysLeft, chaveDeDMY,
          chaveRelativa, plural, EUR, parseKey, dkey, pad2, agoraNaApp } from './format';
 import { chaveDaReceita, planoDaReceita } from './medicacao';
+import { pessoaDoNif, lojaPeloNif } from './fatura-qr';
+import { diasDaCasa, CAMADAS_POR_OMISSAO } from './calendario-da-casa';
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas } from './precos';
@@ -185,6 +187,8 @@ export const resumoPin = (nome, pin) => {
 // Mapas cuja CHAVE é o nome do membro.
 export const MAPAS_POR_MEMBRO = [
   'membros', 'roles', 'pins', 'paidPts', 'schemeByUser', 'themeByUser', 'visualByUser',
+  // O NIF e as camadas da Agenda de cada um (21/12/2026).
+  'nifs', 'camadasByUser',
 ];
 
 // Campos cujo VALOR é o nome de um membro. `lista` percorre um array, `mapa`
@@ -205,6 +209,8 @@ export const CAMPOS_COM_MEMBRO = [
   { chave: 'healthDocs', forma: 'lista', campos: ['member'] },
   { chave: 'healthNotes', forma: 'mapaDeListas', campos: ['author'] },
   { chave: 'shopPlan', forma: 'objeto', campos: ['who'] },
+  // Para o IRS de quem conta cada fatura (21/12/2026).
+  { chave: 'faturas', forma: 'lista', campos: ['pessoa'] },
 ];
 
 // Devolve o estado com o membro renomeado. Pura de propósito: assim prova-se
@@ -302,6 +308,7 @@ const DATA_KEYS = [
   'newItems', 'itemGone', 'itemEdits', 'itemOrder', 'feitas', 'listasIds', 'envelopesDaCasa', 'seccoesDaCasa', 'iconesDeSeccao', 'mes',
   'metasDaCasa', 'metaMovs', 'metasProprias', 'objetivosCofre', 'pratos', 'ementa',
   'contasFixas', 'contasPagas', 'contratos', 'trocas', 'extractos',
+  'faturas', 'nifs', 'camadasByUser',
   'newEquip', 'equipGone', 'equipEdits', 'schemeByUser', 'themeByUser', 'visualByUser', 'notif',
   'rotate', 'urg', 'due', 'monthName', 'monthLimits', 'monthZero', 'clearedSeeds',
   'eventGone', 'eventEdits', 'roles', 'pins', 'pontosLigados', 'ementaDesligada', 'iconesDesligados', 'pointValue', 'payDay', 'splitHalf',
@@ -628,6 +635,21 @@ const proximoDomingo = () => {
   return chaveRelativa((7 - hoje.getDay()) % 7);
 };
 
+// As faturas da demonstração (21/12/2026): um ano de IRS a meio, para o ecrã
+// do IRS ter o que mostrar. Os NIF são inventados e passam no dígito de
+// controlo; as lojas também são inventadas.
+const FATURAS_DE_DEMONSTRACAO = () => [
+  ['f1', '2026-12-19', 47.83, 'Supermercado do Bairro', 'Mercearia', '509123456', '123456789', 'gerais', 'Rita', false],
+  ['f2', '2026-12-12', 38.2, 'Farmácia Avenida', 'Casa & contas', '508765432', '123456789', 'saude', 'Rita', false],
+  ['f3', '2026-12-02', 65, 'Clínica do Restelo', 'Casa & contas', '507111222', '123456789', 'saude', 'Rita', true],
+  ['f4', '2026-11-28', 64.9, 'Livraria Central', 'Crianças & escola', '507654321', '287654320', 'educacao', 'Léo', false],
+  ['f5', '2026-11-15', 182, 'Oficina Lopes', 'Casa & contas', '506333444', '234567899', 'iva_faturas', 'Tomás', true],
+  ['f6', '2026-10-30', 312.45, 'Supermercado do Bairro', 'Mercearia', '509123456', '234567899', 'gerais', 'Tomás', true],
+  ['f7', '2026-10-04', 12.4, 'Café da Esquina', 'Sair & lazer', '516222333', '999999990', 'gerais', null, false],
+].map(([id, data, valor, loja, envelope, nifEmitente, nifAdquirente, categoria, pessoa, confirmada]) => ({
+  id: `demo-${id}`, data, valor, loja, envelope, nifEmitente, nifAdquirente, atcud: '', iva: 0, categoria, pessoa, confirmada,
+}));
+
 export const DEMO = () => ({
   done: TASKS.reduce((a, t) => (a[t.id] = !!t.done, a), {}),
   pending: {}, status: {}, registered: 0, gastoLocal: {}, acertoMovs: [], partilhasPagas: {}, despesasMeias: 0, gastoPorEnvelope: {},
@@ -681,6 +703,17 @@ export const DEMO = () => ({
   // propostaPor, aceiteEm, aceitePor }`): uma linha por troca, do DIA. A
   // atribuição deriva-se no `allTasks` — nada se escreve na tarefa.
   trocas: [],
+  // As faturas lidas pelo código QR (21/12/2026): `{ id, data 'AAAA-MM-DD',
+  // valor, loja, envelope, nifEmitente, nifAdquirente, atcud, iva, categoria,
+  // pessoa, confirmada }`. É a lista de que o IRS de fevereiro precisa, e a
+  // memória das lojas («da última vez esta loja foi Mercearia»). Com servidor
+  // a lista do ano lê-se de lá (`faturasDoAno`); esta é a deste aparelho.
+  faturas: FATURAS_DE_DEMONSTRACAO(),
+  // O NIF de cada pessoa, `{ nome: '123456789' }` — é com ele que a fatura
+  // sabe para o IRS de quem conta. Dado pessoal: no servidor, só adultos o leem.
+  nifs: { Rita: '123456789', Tomás: '234567899', Léo: '287654320' },
+  // As camadas da Agenda de cada um — feriados nacionais, municipal, escola.
+  camadasByUser: {},
   // Os extractos dos meses que o servidor derivou (`extractosDe`): o mais
   // recente primeiro, cada um com os seus movimentos por ordem do tempo.
   //
@@ -840,6 +873,7 @@ export const BLANK = () => ({
   clearedSeeds: true, shopHistory: [], health: [],
   healthNotes: {}, healthRecipes: {}, healthDecisions: {}, healthTomas: {}, healthAlergias: {}, googleCalendarImported: {},
   healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, filaGoogle: [],
+  faturas: [], nifs: {},
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -1164,6 +1198,7 @@ export function StoreProvider({ children }) {
           schemeByUser: { ...x.schemeByUser, [p.nome]: p.esquema },
           themeByUser: { ...x.themeByUser, [p.nome]: p.aspeto },
           notif: { ...x.notif, ...p.notif },
+          ...(p.camadas ? { camadasByUser: { ...(x.camadasByUser || {}), [p.nome]: p.camadas } } : {}),
         }));
       }
 
@@ -2820,6 +2855,84 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     }));
   };
 
+  // ── Os feriados e a escola na Agenda (21/12/2026) ───────────────────────
+  //
+  // Linhas de «dia todo» que não são eventos: não se editam, não sobem, e são
+  // as mesmas para toda a gente — o que muda é a escolha de cada um
+  // (`camadasDe`). Uma criança vê-as também: o feriado e as férias são dela.
+  const camadasDe = (quem) => ({ ...CAMADAS_POR_OMISSAO, ...((s.camadasByUser || {})[quem] || {}) });
+  const diasDaCasaPara = (viewer, de, ate) => {
+    const criancas = Object.keys(quadro).filter(n => quadro[n] && quadro[n].kid);
+    return diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas: camadasDe(viewer), criancas }).map(d => ({
+      id: d.id, day: d.day, time: '', title: d.nome, who: d.quem, owner: null,
+      diaDaCasa: d.tipo,
+    }));
+  };
+
+  // ── O IRS (21/12/2026) ──────────────────────────────────────────────────
+  //
+  // As faturas de um ano, na forma do `resumoDoIrs`. Com servidor vêm de lá —
+  // é a lista da casa, a dos dois adultos —, e sem ele é a deste aparelho.
+  // Devolve também o NIF de cada pessoa, e guarda-os: é com eles que a próxima
+  // leitura de uma fatura sabe de quem é.
+  const nomeDoId = (id) => Object.keys(mapaServidor.current.membros || {}).find(n => mapaServidor.current.membros[n] === id) || null;
+  const envelopeDoId = (id) => ((s.envelopesDaCasa || []).find(e => e.id === id) || {}).name || null;
+  const faturasDoAno = async (ano) => {
+    const locais = (s.faturas || []).filter(f => String(f.data).startsWith(`${ano}-`));
+    const r = sync ? await sync.lerIrs(ano).catch(() => null) : null;
+    if (!r) return locais;
+    const nifs = Object.fromEntries(r.nifs.map(n => [nomeDoId(n.membro), n.nif]).filter(([n]) => n));
+    set(x => ({ nifs: { ...(x.nifs || {}), ...nifs } }));
+    const confirmada = Object.fromEntries(r.confirmadas.map(c => [c.despesa, c.id]));
+    const lojaLocal = Object.fromEntries((s.faturas || []).map(f => [f.nifEmitente, f.loja]));
+    return r.despesas.map(d => ({
+      id: d.id, idServidor: d.id,
+      data: String(d.data_fatura || d.data || '').slice(0, 10),
+      valor: Number(d.valor) || 0,
+      loja: d.descricao || lojaLocal[d.nif_emitente] || '',
+      envelope: envelopeDoId(d.envelope),
+      nifEmitente: d.nif_emitente, nifAdquirente: d.nif_adquirente || '',
+      atcud: d.atcud || '', iva: Number(d.iva) || 0,
+      categoria: d.categoria_irs || 'gerais',
+      pessoa: d.pessoa_irs ? nomeDoId(d.pessoa_irs) : pessoaDoNif(d.nif_adquirente, nifs),
+      confirmada: !!confirmada[d.id], idConfirmacao: confirmada[d.id] || null,
+    }));
+  };
+
+  // Marcar à mão que uma fatura já se viu no e-Fatura. A app NÃO fala com a
+  // AT — não há acesso para particulares —, e por isso a marca é de quem lá
+  // foi ver. Devolve a fatura como fica.
+  const marcarNoEfatura = async (fatura, sim) => {
+    set(x => ({ faturas: (x.faturas || []).map(f => (f.id === fatura.id ? { ...f, confirmada: !!sim } : f)) }));
+    if (!sync || !fatura.idServidor) return { ...fatura, confirmada: !!sim };
+    const ses = sync.sessao();
+    if (!ses) return fatura;
+    if (sim) {
+      const r = await sync.confirmarNoEfatura({ casa: ses.casa, despesa: fatura.idServidor, por: ses.membro });
+      return { ...fatura, confirmada: true, idConfirmacao: r ? r.id : null };
+    }
+    await sync.desconfirmarNoEfatura(fatura.idConfirmacao);
+    return { ...fatura, confirmada: false, idConfirmacao: null };
+  };
+
+  // O NIF de uma pessoa. Vazio apaga.
+  const guardarNif = (nome, nif) => {
+    const limpo = String(nif || '').replace(/\D/g, '');
+    set(x => {
+      const nifs = { ...(x.nifs || {}) };
+      if (limpo) nifs[nome] = limpo; else delete nifs[nome];
+      return { nifs, registo: maisRegisto(x, limpo ? `NIF de ${nome} guardado` : `NIF de ${nome} apagado`, 'Dinheiro') };
+    });
+    if (sync) {
+      const ses = sync.sessao();
+      const id = idDoMembro(nome);
+      if (ses && id) sync.guardarNif({ casa: ses.casa, membro: id, nif: limpo }).catch(() => {});
+    }
+  };
+
+  // O que a casa lembra de uma loja, pelo NIF: nome, envelope e categoria.
+  const lojaConhecida = (nif) => lojaPeloNif(nif, s.faturas || []);
+
   // ── Os contratos e as renovações ────────────────────────────────────────
   //
   // O seguro do carro, a internet, a inspeção: o que renova ou acaba num dia,
@@ -4077,7 +4190,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // é anular e recriar: a coleção não tem `updateRule` nem `deleteRule`.
   // `contaFixa` e `mes` vêm só do `pagarContaFixa`: a conta que esta despesa
   // paga, e o mês em que a paga — é o que faz a segunda do mês colidir.
-  const registarDespesa = ({ envelope, valor, descricao, pagador, divideMeias, dia = TODAY_KEY, contaFixa = null, mes = null }) => {
+  // `fatura` (21/12/2026) vem da leitura do código QR: `{ nifEmitente,
+  // nifAdquirente, atcud, iva, categoria, pessoa, loja, data }`. Entra na lista
+  // do IRS deste aparelho e sobe nos campos novos da mesma linha de `despesas`.
+  const registarDespesa = ({ envelope, valor, descricao, pagador, divideMeias, dia = TODAY_KEY, contaFixa = null, mes = null, fatura = null }) => {
     const v = Math.round(Number(valor) * 100) / 100;
     if (!(v > 0)) return;
 
@@ -4108,6 +4224,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       registered: x.registered + v,
       gastoLocal: { ...(x.gastoLocal || {}), [envelope]: ((x.gastoLocal || {})[envelope] || 0) + v },
       registo: maisRegisto(x, `Despesa de ${EUR(v)} em ${envelope}${descricao ? ` · ${descricao}` : ''}`, 'Dinheiro'),
+      ...(fatura ? { faturas: [{
+        id: `fatura-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        data: fatura.data || dia.replace(/^d/, ''), valor: v, loja: fatura.loja || descricao || '', envelope,
+        nifEmitente: fatura.nifEmitente, nifAdquirente: fatura.nifAdquirente || '', atcud: fatura.atcud || '',
+        iva: Number(fatura.iva) || 0, categoria: fatura.categoria || 'gerais', pessoa: fatura.pessoa || null, confirmada: false,
+      }, ...(x.faturas || [])] } : {}),
       // ⚠ «Dividir a meias» entra MESMO nas «Contas entre Nós» (15/09/2026).
       //
       // A folha promete-o em letras — «Metade (20,00 €) entra na conta entre os
@@ -4143,6 +4265,15 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         divideMeias: divideMeias !== false,
         contaFixa: idConta,
         idemKey: idConta && mes ? `conta-fixa:${idConta}:${mes}` : null,
+        ...(fatura ? {
+          fatura: {
+            nif_emitente: fatura.nifEmitente, nif_adquirente: fatura.nifAdquirente || '',
+            data_fatura: fatura.data || null,
+            atcud: fatura.atcud || '', iva: Number(fatura.iva) || 0,
+            categoria_irs: fatura.categoria || 'gerais',
+            pessoa_irs: fatura.pessoa ? idDoMembro(fatura.pessoa) : null,
+          },
+        } : {}),
       }).catch(() => {});
     }
   };
@@ -4578,6 +4709,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         ? { notif: { ...x.notif, ...campos.notif } } : {}),
       ...(campos.visual !== undefined
         ? { visualByUser: { ...(x.visualByUser || {}), [quem]: !!campos.visual } } : {}),
+      ...(campos.camadas !== undefined
+        ? { camadasByUser: { ...(x.camadasByUser || {}), [quem]: { ...CAMADAS_POR_OMISSAO, ...campos.camadas } } } : {}),
     }));
     // ⚠ O visual novo fica NESTE aparelho (04/12/2026): a coleção
     // `preferencias` não tem campo para ele, e o PocketBase ignora em silêncio
@@ -4599,6 +4732,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         resumoAtivo: n.digest, resumoHora: n.hour, avisoPrazoDias: n.lead,
         avisosTarefas: Array.isArray(n.avisos) ? n.avisos : [60],
       } : {}),
+      ...(campos.camadas !== undefined ? { agendaCamadas: { ...CAMADAS_POR_OMISSAO, ...campos.camadas } } : {}),
     }).catch(() => {});
   };
 
@@ -6935,7 +7069,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
     marcarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
     seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,

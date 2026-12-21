@@ -116,6 +116,10 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     'alergias_saude',
     'anexos', 'episodios_saude',
     'tarefas_feitas', 'artigos', 'listas_compras',
+    // As confirmações no e-Fatura (21/12/2026) caíam com as despesas, por
+    // cascata; vão pelo nome à mesma, e ANTES delas, para a contagem dizer o que
+    // saiu em vez de as esconder dentro do número das despesas.
+    'irs_confirmadas',
     'cofre_movimentos', 'despesas', 'transferencias', 'acertos',
     // «Começar de Zero» é apagar TUDO o que a família escreveu. Estas ficavam
     // para trás: nenhuma cascateia da casa nem dos membros, que ficam.
@@ -128,6 +132,11 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     // Com quem cada adulto partilhava a ficha de saúde (30/11/2026): a casa
     // recomeça com as fichas privadas, como nasceram.
     'partilhas_saude',
+    // ⚠ O NIF de cada um (21/12/2026) NÃO cascateia de nada que esta limpeza
+    // apague: aponta à `casa` e ao `membro`, e os dois ficam. É a forma das
+    // alergias — uma coleção que não cascateia tem de ser nomeada, senão os NIF
+    // sobreviviam a quem pediu para apagar tudo.
+    'nifs_membros',
   ];
 
   const apagadas = {};

@@ -120,6 +120,9 @@ const ECRAS = [
   ['Ficha do Contrato',  '../src/sheets/FichaContrato', { contrato: { id: 'ct-1', nome: 'Seguro do carro', fornecedor: 'Fidelidade', renovaEm: '12/09/2026', fidelizacaoAte: '', responsavel: null, dias: 23 } }],
   // A folha de uma ida às compras (18/09/2026): o que se comprou, com um visto
   // por artigo, e o botão que acrescenta o que ficou marcado à lista de hoje.
+  // O IRS do ano e as camadas da Agenda (21/12/2026).
+  ['IRS do Ano',         '../src/sheets/IrsDoAno', { anoInicial: 2026 }],
+  ['Escola e Feriados',  '../src/sheets/CamadasDaAgenda', {}],
   ['Ida às Compras',     '../src/sheets/IdaAsCompras', { ida: { at: Date.parse('2026-08-31T18:00:00Z'), store: 'Continente de Belém', who: 'António', items: 4, total: 62.4, artigos: [{ rotulo: 'Leite meio-gordo', corredor: 'Laticínios' }, { rotulo: 'Pão de forma', corredor: 'Padaria' }] } }],
 ];
 
