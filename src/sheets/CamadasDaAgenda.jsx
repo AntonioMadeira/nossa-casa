@@ -97,7 +97,7 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
         sub="O do concelho onde vive ou trabalha"
         valor={c.municipal || ''}
         opcoes={[{ valor: '', titulo: 'Nenhum' },
-          ...FERIADOS_MUNICIPAIS.map(f => ({ valor: f.concelho, titulo: f.concelho, sub: f.nome }))]}
+          ...FERIADOS_MUNICIPAIS.map(f => ({ valor: f.concelho, titulo: f.concelho, sub: f.porConfirmar ? `Por confirmar · ${f.nome}` : f.nome }))]}
         aoEscolher={(v) => mudar({ municipal: v || '' })} />
 
       <View>
@@ -121,7 +121,7 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
         {adulto
           ? 'O calendário escolar muda todos os anos. Quando sair o despacho, em junho ou julho, acrescente o ano seguinte aqui: vale para toda a casa.'
           : 'Os anos letivos são escritos pelos adultos da casa.'}
-        {' '}A lista de concelhos é curta: quem não encontrar o seu escolhe «Nenhum».
+        {' '}Os feriados dos 308 concelhos vêm de fontes públicas e não da câmara: confirme o seu no sítio dela, sobretudo se estiver «por confirmar».
       </Text>
     </Sheet>
   );

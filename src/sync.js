@@ -543,6 +543,9 @@ export async function puxarCasa() {
     // `ve` só serve para a folha mostrar quem lá está.
     passos: passosDaTarefa(t.passos),
     notas: t.notas || '',
+    // A segunda-feira em que a tarefa começou a rodar entre as crianças
+    // (21/12/2026). Vazio: não roda. Quem a tem cada semana é uma conta.
+    rodaDesde: /^\d{4}-\d{2}-\d{2}$/.test(String(t.roda_desde || '')) ? t.roda_desde : '',
     ve: (t.ve || []).map(id => nomeDoMembro[id]).filter(Boolean),
     // O arquivo (02/12/2026): as duas decisões de alguém. As 24 h depois de
     // concluída calculam-se na loja (`estadoDaTarefa`), não se escrevem.
@@ -1471,6 +1474,7 @@ export async function alterarTarefa(idNoServidor, campos) {
   if ('visibilidade' in campos) linha.visibilidade = visibilidadeDaTarefa(campos.visibilidade);
   if ('passos' in campos) linha.passos = passosDaTarefa(campos.passos);
   if ('notas' in campos) linha.notas = String(campos.notas || '').slice(0, 5000);
+  if ('rodaDesde' in campos) linha.roda_desde = campos.rodaDesde || '';
   // ⚠ Só quem a criou muda a lista — o servidor recusa o resto.
   if ('ve' in campos) linha.ve = (campos.ve || []).filter(Boolean);
   // O arquivo (02/12/2026): arquivar já, ou tirar de lá. `null` apaga a data.

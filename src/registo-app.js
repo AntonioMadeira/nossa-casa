@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.30.1';
+export const APP_VERSION = '1.31.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -53,7 +53,7 @@ export const AREAS = [
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
       'O extracto de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
-      'Ler uma fatura pelo código QR, com a câmara ou uma fotografia: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
+      'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
       'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. Em fevereiro, o Início conta os dias até 25/02',
     ] },
 
@@ -68,6 +68,7 @@ export const AREAS = [
       'As tarefas com prazo entram na agenda Google de quem as criou, com os avisos que cada um escolhe no Perfil (1 h, 2 h, 3 h… antes)',
       'A urgência manda na ordem; dentro de cada grupo, arrastar muda o lugar',
       'Uma criança marca a tarefa como feita e um adulto confirma — os pontos só contam depois disso',
+      '«Alternar entre as crianças» passa a tarefa à criança seguinte todas as segundas-feiras, em todos os telemóveis da casa',
       'Os irmãos trocam tarefas entre si, só para o dia: um propõe, o outro aceita ou recusa, um adulto pode anular',
       'Os pontos viram semanada no Dinheiro, ao valor que a casa definir, e podem ser desligados',
     ] },
@@ -93,7 +94,7 @@ export const AREAS = [
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
       'Uma data que já passou avisa, ao marcar',
-      'Os feriados nacionais, o do concelho e as férias da escola aparecem como dias inteiros; cada um escolhe os seus em «escola e feriados»',
+      'Os feriados nacionais, o do concelho (qualquer um dos 308) e as férias da escola aparecem como dias inteiros; cada um escolhe os seus em «escola e feriados»',
       'O calendário escolar de cada ano escreve-o um adulto, em «escola e feriados», com as datas do despacho; a partir de julho, o Início lembra o ano que falta',
     ] },
 
@@ -103,6 +104,7 @@ export const AREAS = [
       'Uma consulta por membro, com especialidade, médico e notas; o dia e a hora mudam-se depois, e o evento da agenda vai com eles',
       'Notas, receitas e decisões acrescentam-se à consulta ao longo do tempo; uma nota altera-se e apaga-se por quem a escreveu',
       'A medicação a partir da receita: tomas por dia, dias e caixa; as tomas põem-se na Agenda só para os adultos, e cada uma marca-se com quem e quando',
+      'Quando a caixa acaba antes da receita, o Início avisa três dias antes',
       'Documentos e exames anexam-se à consulta que os originou — digitalizados (a folha direita e sem a mesa, numa ou mais páginas, num PDF feito no telemóvel), fotografados na hora, da galeria ou em PDF — e abrem-se com um toque. Alteram-se e apagam-se como as notas, e apagar pergunta primeiro',
       '«Ler o texto do documento», ligado documento a documento, pede ao servidor da casa que leia o texto do exame, para o encontrar na pesquisa — e o «Descarregar o PDF com texto» faz um documento com a cara da ficha médica: a imagem e o texto lido, que se procura fora da app. O documento não sai de casa, e o texto tem as regras dele: quem não vê o exame não vê o texto',
       'Uma consulta passa ao arquivo 24 h depois da hora marcada; no arquivo vê-se e altera-se como antes, e «Desarquivar» volta a pô-la em cima',
@@ -174,6 +176,12 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  // O que faltava das propostas do mercado (design/o-que-o-mercado-faz-dezembro.dc.html).
+  { v: '1.31.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também o PDF que a loja envia por correio: escolhe-se (ou larga-se, no computador) e o código QR procura-se na primeira, na última e na segunda página. O PDF lê-se no próprio aparelho e não sai dele' },
+  { v: '1.31.0', d: '21/12/2026', k: 'novo', a: 'Início', t: 'Quando a caixa de um medicamento acaba antes da receita, o «Precisa de Si» avisa três dias antes — «Medicação a acabar», com o nome e o dia —, e continua a avisar depois de acabar enquanto a receita corre. Só o vê quem vê a ficha' },
+  { v: '1.31.0', d: '21/12/2026', k: 'alterado', a: 'Tarefas', t: '«Alternar entre as crianças» passa mesmo a alternar por semana: a tarefa muda de criança à segunda-feira, à volta da lista, e a frase diz quem a tem esta semana e quem a terá na próxima. A rotação passa a ser da tarefa e a viver no servidor — antes ficava só no telemóvel de quem a ligou, e passava a tarefa à criança seguinte de uma vez' },
+  { v: '1.31.0', d: '21/12/2026', k: 'alterado', a: 'Agenda', t: 'O feriado municipal dos 308 concelhos — eram trinta. Os que as fontes não deixam assentar dizem «por confirmar» ao lado do nome. Castelo Branco passa à terça-feira de Nossa Senhora de Mércoles' },
+  { v: '1.31.0', d: '21/12/2026', k: 'corrigido', a: 'Agenda', t: 'As datas da escola de 2026/27 confirmadas no Diário da República: as férias do Natal acabam a 31/12, como diz o despacho (o regresso continua a 04/01)' },
   { v: '1.30.1', d: '21/12/2026', k: 'corrigido', a: 'Agenda', t: 'No telemóvel, o formulário do ano letivo tinha um espaço vazio por baixo do «Início das aulas»' },
   { v: '1.30.0', d: '21/12/2026', k: 'novo', a: 'Agenda', t: 'O calendário escolar escreve-se na própria app: em «escola e feriados», um adulto acrescenta o ano letivo seguinte com as datas do despacho — o início das aulas, as férias do Natal, do Carnaval e da Páscoa, o último dia de aulas de cada criança e os dias sem aulas da escola (pontes, formações). Vale para toda a casa, e o regresso às aulas calcula-se. O ano que veio com a app também se pode corrigir' },
   { v: '1.30.0', d: '21/12/2026', k: 'novo', a: 'Início', t: 'A partir de 1 de julho, se o ano letivo seguinte ainda não tiver datas, o Início lembra-o aos adultos; tocar no aviso abre o formulário desse ano. O aviso desaparece quando o ano fica escrito' },

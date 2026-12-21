@@ -6,6 +6,7 @@ import { TODAY_KEY, TODAY, MONTHS, dueInfo, daysUntil, warrantyDaysLeft, chaveDe
          chaveRelativa, plural, EUR, parseKey, dkey, pad2, agoraNaApp } from './format';
 import { chaveDaReceita, planoDaReceita } from './medicacao';
 import { pessoaDoNif, lojaPeloNif } from './fatura-qr';
+import { segundaDe, quemNaSemana, desdeDoInterruptorAntigo } from './rotacao';
 import { diasDaCasa, CAMADAS_POR_OMISSAO, CALENDARIO_ESCOLAR, calendarioEscolar, anoLetivoEmFalta,
   formularioDoAno, problemaDoFormulario, nomeDoAnoLetivo } from './calendario-da-casa';
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
@@ -84,6 +85,27 @@ export const receitasAExpirarDe = (docs, viewer, limite = 30, quadro = MEMBERS) 
   .map(d => ({ ...d, dias: daysUntil(d.expires) }))
   .filter(d => d.dias !== null && d.dias <= limite)
   .sort((a, b) => a.dias - b.dias);
+
+// As caixas de medicação que acabam antes da receita, nos próximos `limite`
+// dias (21/12/2026). O dia vinha calculado em `planoDaReceita` desde
+// setembro e não aparecia em lado nenhum fora da ficha. Só conta enquanto a
+// receita corre: uma caixa que acabou num plano já terminado não pede nada.
+// `receitas` é o mapa `healthId -> [receita]` da loja; a visibilidade é a da
+// ficha (INVARIANTE #3) — a lista nem sequer contém o que não se pode ver.
+export const caixasAAcabarDe = (consultas, receitas, viewer, limite = 3, quadro = MEMBERS, hoje = TODAY_KEY) => {
+  const fora = [];
+  for (const h of (consultas || [])) {
+    if (!podeVerSaude(h.member, viewer, quadro)) continue;
+    for (const r of ((receitas || {})[h.id] || [])) {
+      const plano = planoDaReceita(r, h.day);
+      if (!plano || !plano.caixaAcabaEm || plano.fim < hoje) continue;
+      const dias = daysUntil(plano.caixaAcabaEm);
+      if (dias === null || dias > limite) continue;
+      fora.push({ id: r.id, healthId: h.id, member: h.member, nome: r.name, acabaEm: plano.caixaAcabaEm, fim: plano.fim, dias });
+    }
+  }
+  return fora.sort((a, b) => a.dias - b.dias);
+};
 
 // As consultas já marcadas para os próximos dias que este membro pode ver.
 export const consultasProximasDe = (consultas, viewer, limite = 7) => (consultas || [])
@@ -1667,16 +1689,23 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const trocasDeHojeEm = (x) => (x.trocas || []).filter(tr => tr.dia === TODAY_KEY);
   const trocasAceitesDeHoje = (x) => trocasDeHojeEm(x).filter(tr => !!tr.aceiteEm);
 
+  // A rotação semanal (21/12/2026, `src/rotacao.js`): a tarefa guarda a
+  // segunda-feira em que começou a rodar, e quem a tem nesta semana é uma conta.
+  // O interruptor antigo (`s.rotate`, só deste aparelho) lê-se como uma rotação
+  // que começou na semana passada — esta semana fica a criança que já se via.
+  const segundaDeHoje = segundaDe(TODAY);
+  const rodaDesdeDe = (t) => t.rodaDesde || (s.rotate[t.id] ? desdeDoInterruptorAntigo(segundaDeHoje) : null);
   const allTasks = () => {
     const base = [...(s.clearedSeeds ? [] : TASKS), ...s.newTasks]
       .filter(t => !s.taskGone[t.id])
       .map(t => ({ ...t, ...(s.taskEdits[t.id] || {}) }))
       .map(t => ({
         ...t,
-        // A rotação passa a tarefa à criança seguinte da casa, seja qual for
-        // o tamanho da família. Estava a escolher entre dois nomes fixos.
-        who: s.rotate[t.id] && criancas.includes(t.who)
-          ? criancas[(criancas.indexOf(t.who) + 1) % criancas.length] : t.who,
+        // `whoBase` é quem a tinha na semana em que começou a rodar; `who` é
+        // quem a tem ESTA semana. Sem rotação, são o mesmo.
+        whoBase: t.who,
+        roda: !!rodaDesdeDe(t),
+        who: rodaDesdeDe(t) ? quemNaSemana(t.who, criancas, rodaDesdeDe(t), segundaDeHoje) : t.who,
         urgency: s.urg[t.id] ?? 1,
         dueKey: (s.due[t.id] || {}).key,
         dueTime: (s.due[t.id] || {}).time,
@@ -2424,6 +2453,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   const receitasAExpirar = (viewer) => receitasAExpirarDe(allHealthDocs(), viewer, 30, quadro);
   const consultasProximas = (viewer) => consultasProximasDe(allHealth(), viewer);
+  const caixasAAcabar = (viewer) => caixasAAcabarDe(allHealth(), s.healthRecipes, viewer, 3, quadro);
 
   // Saldo do cofre: soma, nunca leitura de um campo (INVARIANTE #2).
   // Sementes do código + o que o utilizador acrescentou, como em allTasks.
@@ -4978,7 +5008,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // O `sync.alterarTarefa` existia e ninguém o chamava — a folha de gerir
   // escrevia direto no `taskEdits`, e reatribuir uma tarefa ficava no telefone
   // de quem a reatribuiu.
-  const editarTarefa = (id, campos) => {
+  const editarTarefa = (id, entrada) => {
+    // Mudar quem a tem numa tarefa que roda: a pessoa escolhida fica com ela
+    // ESTA semana, e a rotação recomeça daqui — senão a conta da semana
+    // passava-a logo a outra criança.
+    const atual = entrada.who !== undefined ? allTasks().find(x => x.id === id) : null;
+    const campos = atual && atual.roda && entrada.rodaDesde === undefined ? { ...entrada, rodaDesde: segundaDeHoje } : entrada;
     set(x => ({
       taskEdits: { ...x.taskEdits, [id]: { ...(x.taskEdits[id] || {}), ...campos } },
     }));
@@ -4998,7 +5033,21 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(campos.notas !== undefined ? { notas: String(campos.notas || '').slice(0, 5000) } : {}),
       ...(campos.ve !== undefined ? { ve: campos.ve.map(idDoMembro).filter(Boolean),
         ...(sync.sessao() ? { autor: sync.sessao().membro } : {}) } : {}),
+      ...(campos.rodaDesde !== undefined ? { rodaDesde: campos.rodaDesde || '' } : {}),
     }).catch(() => {});
+  };
+
+  // Ligar ou desligar a rotação. Ligar começa ESTA semana, com quem a tem
+  // agora; desligar deixa-a com quem a tem esta semana. O interruptor antigo
+  // deste aparelho sai, para não voltar a ligá-la por baixo.
+  const alternarRotacao = (id, ligar) => {
+    const t = allTasks().find(x => x.id === id);
+    if (!t) return;
+    set(x => {
+      const { [id]: _antigo, ...rotate } = x.rotate || {};
+      return { rotate };
+    });
+    editarTarefa(id, ligar ? { who: t.who, rodaDesde: segundaDeHoje } : { who: t.who, rodaDesde: '' });
   };
 
   // A urgência e o prazo vivem em MAPAS (`urg`, `due`), não na tarefa — e por
@@ -5177,7 +5226,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // de base, e a regra (`tarefa_de.atribuido_a = @request.auth.id`) recusava a
   // proposta — que ficava na fila a tentar para sempre e desaparecia da app
   // na leitura seguinte, sem uma palavra (revisão de 13/09/2026).
-  const podeTrocar = (t) => !!t && !s.done[t.id] && !(s.pending || {})[t.id] && !numaTroca(t.id) && !s.rotate[t.id];
+  const podeTrocar = (t) => !!t && !s.done[t.id] && !(s.pending || {})[t.id] && !numaTroca(t.id) && !t.roda && !s.rotate[t.id];
 
   // O que uma criança pode oferecer, e o que pode pedir aos irmãos.
   const tarefasParaTrocar = (kid) => {
@@ -7129,9 +7178,9 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     nomeDaCasa: s.nomeDaCasa || 'Bengui',
     deDemonstracao: s.deDemonstracao !== false,
     canSeeHealth, canWriteHealth, fichaPartilhadaComigo, allHealth, healthOf, allHealthDocs, docsOf, nextHealth,
-    garantiasAExpirar, receitasAExpirar, consultasProximas,
+    garantiasAExpirar, receitasAExpirar, consultasProximas, caixasAAcabar,
     tapTask, isAdmin, canChangeRole, setRole, setPin, pinError, isRecurring, definirAvatar, trazerFotografia,
-    removerTarefa, criarTarefa, editarTarefa, mudarUrgencia, mudarPrazo, tarefaNoServidor, mudarRegraDaCasa, mudarListaDaCasa,
+    removerTarefa, criarTarefa, editarTarefa, alternarRotacao, mudarUrgencia, mudarPrazo, tarefaNoServidor, mudarRegraDaCasa, mudarListaDaCasa,
     trocasDeHoje, trocasDe, tarefasParaTrocar, proporTroca, aceitarTroca, desfazerTroca,
     extractosDaCasa, extractoDoMesAberto,
     partilharLista, desfazerPartilha,

@@ -152,6 +152,8 @@ const CAMPOS = [
   ['despesas', 'pessoa_irs', { type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false }],
   // As camadas da agenda (21/12/2026): feriados nacionais, o municipal, a escola.
   ['preferencias', 'agenda_camadas', { type: 'json', maxSize: 500 }],
+  // A rotação semanal de uma tarefa entre as crianças (21/12/2026).
+  ['tarefas', 'roda_desde', { type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }],
 ];
 
 // As coleções que nasceram depois da base. A definição é a MESMA do

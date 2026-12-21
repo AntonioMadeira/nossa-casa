@@ -685,6 +685,11 @@ await criar({
     // uma lista `[{ t, feito }]` — um atributo, não um saldo (INVARIANTE #2).
     json('passos', { maxSize: 20000 }),
     txt('notas', { max: 5000 }),
+    // A rotação entre as crianças (21/12/2026, `src/rotacao.js`): a SEGUNDA-
+    // FEIRA em que começou. Quem tem a tarefa em cada semana é uma conta sobre
+    // ela — a mesma em todos os telemóveis. Vazio: não roda. Era um interruptor
+    // só local, que no outro telemóvel nem existia.
+    txt('roda_desde', { max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }),
     // O ARQUIVO das tarefas de uma vez (02/12/2026, `design/tarefa-conclui-e-
     // arquiva.dc.html`). Uma tarefa concluída vai para o arquivo 24 h depois —
     // isso calcula-se, não se escreve. Escreve-se só o que é uma decisão de

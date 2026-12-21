@@ -16,7 +16,8 @@
     "db:servir": "pocketbase serve --http=127.0.0.1:8095 --migrationsDir db/pocketbase/pb_migrations --hooksDir db/pocketbase/pb_hooks",
     "db:colecoes": "node db/pocketbase/criar-colecoes.mjs && node db/pocketbase/criar-credenciais-agenda.mjs",
     "db:campos": "node db/pocketbase/acrescentar-campos.mjs",
-    "db:google": "node db/pocketbase/configurar-google.mjs"
+    "db:google": "node db/pocketbase/configurar-google.mjs",
+    "pdfjs:copiar": "node scripts/copiar-pdfjs.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -44,6 +45,7 @@
   "private": true,
   "devDependencies": {
     "jest-expo": "^57.0.4",
+    "pdfjs-dist": "6.5.438",
     "puppeteer-core": "^25.9.0"
   }
 }

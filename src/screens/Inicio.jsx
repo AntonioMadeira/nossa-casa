@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
 const R_PILULA = R.pill;
-import { EUR, plural, evTime, TODAY, TODAY_KEY, dayLabel, agoraNaApp, legendaDaTarefa } from '../format';
+import { EUR, plural, evTime, TODAY, TODAY_KEY, dayLabel, agoraNaApp, legendaDaTarefa, dmyDeChave } from '../format';
 import { RAIO, agoraOuASeguir, daquiA, podeGastarHoje } from '../visual-novo';
 
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Tile, Avatar, Empty, usePaged, Pager, PastilhaVisibilidade, avatarDe, MarcaDeEstado, MARCA } from '../ui';
@@ -18,7 +18,7 @@ import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
 // regra divergiam no primeiro dia. O Início do telemóvel não mudou.
 export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda, onAnoLetivo }) {
   const { s, allTasks, envelopes, acerto, acertado, oNome, trocasDeHoje, contasAVencer,
-          garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas } = st;
+          garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas, caixasAAcabar } = st;
   const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
   const toConfirm = tasks.filter(x => s.pending[x.id] || st.estadoDaTarefa(x).aguarda);
   const overdue = tasks.filter(x => x.today && !s.done[x.id] && !s.pending[x.id]
@@ -167,6 +167,15 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
       : d.dias === 0 ? 'Expira hoje'
       : `${d.dias === 1 ? 'Falta' : 'Faltam'} ${plural(d.dias, 'dia', 'dias')}`}`,
     go: () => (onFicha ? onFicha(d.member) : onSaude()) }));
+  // A caixa que acaba antes da receita (21/12/2026): o dia vinha calculado
+  // e só se via dentro da ficha. Três dias de antecedência — dá para passar
+  // na farmácia. Mesma visibilidade da ficha: a lista não traz o que não se vê.
+  (caixasAAcabar ? caixasAAcabar(user) : []).forEach(c => needs.push({ icon: 'idcard', color: t.state.warnTexto, line: t.state.warn,
+    title: `Medicação a acabar · ${c.member}`,
+    sub: `${c.nome} · ${c.dias < 0 ? `A caixa acabou a ${dmyDeChave(c.acabaEm)}`
+      : c.dias === 0 ? 'A caixa acaba hoje'
+      : `A caixa acaba ${c.dias === 1 ? 'amanhã' : `a ${dmyDeChave(c.acabaEm)}`}`}`,
+    go: () => (onFicha ? onFicha(c.member) : onSaude()) }));
   consultasProximas(user).forEach(c => needs.push({ icon: 'heartPulse', color: t.state.infoTexto, line: t.state.info,
     title: `Consulta · ${c.member}`,
     sub: `${c.specialty} · ${dayLabel(c.day)}${c.time ? ` às ${c.time}` : ''}`,

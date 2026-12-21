@@ -39,7 +39,7 @@ export const O_QUE_SOBE = {
   taskGone: ['local', 'Lápides de sementes apagadas. Uma tarefa do servidor apaga-se LÁ; isto só marca as que vêm do ficheiro `data.js` e não existem em coleção nenhuma.'],
   taskOrder: ['campo', 'O `posto` da linha da tarefa, dentro do grupo de urgência. É da CASA e não de quem olha: se fosse de cada um, a Rita arrastava uma tarefa para cima e o Tomás continuava a vê-la em terceiro.'],
   pending: ['local', 'Uma criança marcou e falta um adulto confirmar. No servidor isso é a AUSÊNCIA de `confirmada_em` na linha de `tarefas_feitas`; aqui é o passo intermédio da interface.'],
-  rotate: ['local', 'Alternar uma tarefa entre as crianças. Sem campo no servidor — a rotação é semanal e derivável, e ainda não se decidiu se vale uma coluna.'],
+  rotate: ['local', 'O interruptor ANTIGO da rotação, só deste aparelho (até 21/12/2026). Lê-se como uma rotação que começou na semana passada e sai quando se mexe no interruptor; a rotação vive agora na tarefa, no campo `roda_desde` (`alternarRotacao` → `alterarTarefa`).'],
   recurringReset: ['local', 'Em que DIA uma tarefa recorrente foi reposta neste dispositivo. O que a casa partilha é a linha de `tarefas_feitas` do dia; isto é o relógio local a saber que a de ontem já não conta para hoje.'],
   pontosDeTarefasApagadas: ['local', 'Pontos ganhos numa tarefa que foi apagada. O histórico verdadeiro são as linhas de `tarefas_feitas`, que ficam.'],
   trocas: ['linhas', 'A coleção `trocas_tarefas`: uma linha por troca entre irmãos, do DIA — as duas tarefas, quem propôs, quem aceitou. A atribuição do dia deriva-se dela no `allTasks`; nada se escreve na tarefa, e à meia-noite acabou.', 'trocaDeTarefas'],

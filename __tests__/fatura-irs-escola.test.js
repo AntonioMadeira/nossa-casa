@@ -150,6 +150,29 @@ describe('os feriados', () => {
     expect(feriadoMunicipal('Atlântida', 2027)).toBeNull();
     expect(new Set(FERIADOS_MUNICIPAIS.map(f => f.concelho)).size).toBe(FERIADOS_MUNICIPAIS.length);
   });
+  // Os 308 (21/12/2026). Eram trinta, e quem não estava escolhia «Nenhum».
+  it('os 308 concelhos, cada um com uma data que se calcula', () => {
+    expect(FERIADOS_MUNICIPAIS).toHaveLength(308);
+    for (const f of FERIADOS_MUNICIPAIS) {
+      const d = feriadoMunicipal(f.concelho, 2027);
+      expect([f.concelho, /^d2027-\d{2}-\d{2}$/.test(d && d.day)]).toEqual([f.concelho, true]);
+    }
+    // A Quarteira é uma freguesia de Loulé, não um concelho.
+    expect(feriadoMunicipal('Quarteira', 2027)).toBeNull();
+  });
+  it('a regra «segunda-feira depois do n.º domingo», e o último domingo', () => {
+    expect(feriadoMunicipal('Gondomar', 2027).day).toBe('d2027-10-04');   // o Santander dá o mesmo
+    expect(feriadoMunicipal('Maia', 2027).day).toBe('d2027-07-12');
+    expect(feriadoMunicipal('Lousada', 2027).day).toBe('d2027-07-26');    // último domingo de julho, 25
+  });
+  it('Castelo Branco é a 3.ª terça-feira depois da Páscoa, e não a Ascensão', () => {
+    expect(feriadoMunicipal('Castelo Branco', 2026).day).toBe('d2026-04-21');
+    expect(feriadoMunicipal('Matosinhos', 2027).day).toBe('d2027-05-18');  // terça de Pentecostes
+  });
+  it('o Natal de 2026/27 acaba a 31/12, pela letra do despacho', () => {
+    const natal = CALENDARIO_ESCOLAR.find(a => a.ano === '2026/27').interrupcoes.find(i => /Natal/.test(i.nome));
+    expect(natal).toEqual({ de: '2026-12-16', ate: '2026-12-31', nome: 'Férias do Natal' });
+  });
 });
 
 describe('as linhas de «dia todo» da Agenda', () => {

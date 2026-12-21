@@ -82,8 +82,10 @@ describe('⚠ cada aviso está na escala, com as duas cores', () => {
   });
 
   it('a garantia e a receita a expirar são âmbar — o protótipo ganha à especificação', () => {
+    // Três desde 21/12/2026: a caixa de medicação a acabar é da mesma família
+    // da receita a expirar — um prazo que se aproxima, âmbar.
     const idcard = AVISOS.filter(a => a.icone === 'idcard');
-    expect(idcard.length).toBe(2);
+    expect(idcard.length).toBe(3);
     for (const a of idcard) expect(a.cor).toBe('t.state.warnTexto');
   });
 });

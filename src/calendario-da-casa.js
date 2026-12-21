@@ -6,6 +6,7 @@
 // as camadas que quer ver nas suas preferências (`agenda_camadas`).
 
 import { dkey } from './format';
+import { FERIADOS_MUNICIPAIS } from './feriados-municipais';
 
 // A Páscoa (calendário gregoriano, o algoritmo anónimo de Meeus/Jones/Butcher).
 // Dela saem a Sexta-feira Santa e o Corpo de Deus.
@@ -46,68 +47,50 @@ export function feriadosNacionais(ano) {
   ];
 }
 
-// Os feriados municipais. `data` é 'MM-DD' fixo, ou `pascoa: n` para os que
-// andam com a Páscoa (a Quinta-feira da Ascensão é a Páscoa + 39).
-//
-// ⚠ Uma lista CURTA e escrita à mão: as capitais de distrito, as das regiões
-// autónomas e os concelhos à volta de Lisboa e do Porto. Não há uma fonte
-// oficial única com os 308; quem não estiver aqui escolhe «Nenhum», e a
-// lista cresce quando for preciso. Confirmar no sítio da câmara.
-export const FERIADOS_MUNICIPAIS = [
-  { concelho: 'Almada', data: '06-24', nome: 'São João' },
-  { concelho: 'Amadora', data: '09-11', nome: 'Dia do Município' },
-  { concelho: 'Angra do Heroísmo', data: '06-24', nome: 'São João' },
-  { concelho: 'Aveiro', data: '05-12', nome: 'Santa Joana' },
-  { concelho: 'Beja', pascoa: 39, nome: 'Quinta-feira da Ascensão' },
-  { concelho: 'Braga', data: '06-24', nome: 'São João' },
-  { concelho: 'Bragança', data: '08-22', nome: 'Dia da Cidade' },
-  { concelho: 'Cascais', data: '06-13', nome: 'Santo António' },
-  { concelho: 'Castelo Branco', pascoa: 39, nome: 'Quinta-feira da Ascensão' },
-  { concelho: 'Coimbra', data: '07-04', nome: 'Rainha Santa Isabel' },
-  { concelho: 'Évora', data: '06-29', nome: 'São Pedro' },
-  { concelho: 'Faro', data: '09-07', nome: 'Dia da Cidade' },
-  { concelho: 'Funchal', data: '08-21', nome: 'Dia da Cidade' },
-  { concelho: 'Guarda', data: '11-27', nome: 'Dia da Cidade' },
-  { concelho: 'Leiria', data: '05-22', nome: 'Dia da Cidade' },
-  { concelho: 'Lisboa', data: '06-13', nome: 'Santo António' },
-  { concelho: 'Loures', data: '07-26', nome: 'Dia do Município' },
-  { concelho: 'Odivelas', data: '11-19', nome: 'Dia do Município' },
-  { concelho: 'Oeiras', data: '06-07', nome: 'Dia do Município' },
-  { concelho: 'Ponta Delgada', pascoa: 36, nome: 'Senhor Santo Cristo dos Milagres' },
-  { concelho: 'Portalegre', data: '05-23', nome: 'Dia da Cidade' },
-  { concelho: 'Porto', data: '06-24', nome: 'São João' },
-  { concelho: 'Santarém', data: '03-19', nome: 'São José' },
-  { concelho: 'Seixal', data: '06-29', nome: 'Dia do Município' },
-  { concelho: 'Setúbal', data: '09-15', nome: 'Bocage' },
-  { concelho: 'Sintra', data: '06-29', nome: 'Dia do Município' },
-  { concelho: 'Viana do Castelo', data: '08-20', nome: 'Senhora d’Agonia' },
-  { concelho: 'Vila Nova de Gaia', data: '06-24', nome: 'São João' },
-  { concelho: 'Vila Real', data: '06-13', nome: 'Santo António' },
-  { concelho: 'Viseu', data: '09-21', nome: 'São Mateus' },
-];
+// Os feriados municipais dos 308 concelhos estão em `feriados-municipais.js`
+// (21/12/2026; eram trinta, escritos à mão), com as fontes e as dúvidas.
+export { FERIADOS_MUNICIPAIS };
+
+// O n-ésimo `diaDaSemana` (0 = domingo) do mês `mes` (1–12); `n = -1` é o último.
+const enesimoDiaDaSemana = (ano, mes, diaDaSemana, n) => {
+  if (n > 0) {
+    const primeiro = new Date(ano, mes - 1, 1);
+    return new Date(ano, mes - 1, 1 + ((diaDaSemana - primeiro.getDay() + 7) % 7) + 7 * (n - 1));
+  }
+  const ultimo = new Date(ano, mes, 0);
+  return new Date(ano, mes - 1, ultimo.getDate() - ((ultimo.getDay() - diaDaSemana + 7) % 7));
+};
 
 export function feriadoMunicipal(concelho, ano) {
   const f = FERIADOS_MUNICIPAIS.find(x => x.concelho === concelho);
   if (!f) return null;
-  if (f.pascoa != null) return { day: chaveDe(somaDias(pascoa(ano), f.pascoa)), nome: `${f.nome} · ${f.concelho}` };
+  const nome = `${f.nome} · ${f.concelho}`;
+  if (f.pascoa != null) return { day: chaveDe(somaDias(pascoa(ano), f.pascoa)), nome };
+  if (f.regra) {
+    const { mes, diaDaSemana, n, mais = 0 } = f.regra;
+    return { day: chaveDe(somaDias(enesimoDiaDaSemana(ano, mes, diaDaSemana, n), mais)), nome };
+  }
   const [m, d] = f.data.split('-').map(Number);
-  return { day: dkey(ano, m - 1, d), nome: `${f.nome} · ${f.concelho}` };
+  return { day: dkey(ano, m - 1, d), nome };
 }
 
 // O calendário escolar do ensino público no Continente.
 //
-// ⚠ Datas por CONFIRMAR. O Despacho n.º 8368/2024 fixa o calendário, com a
-// atualização do n.º 10430/2026; não se conseguiu ler o texto no Diário da
-// República (a página não devolve conteúdo sem navegador), e as datas abaixo
-// são as que o SIPE publicou a partir dele, em 21/12/2026. Outros sítios dão o
-// fim das férias do Natal a 31/12 em vez de 03/01. Antes de setembro de 2027 é
-// preciso acrescentar o ano letivo seguinte — sem ele, a camada fica vazia, e
-// isso é melhor do que inventar.
+// Confirmado em 21/12/2026 no PDF do próprio Diário da República: Despacho
+// n.º 8368/2024 (DR n.º 143, 25/07/2024, anexos I e II), alterado pelo
+// n.º 9989/2025 (só o Natal de 2025/26) e pelo n.º 10430/2026 (DR n.º 162,
+// 21/08/2026 — só o início dos científico-humanísticos do secundário, a
+// 21/09/2026). O Natal acaba a 31/12 pela letra do despacho; dava o mesmo com
+// 03/01 (o 1.º é feriado, 2 e 3 são fim de semana), mas a letra é 31/12.
+//
+// Cada escola pode usar até dois dias da pausa da Páscoa para outra
+// interrupção (n.º 2.3 b), combinando com a câmara — a casa acerta-o no seu
+// ano letivo. Os anos seguintes escrevem-se na app (`anos_letivos`).
 export const CALENDARIO_ESCOLAR = [
   {
     ano: '2026/27',
     interrupcoes: [
-      { de: '2026-12-16', ate: '2027-01-03', nome: 'Férias do Natal' },
+      { de: '2026-12-16', ate: '2026-12-31', nome: 'Férias do Natal' },
       { de: '2027-02-08', ate: '2027-02-10', nome: 'Férias do Carnaval' },
       { de: '2027-03-22', ate: '2027-04-02', nome: 'Férias da Páscoa' },
     ],

@@ -24,7 +24,7 @@ app ignora o guardado e arranca na demonstração, em vez de quebrar com um form
 | `doneAt` | `{taskId: dayKey}` | Dia em que foi concluída (para as recorrentes reaparecerem) |
 | `urg` | `{taskId: 0\|1\|2}` | Urgência: 0 urgente, 1 normal, 2 sem pressa |
 | `due` | `{taskId: {key, time}}` | Prazo |
-| `rotate` | `{taskId: bool}` | Alterna semanalmente entre as crianças |
+| `rotate` | `{taskId: bool}` | O interruptor ANTIGO da rotação, só deste aparelho (até 1.30.1); lê-se como uma rotação que começou na semana passada. A rotação vive agora na tarefa (`rodaDesde`, no servidor `tarefas.roda_desde`) |
 | `taskOrder` | `[taskId]` | Ordem manual dentro de cada grupo de urgência |
 | `newTasks` | `[obj]` | Tarefas criadas pelo utilizador |
 | `taskEdits` | `{taskId: patch}` | Alterações a tarefas de origem |
@@ -592,9 +592,7 @@ oferece o que ele recusaria.
   cada pessoa em `nifs_membros` (só adultos); de 1 a 25 de fevereiro, o Início conta os dias. Os
   feriados nacionais (a Páscoa calcula-se), o municipal e o calendário escolar são linhas de dia
   inteiro na Agenda (`src/calendario-da-casa.js`), por camadas de cada um
-  (`preferencias.agenda_camadas`). Limites: um PDF não se lê ainda (uma captura serve); a lista
-  de concelhos é curta; as datas da escola de 2026/27 vêm de um despacho que não se conseguiu ler
-  no Diário da República e estão por confirmar.
+  (`preferencias.agenda_camadas`). Os três limites desta versão fecharam-se na 1.31.0 (abaixo).
 - **O calendário escolar escrito pela casa** (1.30.0, desenho A de
   `design/calendario-escolar-na-app.dc.html`): o ano letivo deixou de depender de uma versão nova.
   Na folha *Escola e Feriados*, um adulto acrescenta o ano seguinte pelo formulário do despacho —
@@ -603,6 +601,25 @@ oferece o que ele recusaria.
   na coleção `anos_letivos` (uma linha por ano e por casa; só adultos escrevem, as crianças leem), e
   um ano da casa substitui o da app com o mesmo nome. A partir de 1 de julho, o Início lembra aos
   adultos o ano que falta.
+- **O que faltava das propostas do mercado** (1.31.0, `design/o-que-o-mercado-faz-dezembro.dc.html`):
+  - *Fatura em PDF*: «Ler fatura» aceita o PDF da loja. O pdf.js não entra no pacote da app — vive
+    em `public/pdfjs/` (copiado do `pdfjs-dist` das devDependencies por `npm run pdfjs:copiar`) e só
+    se descarrega quando alguém escolhe um PDF (`src/ler-pdf.js`). Desenham-se a primeira, a
+    última e a segunda página a 2000 px e procura-se o código em cada uma; o PDF abre-se com
+    `isEvalSupported: false` e sem XFA, e não sai do aparelho.
+  - *Medicação a acabar*: quando `planoDaReceita` diz que a caixa acaba antes da receita, o «Precisa
+    de Si» avisa três dias antes e depois de acabar, enquanto a receita corre (`caixasAAcabarDe`,
+    com a visibilidade da ficha); o painel do computador conta-a na Saúde.
+  - *Rotação semanal*: a tarefa guarda a segunda-feira em que a rotação começou (`tarefas.roda_desde`,
+    AAAA-MM-DD, migração 1793700000; 9 provas em `provar-rotacao.mjs`), e quem a tem em cada
+    semana calcula-se (`src/rotacao.js`): a criança de base mais as semanas passadas, à volta da
+    lista. Mudar quem a faz numa tarefa que roda recomeça a contagem nesta semana. O interruptor
+    antigo (`s.rotate`, só local) lê-se como uma rotação que começou na semana anterior.
+  - *Escola e feriados*: as datas de 2026/27 confirmadas no PDF do Diário da República (Despacho
+    n.º 8368/2024, alterado pelos n.º 9989/2025 e 10430/2026) — o Natal acaba a 31/12; e o feriado
+    municipal dos 308 concelhos em `src/feriados-municipais.js` (fixo, com a Páscoa, ou «n-ésimo dia
+    da semana do mês»), cruzado entre fontes públicas, com os que não assentam marcados «por
+    confirmar» na folha.
 - **Digitalizar** (1.28.0, `design/digitalizar-documento.dc.html`): a quarta fonte, à frente do
   «Fotografar», onde se aceita um PDF (saúde, fatura, contrato) e só na web. A câmara ao vivo
   procura a folha três vezes por segundo e tira a fotografia sozinha quando ela fica parada (ou

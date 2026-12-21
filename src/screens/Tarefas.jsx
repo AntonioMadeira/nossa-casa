@@ -42,7 +42,7 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
   const st = useStore();
   const { s, set, allTasks, dueOf, isRecurring, removerTarefa, membros: MEMBERS,
           membrosDaCasa, criancas, pontosNasTarefas, editarTarefa, mudarUrgencia, mudarPrazo,
-          trocasDeHoje, desfazerTroca, deNome, estadoDaTarefa, arquivarTarefa } = st;
+          trocasDeHoje, desfazerTroca, deNome, estadoDaTarefa, arquivarTarefa, alternarRotacao } = st;
   // As trocas de tarefas entre as crianças, de hoje — um adulto vê e anula.
   const trocas = trocasDeHoje();
   const [filter, setFilter] = useState('Todos');
@@ -537,11 +537,13 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Alternar entre as crianças</Text>
               <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-                {s.rotate[task.id] ? `Alterna semanalmente. Esta semana: ${task.who}.` : 'A tarefa fica sempre com o mesmo membro.'}
+                {task.roda && (criancas || []).length > 1
+                  ? `Muda à segunda-feira. Esta semana: ${task.who}; na próxima: ${criancas[(criancas.indexOf(task.who) + 1) % criancas.length]}.`
+                  : 'A tarefa fica sempre com o mesmo membro.'}
               </Text>
             </View>
-            <Toggle t={t} on={!!s.rotate[task.id]} label="Alternar entre as crianças"
-              onPress={() => set(x => ({ rotate: { ...x.rotate, [task.id]: !x.rotate[task.id] } }))} />
+            <Toggle t={t} on={!!task.roda} label="Alternar entre as crianças"
+              onPress={() => alternarRotacao(task.id, !task.roda)} />
           </View>
 
           {/* ── Apagar ──────────────────────────────────────────────────────

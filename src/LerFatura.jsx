@@ -9,6 +9,7 @@ import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
 import Sheet from './Sheet';
+import { procurarNoPdf } from './ler-pdf';
 import { useIsDesktop } from './desktop/useIsDesktop';
 import {
   lerCodigoDaFatura, pessoaDoNif, nifValido, formatarNif, CATEGORIAS_IRS, CONSUMIDOR_FINAL,
@@ -29,11 +30,15 @@ import {
  * O código lê-se AQUI, no navegador (`jsqr`): a fatura não sai do aparelho.
  * Só na WEB, como o «Digitalizar» — é o `getUserMedia` e o `canvas`.
  *
- * ⚠ PDF ainda não: ler o código de um PDF obriga a desenhá-lo primeiro, e isso
- * é uma biblioteca de um megabyte. Uma fotografia ou captura do PDF serve.
+ * PDF também (21/12/2026): a primeira, a última e a segunda página desenham-se
+ * num `canvas` com o pdf.js, que vive em `public/pdfjs/` e só se descarrega
+ * quando alguém escolhe um PDF — ver `src/ler-pdf.js`. Lido aqui, como a
+ * fotografia.
  */
 
 const QUALQUER_IMAGEM = 'image/' + '*';
+const IMAGEM_OU_PDF = `${QUALQUER_IMAGEM},application/pdf,.pdf`;
+const ePdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(String(f.name || ''));
 const LADO_AO_VIVO = 960;     // o lado maior da imagem onde se procura o código
 const LADO_DA_IMAGEM = 2000;
 
@@ -58,7 +63,7 @@ export default function LerFatura({ t, user, onClose }) {
   const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
 
   const [etapa, setEtapa] = useState('ler');          // ler | confirmar
-  const [semCamara, setSemCamara] = useState(desktop ? 'No computador, largue aqui a fotografia da fatura — ou escolha-a.' : null);
+  const [semCamara, setSemCamara] = useState(desktop ? 'No computador, largue aqui a fotografia ou o PDF da fatura — ou escolha-o.' : null);
   const [dica, setDica] = useState(null);
   const [erro, setErro] = useState(null);
   const [fatura, setFatura] = useState(null);
@@ -104,7 +109,7 @@ export default function LerFatura({ t, user, onClose }) {
     let vivo = true;
     const md = typeof navigator !== 'undefined' && navigator.mediaDevices;
     if (!md || !md.getUserMedia) {
-      setSemCamara('Este navegador não deixa a app usar a câmara ao vivo. Pode escolher uma fotografia da fatura.');
+      setSemCamara('Este navegador não deixa a app usar a câmara ao vivo. Pode escolher uma fotografia ou o PDF da fatura.');
       return undefined;
     }
     md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
@@ -114,7 +119,7 @@ export default function LerFatura({ t, user, onClose }) {
         const v = video.current;
         if (v) { v.srcObject = st; v.play().catch(() => {}); }
       })
-      .catch(() => { if (vivo) setSemCamara('A câmara não abriu. Pode escolher uma fotografia da fatura.'); });
+      .catch(() => { if (vivo) setSemCamara('A câmara não abriu. Pode escolher uma fotografia ou o PDF da fatura.'); });
     return () => { vivo = false; pararCamara(); };
   }, [etapa, desktop]);
 
@@ -135,8 +140,9 @@ export default function LerFatura({ t, user, onClose }) {
   const daImagem = (ficheiro) => {
     if (!ficheiro) return;
     setErro(null); setDica(null);
+    if (ePdf(ficheiro)) { doPdf(ficheiro); return; }
     if (!String(ficheiro.type || '').startsWith('image/')) {
-      setErro('Isto não é uma imagem. Num PDF, faça uma captura da página com o código e largue-a aqui.');
+      setErro('Isto não é uma imagem nem um PDF. Escolha a fotografia da fatura, ou o PDF que a loja enviou.');
       return;
     }
     const url = URL.createObjectURL(ficheiro);
@@ -153,6 +159,22 @@ export default function LerFatura({ t, user, onClose }) {
     };
     img.onerror = () => { URL.revokeObjectURL(url); setErro('Não foi possível abrir esta imagem.'); };
     img.src = url;
+  };
+
+  // ── Um PDF: a fatura que chegou por correio ───────────────────────────────
+  const [aLerPdf, setALerPdf] = useState(false);
+  const doPdf = (ficheiro) => {
+    setALerPdf(true); setDica('A ler o PDF…');
+    procurarNoPdf(ficheiro, LADO_DA_IMAGEM, (c) => codigoEm(c, c.width, c.height, LADO_DA_IMAGEM, 'attemptBoth')
+      || codigoEm(c, c.width, c.height, 1000, 'attemptBoth'))
+      .then((texto) => {
+        if (!texto) { setErro('Não se encontrou o código QR neste PDF. Uma fotografia da fatura também serve.'); return; }
+        if (!lido(texto)) setErro('O código deste PDF não é de uma fatura portuguesa.');
+      })
+      .catch((e) => setErro(/password/i.test(String(e && e.name) + String(e && e.message))
+        ? 'Este PDF tem palavra-passe. Abra-o, faça uma captura da página com o código e escolha-a aqui.'
+        : 'Não foi possível abrir este PDF. Uma fotografia da fatura também serve.'))
+      .finally(() => { setALerPdf(false); setDica(null); });
   };
 
   const fechar = () => { pararCamara(); onClose(); };
@@ -191,7 +213,7 @@ export default function LerFatura({ t, user, onClose }) {
     </Pressable>
   );
 
-  const entradaDaImagem = React.createElement('input', { ref: inputImagem, type: 'file', accept: QUALQUER_IMAGEM,
+  const entradaDaImagem = React.createElement('input', { ref: inputImagem, type: 'file', accept: IMAGEM_OU_PDF,
     onChange: (e) => { daImagem(e.target.files && e.target.files[0]); e.target.value = ''; }, style: { display: 'none' } });
 
   const visor = semCamara ? React.createElement('div', {
@@ -203,7 +225,7 @@ export default function LerFatura({ t, user, onClose }) {
   },
   <Icon name="codigoQr" size={32} color={t.titulo} />,
   <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: t.text2, textAlign: 'center', maxWidth: 360 }}>{semCamara}</Text>,
-  <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3, textAlign: 'center' }}>O código lê-se neste aparelho — a fatura não sai daqui.</Text>,
+  <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3, textAlign: 'center' }}>{aLerPdf ? 'A ler o PDF…' : 'O código lê-se neste aparelho — a fatura não sai daqui.'}</Text>,
   ) : (
     <View style={{ height: ALTURA, borderRadius: R.card, overflow: 'hidden', backgroundColor: t.chrome }}>
       {React.createElement('video', { ref: video, playsInline: true, muted: true, autoPlay: true,
@@ -221,12 +243,12 @@ export default function LerFatura({ t, user, onClose }) {
 
   if (etapa === 'ler') {
     return (
-      <Sheet t={t} title="Ler Fatura" sub={desktop ? 'Largue a fotografia da fatura' : 'Aponte ao código QR da fatura'} onClose={fechar}
+      <Sheet t={t} title="Ler Fatura" sub={desktop ? 'Largue a fotografia ou o PDF da fatura' : 'Aponte ao código QR da fatura'} onClose={fechar}
         action={(
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             {botaoDeTexto('Cancelar', fechar, 'Cancelar a leitura')}
             <View style={{ flex: 1, maxWidth: 240 }}>
-              <Primary t={t} comum label={desktop ? 'Escolher a imagem' : 'Da galeria'}
+              <Primary t={t} comum label={desktop ? 'Escolher o ficheiro' : 'Imagem ou PDF'}
                 onPress={() => inputImagem.current && inputImagem.current.click()} />
             </View>
           </View>

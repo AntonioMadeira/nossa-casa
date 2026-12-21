@@ -599,7 +599,7 @@ function ritmoDoMes(st) {
 // As sete áreas: o estado de cada uma e a frase que o explica.
 function areasDoPainel(st, user) {
   const { s, envelopes, remaining, allTasks, allEvents, allItems, allEquip, membros, criancas, vaultOf,
-          contasAVencer, garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas } = st;
+          contasAVencer, garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas, caixasAAcabar } = st;
   // Dinheiro: um envelope acima do limite, ou uma conta fixa vencida, é
   // urgente; um envelope a passar dos 92 % (a cor da barra) ou uma conta a
   // vencer em dois dias pede atenção.
@@ -615,8 +615,9 @@ function areasDoPainel(st, user) {
   // Saúde — o que ESTE membro pode ver, e mais nada.
   const consultas = consultasProximas(user);
   const receitas = receitasAExpirar(user);
+  const caixas = caixasAAcabar ? caixasAAcabar(user) : [];
   const saude = consultas.some(c => c.dias <= 1) || receitas.some(d => d.dias <= 1) ? 'err'
-    : consultas.length || receitas.length ? 'warn' : 'ok';
+    : consultas.length || receitas.length || caixas.length ? 'warn' : 'ok';
   const porComprar = allItems().filter(i => (s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done');
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros));
   const garantias = garantiasAExpirar();
@@ -636,7 +637,8 @@ function areasDoPainel(st, user) {
         : tarefas.length ? `${tarefas.length} por fazer` : 'Nada por fazer', dados: { tarefas } },
     { k: 'saude', n: 'Saúde', icone: 'heartPulse', est: saude,
       frase: consultas.length ? `Consulta ${artigoDe(st, consultas[0].member)} ${consultas[0].member} ${quandoEm(consultas[0].dias)}`
-        : receitas.length ? `Receita ${artigoDe(st, receitas[0].member)} ${receitas[0].member} a expirar` : 'Nada marcado',
+        : receitas.length ? `Receita ${artigoDe(st, receitas[0].member)} ${receitas[0].member} a expirar`
+        : caixas.length ? `Medicação ${artigoDe(st, caixas[0].member)} ${caixas[0].member} a acabar` : 'Nada marcado',
       dados: { consultas, receitas } },
     { k: 'compras', n: 'Compras', icone: 'fileDone', est: porComprar.length > 20 ? 'warn' : 'ok',
       frase: porComprar.length ? plural(porComprar.length, 'artigo na lista', 'artigos na lista') : 'A lista está vazia',
