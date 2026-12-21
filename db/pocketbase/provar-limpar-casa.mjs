@@ -73,6 +73,12 @@ const semear = async (casa, dono) => {
   // O calendário escolar (21/12/2026): aponta à casa e a quem o escreveu, que
   // ficam — a mesma forma, e por isso semeado e contado aqui.
   await tenta('anos_letivos', { ano: '2027/28', inicio: '2027-09-14', por: dono.id });
+  // Os produtos e os preços (21/12/2026): a mesma forma — apontam à casa e a
+  // quem os escreveu, que ficam.
+  await tenta('produtos', { nome: 'Leite meio-gordo', corredor: 'Laticínios',
+    lidos: [{ nif: '502011475', texto: 'LEITE M/G 1L' }], por: dono.id });
+  await tenta('precos', { artigo: 'leite meio-gordo', loja: 'Continente', valor: 0.89,
+    dia: '2026-12-21', origem: 'fatura', por: dono.id });
 
   return feitos;
 };
@@ -85,7 +91,8 @@ const quantos = async (casa) => {
   // que pode sobreviver ao «Começar de Zero» sem esta prova reparar.
   for (const c of ['eventos', 'tarefas', 'envelopes', 'lojas', 'especialidades',
     'episodios_saude', 'notas_saude', 'receitas_saude', 'decisoes_saude',
-    'tomas_saude', 'alergias_saude', 'anexos', 'nifs_membros', 'anos_letivos']) {
+    'tomas_saude', 'alergias_saude', 'anexos', 'nifs_membros', 'anos_letivos',
+    'produtos', 'precos']) {
     try {
       n += (await admin.collection(c).getFullList({ filter: `casa = "${casa.id}"` })).length;
     } catch (e) { /* segue */ }
@@ -144,6 +151,13 @@ console.log('\n── o que o administrador da própria casa faz ──');
 // semeada sai «apagada» sem a limpeza lhe tocar. O calendário escolar confere-se.
 await prova('o calendário escolar foi semeado nas duas casas — senão a limpeza dele não se prova', () => {
   if (!dadosA.anos_letivos || !dadosB.anos_letivos) throw new Error('anos_letivos não foi semeado');
+});
+
+// E pela mesma razão, os produtos e os preços.
+await prova('os produtos e os preços foram semeados nas duas casas — senão a limpeza deles não se prova', () => {
+  for (const c of ['produtos', 'precos']) {
+    if (!dadosA[c] || !dadosB[c]) throw new Error(`${c} não foi semeado`);
+  }
 });
 
 await prova('apaga os dados da sua casa', async () => {

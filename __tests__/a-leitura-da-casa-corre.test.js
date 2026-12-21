@@ -70,6 +70,10 @@ const mockCasa = {
   ementa: [{ id: 'em1', dia: `${HOJE} 00:00:00.000Z`, prato: 'pr1' }],
   anos_letivos: [{ id: 'al1', ano: '2027/28', inicio: '2027-09-14', natal_de: '2027-12-17', natal_ate: '2028-01-02',
     carnaval_de: '', carnaval_ate: '', pascoa_de: '', pascoa_ate: '', fim_aulas: { m3: '2028-06-11' }, outros: [], por: 'm1' }],
+  produtos: [{ id: 'pd1', nome: 'Iogurte natural', corredor: 'Frescos', ignorar: false,
+    lidos: [{ nif: '502011475', texto: 'IOG NAT PACK4' }], por: 'm1' }],
+  precos: [{ id: 'pc1', artigo: 'iogurte natural', rotulo: 'Iogurte natural', loja: 'Lidl', valor: 0.99,
+    dia: '2026-12-01', quantidade: 0, unidade: '', origem: 'fatura', por: 'm1' }],
 };
 
 // A gravação corre a sério aqui — a loja fica «pronta» depois do arranque e

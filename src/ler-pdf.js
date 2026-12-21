@@ -32,6 +32,28 @@ export function carregarPdfjs() {
 // da última página; ler mais do que três é demorar sem ganhar nada.
 export const paginasAVer = (n) => [...new Set([1, n, 2].filter(p => p >= 1 && p <= n))];
 
+// O texto de uma página em LINHAS, pela posição de cada pedaço: o pdf.js dá
+// pedaços soltos («IOG NAT», «PACK4», «1,29»), e uma linha da fatura é o que
+// está à mesma altura, da esquerda para a direita.
+async function linhasDaPagina(pagina) {
+  const { items } = await pagina.getTextContent();
+  const porAltura = [];
+  for (const it of items) {
+    const txt = String(it.str || '');
+    if (!txt.trim()) continue;
+    const y = it.transform[5], x = it.transform[4];
+    let linha = porAltura.find(l => Math.abs(l.y - y) <= 2.5);
+    if (!linha) { linha = { y, pedacos: [] }; porAltura.push(linha); }
+    linha.pedacos.push({ x, txt, fim: x + (it.width || 0) });
+  }
+  return porAltura.sort((a, b) => b.y - a.y).map(l => {
+    const ps = l.pedacos.sort((a, b) => a.x - b.x);
+    let s = '', fim = null;
+    for (const p of ps) { s += (fim != null && p.x - fim > 1 ? ' ' : '') + p.txt; fim = p.fim; }
+    return s.replace(/\s+/g, ' ').trim();
+  }).filter(Boolean);
+}
+
 // Abre o ficheiro e entrega, página a página, um `canvas` com o lado maior em
 // `lado` píxeis. Pára quando `procurar(canvas)` devolver alguma coisa, e
 // devolve-a; `null` se nenhuma página a tiver.
@@ -65,6 +87,44 @@ export async function procurarNoPdf(ficheiro, lado, procurar) {
       if (achado) return achado;
     }
     return null;
+  } finally {
+    tarefa.destroy();
+  }
+}
+
+// O PDF inteiro, numa só abertura: o código (como acima) e o TEXTO, em linhas,
+// das primeiras dez páginas — as linhas dos produtos de uma fatura de
+// supermercado (`src/fatura-linhas.js`). Um PDF digitalizado (uma fotografia
+// dentro de um PDF) não tem texto: `linhas` vem vazio, e a folha di-lo.
+export async function lerPdf(ficheiro, lado, procurar) {
+  const pdfjs = await carregarPdfjs();
+  const dados = new Uint8Array(await ficheiro.arrayBuffer());
+  const tarefa = pdfjs.getDocument({ data: dados, isEvalSupported: false, enableXfa: false });
+  try {
+    const doc = await tarefa.promise;
+    const linhas = [];
+    for (let n = 1; n <= Math.min(doc.numPages, 10); n++) {
+      const pagina = await doc.getPage(n);
+      linhas.push(...await linhasDaPagina(pagina));
+      pagina.cleanup();
+    }
+    let codigo = null;
+    for (const n of paginasAVer(doc.numPages)) {
+      const pagina = await doc.getPage(n);
+      const base = pagina.getViewport({ scale: 1 });
+      const vista = pagina.getViewport({ scale: lado / Math.max(base.width, base.height) });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(vista.width);
+      canvas.height = Math.round(vista.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await pagina.render({ canvasContext: ctx, viewport: vista }).promise;
+      codigo = procurar(canvas);
+      pagina.cleanup();
+      if (codigo) break;
+    }
+    return { codigo, linhas };
   } finally {
     tarefa.destroy();
   }

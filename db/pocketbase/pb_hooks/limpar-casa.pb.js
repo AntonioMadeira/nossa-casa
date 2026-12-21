@@ -140,6 +140,9 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     // O calendário escolar de cada ano (21/12/2026), pela mesma razão: aponta à
     // `casa` e a quem o escreveu (`por`), e nada disso se apaga aqui.
     'anos_letivos',
+    // O catálogo de produtos e os preços observados (21/12/2026), pela mesma
+    // razão: apontam à `casa` e a quem os escreveu, e nada disso se apaga aqui.
+    'produtos', 'precos',
   ];
 
   const apagadas = {};

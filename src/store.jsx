@@ -11,7 +11,8 @@ import { diasDaCasa, CAMADAS_POR_OMISSAO, CALENDARIO_ESCOLAR, calendarioEscolar,
   formularioDoAno, problemaDoFormulario, nomeDoAnoLetivo } from './calendario-da-casa';
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
-import { observacao, precosDe, estimativaDe, compararLojas } from './precos';
+import { observacao, precosDe, estimativaDe, compararLojas, chaveDoArtigo } from './precos';
+import { cadeiaDoNif, aplicarConfirmacao } from './fatura-linhas';
 import { categoriasDaCasa } from './categorias-de-equipamento';
 import { ficheiroDeEnvio } from './documentos';
 // As decisões sobre o que vai para a agenda da Google — puras, e num ficheiro
@@ -338,7 +339,7 @@ const DATA_KEYS = [
   'newItems', 'itemGone', 'itemEdits', 'itemOrder', 'feitas', 'listasIds', 'envelopesDaCasa', 'seccoesDaCasa', 'iconesDeSeccao', 'mes',
   'metasDaCasa', 'metaMovs', 'metasProprias', 'objetivosCofre', 'pratos', 'ementa',
   'contasFixas', 'contasPagas', 'contratos', 'trocas', 'extractos',
-  'faturas', 'nifs', 'camadasByUser', 'anosLetivos',
+  'faturas', 'nifs', 'camadasByUser', 'anosLetivos', 'produtos',
   'newEquip', 'equipGone', 'equipEdits', 'schemeByUser', 'themeByUser', 'visualByUser', 'notif',
   'rotate', 'urg', 'due', 'monthName', 'monthLimits', 'monthZero', 'clearedSeeds',
   'eventGone', 'eventEdits', 'roles', 'pins', 'pontosLigados', 'ementaDesligada', 'iconesDesligados', 'pointValue', 'payDay', 'splitHalf',
@@ -829,6 +830,10 @@ export const DEMO = () => ({
   // O histórico de preços da casa: uma observação por artigo, loja e dia.
   // Aditivo, nunca reescrito — ver src/precos.js.
   precos: [],
+  // Os produtos da casa (21/12/2026): o nome, o corredor e as escritas das
+  // lojas na fatura (`lidos`). É o que liga «IOG NAT PACK4» do Continente e
+  // «Iogurte natural Milbona» do Lidl ao mesmo «Iogurte natural».
+  produtos: [],
   // O que se escreveu NESTA ida às compras, por artigo. É um rascunho: vira
   // observações quando a conta se fecha, e limpa-se a seguir. Sem isto, o
   // preço escrito no corredor dos frescos desaparecia ao mudar de secção.
@@ -906,7 +911,7 @@ export const BLANK = () => ({
   clearedSeeds: true, shopHistory: [], health: [],
   healthNotes: {}, healthRecipes: {}, healthDecisions: {}, healthTomas: {}, healthAlergias: {}, googleCalendarImported: {},
   healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, filaGoogle: [],
-  faturas: [], nifs: {}, anosLetivos: [],
+  faturas: [], nifs: {}, anosLetivos: [], produtos: [],
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -1107,6 +1112,20 @@ export function StoreProvider({ children }) {
         ementa: casa.ementa || {},
         // Os anos letivos escritos pela casa: o servidor manda, substitui-se.
         anosLetivos: casa.anosLetivos || [],
+        // Os produtos e os preços (21/12/2026). O servidor manda; fica o que
+        // este aparelho ainda não fez subir — um produto sem `idServidor`, uma
+        // observação que o servidor não tem (o histórico de antes de haver
+        // coleção, e o que está na fila).
+        produtos: (() => {
+          const la = casa.produtos || [];
+          const nomes = new Set(la.map(p => chaveDoArtigo(p.nome)));
+          return [...la, ...(x.produtos || []).filter(p => !p.idServidor && !nomes.has(chaveDoArtigo(p.nome)))];
+        })(),
+        precos: (() => {
+          const la = casa.precos || [];
+          const ids = new Set(la.map(o => o.id));
+          return [...la, ...(x.precos || []).filter(o => !o.idServidor && !ids.has(o.id))];
+        })(),
         // As contas fixas e os pagamentos delas, pela mesma regra. Os
         // pagamentos são as despesas com `conta_fixa` — SUBSTITUEM, não se
         // fundem: fundir duas versões da mesma lista é pagar duas vezes.
@@ -3032,7 +3051,51 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   };
 
   // O que a casa lembra de uma loja, pelo NIF: nome, envelope e categoria.
-  const lojaConhecida = (nif) => lojaPeloNif(nif, s.faturas || []);
+  // Sem fatura dessa loja ainda, as cadeias nacionais pelo NIF (21/12/2026):
+  // o Continente e o Lidl têm um NIF para o país inteiro.
+  const lojaConhecida = (nif) => lojaPeloNif(nif, s.faturas || [])
+    || (cadeiaDoNif(nif) ? { nome: cadeiaDoNif(nif), envelope: null, categoria: null } : null);
+
+  // ── Os produtos de uma fatura (21/12/2026) ──────────────────────────────
+  //
+  // A folha prepara as linhas sozinha (`prepararLinhas`, `src/fatura-linhas.js`)
+  // com os `produtos` e os `precos` daqui: Novos, Reconhecidos e Ignorados, o
+  // preço da última vez nesta loja, e o aviso de outra loja mais barata.
+  //
+  // A confirmação: cada linha fica a apontar para um produto da casa (criado
+  // se é novo, com o corredor escolhido), o que se ignorou fica ignorado na
+  // próxima fatura, e cada preço é uma observação nova — aditiva (INVARIANTE
+  // #2). Sem nome de loja não se grava preço: «quanto custou» sem «onde» não
+  // responde a nada (a regra do `registarPrecos`).
+  //
+  // `linhas`: [{ lido, valor, quantidade, unidade, estado, produto, corredor }]
+  // com `estado` 'novo' | 'ligado' | 'ignorado' | 'desconto'.
+  const confirmarProdutos = (linhas, { nif, loja, dia = TODAY_KEY }) => {
+    const { lista, mudados, observacoes: novasObs } = aplicarConfirmacao(s.produtos || [], linhas, { nif, loja, dia, semCorredor: SEM_CORREDOR });
+    const jaLa = new Set((s.precos || []).map(o => o.id));
+    const entram = novasObs.filter(o => !jaLa.has(o.id));
+    set(x => {
+      const ids = new Set((x.precos || []).map(o => o.id));
+      return { produtos: lista, precos: [...(x.precos || []), ...entram.filter(o => !ids.has(o.id))] };
+    });
+    if (!(sync && sync.ligado())) return;
+    const ses = sync.sessao();
+    if (!ses) return;
+    for (const p of mudados) {
+      sync.guardarProduto({ id: p.idServidor, casa: ses.casa, nome: p.nome, corredor: p.corredor,
+        ignorar: p.ignorar, lidos: p.lidos, por: ses.membro })
+        .then((r) => {
+          if (r && r.id && !p.idServidor) set(x => ({ produtos: (x.produtos || []).map(z => (z.nome === p.nome ? { ...z, idServidor: r.id } : z)) }));
+        })
+        .catch(() => {});
+    }
+    for (const o of entram) sync.precoObservado({ casa: ses.casa, ...o, por: ses.membro }).catch(() => {});
+  };
+
+  // O produto que a casa já conhece por este nome — para o corredor de um
+  // artigo novo na lista de compras. Não é uma adivinha: é a casa a lembrar-se
+  // do que ela própria escolheu.
+  const produtoDaCasa = (nome) => (s.produtos || []).find(p => !p.ignorar && chaveDoArtigo(p.nome) === chaveDoArtigo(nome)) || null;
 
   // ── Os contratos e as renovações ────────────────────────────────────────
   //
@@ -3867,6 +3930,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const criarArtigo = ({ label, section, est, staple, by, vis }) => {
     const rotulo = String(label || '').trim();
     if (!rotulo) return null;
+    // Sem corredor escolhido, o que a casa escolheu para este produto numa
+    // fatura (21/12/2026) — se o corredor ainda existir. Não é adivinhar.
+    if ((section == null || section === '' || section === SEM_CORREDOR)) {
+      const conhecido = produtoDaCasa(rotulo);
+      if (conhecido && conhecido.corredor && listaDeSeccoes(s).includes(conhecido.corredor)) section = conhecido.corredor;
+    }
     const id = 'art-' + Date.now();
     // «so-eu» desde 02/12/2026: só o vê quem o pediu (`by`).
     const visibilidade = vis === 'adultos' || vis === 'so-eu' ? vis : 'familia';
@@ -5491,19 +5560,27 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // `loja: null` não responde a pergunta nenhuma — o `precosDe` filtra as que
   // não têm loja, portanto ficaria a ocupar espaço e a não contar para nada.
   // Melhor não a escrever do que escrever lixo.
-  const registarPrecos = (artigos, loja, dia = TODAY_KEY) => set(x => {
-    if (!loja) return {};
+  const registarPrecos = (artigos, loja, dia = TODAY_KEY) => {
+    if (!loja) return;
+    const pago = s.precoPago || {};
     const novas = (artigos || [])
-      .filter(a => (x.precoPago || {})[a.id] > 0)
-      .map(a => observacao({ rotulo: a.label, loja, valor: x.precoPago[a.id], dia }));
-    // A chave da observação leva o artigo, o dia e o valor: registar a mesma
-    // compra duas vezes não duplica o histórico.
-    const jaLa = new Set((x.precos || []).map(o => o.id));
-    return {
-      precos: [...(x.precos || []), ...novas.filter(o => !jaLa.has(o.id))],
-      precoPago: {},
-    };
-  });
+      .filter(a => pago[a.id] > 0)
+      .map(a => observacao({ rotulo: a.label, loja, valor: pago[a.id], dia }));
+    // A chave da observação leva o artigo, a loja, o dia e o valor: registar a
+    // mesma compra duas vezes não duplica o histórico.
+    const jaLa = new Set((s.precos || []).map(o => o.id));
+    const entram = novas.filter(o => !jaLa.has(o.id));
+    set(x => {
+      const ids = new Set((x.precos || []).map(o => o.id));
+      return { precos: [...(x.precos || []), ...entram.filter(o => !ids.has(o.id))], precoPago: {} };
+    });
+    // Sobem ao servidor da casa (21/12/2026, coleção `precos`): a comparação
+    // entre lojas deixa de ser só deste telemóvel.
+    if (sync && sync.ligado() && entram.length) {
+      const ses = sync.sessao();
+      if (ses) entram.forEach(o => sync.precoObservado({ casa: ses.casa, ...o, origem: 'compras', por: ses.membro }).catch(() => {}));
+    }
+  };
 
   const isAdmin = (name) => s.roles[name] === 'admin';
 
@@ -7189,7 +7266,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
     marcarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
     seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,

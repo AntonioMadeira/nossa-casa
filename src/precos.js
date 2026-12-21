@@ -32,14 +32,25 @@ export const chaveDoArtigo = (rotulo) => String(rotulo || '')
   .trim();
 
 // Uma observação: este artigo, nesta loja, custou isto, neste dia.
-export const observacao = ({ rotulo, loja, valor, dia }) => ({
-  id: `p-${chaveDoArtigo(rotulo)}-${dia}-${Math.round(valor * 100)}`,
-  artigo: chaveDoArtigo(rotulo),
-  rotulo: String(rotulo || '').trim(),
-  loja: loja || null,
-  valor: Math.round(Number(valor) * 100) / 100,
-  dia,
-});
+//
+// A chave leva a LOJA (21/12/2026): sem ela, o iogurte a 1,29 no Continente e
+// a 1,29 no Lidl no mesmo sábado eram a mesma observação, e a segunda não
+// entrava. É também o índice único do servidor (coleção `precos`).
+// `quantidade` e `unidade` vêm da fatura («0,935 kg»), para comparar o quilo.
+export const idDaObservacao = ({ artigo, loja, dia, valor }) =>
+  `p-${artigo}-${chaveDoArtigo(loja)}-${String(dia || '').replace(/^d/, '')}-${Math.round(Number(valor) * 100)}`;
+export const observacao = ({ rotulo, loja, valor, dia, quantidade, unidade, origem }) => {
+  const o = {
+    artigo: chaveDoArtigo(rotulo),
+    rotulo: String(rotulo || '').trim(),
+    loja: loja || null,
+    valor: Math.round(Number(valor) * 100) / 100,
+    dia,
+  };
+  if (quantidade > 0) { o.quantidade = Number(quantidade); o.unidade = unidade || 'un'; }
+  if (origem) o.origem = origem;
+  return { id: idDaObservacao(o), ...o };
+};
 
 // O que se sabe de um artigo, loja a loja. Ordenado do mais barato para o mais
 // caro — que é a ordem por que a pergunta é feita.

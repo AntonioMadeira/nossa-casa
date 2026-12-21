@@ -113,6 +113,9 @@ const NOSSAS = [
   // O calendário escolar de cada ano (21/12/2026) aponta a quem o escreveu:
   // antes dos `membros`.
   'anos_letivos',
+  // O catálogo de produtos da casa e os preços observados (21/12/2026) apontam
+  // a quem os escreveu: antes dos `membros`.
+  'produtos', 'precos',
   'envelopes', 'tarefas_feitas', 'tarefas', 'membros', 'casas'];
 
 // ── Uma casa habitada não se apaga ───────────────────────────────────────────
@@ -976,6 +979,83 @@ await criar({
   updateRule: `${DA_CASA} && ${ADULTO}`
     + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
     + ' && @request.body.casa:isset = false',
+  deleteRule: `${DA_CASA} && ${ADULTO}`,
+});
+
+// ── Os produtos da casa e os preços que se viram ─────────────────────────────
+//
+// O catálogo de produtos (21/12/2026): cada linha de uma fatura de supermercado
+// é reconhecida contra os produtos da casa — o nome como a casa o diz, o
+// corredor onde vive (o NOME do corredor, não uma relação: um corredor apagado
+// não leva o produto), e `lidos`, a lista `[{ nif, texto }]` de como cada loja
+// o escreve no talão. `ignorar` marca o texto que não é produto nenhum
+// («SACO REUTILIZAVEL»). Um nome por casa, pelo índice único.
+//
+// ⚠ Só os ADULTOS. A criança não lê nada daqui: os preços e o que se compra são
+// orçamento, e nenhuma informação de orçamento chega ao modo criança — nem pela
+// interface, nem pela consulta (INVARIANTE #3).
+//
+// ⚠ O `por` é ancorado: na criação pelo campo, na alteração pelo CORPO (numa
+// `updateRule` os campos simples são os da linha GUARDADA). O corpo não muda a
+// `casa`. A mesma forma dos `anos_letivos`.
+// ⚠ Nasce também na tabela `COLECOES` do `acrescentar-campos.mjs` e na
+// migração 1793800000 — os três sítios.
+await criar({
+  name: 'produtos', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    txt('nome', { required: true, max: 80 }),
+    txt('corredor', { max: 60 }),
+    bool('ignorar'),
+    // `[{ nif, texto }]` — como cada loja escreve este produto na fatura.
+    json('lidos', { maxSize: 20000 }),
+    rel('por', ids.membros),
+  ],
+  indexes: ['CREATE UNIQUE INDEX idx_produto_por_casa ON produtos (casa, nome)'],
+  listRule: `${DA_CASA} && ${ADULTO}`,
+  viewRule: `${DA_CASA} && ${ADULTO}`,
+  createRule: `${DA_CASA} && ${ADULTO} && (por = "" || por.casa = @request.auth.casa)`,
+  updateRule: `${DA_CASA} && ${ADULTO}`
+    + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
+    + ' && @request.body.casa:isset = false',
+  deleteRule: `${DA_CASA} && ${ADULTO}`,
+});
+
+// Os preços observados (21/12/2026): um preço de um artigo numa loja num dia,
+// lido de uma fatura ou confirmado no modo compras. Viviam só na memória de
+// cada telefone; passam a viver no servidor, para a casa inteira comparar lojas.
+//
+// INVARIANTE #2: são OBSERVAÇÕES ADITIVAS. Um preço que mudou é uma linha nova,
+// nunca a velha reescrita — por isso não há `updateRule` (ninguém altera, nem
+// quem a escreveu). Apagar é dos adultos, para desfazer um engano.
+// O índice único `(casa, artigo, loja, dia, valor)` faz de chave de idempotência
+// natural: a mesma fatura lida duas vezes não duplica os preços.
+// `dia` é TEXTO `AAAA-MM-DD`, pela razão dos `anos_letivos`: um dia do
+// calendário, sem fuso.
+// ⚠ Só os ADULTOS, como os produtos. E o `por` ancorado à casa.
+// ⚠ Nasce também na tabela `COLECOES` do `acrescentar-campos.mjs` e na
+// migração 1793800000 — os três sítios.
+await criar({
+  name: 'precos', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    // A chave normalizada do artigo; o `rotulo` é como se mostra.
+    txt('artigo', { required: true, max: 80 }),
+    txt('rotulo', { max: 80 }),
+    txt('loja', { required: true, max: 60 }),
+    num('valor', { required: true, min: 0.01 }),
+    // Opcionais: 0,935 kg, 6 unidades — para comparar pelo preço à unidade.
+    num('quantidade', { min: 0 }),
+    txt('unidade', { max: 8 }),
+    txt('dia', { required: true, pattern: UM_DIA }),
+    sel('origem', ['fatura', 'compras']),
+    rel('por', ids.membros),
+  ],
+  indexes: ['CREATE UNIQUE INDEX idx_preco_observado ON precos (casa, artigo, loja, dia, valor)'],
+  listRule: `${DA_CASA} && ${ADULTO}`,
+  viewRule: `${DA_CASA} && ${ADULTO}`,
+  createRule: `${DA_CASA} && ${ADULTO} && (por = "" || por.casa = @request.auth.casa)`,
+  updateRule: null,
   deleteRule: `${DA_CASA} && ${ADULTO}`,
 });
 

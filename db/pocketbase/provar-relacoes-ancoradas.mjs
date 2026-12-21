@@ -341,6 +341,10 @@ const ATAQUES = [
   // em nome da Rita. (O `casa` não se ataca aqui: é a etiqueta, e a regra
   // `casa = @request.auth.casa` é a que o prende.)
   ['anos_letivos', 'por', { ano: '2027/28', por: () => rita.id }],
+  // Os produtos e os preços (21/12/2026): a vizinha não assina um produto nem
+  // um preço dela em nome da Rita.
+  ['produtos', 'por', { nome: 'Leite', por: () => rita.id }],
+  ['precos', 'por', { artigo: 'leite', loja: 'Lidl', valor: 0.79, dia: '2026-12-21', origem: 'fatura', por: () => rita.id }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {

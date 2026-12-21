@@ -466,6 +466,58 @@ const COLECOES = [
       deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
     },
   },
+  // O catálogo de produtos da casa (21/12/2026), contra o qual se reconhecem as
+  // linhas de uma fatura. A mesma definição do `criar-colecoes.mjs`, letra a
+  // letra. ⚠ Só os adultos — nem a leitura chega à criança, porque é orçamento.
+  // O `por` ancora-se pelo CORPO na alteração, e o corpo não muda a `casa`.
+  {
+    nome: 'produtos',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'nome', type: 'text', required: true, max: 80 },
+      { name: 'corredor', type: 'text', max: 60 },
+      { name: 'ignorar', type: 'bool' },
+      { name: 'lidos', type: 'json', maxSize: 20000 },
+      { name: 'por', type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false },
+    ],
+    indexes: ['CREATE UNIQUE INDEX idx_produto_por_casa ON produtos (casa, nome)'],
+    regras: {
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (por = "" || por.casa = @request.auth.casa)',
+      updateRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"'
+        + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
+        + ' && @request.body.casa:isset = false',
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+    },
+  },
+  // Os preços observados (21/12/2026): observações ADITIVAS (INVARIANTE #2) —
+  // ninguém altera uma linha, nem quem a escreveu. O índice único faz com que a
+  // mesma fatura lida duas vezes não duplique. A mesma definição do
+  // `criar-colecoes.mjs`, letra a letra.
+  {
+    nome: 'precos',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'artigo', type: 'text', required: true, max: 80 },
+      { name: 'rotulo', type: 'text', max: 80 },
+      { name: 'loja', type: 'text', required: true, max: 60 },
+      { name: 'valor', type: 'number', required: true, min: 0.01 },
+      { name: 'quantidade', type: 'number', min: 0 },
+      { name: 'unidade', type: 'text', max: 8 },
+      { name: 'dia', type: 'text', required: true, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'origem', type: 'select', values: ['fatura', 'compras'], maxSelect: 1 },
+      { name: 'por', type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false },
+    ],
+    indexes: ['CREATE UNIQUE INDEX idx_preco_observado ON precos (casa, artigo, loja, dia, valor)'],
+    regras: {
+      listRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      viewRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (por = "" || por.casa = @request.auth.casa)',
+      updateRule: null,
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+    },
+  },
 ];
 
 // ⚠ O que uma coleção NÃO pode ter. `[coleção, campo, porquê]`.

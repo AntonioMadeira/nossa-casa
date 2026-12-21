@@ -76,7 +76,7 @@ describe('⚠ a ementa: o servidor', () => {
     }
     expect(cria).toMatch(/json\('ingredientes'\)/);
     expect(acresc).toMatch(/\{ name: 'ingredientes', type: 'json', maxSize: 20000 \}/);
-    expect(ler('src/pocketbase.js')).toMatch(/'pratos', 'ementa'\]/);
+    expect(ler('src/pocketbase.js')).toMatch(/'pratos', 'ementa'[,\]]/);
     // ⚠ Desde 27/09/2026 o `db:provar` é um CORREDOR (`provar-tudo.mjs`) que
     // enumera as provas do DISCO. Estar em `db/pocketbase/provar-*.mjs` É estar
     // na bateria — mais forte do que estar numa lista que alguém tem de se

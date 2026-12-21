@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.31.1';
+export const APP_VERSION = '1.32.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -54,6 +54,7 @@ export const AREAS = [
       'O extracto de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
       'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
+      'O PDF de uma fatura de supermercado traz também os produtos: os novos arrumam-se num corredor, os conhecidos mostram a diferença para a última vez, e a fatura avisa quando outra loja vendeu o mesmo mais barato',
       'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. Em fevereiro, o Início conta os dias até 25/02',
     ] },
 
@@ -83,7 +84,8 @@ export const AREAS = [
       'Um artigo pode ser «Só os adultos» (uma prenda) ou «Só eu» — esse só o vê quem o pediu',
       'Cada artigo marca-se como apanhado ou sem stock, e os dois telemóveis veem o mesmo',
       'Fechar a conta regista a despesa e guarda a ida no histórico',
-      'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato',
+      'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
+      'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
     ] },
 
   { area: 'Agenda', icon: 'calendar',
@@ -176,6 +178,10 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.32.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: 'O PDF de uma fatura de supermercado traz agora os produtos e os preços. Em «Confirmar a Fatura» ficam em três montes: Novos (o nome corrige-se e o corredor escolhe-se — a app não o adivinha), Reconhecidos (com a diferença para a última vez nessa loja) e Ignorados (o saco, fechado). A casa aprende a escrita de cada loja, e a fatura seguinte já se reconhece. Por baixo do total, a soma das linhas lidas diz se bate' },
+  { v: '1.32.0', d: '21/12/2026', k: 'novo', a: 'Dinheiro', t: 'Quando outra loja vendeu o mesmo produto mais barato — pelo que a casa lá pagou —, a fatura avisa: «Mais barato no Lidl: 0,99 €» em cada linha e, no cimo, quantos produtos e quanto se poupava. Ao peso compara-se o quilo, e ao pacote a unidade' },
+  { v: '1.32.0', d: '21/12/2026', k: 'alterado', a: 'Compras', t: 'O histórico de preços e os produtos da casa passam a viver no servidor e são os mesmos nos dois telemóveis — antes cada um tinha os seus. Um artigo novo na lista com o nome de um produto já arrumado vem com o corredor dele' },
+  { v: '1.32.0', d: '21/12/2026', k: 'alterado', a: 'Dinheiro', t: 'O Continente e o Lidl reconhecem-se pelo NIF logo na primeira fatura. O Intermarché aprende-se na primeira de cada loja, porque cada uma tem o seu NIF' },
   { v: '1.31.1', d: '21/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, o cartão da Saúde do Painel mostra a medicação a acabar na lista e na linha do tempo, e a frase fala do que é mais urgente — uma caixa que acaba amanhã já não fica atrás de uma receita que expira daqui a três semanas. A caixa que acaba em dois dias ou menos põe o cartão a vermelho' },
   { v: '1.31.1', d: '21/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, na linha do tempo do Painel, a etiqueta de uma marca de hoje ou de daqui a um mês saía do cartão — por cima do menu, à esquerda. Perto das pontas encosta-se agora para dentro' },
   // O que faltava das propostas do mercado (design/o-que-o-mercado-faz-dezembro.dc.html).

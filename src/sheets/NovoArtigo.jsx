@@ -7,7 +7,7 @@ import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
 
 export default function NovoArtigo({ t, user, onClose }) {
-  const { criarArtigo, corredores: seccoes, iconeDaSeccao } = useStore();
+  const { criarArtigo, corredores: seccoes, iconeDaSeccao, produtoDaCasa } = useStore();
   const [form, setForm] = useState({
     label: '',
     // ⚠ O primeiro corredor já ESCOLHIDO, como no protótipo (`itemDraft.s: 0`).
@@ -55,7 +55,13 @@ export default function NovoArtigo({ t, user, onClose }) {
         <Label t={t}>Nome</Label>
         <TextInput accessibilityLabel="Nome do artigo"
           value={form.label}
-          onChangeText={(v) => setForm(f => ({ ...f, label: v }))}
+          onChangeText={(v) => setForm(f => {
+            // Um produto que a casa já arrumou (numa fatura, 21/12/2026) traz
+            // o corredor dele — enquanto ninguém tiver escolhido outro aqui.
+            const conhecido = f.corredorTocado ? null : produtoDaCasa(v);
+            const lembrado = conhecido && seccoes.includes(conhecido.corredor) ? conhecido.corredor : null;
+            return { ...f, label: v, ...(lembrado ? { section: lembrado } : {}) };
+          })}
           placeholder="Ex: Leite meio-gordo · 1 L"
           placeholderTextColor={t.text3}
           maxLength={60}
@@ -86,7 +92,7 @@ export default function NovoArtigo({ t, user, onClose }) {
         sub="Onde este artigo se apanha na loja"
         valor={form.section}
         opcoes={seccoes.map(sec => ({ valor: sec, titulo: sec, icone: iconeDaSeccao(sec) }))}
-        aoEscolher={(sec) => setForm(f => ({ ...f, section: sec }))}
+        aoEscolher={(sec) => setForm(f => ({ ...f, section: sec, corredorTocado: true }))}
         vazio="Esta casa ainda não tem corredores." />
 
       <View style={{ gap: S.sm }}>

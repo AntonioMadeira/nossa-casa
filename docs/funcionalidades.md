@@ -601,6 +601,15 @@ oferece o que ele recusaria.
   na coleção `anos_letivos` (uma linha por ano e por casa; só adultos escrevem, as crianças leem), e
   um ano da casa substitui o da app com o mesmo nome. A partir de 1 de julho, o Início lembra aos
   adultos o ano que falta.
+- **A fatura com produtos** (1.32.0, `design/fatura-com-produtos.dc.html`, desenho B): o PDF de uma fatura
+  de supermercado lê-se também em TEXTO, no aparelho, e as linhas viram produtos em três montes — Novos (nome
+  e corredor por escolher; a app não adivinha), Reconhecidos (preço, diferença para a última vez nessa loja)
+  e Ignorados (o saco, a tara). A casa guarda a escrita de cada loja num produto seu (`produtos.lidos`), e o
+  preço de cada linha é uma observação nova (`precos`, aditiva). Quando outra loja vendeu o mesmo produto mais
+  barato — pelo que a casa lá pagou, não por preços públicos — a linha e o cimo da folha avisam; ao peso
+  compara-se o quilo. O Continente e o Lidl reconhecem-se pelo NIF; o Intermarché na primeira fatura de cada
+  loja. Limites: o leitor foi escrito sem faturas verdadeiras à frente (a soma das linhas contra o total diz
+  quando falha) e uma fotografia dá só o código, não os produtos.
 - **O que faltava das propostas do mercado** (1.31.0, `design/o-que-o-mercado-faz-dezembro.dc.html`):
   - *Fatura em PDF*: «Ler fatura» aceita o PDF da loja. O pdf.js não entra no pacote da app — vive
     em `public/pdfjs/` (copiado do `pdfjs-dist` das devDependencies por `npm run pdfjs:copiar`) e só

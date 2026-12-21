@@ -61,7 +61,7 @@ npm run db:servir     # o servidor. Sem ele a app corre local, e o ecrã de
                       # E depois de o servidor cair, a sessão vai-se: a app
                       # volta ao «Continuar com Google», e só o dono da casa a
                       # pode reabrir. Ver [[servidor-em-baixo-expulsa-o-utilizador]].
-npm run db:provar     # as regras, coleção a coleção — 44 ficheiros, 796 provas (21/12/2026)
+npm run db:provar     # as regras, coleção a coleção — 45 ficheiros, 834 provas (21/12/2026)
                       # ⚠ Desde 27/09 isto é um CORREDOR (`provar-tudo.mjs`) e
                       # não uma cadeia de `&&` no package.json. Três razões, as
                       # três medidas: a cadeia parava ao primeiro erro e escondia

@@ -58,6 +58,7 @@ import { chaveDeDMY, dmyDeChave } from './format';
 import { extractosDe } from './extracto-do-mes';
 import { paraOServidor, paraALoja } from './compras-estado';
 import { SEM_CORREDOR } from './data';
+import { idDaObservacao } from './precos';
 
 export { eEnderecoDeCasa, PORQUE_NAO_SOBE };
 
@@ -392,6 +393,29 @@ export async function puxarCasa() {
     outros: Array.isArray(a.outros) ? a.outros : [],
     por: nomeDoMembro[a.por] || null,
   }));
+  // ── Os produtos da casa e os preços pagos (21/12/2026) ────────────────────
+  //
+  // O produto é o que a fatura passou a trazer: um nome da casa, o corredor e
+  // as escritas das lojas (`lidos`). O preço é uma OBSERVAÇÃO aditiva — o dia
+  // volta à chave `dAAAA-MM-DD` da loja, e o id é o mesmo que o aparelho
+  // calcula, para a mesma compra não aparecer duas vezes.
+  const produtos = (casa.produtos || []).map(p => ({
+    idServidor: p.id,
+    nome: p.nome,
+    corredor: p.corredor || null,
+    ignorar: !!p.ignorar,
+    lidos: Array.isArray(p.lidos) ? p.lidos : [],
+  }));
+  const precos = (casa.precos || []).map(p => {
+    const o = {
+      artigo: p.artigo, rotulo: p.rotulo || p.artigo, loja: p.loja,
+      valor: Number(p.valor) || 0, dia: `d${String(p.dia || '').slice(0, 10)}`,
+      origem: p.origem || null, idServidor: p.id,
+    };
+    if (Number(p.quantidade) > 0) { o.quantidade = Number(p.quantidade); o.unidade = p.unidade || 'un'; }
+    o.id = idDaObservacao(o);
+    return o;
+  });
 
   // ⚠ Sem um `return {` aqui dentro: o guarda `o-que-desce-e-usado` procura o
   // objeto que o `puxarCasa` DEVOLVE pela primeira ocorrência dessas palavras,
@@ -995,6 +1019,8 @@ export async function puxarCasa() {
     pratos,
     ementa,
     anosLetivos,
+    produtos,
+    precos,
     contasFixas,
     contasPagas,
     contratos,
@@ -1127,6 +1153,32 @@ export async function guardarAnoLetivo({ id, casa, ano, ...campos }) {
   const c = servidor.pb.collection('anos_letivos');
   const ja = id ? { id } : await c.getFirstListItem(servidor.pb.filter('ano = {:a}', { a: ano })).catch(() => null);
   return ja ? c.update(ja.id, { ano, ...campos }) : c.create({ casa, ano, ...campos });
+}
+
+// Um produto da casa (21/12/2026). Um por nome (índice único): com `id`
+// altera; sem ele procura pelo nome — outro telemóvel pode tê-lo criado com a
+// fatura dele — e só cria se não houver.
+export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos, por }) {
+  if (!ligado()) return null;
+  const c = servidor.pb.collection('produtos');
+  const campos = {
+    nome: String(nome || '').trim().slice(0, 80), corredor: String(corredor || '').slice(0, 60),
+    ignorar: !!ignorar, lidos: (lidos || []).slice(-100),
+  };
+  const ja = id ? { id } : await c.getFirstListItem(servidor.pb.filter('nome = {:n}', { n: campos.nome })).catch(() => null);
+  return ja ? c.update(ja.id, campos) : c.create({ casa, ...campos, por: por || null });
+}
+
+// Uma observação de preço: aditiva, pela fila — como o dinheiro. O índice
+// único do servidor recusa a mesma compra duas vezes, e a recusa sai da fila.
+export async function precoObservado({ casa, artigo, rotulo, loja, valor, dia, quantidade, unidade, origem, por }) {
+  if (!ligado()) return { enviadas: 0, pendentes: 0 };
+  return servidor.escrever.criar('precos', {
+    casa, artigo: String(artigo).slice(0, 80), rotulo: String(rotulo || '').slice(0, 80),
+    loja: String(loja).slice(0, 60), valor: Math.round(Number(valor) * 100) / 100,
+    dia: isoDeChave(dia), ...(quantidade > 0 ? { quantidade: Number(quantidade), unidade: String(unidade || 'un').slice(0, 8) } : {}),
+    origem: origem === 'fatura' ? 'fatura' : 'compras', por: por || null,
+  });
 }
 
 export async function transferenciaEntreEnvelopes({ casa, de, para, valor, mes, por }) {

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — A fatura com os produtos: três desenhos do ecrã de confirmação</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnTx:#7A5200;
+  --err:#F5222D; --errBg:#FFF1F0; --errTx:#A8071A; --info:#1890FF; --infoTx:#0958D9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+.topo{max-width:1320px;margin:0 auto;padding:28px 24px 8px}
+h1{margin:0 0 4px;font-size:24px}
+.intro{color:var(--t2);max-width:100ch;margin:0 0 10px}
+.fluxo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 4px;font-size:13px;color:var(--t2)}
+.fluxo span{background:var(--surface);border:1px solid var(--divider);border-radius:8px;padding:6px 10px}
+.fluxo span.aqui{border-color:var(--ac);background:var(--acBg);color:var(--acFg);font-weight:700}
+.regras{max-width:1320px;margin:0 auto;padding:4px 24px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.regras div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--t2)}
+.regras b{display:block;font-size:12px;color:var(--slate);margin-bottom:2px}
+.grelha{max-width:1320px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:repeat(3,402px);gap:28px;justify-content:center}
+.ideia{display:flex;flex-direction:column}.ideia .tel{margin-top:auto}
+.ideia h2{margin:8px 0 2px;font-size:19px}
+.ideia p{margin:0 0 6px;color:var(--t2);font-size:13.5px}
+.pc{display:grid;gap:8px;margin:8px 0 12px}
+.pc div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--t2)}
+.pc b{display:block;font-size:12px;color:var(--slate);margin-bottom:2px}
+.pc ul{margin:0;padding-left:18px}
+.rec{outline:2px solid var(--ac);outline-offset:6px;border-radius:12px}
+.rot{font:700 12px inherit;color:var(--acFg);margin:0 0 6px}
+
+/* Telemóvel 402 × 874 */
+.tel{width:402px;height:874px;border-radius:44px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:40px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab b{display:block;font-size:19px;line-height:1.2}.cab small{color:rgba(255,255,255,.72);font-size:12px;font-weight:600}
+.conteudo{flex:1;min-height:0;position:relative}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--chrome);display:flex;justify-content:space-around;padding:6px 4px 14px}
+.rodape div{min-width:64px;min-height:48px;display:grid;place-items:center;font-size:11px;color:rgba(255,255,255,.66);font-weight:600}
+.rodape div.sim{color:#fff}
+.veu{position:absolute;inset:0;background:rgba(15,15,25,.38);z-index:20}
+.folha{position:absolute;left:0;right:0;bottom:0;top:6px;z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.fcab{display:flex;align-items:flex-start;padding:16px 16px 4px}
+.fcab b{font-size:19px;display:block;font-weight:500}.fcab small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;color:var(--t3);margin-top:-8px;margin-right:-8px;font-size:20px}
+.fcorpo{flex:1;min-height:0;overflow:hidden;padding:4px 16px 8px;display:flex;flex-direction:column;gap:8px;position:relative}
+.fcorpo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,var(--card))}
+.facao{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--divider)}
+.btxt{min-width:76px;min-height:44px;display:grid;place-items:center;font:600 14px inherit;color:var(--acFg)}
+.prim{flex:1;min-height:48px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 15px inherit;display:grid;place-items:center}
+
+.talao{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 14px}
+.talao b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+.talao small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.talao .tot{display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--divider);font-size:14px}
+.talao .tot strong{font-size:16px}
+.bate{font-size:12px;font-weight:600;color:var(--okTx);display:flex;gap:6px;align-items:center}
+.etq{font-size:11px;font-weight:700;color:var(--okTx);background:var(--okBg);border-radius:999px;padding:1px 8px}
+.sec{display:flex;align-items:center;gap:8px;margin:6px 0 0;font:600 13px inherit;color:var(--acFg)}
+.sec::after{content:"";flex:1;height:1px;background:var(--divider)}
+.sec small{color:var(--t3);font-weight:600}
+.l{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--divider);font-size:14.5px}
+.l .t{min-width:0;flex:1}
+.l .t small{display:block;font-size:11.5px;color:var(--t3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l .p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.l .p small{display:block;font-size:11px;font-weight:700}
+.sobe{color:var(--errTx)}.desce{color:var(--okTx)}
+.estado{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.e-lig{background:var(--ok)}.e-novo{background:var(--warn)}.e-ign{background:var(--border)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px 12px;font-size:14px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.campo .seta{margin-left:auto;color:var(--t3)}
+.campo.por{border-color:var(--warn);background:var(--warnBg);color:var(--warnTx);font-weight:600}
+.novoBloco{border:1px solid var(--divider);border-left:4px solid var(--warn);border-radius:6px;padding:8px 10px;display:grid;gap:6px;background:var(--surface)}
+.novoBloco .cima{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.novoBloco .cima small{display:block;font-size:11.5px;color:var(--t3);font-weight:600}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mini{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);display:grid;place-items:center}
+.mini.ac{border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+.resumo{display:flex;gap:6px;flex-wrap:wrap}
+.resumo span{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;border:1px solid}
+.r-lig{color:var(--okTx);border-color:var(--ok)!important;background:var(--okBg)}
+.r-novo{color:var(--warnTx);border-color:var(--warn)!important;background:var(--warnBg)}
+.r-ign{color:var(--t3);border-color:var(--border)!important;background:var(--subtle)}
+.passo{font-size:12px;font-weight:700;color:var(--slate)}
+.barraP{height:6px;border-radius:3px;background:var(--subtle);overflow:hidden}.barraP i{display:block;height:100%;background:var(--ac)}
+.grande{border:1px solid var(--divider);border-radius:10px;background:var(--surface);padding:14px;display:grid;gap:10px}
+.grande .nome{font-size:13px;color:var(--t3);font-weight:600}
+.grande .lido{font:600 17px ui-monospace,Consolas,monospace;color:var(--t1)}
+.grande .preco{font-size:22px;font-weight:600}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.dica{font-size:12px;color:var(--t3)}
+.nota{max-width:1320px;margin:0 auto;padding:0 24px 40px;color:var(--t2);font-size:13.5px}
+.nota h2{font-size:17px;margin:0 0 4px}
+.nota li{margin:2px 0}
+</style>
+</head>
+<body>
+<div class="topo">
+  <h1>A fatura com os produtos — o ecrã de confirmação</h1>
+  <p class="intro">Pedido de 21/12/2026: «ao ler uma fatura de um supermercado, identificar o mesmo, identificar os produtos (se não existirem pede para criar e pôr na secção) e os preços». O código QR não traz produtos: as linhas vêm do <b>texto</b> da fatura (o PDF, lido no aparelho; ou a fotografia do talão, lida pelo servidor da casa). Os três desenhos mostram a mesma fatura de exemplo — 15 linhas e um desconto, que somam os 47,83 € do código.</p>
+  <div class="fluxo"><span>Ler fatura</span>→<span>PDF ou fotografia</span>→<span>o código QR + o texto</span>→<span class="aqui">Confirmar a Fatura</span>→<span>Registar 47,83 €</span></div>
+</div>
+<div class="regras">
+  <div><b>Igual nos três</b>A loja reconhecida pelo NIF (uma tabela das cadeias, e o que a casa já ensinou). O talão de cima é o de hoje, mais a prova de que <b>a soma das linhas bate com o total</b>.</div>
+  <div><b>Cada linha, três destinos</b><span class="estado e-lig" style="display:inline-block"></span> ligada a um artigo da casa · <span class="estado e-novo" style="display:inline-block"></span> nova (cria-se, com o corredor) · <span class="estado e-ign" style="display:inline-block"></span> ignorada (sacos, tara, depósitos). O desconto não é um artigo.</div>
+  <div><b>O que fica</b>O preço de cada artigo nesta loja entra no histórico que já existe («onde é mais barato»), e a abreviatura fica aprendida: «IOG NAT PACK4» é «Iogurtes naturais» da próxima vez.</div>
+</div>
+
+<div class="grelha">
+
+<!-- ═════════════ A ═════════════ -->
+<div class="ideia">
+  <p class="rot">Desenho A</p>
+  <h2>Uma lista, pela ordem do talão</h2>
+  <p>As linhas como vêm na fatura. Cada uma diz o que leu (pequeno) e o artigo da casa (grande); as novas trazem «Escolher o corredor» por baixo. Tocar numa linha abre a escolha do artigo — uma linha, um destino.</p>
+  <div class="pc">
+    <div><b>A favor</b><ul><li>Confere-se com o papel na mão, linha a linha</li><li>O mais simples de construir</li></ul></div>
+    <div><b>Contra</b><ul><li>Com 40 linhas, as 3 novas perdem-se no meio</li><li>Rola-se muito para chegar ao «Registar»</li></ul></div>
+  </div>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Dinheiro</b><small>Conta conjunta · Dezembro de 2026</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Confirmar a Fatura</b><small>15 linhas lidas · nada saiu deste aparelho</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="talao"><b>Supermercado do Bairro <span class="etq">reconhecido</span></b><small>NIF 509 123 456 · 19/12/2026 · FS 1/1423</small>
+            <div class="tot"><span>Total</span><strong>47,83&nbsp;€</strong></div>
+            <div class="bate">✓ A soma das 15 linhas e do desconto dá 47,83&nbsp;€</div></div>
+          <div class="sec">Produtos <small>3 novos</small></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Iogurtes naturais<small>IOG NAT PACK4 · Laticínios</small></div><div class="p">1,29&nbsp;€</div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Leite meio-gordo<small>LEITE MG UHT 1L X6 · Laticínios</small></div><div class="p">5,34&nbsp;€<small class="sobe">+0,12&nbsp;€</small></div></div>
+          <div class="l"><span class="estado e-novo"></span><div class="t">Pão de forma integral<small>PAO FORMA INTEGRAL · novo</small></div><div class="p">1,49&nbsp;€</div></div>
+          <div class="campo por">Escolher o corredor<span class="seta">⌄</span></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Bananas<small>BANANA 0,935 KG × 1,19 · Fruta</small></div><div class="p">1,11&nbsp;€</div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Detergente da loiça<small>DETERG LOICA · Limpeza</small></div><div class="p">2,79&nbsp;€<small class="desce">−0,30&nbsp;€</small></div></div>
+          <div class="l"><span class="estado e-novo"></span><div class="t">Queijo flamengo fatiado<small>QUEIJO FLAMENGO FAT · novo</small></div><div class="p">2,39&nbsp;€</div></div>
+          <div class="campo por">Escolher o corredor<span class="seta">⌄</span></div>
+          <div class="l"><span class="estado e-ign"></span><div class="t" style="color:var(--t3)">Saco reutilizável<small>SACO REUTILIZAVEL · não é um artigo</small></div><div class="p" style="color:var(--t3)">0,10&nbsp;€</div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Azeite virgem extra<small>AZEITE VIRG EXTRA 0,75L · Mercearia</small></div><div class="p">6,99&nbsp;€</div></div>
+        </div>
+        <div class="facao"><div class="btxt">Ler outra</div><div class="prim">Registar 47,83&nbsp;€</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div class="sim">Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+
+<!-- ═════════════ B ═════════════ -->
+<div class="ideia">
+  <p class="rot">Desenho B — o que recomendo</p>
+  <h2>Três montes: Novos, Reconhecidos, Ignorados</h2>
+  <p>O que pede uma decisão vem primeiro e já aberto: cada novo com o nome (que se corrige) e o corredor. Os reconhecidos vêm numa lista compacta com o preço e a diferença para a última vez. Os ignorados no fim, fechados.</p>
+  <div class="pc">
+    <div><b>A favor</b><ul><li>Os 3 novos estão à vista, venha a fatura com 15 ou 60 linhas</li><li>A subida do leite salta à vista — é o que se quer saber</li><li>À segunda ida à mesma loja quase só há «Reconhecidos»</li></ul></div>
+    <div><b>Contra</b><ul><li>Perde a ordem do papel — conferir com o talão é mais difícil</li></ul></div>
+  </div>
+  <div class="tel rec"><div class="raiz">
+    <div class="cab"><div><b>Dinheiro</b><small>Conta conjunta · Dezembro de 2026</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Confirmar a Fatura</b><small>15 linhas lidas · nada saiu deste aparelho</small></div><div class="x">✕</div></div>
+        <div class="fcorpo">
+          <div class="talao"><b>Supermercado do Bairro <span class="etq">reconhecido</span></b><small>NIF 509 123 456 · 19/12/2026 · FS 1/1423</small>
+            <div class="tot"><span>Total</span><strong>47,83&nbsp;€</strong></div>
+            <div class="bate">✓ A soma das linhas dá 47,83&nbsp;€ (com −0,99&nbsp;€ de desconto)</div></div>
+          <div class="sec">Novos <small>3 · criam-se na lista</small></div>
+          <div class="novoBloco"><div class="cima"><div style="flex:1">Pão de forma integral<small>PAO FORMA INTEGRAL</small></div><b>1,49&nbsp;€</b></div>
+            <div class="dois"><div class="campo por">Corredor<span class="seta">⌄</span></div><div class="mini">Ignorar</div></div></div>
+          <div class="novoBloco"><div class="cima"><div style="flex:1">Queijo flamengo fatiado<small>QUEIJO FLAMENGO FAT</small></div><b>2,39&nbsp;€</b></div>
+            <div class="dois"><div class="campo">Charcutaria<span class="seta">⌄</span></div><div class="mini">Ignorar</div></div></div>
+          <div class="novoBloco"><div class="cima"><div style="flex:1">Tomate cherry<small>TOMATE CHERRY</small></div><b>2,19&nbsp;€</b></div>
+            <div class="dois"><div class="campo">Hortaliça<span class="seta">⌄</span></div><div class="mini">Ignorar</div></div></div>
+          <div class="sec">Reconhecidos <small>11 · tocar para trocar o artigo</small></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Leite meio-gordo<small>Laticínios</small></div><div class="p">5,34&nbsp;€<small class="sobe">+0,12&nbsp;€</small></div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Detergente da loiça<small>Limpeza</small></div><div class="p">2,79&nbsp;€<small class="desce">−0,30&nbsp;€</small></div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Frango, peito filetes<small>Talho</small></div><div class="p">7,48&nbsp;€</div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Azeite virgem extra<small>Mercearia</small></div><div class="p">6,99&nbsp;€</div></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Papel higiénico<small>Papel</small></div><div class="p">5,99&nbsp;€</div></div>
+        </div>
+        <div class="facao"><div class="btxt">Ler outra</div><div class="prim">Registar 47,83&nbsp;€</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div class="sim">Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+
+<!-- ═════════════ C ═════════════ -->
+<div class="ideia">
+  <p class="rot">Desenho C</p>
+  <h2>Um novo de cada vez</h2>
+  <p>Os reconhecidos tratam-se sozinhos e ficam num resumo. Os novos aparecem um a um, em grande: o que se leu, o nome que fica, o corredor, e «Criar» ou «Ignorar». No fim, o resumo e «Registar».</p>
+  <div class="pc">
+    <div><b>A favor</b><ul><li>Uma decisão de cada vez — o mais fácil com o saco numa mão</li><li>Letra grande para a abreviatura lida</li></ul></div>
+    <div><b>Contra</b><ul><li>Um passo a mais por cada novo — com 10 novos, cansa</li><li>Os reconhecidos quase não se veem: uma ligação errada passa</li></ul></div>
+  </div>
+  <div class="tel"><div class="raiz">
+    <div class="cab"><div><b>Dinheiro</b><small>Conta conjunta · Dezembro de 2026</small></div></div>
+    <div class="conteudo"><div class="veu"></div>
+      <div class="folha">
+        <div class="fcab"><div><b>Confirmar a Fatura</b><small>Supermercado do Bairro · 47,83&nbsp;€</small></div><div class="x">✕</div></div>
+        <div class="fcorpo" style="gap:12px">
+          <div class="resumo"><span class="r-lig">11 reconhecidos</span><span class="r-novo">3 novos</span><span class="r-ign">1 ignorado</span></div>
+          <div class="passo">Novo 1 de 3</div>
+          <div class="barraP"><i style="width:33%"></i></div>
+          <div class="grande">
+            <div class="nome">Na fatura</div>
+            <div class="lido">PAO FORMA INTEGRAL</div>
+            <div class="preco">1,49&nbsp;€</div>
+            <div><div class="lbl">O nome na lista de compras</div><div class="campo" style="margin-top:4px;color:var(--t1)">Pão de forma integral</div></div>
+            <div><div class="lbl">Corredor</div><div class="campo" style="margin-top:4px;color:var(--t1)">Padaria<span class="seta">⌄</span></div></div>
+            <div class="dica">Da próxima vez, «PAO FORMA INTEGRAL» já vem ligado a este artigo.</div>
+          </div>
+          <div class="dois"><div class="mini">Ignorar</div><div class="mini ac">Criar e seguinte</div></div>
+          <div class="sec">Os 11 reconhecidos <small>ver</small></div>
+          <div class="l"><span class="estado e-lig"></span><div class="t">Leite meio-gordo<small>subiu 0,12&nbsp;€ desde a última vez</small></div><div class="p">5,34&nbsp;€</div></div>
+        </div>
+        <div class="facao"><div class="btxt">Voltar</div><div class="prim" style="opacity:.55">Registar (faltam 2 novos)</div></div>
+      </div>
+    </div>
+    <div class="rodape"><div>Início</div><div class="sim">Dinheiro</div><div>Tarefas</div><div>Compras</div><div>Agenda</div></div>
+  </div></div>
+</div>
+
+</div>
+
+<div class="nota">
+  <h2>Decisões que valem para os três</h2>
+  <ul>
+    <li><b>A soma tem de bater.</b> Se as linhas lidas não somarem o total do código, a folha diz quanto falta («faltam 1,20 € — uma linha não se leu») e deixa registar à mesma: a despesa é o total do código, que é exato.</li>
+    <li><b>Um artigo criado entra no corredor escolhido, mas não na lista de compras «por comprar»</b> — já foi comprado. Fica no catálogo da casa, com o preço desta loja.</li>
+    <li><b>Os artigos que estavam na lista e vêm na fatura</b> podiam ficar marcados como apanhados. Fica por decidir: é útil, mas mexe na lista de outra pessoa.</li>
+    <li><b>Talão de papel:</b> a mesma folha, mas o texto vem do servidor da casa e chega uns segundos depois («A ler o talão…»). Uma linha mal lida corrige-se tocando nela.</li>
+    <li><b>Computador:</b> a mesma folha, mais larga — no B, os novos à esquerda e os reconhecidos à direita.</li>
+    <li>Alvos de 44 px, preços com o formato da casa (<code>EUR</code>), sem emoji, cores do esquema de quem olha.</li>
+  </ul>
+</div>
+</body>
+</html>

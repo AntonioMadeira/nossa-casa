@@ -86,7 +86,8 @@ export const O_QUE_SOBE = {
   itemEdits: ['campo', 'As alterações de um artigo — rótulo, corredor, estimativa, habitual — vão para a própria linha em `artigos`. O mapa existe porque uma SEMENTE do `data.js` não se pode editar no sítio, e é a mesma forma do `taskEdits`.', 'alterarArtigo'],
   itemOrder: ['campo', 'O `posto` da linha do artigo, dentro do corredor. É da CASA e não de quem olha: a lista do Modo Compras é o percurso da loja, e se a ordem fosse de cada um os dois adultos andavam por caminhos diferentes. Mesma razão do `taskOrder`.'],
   shopHistory: ['linhas', 'As últimas dez `listas_compras` FECHADAS, com o `total` que a ida custou. Era uma lista escrita no telefone de quem foi ao supermercado: quem não tinha ido via o histórico vazio.', 'shopHistory'],
-  precos: ['local', 'O histórico de preços por artigo e loja. Não tem coleção no servidor: são observações deste dispositivo, e a comparação entre lojas ainda é local. É a lacuna maior que resta nas compras.'],
+  precos: ['linhas', 'A coleção `precos` (21/12/2026): uma observação por produto, loja, dia e valor, aditiva e com índice único — a mesma compra não entra duas vezes. Sobe pela fila ao fechar a conta das compras e ao registar uma fatura com produtos. Só os adultos a leem; lê-se o último ano. O histórico de antes desse dia fica neste aparelho e junta-se ao do servidor.', 'precoObservado'],
+  produtos: ['linhas', 'A coleção `produtos` (21/12/2026): o nome da casa, o corredor e as escritas das lojas na fatura (`lidos`), com índice único por nome. É o que liga duas lojas ao mesmo produto. Só os adultos a leem.', 'guardarProduto'],
   precoPago: ['local', 'O que se escreveu no corredor NESTA ida. É um rascunho: vira observações ao fechar a conta, e limpa-se.'],
 
   // ── Regras e listas da casa ───────────────────────────────────────────────

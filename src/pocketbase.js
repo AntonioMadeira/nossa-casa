@@ -889,7 +889,11 @@ const COLECOES = ['casas', 'membros', 'eventos', 'tarefas', 'tarefas_feitas',
   'anos_letivos',
   // A ementa da semana: os pratos da casa (com os ingredientes dentro) e o
   // jantar de cada dia.
-  'pratos', 'ementa'];
+  'pratos', 'ementa',
+  // Os produtos da casa e os preços pagos (21/12/2026): o que a fatura do
+  // supermercado traz. Só os adultos os leem — a uma criança o servidor
+  // devolve vazio, e o modo criança não tem preços.
+  'produtos', 'precos'];
 
 // ── As coleções que CRESCEM sem fim, e o que delas se lê ─────────────────────
 //
@@ -937,6 +941,9 @@ const OPCOES_POR_COLECAO = {
   // diante — um dia a mais, e não «só hoje», porque o dia do servidor é UTC e
   // o da app é o de Lisboa; entre a meia-noite e a uma hora não coincidem. A
   // loja fica com as de HOJE e mais nenhuma; isto só evita descarregar um ano.
+  // Os preços crescem com cada fatura (umas 40 linhas por semana): pede-se o
+  // último ano, que é o que a comparação entre lojas usa.
+  precos: { filtro: () => `dia >= "${new Date(Date.now() - 366 * 86400000).toISOString().slice(0, 10)}"` },
   trocas_tarefas: { filtro: () => {
     const ontem = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     return `dia >= "${ontem} 00:00:00"`;

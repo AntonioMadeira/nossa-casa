@@ -1,15 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, TextInput, useWindowDimensions } from 'react-native';
 import jsQR from 'jsqr';
 import { useStore } from './store';
 import { S, R, FONT, corSobre } from './theme';
-import { EUR } from './format';
+import { EUR, plural } from './format';
 import { Primary, Label, Toggle, Avatar, avatarDe } from './ui';
 import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
 import Sheet from './Sheet';
-import { procurarNoPdf } from './ler-pdf';
+import { lerPdf } from './ler-pdf';
+import ProdutosDaFatura from './ProdutosDaFatura';
+import {
+  linhasDaFatura, prepararLinhas, maisBaratoNoutraLoja, resumoDoMaisBarato, diferencaDoTotal, somaDasLinhas,
+} from './fatura-linhas';
 import { useIsDesktop } from './desktop/useIsDesktop';
 import {
   lerCodigoDaFatura, pessoaDoNif, nifValido, formatarNif, CATEGORIAS_IRS, CONSUMIDOR_FINAL,
@@ -34,6 +38,12 @@ import {
  * num `canvas` com o pdf.js, que vive em `public/pdfjs/` e só se descarrega
  * quando alguém escolhe um PDF — ver `src/ler-pdf.js`. Lido aqui, como a
  * fotografia.
+ *
+ * E os PRODUTOS (21/12/2026, o desenho B de `design/fatura-com-produtos.dc.html`):
+ * o código não os traz, o texto do PDF traz. As linhas lidas vão em três
+ * montes (`ProdutosDaFatura`), e cada preço fica no histórico da casa — com o
+ * aviso de outra loja que vendeu o mesmo mais barato. Uma FOTOGRAFIA dá só o
+ * talão: ler letras de uma imagem neste aparelho é outro trabalho.
  */
 
 const QUALQUER_IMAGEM = 'image/' + '*';
@@ -57,7 +67,8 @@ function codigoEm(fonte, W, H, lado, inversao = 'dontInvert') {
 const ddmmaaaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 export default function LerFatura({ t, user, onClose }) {
-  const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida } = useStore();
+  const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida,
+    confirmarProdutos, seccoes } = useStore();
   const desktop = useIsDesktop();
   const { height: altJanela } = useWindowDimensions();
   const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
@@ -69,6 +80,10 @@ export default function LerFatura({ t, user, onClose }) {
   const [fatura, setFatura] = useState(null);
   const [form, setForm] = useState(null);
   const [porCima, setPorCima] = useState(false);       // a arrastar um ficheiro por cima
+  // As linhas do texto do PDF (vazias numa fotografia) e o que se mudou nelas.
+  const [linhasLidas, setLinhasLidas] = useState([]);
+  const [deFoto, setDeFoto] = useState(false);
+  const [escolhas, setEscolhas] = useState({});
 
   const video = useRef(null);
   const fluxo = useRef(null);
@@ -81,7 +96,7 @@ export default function LerFatura({ t, user, onClose }) {
   useEffect(() => pararCamara, []);
 
   // O código lido: ou é uma fatura, e passa-se ao talão, ou diz-se porquê não.
-  const lido = (texto) => {
+  const lido = (texto, linhasDoPdf = null) => {
     const f = lerCodigoDaFatura(texto);
     if (!f) { setDica('Este código não é de uma fatura portuguesa.'); return false; }
     pararCamara();
@@ -89,6 +104,9 @@ export default function LerFatura({ t, user, onClose }) {
     const nomes = envelopes.map(e => e.name);
     const pessoa = pessoaDoNif(f.nifAdquirente, s.nifs);
     setFatura(f);
+    setLinhasLidas(linhasDoPdf ? linhasDaFatura(linhasDoPdf) : []);
+    setDeFoto(!linhasDoPdf);
+    setEscolhas({});
     setForm({
       loja: conhecida.nome || '',
       envelope: nomes.includes(conhecida.envelope) ? conhecida.envelope
@@ -165,11 +183,11 @@ export default function LerFatura({ t, user, onClose }) {
   const [aLerPdf, setALerPdf] = useState(false);
   const doPdf = (ficheiro) => {
     setALerPdf(true); setDica('A ler o PDF…');
-    procurarNoPdf(ficheiro, LADO_DA_IMAGEM, (c) => codigoEm(c, c.width, c.height, LADO_DA_IMAGEM, 'attemptBoth')
+    lerPdf(ficheiro, LADO_DA_IMAGEM, (c) => codigoEm(c, c.width, c.height, LADO_DA_IMAGEM, 'attemptBoth')
       || codigoEm(c, c.width, c.height, 1000, 'attemptBoth'))
-      .then((texto) => {
-        if (!texto) { setErro('Não se encontrou o código QR neste PDF. Uma fotografia da fatura também serve.'); return; }
-        if (!lido(texto)) setErro('O código deste PDF não é de uma fatura portuguesa.');
+      .then(({ codigo, linhas }) => {
+        if (!codigo) { setErro('Não se encontrou o código QR neste PDF. Uma fotografia da fatura também serve.'); return; }
+        if (!lido(codigo, linhas)) setErro('O código deste PDF não é de uma fatura portuguesa.');
       })
       .catch((e) => setErro(/password/i.test(String(e && e.name) + String(e && e.message))
         ? 'Este PDF tem palavra-passe. Abra-o, faça uma captura da página com o código e escolha-a aqui.'
@@ -178,7 +196,33 @@ export default function LerFatura({ t, user, onClose }) {
   };
 
   const fechar = () => { pararCamara(); onClose(); };
-  const outra = () => { setFatura(null); setForm(null); setErro(null); setDica(null); setEtapa('ler'); };
+  const outra = () => {
+    setFatura(null); setForm(null); setErro(null); setDica(null);
+    setLinhasLidas([]); setEscolhas({}); setEtapa('ler');
+  };
+
+  // ── Os produtos: as linhas lidas, reconhecidas, com as escolhas por cima ──
+  //
+  // Recalcula-se com o nome da loja: a diferença para a última vez e a outra
+  // loja mais barata dependem dela. Um nome mudado à mão volta a comparar.
+  const lojaEscrita = form ? form.loja.trim() : '';
+  const preparadas = useMemo(() => (fatura && linhasLidas.length
+    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: s.produtos || [], precos: s.precos || [] })
+    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, s.precos]);
+  const linhas = preparadas.map(l => {
+    const e = escolhas[l.i];
+    if (!e) return l;
+    const m = { ...l, ...e };
+    if (e.produto !== undefined && e.produto !== l.produto) {
+      m.maisBarato = m.produto ? maisBaratoNoutraLoja(s.precos || [], m.produto, lojaEscrita, m.valor, m.quantidade) : null;
+      m.diferenca = null;
+    }
+    if (m.estado === 'ignorado') m.maisBarato = null;
+    return m;
+  });
+  const mudarLinha = (i, campos) => setEscolhas(x => ({ ...x, [i]: { ...(x[i] || {}), ...campos } }));
+  const novosSemNome = linhas.some(l => l.estado === 'novo' && !String(l.produto || '').trim());
+  const resumo = resumoDoMaisBarato(linhas);
 
   // ── O registo ─────────────────────────────────────────────────────────────
   const nifSemDono = fatura && fatura.nifAdquirente !== CONSUMIDOR_FINAL && !pessoaDoNif(fatura.nifAdquirente, s.nifs);
@@ -190,6 +234,8 @@ export default function LerFatura({ t, user, onClose }) {
     // O NIF de quem a casa ainda não sabia fica guardado — a próxima fatura
     // dessa pessoa já se reconhece sozinha.
     if (nifSemDono && form.donoDoNif && nifValido(f.nifAdquirente)) guardarNif(form.donoDoNif, f.nifAdquirente);
+    // Os produtos e os preços, com o dia da FATURA — é nesse dia que custou.
+    if (linhas.length) confirmarProdutos(linhas, { nif: f.nifEmitente, loja: form.loja, dia: `d${f.data}` });
     registarDespesa({
       envelope: form.envelope, valor: f.total, descricao: form.loja.trim(),
       pagador: form.pagador, divideMeias: form.meias,
@@ -281,7 +327,7 @@ export default function LerFatura({ t, user, onClose }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
           {botaoDeTexto('Ler outra', outra, 'Ler outra fatura')}
           <View style={{ flex: 1 }}>
-            <Primary t={t} comum disabled={!form.envelope || !!repetida} label={`Registar ${EUR(f.total)}`} onPress={registar} />
+            <Primary t={t} comum disabled={!form.envelope || !!repetida || novosSemNome} label={`Registar ${EUR(f.total)}`} onPress={registar} />
           </View>
         </View>
       )}>
@@ -293,11 +339,21 @@ export default function LerFatura({ t, user, onClose }) {
         <View style={{ height: 1, backgroundColor: t.divider, marginVertical: S.sm }} />
         {linhaDoTalao('IVA', EUR(f.iva))}
         {linhaDoTalao('Total', EUR(f.total), true)}
+        {linhas.length ? <SomaDasLinhas t={t} linhas={linhas} total={f.total} /> : null}
       </View>
 
       {f.motivo ? <Aviso t={t} texto={f.motivo} /> : (
         <>
           {repetida ? <Aviso t={t} texto={`Esta fatura já foi registada (${ddmmaaaa(repetida.data)}). Registá-la outra vez gastava o dinheiro duas vezes.`} /> : null}
+
+          {resumo.n ? (
+            <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
+              <Icon name="storefront" size={20} color={t.state.warnTexto} />
+              <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.text1 }}>
+                {`${resumo.n === 1 ? 'Um produto foi mais barato' : `${resumo.n} produtos foram mais baratos`} noutra loja — poupava ${EUR(resumo.poupanca)}.`}
+              </Text>
+            </View>
+          ) : null}
 
           <View style={{ gap: S.sm }}>
             <Label t={t}>Nome da loja</Label>
@@ -334,6 +390,14 @@ export default function LerFatura({ t, user, onClose }) {
               aoEscolher={(v) => setForm(x => ({ ...x, categoria: v }))} />
           )}
 
+          {linhas.length ? (
+            <ProdutosDaFatura t={t} linhas={linhas} corredores={seccoes || []} mudar={mudarLinha} />
+          ) : deFoto ? (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
+              Os produtos e os preços leem-se do PDF da fatura. De uma fotografia, só o código.
+            </Text>
+          ) : null}
+
           <CampoDeEscolha t={t} rotulo="Envelope" titulo="Envelope" sub="Onde esta despesa entra"
             valor={form.envelope}
             opcoes={envelopes.map(e => ({ valor: e.name, titulo: e.name }))}
@@ -356,6 +420,25 @@ export default function LerFatura({ t, user, onClose }) {
         </>
       )}
     </Sheet>
+  );
+}
+
+// A soma das linhas lidas contra o total do código. O leitor de linhas foi
+// escrito sem as faturas verdadeiras à frente (`src/fatura-linhas.js`): é aqui
+// que um engano dele se vê. O que se regista é SEMPRE o total do código.
+function SomaDasLinhas({ t, linhas, total }) {
+  const falta = diferencaDoTotal(linhas, total);
+  const descontos = linhas.filter(l => l.tipo === 'desconto').reduce((a, l) => a + l.valor, 0);
+  const bate = falta === 0;
+  return (
+    <View style={{ flexDirection: 'row', gap: S.sm, alignItems: 'flex-start', marginTop: S.xs }}>
+      <Icon name={bate ? 'check' : 'warning'} size={16} color={bate ? t.state.okTexto : t.state.warnTexto} />
+      <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: bate ? t.state.okTexto : t.state.warnTexto }}>
+        {bate
+          ? `${linhas.length === 1 ? 'A linha lida soma' : `As ${plural(linhas.length, 'linha lida', 'linhas lidas')} somam`} ${EUR(total)}${descontos ? ` (com ${EUR(descontos)} de descontos)` : ''}.`
+          : `As linhas lidas somam ${EUR(somaDasLinhas(linhas))} — ${falta > 0 ? 'faltam' : 'sobram'} ${EUR(Math.abs(falta))}. Regista-se o total do código.`}
+      </Text>
+    </View>
   );
 }
 
