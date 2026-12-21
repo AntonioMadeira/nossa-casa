@@ -156,7 +156,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 
 ## 2. AUTENTICAÇÃO & ENTRADA
 - [x] Entrar — Continuar com Google
-- [x] Modo Criança — PIN de 4 dígitos
+- [x] Modo Criança — PIN de 6 dígitos (1.33.1: a entrada e «O Meu PIN» diziam 4)
 - [ ] **PENDENTE:** Ao entrar — popup do evento novo do Google Calendar (Adicionar, Adicionar Só para Mim, Ignorar)
 
 ## 3. DINHEIRO & FINANÇAS

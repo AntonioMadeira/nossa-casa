@@ -325,7 +325,7 @@ garantias, com a linha a abrir a ficha desse contrato. O cabeçalho conta os con
 
 ## 3.12 Modo criança
 
-PIN de 4 dígitos, sem valor de fábrica, com limite de tentativas e bloqueio. Três entradas:
+PIN de 6 dígitos (os antigos de 4 continuam a entrar), sem valor de fábrica, com limite de tentativas e bloqueio. Três entradas:
 **Tarefas** (alvos maiores, marca como *a confirmar*), **Compras** (a lista da casa corredor a
 corredor, sem preços, e *Pedir um artigo* — 11/09/2026) e **O Meu Cofre** (saldo, movimentos,
 o **objetivo** — «Bicicleta, 120 €», escolhido pela criança, com a barra a encher e as semanadas que

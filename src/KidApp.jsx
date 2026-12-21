@@ -9,6 +9,7 @@ import Icon from './Icon';
 import { MarcaDeAgua } from './ui';
 import { Card, SectionTitle, Pill, Empty, Label, Primary, Tile, Row, Avatar, avatarDe, Linha, BotaoCompacto, NumField, MarcaDeEstado, MARCA_DA_CRIANCA } from './ui';
 import Sheet from './Sheet';
+import Confirm from './Confirm';
 import CampoDeEscolha from './CampoDeEscolha';
 import EscolherAvatar from './sheets/EscolherAvatar';
 import ProporTroca from './sheets/ProporTroca';
@@ -97,7 +98,9 @@ function FolhaDoPin({ t, kid, onClose }) {
     borderWidth: 1, borderColor: t.border, borderRadius: R.row, backgroundColor: t.card,
     fontFamily: FONT.ui, fontSize: 16, color: t.text1, letterSpacing: 4,
   };
-  const pronto = /^\d{4}$/.test(atual) && /^\d{4}$/.test(novo) && /^\d{4}$/.test(outraVez);
+  // O PIN novo tem 6 dígitos, como o servidor exige (`pin.pb.js`); o atual
+  // aceita 4 a 6, porque quem ainda tem um PIN antigo de 4 entra com ele.
+  const pronto = /^\d{4,6}$/.test(atual) && /^\d{6}$/.test(novo) && /^\d{6}$/.test(outraVez);
 
   const guardar = async () => {
     if (novo !== outraVez) { setErro('O PIN novo não está igual nas duas caixas.'); return; }
@@ -109,7 +112,7 @@ function FolhaDoPin({ t, kid, onClose }) {
   };
 
   return (
-    <Sheet t={t} title="O Meu PIN" sub="Quatro dígitos, só seus" onClose={onClose}
+    <Sheet t={t} title="O Meu PIN" sub="Seis dígitos, só seus" onClose={onClose}
       action={feito
         ? <Primary t={t} comum label="Fechar" onPress={onClose} />
         : <Primary t={t} comum label={aGuardar ? 'A guardar…' : 'Guardar o PIN novo'}
@@ -120,24 +123,24 @@ function FolhaDoPin({ t, kid, onClose }) {
         <View style={{ gap: S.lg }}>
           <View>
             <Label t={t}>PIN atual</Label>
-            <TextInput value={atual} onChangeText={setAtual} keyboardType="numeric" maxLength={4}
-              secureTextEntry placeholder="••••" placeholderTextColor={t.text3}
+            <TextInput value={atual} onChangeText={setAtual} keyboardType="numeric" maxLength={6}
+              secureTextEntry placeholder="••••••" placeholderTextColor={t.text3}
               accessibilityLabel="PIN atual" style={campo} />
           </View>
           <View>
             <Label t={t}>PIN novo</Label>
-            <TextInput value={novo} onChangeText={setNovo} keyboardType="numeric" maxLength={4}
-              secureTextEntry placeholder="••••" placeholderTextColor={t.text3}
+            <TextInput value={novo} onChangeText={setNovo} keyboardType="numeric" maxLength={6}
+              secureTextEntry placeholder="••••••" placeholderTextColor={t.text3}
               accessibilityLabel="PIN novo" style={campo} />
           </View>
           <View>
             <Label t={t}>PIN novo, outra vez</Label>
-            <TextInput value={outraVez} onChangeText={setOutraVez} keyboardType="numeric" maxLength={4}
-              secureTextEntry placeholder="••••" placeholderTextColor={t.text3}
+            <TextInput value={outraVez} onChangeText={setOutraVez} keyboardType="numeric" maxLength={6}
+              secureTextEntry placeholder="••••••" placeholderTextColor={t.text3}
               accessibilityLabel="PIN novo, outra vez" style={campo} />
           </View>
           <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-            Não pode ter os quatro dígitos iguais nem ser uma sequência. Se se esquecer do PIN,
+            Não pode ter os seis dígitos iguais nem ser uma sequência. Se se esquecer do PIN,
             um adulto define outro na Gestão da Casa.
           </Text>
           {erro ? <Tile t={t} kind="warn">{erro}</Tile> : null}
@@ -828,6 +831,9 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
   const { s, set, allTasks } = st;
   const sysDark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
+  // Sair pede confirmação, como nos adultos (21/12/2026, a ronda dos popups):
+  // um toque no canto e a criança ficava à porta, a precisar do PIN.
+  const [aSair, setASair] = useState(false);
 
   // Cor da criança — fica na BOLA do avatar, escurecida até a inicial branca
   // se ler por cima (`chromeDaCrianca`; o #1890FF do Léo dava 3,24 com o
@@ -967,7 +973,7 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="search" size={22} color="#FFFFFF" />
         </Pressable>
-        <Pressable onPress={onLogout} accessibilityRole="button"
+        <Pressable onPress={() => setASair(true)} accessibilityRole="button"
           accessibilityLabel="Terminar sessão"
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="logout" size={20} color="#FFFFFF" />
@@ -1023,6 +1029,14 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
 
       {/* A folha vive DENTRO da raiz, com o rodapé por baixo dela (INVARIANTE #1). */}
       {perfil ? <FolhaDoPerfil t={t} kid={kid} onClose={() => setPerfil(false)} /> : null}
+      {aSair ? (
+        <Confirm t={t} destructive icon="warning"
+          title="Terminar sessão?"
+          message="Volta ao ecrã de entrada. Para voltar a entrar, precisa do seu PIN."
+          confirmLabel="Terminar sessão"
+          onCancel={() => setASair(false)}
+          onConfirm={() => { setASair(false); onLogout(); }} />
+      ) : null}
     </View>
   );
 }

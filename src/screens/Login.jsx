@@ -412,8 +412,8 @@ export default function Login({ t, onEnter, erroInicial = null }) {
                 quem o pode resolver. */}
             <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.8)' }}>
               {criancas.length
-                ? 'Escolha o seu nome e introduza o PIN de 4 dígitos.'
-                : 'Um adulto acrescenta-as em Gestão da Casa, e dá a cada uma o seu PIN de 4 dígitos.'}
+                ? 'Escolha o seu nome e introduza o PIN de 6 dígitos.'
+                : 'Um adulto acrescenta-as em Gestão da Casa, e dá a cada uma o seu PIN de 6 dígitos.'}
             </Text>
             {criancas.map(n => {
               const hasPin = temPin(n);
@@ -454,7 +454,7 @@ export default function Login({ t, onEnter, erroInicial = null }) {
               </View>
               <View style={{ gap: 2 }}>
                 <Text style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '500', color: '#FFFFFF' }}>Olá, {kid}</Text>
-                <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, color: 'rgba(255,255,255,0.7)' }}>PIN de 4 dígitos</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, color: 'rgba(255,255,255,0.7)' }}>PIN de 6 dígitos</Text>
               </View>
             </View>
             <View style={{ flexDirection: 'row', gap: 14, justifyContent: 'center' }}>

@@ -347,9 +347,9 @@ Logged events: task done / confirmed / reopened, expense registered on closing t
 
 ### 27. Child app — Quem está a entrar / PIN / Tarefas / O Meu Cofre
 
-**Picker:** same glass panel; heading `Quem está a entrar?` over *"Escolha o seu nome e introduza o PIN de 4 dígitos."*; two rows (avatar in the child's colour, name, `Perfil de criança · {€} no cofre`, chevron); `Voltar`.
+**Picker:** same glass panel; heading `Quem está a entrar?` over *"Escolha o seu nome e introduza o PIN de 6 dígitos."*; two rows (avatar in the child's colour, name, `Perfil de criança · {€} no cofre`, chevron); `Voltar`.
 
-**PIN:** avatar + `Olá, {nome}` / `PIN de 4 dígitos`; four 16px dot indicators (`2px solid rgba(255,255,255,.6)`, filled white as digits are entered); a 3-column keypad of 52px-high cells (`rgba(255,255,255,.16)`, `1px solid rgba(255,255,255,.35)`, radius 8, digit at Roboto Medium 20px white) laid out 1–9, `←`, 0, `OK` (the last two at `rgba(255,255,255,.08)`); a `Trocar de perfil` text action. Entering the fourth digit enters the app. **Read state functionally when appending a digit** — reading a stale value drops digits on fast taps. In production this is a real per-child PIN with attempt limiting.
+**PIN:** avatar + `Olá, {nome}` / `PIN de 6 dígitos` (1.33.1; it said 4 while the house and the server asked for 6); six 16px dot indicators (`2px solid rgba(255,255,255,.6)`, filled white as digits are entered); a 3-column keypad of 52px-high cells (`rgba(255,255,255,.16)`, `1px solid rgba(255,255,255,.35)`, radius 8, digit at Roboto Medium 20px white) laid out 1–9, `←`, 0, `OK` (the last two at `rgba(255,255,255,.08)`); a `Trocar de perfil` text action. `OK` enters (4 still enters for an old PIN; new PINs have 6). The child's *O Meu PIN* sheet asks 6 for the new PIN, and *Terminar sessão* in the child app asks for confirmation (1.33.1). **Read state functionally when appending a digit** — reading a stale value drops digits on fast taps. In production this is a real per-child PIN with attempt limiting.
 
 **Child navbar:** `background` = that child's colour, 40px translucent avatar (`rgba(255,255,255,.22)`, ring `rgba(255,255,255,.5)`), `Olá, {nome}` over `{n} pontos por pagar · {€} no cofre`, and a logout icon.
 

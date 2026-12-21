@@ -248,7 +248,7 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
     const f = pedido.folha;
     if (f === 'settle') { setSettle({ mode: 'all', customAmount: 0 }); setSheet('settle'); }
     else if (f === 'openMonth') { setOpenMonth({ envelopes: {} }); setSheet('openMonth'); }
-    else if (f === 'extracto') setExtracto(extractoDoMesAberto());
+    else if (f === 'extracto') setExtracto(extractoDoMesAberto() || { vazio: true });
     else if (f === 'cofre') setCofre(pedido.kid);
     else setSheet(f);   // despesa, mover, closeMonth, novaMeta, novaConta
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -309,7 +309,11 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
           const nome = e ? e.nome : `${s.monthName} de ${TODAY_KEY.slice(1, 5)}`;
           const quantos = e ? e.movimentos.length : 0;
           return (
-            <Pressable onPress={() => setExtracto(e)} accessibilityRole="button"
+            // ⚠ `e || { vazio: true }`: sem servidor não há extracto, e
+            // `setExtracto(null)` não abria NADA — uma linha com seta que não
+            // fazia coisa nenhuma (21/12/2026, a ronda dos popups). A folha
+            // sabe dizer porque está vazia; tem é de abrir.
+            <Pressable onPress={() => setExtracto(e || { vazio: true })} accessibilityRole="button"
               accessibilityLabel={`Extracto de ${nome} · ${plural(quantos, 'movimento', 'movimentos')}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md,
                 minHeight: 44, marginTop: S.xs, paddingTop: S.md,
