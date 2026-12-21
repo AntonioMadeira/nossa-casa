@@ -595,6 +595,14 @@ oferece o que ele recusaria.
   (`preferencias.agenda_camadas`). Limites: um PDF não se lê ainda (uma captura serve); a lista
   de concelhos é curta; as datas da escola de 2026/27 vêm de um despacho que não se conseguiu ler
   no Diário da República e estão por confirmar.
+- **O calendário escolar escrito pela casa** (1.30.0, desenho A de
+  `design/calendario-escolar-na-app.dc.html`): o ano letivo deixou de depender de uma versão nova.
+  Na folha *Escola e Feriados*, um adulto acrescenta o ano seguinte pelo formulário do despacho —
+  início das aulas, as três férias com «de» e «até», o último dia de aulas de cada criança e outros
+  dias sem aulas — e o regresso às aulas calcula-se (o dia útil a seguir ao Natal e à Páscoa). Fica
+  na coleção `anos_letivos` (uma linha por ano e por casa; só adultos escrevem, as crianças leem), e
+  um ano da casa substitui o da app com o mesmo nome. A partir de 1 de julho, o Início lembra aos
+  adultos o ano que falta.
 - **Digitalizar** (1.28.0, `design/digitalizar-documento.dc.html`): a quarta fonte, à frente do
   «Fotografar», onde se aceita um PDF (saúde, fatura, contrato) e só na web. A câmara ao vivo
   procura a folha três vezes por segundo e tira a fotografia sozinha quando ela fica parada (ou

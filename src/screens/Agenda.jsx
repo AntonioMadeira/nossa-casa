@@ -16,6 +16,8 @@ import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
 export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, pedido = null }) {
   const { s, allEvents, membros: MEMBERS, podeVerEvento, podeEditarEvento, contasNaAgenda, diasDaCasaPara } = useStore();
   const [camadasAberta, setCamadasAberta] = useState(false);
+  // O ano letivo a abrir já no formulário (o aviso do Painel, no computador).
+  const [camadasAno, setCamadasAno] = useState(null);
   const [open, setOpen] = useState(false);
   const [ym, setYm] = useState({ y: TODAY.y, m: TODAY.m });
   const [sel, setSel] = useState(null);
@@ -211,7 +213,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
     if (!pedido) return;
     if (pedido.folha === 'novo') { setPreFillDay(pedido.dia || null); setSheetOpen(true); }
     else if (pedido.folha === 'importar') setGoogleSheetOpen(true);
-    else if (pedido.folha === 'camadas') setCamadasAberta(true);
+    else if (pedido.folha === 'camadas') { setCamadasAno(pedido.ano || null); setCamadasAberta(true); }
   }, [pedido]);
 
   return (
@@ -497,7 +499,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
         </Sheet>
       ) : null}
 
-      {camadasAberta ? <CamadasDaAgenda t={t} user={user} onClose={() => setCamadasAberta(false)} /> : null}
+      {camadasAberta ? <CamadasDaAgenda t={t} user={user} abrirAno={camadasAno} onClose={() => { setCamadasAberta(false); setCamadasAno(null); }} /> : null}
 
       {googleSheetOpen ? (
         <Sheet t={t} title="Importar do Google" sub="Sincronizar eventos do Google Calendar"

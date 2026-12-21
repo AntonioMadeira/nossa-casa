@@ -137,6 +137,9 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     // alergias — uma coleção que não cascateia tem de ser nomeada, senão os NIF
     // sobreviviam a quem pediu para apagar tudo.
     'nifs_membros',
+    // O calendário escolar de cada ano (21/12/2026), pela mesma razão: aponta à
+    // `casa` e a quem o escreveu (`por`), e nada disso se apaga aqui.
+    'anos_letivos',
   ];
 
   const apagadas = {};

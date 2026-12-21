@@ -6,7 +6,8 @@ import { TODAY_KEY, TODAY, MONTHS, dueInfo, daysUntil, warrantyDaysLeft, chaveDe
          chaveRelativa, plural, EUR, parseKey, dkey, pad2, agoraNaApp } from './format';
 import { chaveDaReceita, planoDaReceita } from './medicacao';
 import { pessoaDoNif, lojaPeloNif } from './fatura-qr';
-import { diasDaCasa, CAMADAS_POR_OMISSAO } from './calendario-da-casa';
+import { diasDaCasa, CAMADAS_POR_OMISSAO, CALENDARIO_ESCOLAR, calendarioEscolar, anoLetivoEmFalta,
+  formularioDoAno, problemaDoFormulario, nomeDoAnoLetivo } from './calendario-da-casa';
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas } from './precos';
@@ -211,6 +212,9 @@ export const CAMPOS_COM_MEMBRO = [
   { chave: 'shopPlan', forma: 'objeto', campos: ['who'] },
   // Para o IRS de quem conta cada fatura (21/12/2026).
   { chave: 'faturas', forma: 'lista', campos: ['pessoa'] },
+  // O último dia de aulas de cada criança, num mapa `{ nome: dia }` dentro de
+  // cada ano letivo (21/12/2026).
+  { chave: 'anosLetivos', forma: 'lista', mapas: ['fimAulas'] },
 ];
 
 // Devolve o estado com o membro renomeado. Pura de propósito: assim prova-se
@@ -231,9 +235,13 @@ export const renomearNoEstado = (estado, antigo, novo) => {
     const { [antigo]: valor, ...resto } = obj;
     return { ...resto, [novo]: valor };
   };
-  const trocaValor = (registo, campos, listas = []) => {
+  const trocaValor = (registo, campos, listas = [], mapas = []) => {
     if (!registo || typeof registo !== 'object') return registo;
     let mexido = null;
+    for (const c of mapas) {
+      const m = registo[c];
+      if (m && typeof m === 'object' && antigo in m) (mexido = mexido || { ...registo })[c] = trocaChave(m);
+    }
     for (const c of campos || []) {
       if (registo[c] === antigo) (mexido = mexido || { ...registo })[c] = novo;
     }
@@ -255,10 +263,10 @@ export const renomearNoEstado = (estado, antigo, novo) => {
       initial: String(novo).trim().charAt(0).toUpperCase() } };
   }
 
-  for (const { chave, forma, campos, listas } of CAMPOS_COM_MEMBRO) {
+  for (const { chave, forma, campos, listas, mapas } of CAMPOS_COM_MEMBRO) {
     const v = fora[chave];
     if (!v) continue;
-    if (forma === 'lista') fora[chave] = v.map(r => trocaValor(r, campos, listas));
+    if (forma === 'lista') fora[chave] = v.map(r => trocaValor(r, campos, listas, mapas));
     else if (forma === 'objeto') fora[chave] = trocaValor(v, campos, listas);
     else if (forma === 'mapa') {
       fora[chave] = Object.fromEntries(
@@ -308,7 +316,7 @@ const DATA_KEYS = [
   'newItems', 'itemGone', 'itemEdits', 'itemOrder', 'feitas', 'listasIds', 'envelopesDaCasa', 'seccoesDaCasa', 'iconesDeSeccao', 'mes',
   'metasDaCasa', 'metaMovs', 'metasProprias', 'objetivosCofre', 'pratos', 'ementa',
   'contasFixas', 'contasPagas', 'contratos', 'trocas', 'extractos',
-  'faturas', 'nifs', 'camadasByUser',
+  'faturas', 'nifs', 'camadasByUser', 'anosLetivos',
   'newEquip', 'equipGone', 'equipEdits', 'schemeByUser', 'themeByUser', 'visualByUser', 'notif',
   'rotate', 'urg', 'due', 'monthName', 'monthLimits', 'monthZero', 'clearedSeeds',
   'eventGone', 'eventEdits', 'roles', 'pins', 'pontosLigados', 'ementaDesligada', 'iconesDesligados', 'pointValue', 'payDay', 'splitHalf',
@@ -714,6 +722,9 @@ export const DEMO = () => ({
   nifs: { Rita: '123456789', Tomás: '234567899', Léo: '287654320' },
   // As camadas da Agenda de cada um — feriados nacionais, municipal, escola.
   camadasByUser: {},
+  // Os anos letivos escritos pela casa (o formulário do despacho). Vazio: a
+  // demonstração usa o 2026/27 que vem com a app.
+  anosLetivos: [],
   // Os extractos dos meses que o servidor derivou (`extractosDe`): o mais
   // recente primeiro, cada um com os seus movimentos por ordem do tempo.
   //
@@ -873,7 +884,7 @@ export const BLANK = () => ({
   clearedSeeds: true, shopHistory: [], health: [],
   healthNotes: {}, healthRecipes: {}, healthDecisions: {}, healthTomas: {}, healthAlergias: {}, googleCalendarImported: {},
   healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, filaGoogle: [],
-  faturas: [], nifs: {},
+  faturas: [], nifs: {}, anosLetivos: [],
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -1072,6 +1083,8 @@ export function StoreProvider({ children }) {
         // A ementa é da casa: o servidor manda, substitui-se por inteiro.
         pratos: casa.pratos || [],
         ementa: casa.ementa || {},
+        // Os anos letivos escritos pela casa: o servidor manda, substitui-se.
+        anosLetivos: casa.anosLetivos || [],
         // As contas fixas e os pagamentos delas, pela mesma regra. Os
         // pagamentos são as despesas com `conta_fixa` — SUBSTITUEM, não se
         // fundem: fundir duas versões da mesma lista é pagar duas vezes.
@@ -2863,10 +2876,68 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const camadasDe = (quem) => ({ ...CAMADAS_POR_OMISSAO, ...((s.camadasByUser || {})[quem] || {}) });
   const diasDaCasaPara = (viewer, de, ate) => {
     const criancas = Object.keys(quadro).filter(n => quadro[n] && quadro[n].kid);
-    return diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas: camadasDe(viewer), criancas }).map(d => ({
+    const escolar = calendarioEscolar(s.anosLetivos || []);
+    return diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas: camadasDe(viewer), criancas, escolar }).map(d => ({
       id: d.id, day: d.day, time: '', title: d.nome, who: d.quem, owner: null,
       diaDaCasa: d.tipo,
     }));
+  };
+
+  // ── Os anos letivos escritos pela casa (21/12/2026) ─────────────────────
+  //
+  // A lista para a folha «Escola e Feriados»: os anos da app e os da casa, cada
+  // um já na forma do formulário, e o ano que falta (se faltar) no fim. Um ano
+  // da casa com o mesmo nome de um da app substitui-o.
+  const anosLetivosDaCasa = () => {
+    const daCasa = s.anosLetivos || [];
+    const porAno = new Map(CALENDARIO_ESCOLAR.map(a => [a.ano, { ...formularioDoAno(a), origem: 'app' }]));
+    for (const f of daCasa) porAno.set(f.ano, { ...f, origem: 'casa' });
+    const falta = anoLetivoEmFalta(TODAY, [...porAno.keys()]);
+    const lista = [...porAno.values()].sort((a, b) => a.ano.localeCompare(b.ano));
+    return { lista, falta, seguinte: falta || nomeDoAnoLetivo(Number(lista.length ? lista[lista.length - 1].ano.slice(0, 4) : TODAY.y) + 1) };
+  };
+  const anoLetivoQueFalta = () => anosLetivosDaCasa().falta;
+
+  // Guarda um ano. Devolve o problema em palavras, ou null. Sobe direto (não
+  // pela fila): é uma linha por ano, e existir → altera.
+  const guardarAnoLetivo = async (f, quem) => {
+    const erro = problemaDoFormulario(f);
+    if (erro) return erro;
+    const limpo = {
+      ano: f.ano, inicio: f.inicio || '',
+      natal_de: f.natal_de || '', natal_ate: f.natal_ate || '',
+      carnaval_de: f.carnaval_de || '', carnaval_ate: f.carnaval_ate || '',
+      pascoa_de: f.pascoa_de || '', pascoa_ate: f.pascoa_ate || '',
+      fimAulas: Object.fromEntries(Object.entries(f.fimAulas || {}).filter(([, v]) => v)),
+      outros: (f.outros || []).filter(o => o.de).map(o => ({ nome: String(o.nome || '').trim(), de: o.de, ate: o.ate || o.de })),
+      por: quem || null,
+    };
+    const antes = (s.anosLetivos || []).find(a => a.ano === f.ano);
+    const idServidor = antes ? antes.idServidor || null : null;
+    set(x => ({
+      anosLetivos: [...(x.anosLetivos || []).filter(a => a.ano !== f.ano), { ...limpo, idServidor }],
+      registo: maisRegisto(x, `Calendário escolar de ${f.ano} ${antes ? 'alterado' : 'escrito'}`, 'Agenda'),
+    }));
+    if (sync) {
+      const ses = sync.sessao();
+      if (ses) {
+        const fim = Object.fromEntries(Object.entries(limpo.fimAulas)
+          .map(([nome, dia]) => [idDoMembro(nome), dia]).filter(([id]) => id));
+        try {
+          const r = await sync.guardarAnoLetivo({
+            id: idServidor, casa: ses.casa, ano: limpo.ano, inicio: limpo.inicio,
+            natal_de: limpo.natal_de, natal_ate: limpo.natal_ate,
+            carnaval_de: limpo.carnaval_de, carnaval_ate: limpo.carnaval_ate,
+            pascoa_de: limpo.pascoa_de, pascoa_ate: limpo.pascoa_ate,
+            fim_aulas: fim, outros: limpo.outros, por: ses.membro,
+          });
+          if (r && r.id) set(x => ({ anosLetivos: (x.anosLetivos || []).map(a => (a.ano === f.ano ? { ...a, idServidor: r.id } : a)) }));
+        } catch (e) {
+          return 'O servidor da casa não aceitou o ano. Tente outra vez.';
+        }
+      }
+    }
+    return null;
   };
 
   // ── O IRS (21/12/2026) ──────────────────────────────────────────────────
@@ -7069,7 +7140,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
     marcarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
     seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,

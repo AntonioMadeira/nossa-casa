@@ -110,6 +110,9 @@ const NOSSAS = [
   'objetivos_cofre',
   // O NIF de cada um (21/12/2026) aponta ao membro: antes dos `membros`.
   'nifs_membros',
+  // O calendário escolar de cada ano (21/12/2026) aponta a quem o escreveu:
+  // antes dos `membros`.
+  'anos_letivos',
   'envelopes', 'tarefas_feitas', 'tarefas', 'membros', 'casas'];
 
 // ── Uma casa habitada não se apaga ───────────────────────────────────────────
@@ -918,6 +921,57 @@ await criar({
   createRule: `${DA_CASA} && ${ADULTO} && despesa.casa = @request.auth.casa && por = @request.auth.id`,
   updateRule: null,
   deleteRule: `${DA_CASA} && ${ADULTO} && despesa.casa = @request.auth.casa`,
+});
+
+// ── O calendário escolar ─────────────────────────────────────────────────────
+//
+// O ano letivo de cada ano (21/12/2026): o início, as três interrupções (Natal,
+// Carnaval, Páscoa), o fim das aulas de cada criança — que depende do ano em
+// que anda — e os outros dias sem aulas. Estava fixo no código da app
+// (`src/calendario-da-casa.js`) e tinha de ser reescrito todos os anos; passa a
+// ser escrito pelos adultos da casa, um registo por ano, pelo índice único.
+//
+// As datas são TEXTO `AAAA-MM-DD`, e não `date`: são dias do calendário, sem
+// hora nem fuso — um `date` do PocketBase guarda um instante em UTC, e o 15 de
+// setembro à meia-noite de Lisboa no verão é o dia 14 às 23 h em UTC. Vazias
+// enquanto o despacho não sai: o PocketBase não aplica o `pattern` a um texto
+// vazio que não é obrigatório.
+//
+// ⚠ As crianças LEEM — veem as férias na Agenda. Escrever é dos adultos. E o
+// `por` é ancorado à casa: na criação pelo campo, na alteração pelo CORPO — numa
+// `updateRule` os campos simples são os da linha GUARDADA, e só o
+// `@request.body` diz o que vem a caminho. O corpo não pode trazer outra `casa`
+// (a mesma lição do `nifs_membros`).
+// ⚠ Nasce também na tabela `COLECOES` do `acrescentar-campos.mjs` e na
+// migração 1793600000 — os três sítios.
+const UM_DIA = '^[0-9]{4}-[0-9]{2}-[0-9]{2}$';
+await criar({
+  name: 'anos_letivos', type: 'base',
+  fields: [
+    rel('casa', ids.casas, { required: true, cascadeDelete: true }),
+    txt('ano', { required: true, pattern: '^[0-9]{4}/[0-9]{2}$' }),
+    txt('inicio', { max: 10, pattern: UM_DIA }),
+    txt('natal_de', { max: 10, pattern: UM_DIA }),
+    txt('natal_ate', { max: 10, pattern: UM_DIA }),
+    txt('carnaval_de', { max: 10, pattern: UM_DIA }),
+    txt('carnaval_ate', { max: 10, pattern: UM_DIA }),
+    txt('pascoa_de', { max: 10, pattern: UM_DIA }),
+    txt('pascoa_ate', { max: 10, pattern: UM_DIA }),
+    // `{ <id da criança>: "AAAA-MM-DD" }` — o último dia de aulas de cada uma.
+    json('fim_aulas', { maxSize: 2000 }),
+    // `[{ nome, de, ate }]` — os outros dias sem aulas (o feriado municipal, uma
+    // ponte decidida pela escola).
+    json('outros', { maxSize: 5000 }),
+    rel('por', ids.membros),
+  ],
+  indexes: ['CREATE UNIQUE INDEX idx_ano_letivo_por_casa ON anos_letivos (casa, ano)'],
+  listRule: DA_CASA,
+  viewRule: DA_CASA,
+  createRule: `${DA_CASA} && ${ADULTO} && (por = "" || por.casa = @request.auth.casa)`,
+  updateRule: `${DA_CASA} && ${ADULTO}`
+    + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
+    + ' && @request.body.casa:isset = false',
+  deleteRule: `${DA_CASA} && ${ADULTO}`,
 });
 
 // INVARIANTE #2: tabela de inserções. Sem updateRule nem deleteRule — não há

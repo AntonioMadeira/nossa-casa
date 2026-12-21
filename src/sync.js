@@ -376,6 +376,23 @@ export async function puxarCasa() {
     envelope: envelopePorId[c.envelope] || null,
     quemPaga: nomeDoMembro[c.quem_paga] || null,
   }));
+  // ── Os anos letivos escritos pela casa (21/12/2026) ───────────────────────
+  //
+  // Na forma do formulário, com o último dia de aulas por NOME da criança —
+  // no servidor é pelo id, que é o que sobrevive a um nome mudado.
+  const anosLetivos = (casa.anos_letivos || []).map(a => ({
+    idServidor: a.id,
+    ano: a.ano,
+    inicio: a.inicio || '',
+    natal_de: a.natal_de || '', natal_ate: a.natal_ate || '',
+    carnaval_de: a.carnaval_de || '', carnaval_ate: a.carnaval_ate || '',
+    pascoa_de: a.pascoa_de || '', pascoa_ate: a.pascoa_ate || '',
+    fimAulas: Object.fromEntries(Object.entries(a.fim_aulas && typeof a.fim_aulas === 'object' ? a.fim_aulas : {})
+      .map(([id, dia]) => [nomeDoMembro[id], dia]).filter(([n]) => n)),
+    outros: Array.isArray(a.outros) ? a.outros : [],
+    por: nomeDoMembro[a.por] || null,
+  }));
+
   // ⚠ Sem um `return {` aqui dentro: o guarda `o-que-desce-e-usado` procura o
   // objeto que o `puxarCasa` DEVOLVE pela primeira ocorrência dessas palavras,
   // e um `return {` no meio da função fazia-o ler a linha errada.
@@ -974,6 +991,7 @@ export async function puxarCasa() {
     objetivosCofre,
     pratos,
     ementa,
+    anosLetivos,
     contasFixas,
     contasPagas,
     contratos,
@@ -1096,6 +1114,16 @@ export async function guardarNif({ casa, membro, nif }) {
   const ja = await c.getFirstListItem(servidor.pb.filter('membro = {:m}', { m: membro })).catch(() => null);
   if (!nif) return ja ? c.delete(ja.id) : null;
   return ja ? c.update(ja.id, { nif }) : c.create({ casa, membro, nif });
+}
+
+// Um ano letivo: uma linha por ano e por casa (índice único). Com `id` altera,
+// sem ele procura pelo ano — outro telemóvel pode tê-lo escrito entretanto — e
+// só cria se não houver.
+export async function guardarAnoLetivo({ id, casa, ano, ...campos }) {
+  if (!ligado()) return null;
+  const c = servidor.pb.collection('anos_letivos');
+  const ja = id ? { id } : await c.getFirstListItem(servidor.pb.filter('ano = {:a}', { a: ano })).catch(() => null);
+  return ja ? c.update(ja.id, { ano, ...campos }) : c.create({ casa, ano, ...campos });
 }
 
 export async function transferenciaEntreEnvelopes({ casa, de, para, valor, mes, por }) {

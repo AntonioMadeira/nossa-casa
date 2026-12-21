@@ -68,6 +68,7 @@ Os acrescentos desde 30/11/2026, com as suas provas:
 
 | O quê | Onde | Provas |
 |---|---|---|
+| O calendário escolar de cada ano letivo (21/12/2026) | `anos_letivos` (um por ano e por casa, índice único `(casa, ano)`; `ano` em `AAAA/AA`; o início e as três interrupções em texto `AAAA-MM-DD` — dias do calendário, sem fuso —, vazios enquanto o despacho não sai, porque o PocketBase não aplica o `pattern` a um texto vazio não obrigatório; `fim_aulas` `{ criança: dia }` e `outros` `[{ nome, de, ate }]` em JSON; `por` opcional e ancorado). As crianças LEEM (veem as férias na Agenda); só os adultos escrevem e apagam. ⚠ Na `updateRule` o `por` ancora-se pelo CORPO (`@request.body.por.casa`): os campos simples de uma regra de alteração são os da linha GUARDADA, e com `por.casa` a Rita punha a vizinha a assinar — medido, a prova morde. O corpo não muda a `casa`. Entra no «Começar de Zero» pelo nome; migração 1793600000, ensaiada sobre uma base do guião anterior (só a migração, e só o `acrescentar-campos`): 0 diferenças contra uma base do zero, campo a campo e regra a regra | `provar-anos-letivos`, `provar-relacoes-ancoradas`, `provar-limpar-casa` |
 | A fatura pelo código QR, o dossier do IRS e as camadas da agenda (21/12/2026) | `despesas.nif_emitente/nif_adquirente/atcud/iva/data_fatura/categoria_irs/pessoa_irs` (a `createRule` ganha `pessoa_irs.casa`); `nifs_membros` (um NIF de nove algarismos por membro; dado pessoal, a criança não lê nada, e ao alterar o corpo não muda a `casa` nem o `membro`); `irs_confirmadas` (a fatura confirmada à mão no e-Fatura, uma por despesa, assinada por quem confirma); `preferencias.agenda_camadas`; as duas coleções entram no «Começar de Zero» pelo nome; migração 1793500000, ensaiada sobre uma base do guião anterior: 0 diferenças, regra a regra, contra uma base do zero | `provar-irs`, `provar-relacoes-ancoradas`, `provar-limpar-casa` |
 | Ficheiros protegidos (anexos, contratos, faturas, fotos) | `fich(…, protected)`, migração 1792400000 | `provar-anexo-sobe`, `provar-contratos` |
 | Bloqueio do PIN por conta | `pb_hooks/bloqueio-de-tentativas.pb.js` | `provar-bloqueio-de-tentativas` |
@@ -96,7 +97,10 @@ sério**. A receita que se usa desde 30/11/2026:
 
 1. Na VPS, um PocketBase descartável noutra porta (8097) e noutra pasta, com o
    mesmo executável e os hooks a provar, e uma pasta de migrações **vazia**;
-   guardar o PID.
+   guardar o PID. ⚠ Com `--automigrate=false`: sem ele, o `serve` ESCREVE na
+   pasta de migrações um ficheiro por cada mudança de coleção que os guiões
+   fazem (148 numa construção do zero, medido a 21/12/2026), e o descartável
+   seguinte que use a mesma pasta rebenta a aplicá-los.
 2. Um túnel `ssh -N -L 8097:127.0.0.1:8097 root@<vps>`.
 3. Com `PB_URL=http://127.0.0.1:8097` e o superutilizador do descartável:
    `criar-colecoes.mjs`, `criar-credenciais-agenda.mjs`, `acrescentar-campos.mjs`,

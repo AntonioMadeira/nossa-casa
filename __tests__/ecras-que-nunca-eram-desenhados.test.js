@@ -123,6 +123,8 @@ const ECRAS = [
   // O IRS do ano e as camadas da Agenda (21/12/2026).
   ['IRS do Ano',         '../src/sheets/IrsDoAno', { anoInicial: 2026 }],
   ['Escola e Feriados',  '../src/sheets/CamadasDaAgenda', {}],
+  // O formulário do despacho, aberto num ano que ainda não existe (21/12/2026).
+  ['Ano Letivo',         '../src/sheets/CamadasDaAgenda', { abrirAno: '2027/28' }],
   ['Ida às Compras',     '../src/sheets/IdaAsCompras', { ida: { at: Date.parse('2026-08-31T18:00:00Z'), store: 'Continente de Belém', who: 'António', items: 4, total: 62.4, artigos: [{ rotulo: 'Leite meio-gordo', corredor: 'Laticínios' }, { rotulo: 'Pão de forma', corredor: 'Padaria' }] } }],
 ];
 

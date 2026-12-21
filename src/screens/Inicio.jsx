@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
@@ -9,13 +9,14 @@ import { RAIO, agoraOuASeguir, daquiA, podeGastarHoje } from '../visual-novo';
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Tile, Avatar, Empty, usePaged, Pager, PastilhaVisibilidade, avatarDe, MarcaDeEstado, MARCA } from '../ui';
 import Icon from '../Icon';
 import { prazoDoIrs } from '../fatura-qr';
+import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
 
 // ── O «Precisa de Si» ─────────────────────────────────────────────────────────
 // A lista do que espera por quem está a olhar, por ordem de urgência. Vivia
 // dentro do Início; saiu para aqui (08/12/2026) para a versão desktop
 // (`src/desktop/`) mostrar EXATAMENTE as mesmas linhas — duas cópias da mesma
 // regra divergiam no primeiro dia. O Início do telemóvel não mudou.
-export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda }) {
+export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda, onAnoLetivo }) {
   const { s, allTasks, envelopes, acerto, acertado, oNome, trocasDeHoje, contasAVencer,
           garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas } = st;
   const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
@@ -116,6 +117,15 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
     title: `IRS de ${prazoIrs.ano} · ${prazoIrs.dias === 0 ? 'último dia' : `${prazoIrs.dias === 1 ? 'falta' : 'faltam'} ${plural(prazoIrs.dias, 'dia', 'dias')}`}`,
     sub: prazoIrs.receitas != null ? 'Receitas até 15/02 · faturas no e-Fatura até 25/02' : 'Confirmar as faturas no e-Fatura até 25/02',
     go: () => go('dinheiro') });
+  // O calendário escolar que falta (21/12/2026): a partir de 1 de julho, o ano
+  // letivo seguinte; e o em curso, se ninguém o escreveu. Só aos adultos — são
+  // eles que o escrevem — e some no dia em que o ano fica escrito. Âmbar: sem
+  // ele, as férias das crianças não aparecem na Agenda.
+  const anoEmFalta = (st.adultos || []).includes(user) && st.anoLetivoQueFalta ? st.anoLetivoQueFalta() : null;
+  if (anoEmFalta) needs.push({ icon: 'escola', color: t.state.warnTexto, line: t.state.warn,
+    title: `Falta o calendário escolar de ${anoEmFalta}`,
+    sub: 'Sem ele, as férias das crianças não aparecem na Agenda',
+    go: () => (onAnoLetivo ? onAnoLetivo(anoEmFalta) : go('agenda')) });
   // ⚠ O NOME INTEIRO (25/09/2026). Isto dizia
   // `String(e.name).split(' ').slice(0, 2).join(' ')` — as duas primeiras
   // palavras — e «Máquina de lavar roupa» e «Máquina de lavar loiça» ficavam
@@ -191,7 +201,11 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
 
   // O «Precisa de Si» vem de `precisaDeSi`, aqui em baixo — o mesmo cálculo
   // que a versão desktop usa (08/12/2026). Uma fonte só para as duas.
-  const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda });
+  // O ano letivo em falta abre a folha da Escola e Feriados aqui mesmo, já no
+  // formulário desse ano — ir à Agenda e procurar o botão era um passo a mais.
+  const [anoLetivo, setAnoLetivo] = useState(null);
+  const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
+    onAnoLetivo: setAnoLetivo });
 
   const needsPg = usePaged(needs);
   // E as contas fixas que vencem hoje, como na Agenda: não são eventos —
@@ -438,6 +452,7 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
           : `${oNome(acerto.devedor)} deve ${aoNome(acerto.credor)} ${EUR(settleBase)} de despesas partilhadas.`}
       </Tile>
 
+      {anoLetivo ? <CamadasDaAgenda t={t} user={user} abrirAno={anoLetivo} onClose={() => setAnoLetivo(null)} /> : null}
     </>
   );
 }

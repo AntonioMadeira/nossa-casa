@@ -884,6 +884,9 @@ const COLECOES = ['casas', 'membros', 'eventos', 'tarefas', 'tarefas_feitas',
   // As trocas de tarefas entre irmãos: valem só para o dia, e só as de hoje se
   // pedem (ver `OPCOES_POR_COLECAO`).
   'trocas_tarefas',
+  // Os anos letivos escritos pela casa (21/12/2026): poucas linhas, uma por
+  // ano, e as crianças também as leem — as férias são delas.
+  'anos_letivos',
   // A ementa da semana: os pratos da casa (com os ingredientes dentro) e o
   // jantar de cada dia.
   'pratos', 'ementa'];

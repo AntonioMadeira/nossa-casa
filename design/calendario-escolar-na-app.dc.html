@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Casa — O calendário escolar escrito pela casa: dois desenhos</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#F1F2F4; --border:#D9D9D9; --divider:#E7E9EE; --fundo:#ECEEF1;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  --ac:#722ED1; --acFg:#5d25ab; --acBg:#F1EAFB; --acBrd:#B996E8; --chrome:#241239;
+  --ok:#52C41A; --okBg:#EEF9E6; --okTx:#2F7A0E; --warn:#FAAD14; --warnBg:#FFF7E0; --warnTx:#7A5200;
+  --err:#F5222D; --errBg:#FFF1F0; --errTx:#A8071A;
+  --rita:#722ED1; --tomas:#13A8A8; --leo:#1890FF; --mia:#0B1F5C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--t1);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+.topo{max-width:1220px;margin:0 auto;padding:28px 24px 8px}
+h1{margin:0 0 4px;font-size:24px}
+.intro{color:var(--t2);max-width:92ch;margin:0 0 16px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.barra span{font:600 12px inherit;color:var(--slate);min-width:84px}
+.barra button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:600 13px inherit;color:var(--t2);cursor:pointer}
+.barra button[aria-pressed=true]{border-color:var(--ac);background:var(--acBg);color:var(--acFg)}
+.ideia{max-width:1220px;margin:8px auto 0;padding:0 24px}
+.ideia h2{margin:8px 0 2px;font-size:19px}
+.ideia p{margin:0 0 6px;color:var(--t2);max-width:110ch}
+.prosContras{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 0}
+.prosContras div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:12px 16px;font-size:13.5px;color:var(--t2)}
+.prosContras b{display:block;font-size:12px;color:var(--slate);margin-bottom:4px}
+.prosContras ul{margin:0;padding-left:18px}
+.palco{max-width:1220px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:402px 1fr;gap:28px;align-items:start}
+.rot{font:600 12px inherit;color:var(--slate);margin:0 0 8px}
+
+/* ---------- Telemóvel (402 × 874, como o protótipo) ---------- */
+.tel{width:402px;height:874px;border-radius:44px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.raiz{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--page);display:flex;flex-direction:column}
+.cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:40px 16px 12px;display:flex;align-items:center;gap:12px}
+.cab b{display:block;font-size:19px;line-height:1.2}.cab small{color:rgba(255,255,255,.72);font-size:12px;font-weight:600}
+.cab .eu{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--t1);display:grid;place-items:center;font-weight:700}
+.conteudo{flex:1;min-height:0;overflow:hidden;padding:16px;position:relative}
+.rodape{flex:0 0 auto;position:relative;z-index:30;background:var(--chrome);display:flex;justify-content:space-around;padding:6px 4px 14px}
+.rodape div{min-width:64px;min-height:48px;display:grid;place-items:center;font-size:11px;color:rgba(255,255,255,.66);font-weight:600}
+.rodape div.sim{color:#fff}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.veu{position:absolute;inset:0;background:rgba(15,15,25,.38);z-index:20}
+.folha{position:absolute;left:0;right:0;bottom:68px;max-height:calc(100% - 120px);z-index:25;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.14)}
+.fcab{display:flex;align-items:flex-start;padding:18px 16px 6px}
+.fcab b{font-size:19px;display:block;font-weight:500}.fcab small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;color:var(--t3);margin-top:-8px;margin-right:-8px}
+.fcorpo{padding:6px 16px 16px;overflow:hidden;display:grid;gap:10px}
+.lbl{font-size:12px;font-weight:600;color:var(--slate)}
+.campo{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 12px;font-size:15px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.campo.cheio{border-color:var(--acBrd)}
+.campo .seta{margin-left:auto;color:var(--t3)}
+.valor{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+.valor div{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);display:grid;place-items:center;font-size:17px;color:var(--acFg)}
+.valor div.n{color:var(--t1)}
+.primario{min-height:44px;border-radius:8px;border:1px solid var(--acBrd);background:var(--acBg);color:var(--acFg);font:700 14px inherit;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 12px}
+.primario.tracejado{border-style:dashed}
+.comum{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13px inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+.novo{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+.cartao{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px 16px}
+.sec{display:flex;align-items:center;gap:8px;margin:16px 0 0;font:600 13px inherit;color:var(--acFg)}
+.sec::after{content:"";flex:1;height:1px;background:var(--divider)}
+.sec small{color:var(--t3);font-weight:600;order:1}
+.sec em{font-style:normal;order:3;color:var(--acFg)}
+.sec::after{order:2}
+.linha{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--divider);padding:6px 0;font-size:15px}
+.linha .d{margin-left:auto;text-align:right;color:var(--t2);font-size:13.5px;white-space:nowrap}
+.linha small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.linha .t{min-width:0}
+.linha.pouca{min-height:44px;font-size:14px;color:var(--t2)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px inherit;flex:0 0 auto}
+.dia{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--divider);font-size:15px}
+.dia .h{width:46px;color:var(--t2);font-size:14px;font-weight:600}
+.pastilha{border:1px solid var(--leo);color:#0958D9;border-radius:999px;font:600 12px inherit;padding:3px 10px;margin-left:auto}
+.todoDia{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--divider);font-size:14px;color:var(--t2)}
+.todoDia .marca{width:46px;font-size:11px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.02em}
+.barraEsc{height:8px;border-radius:4px;background:var(--subtle);overflow:hidden}
+.barraEsc i{display:block;height:100%;background:var(--ac)}
+.aviso{border-radius:10px;padding:12px 14px;background:var(--warnBg);color:var(--warnTx);font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.aviso b{display:block;color:var(--t1);font-size:14.5px}
+.okc{border-radius:10px;padding:10px 12px;background:var(--okBg);color:var(--okTx);font-size:13px;display:flex;gap:8px;align-items:center;font-weight:600}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;margin-top:10px}
+.semana div{padding:6px 0;border-radius:8px;font-size:11px;color:var(--t3);font-weight:600;line-height:1.3}
+.semana div b{display:block;font-size:19px;color:var(--t1);font-weight:500}
+.semana div.hoje{background:var(--ac);color:#fff}.semana div.hoje b{color:#fff}
+.semana div.fer{background:var(--warnBg);color:var(--warnTx)}
+.semana div.fer b{color:var(--warnTx)}
+.faixa{margin-top:6px;border-radius:6px;background:var(--acBg);color:var(--acFg);font:600 11.5px inherit;padding:4px 8px;text-align:center}
+.talao{background:#fff;border:1px solid var(--divider);border-radius:6px;padding:14px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--t2);position:relative}
+.talao::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:radial-gradient(circle at 6px 0,transparent 5px,#fff 5.5px) 0 0/12px 6px repeat-x}
+.talao .tl{display:flex;justify-content:space-between}
+.talao .tt{font-weight:700;color:var(--t1);border-top:1px dashed var(--border);margin-top:6px;padding-top:6px}
+.visor{position:absolute;inset:0;background:#0d0d12;color:#fff;display:flex;flex-direction:column;z-index:10}
+.visor .sb{display:flex;align-items:center;padding:6px 8px 6px 16px;min-height:56px}
+.visor .sb b{font-size:16px}.visor .sb small{display:block;font-size:12px;opacity:.72}
+.visor .alvo{flex:1;display:grid;place-items:center;position:relative;background:linear-gradient(160deg,#2a2a30,#121216)}
+.qr{width:150px;height:150px;background:
+  conic-gradient(from 90deg at 30% 30%,#111 25%,#fff 0) 0 0/18px 18px;border:10px solid #fff;outline:3px solid var(--ok);outline-offset:14px;opacity:.9}
+.visor .dica{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(47,122,14,.85);font-size:13px;padding:6px 12px;border-radius:16px;white-space:nowrap}
+.visor .lidas{background:#17171c;padding:10px 16px 12px;font-size:13px}
+.visor .lidas div{display:flex;justify-content:space-between;min-height:36px;align-items:center;border-bottom:1px solid #2b2b33}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg div{min-height:44px;display:grid;place-items:center;font:600 13px inherit;color:var(--t2)}
+.seg div.sim{background:var(--acBg);color:var(--acFg)}
+.caixa{width:22px;height:22px;border-radius:6px;border:1.75px solid var(--border);display:grid;place-items:center;flex:0 0 auto}
+.caixa.v{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.alvoCaixa{width:44px;height:44px;display:grid;place-items:center;margin-left:-11px;margin-right:-11px}
+.mes{display:grid;grid-template-columns:repeat(7,1fr);gap:0;font-size:12px}
+.mes div{min-height:44px;border-top:1px solid var(--divider);padding:4px;color:var(--t2);position:relative}
+.mes div.cab7{min-height:auto;border:0;color:var(--t3);font-weight:700;font-size:11px;text-align:center}
+.mes div.fora{color:#B8BCC6}
+.mes div.fer{background:var(--warnBg)}
+.mes div.esc::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:4px;background:var(--acBrd)}
+.mes div.hoje span{background:var(--ac);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center}
+.mes div i{display:block;font-style:normal;font-size:10px;color:var(--warnTx);font-weight:600;line-height:1.2;margin-top:2px}
+
+/* ---------- Computador (1200 × 760, reduzido) ---------- */
+.webMoldura{width:744px;height:471px;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.2);background:#fff;position:relative}
+.webMoldura .barraNav{height:0}
+.web{width:1200px;height:760px;transform:scale(.62);transform-origin:0 0;display:flex;background:var(--page);position:absolute;top:0;left:0}
+.menu{width:232px;flex:0 0 auto;background:#fff;border-right:1px solid var(--divider);padding:22px 14px;display:flex;flex-direction:column;gap:2px}
+.menu .marca{display:flex;align-items:center;gap:10px;margin:0 6px 18px}
+.menu .marca i{width:40px;height:40px;border-radius:50%;background:var(--chrome)}
+.menu .marca b{display:block;font-size:19px;font-weight:500}.menu .marca small{font-size:12px;color:var(--t3);font-weight:600}
+.menu .it{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px;color:var(--t1)}
+.menu .it span{margin-left:auto;font-size:12px;color:var(--t3);font-weight:600}
+.menu .it.sim{background:var(--acBg);color:var(--acFg)}
+.menu .quem{margin:18px 12px 4px;font-size:12px;color:var(--t3);font-weight:600}
+.webPrincipal{flex:1;padding:24px 48px;position:relative;overflow:hidden}
+.migalha{font-size:13px;color:var(--t2);font-weight:600}.migalha a{color:var(--acFg)}
+.wcab{display:flex;align-items:flex-end;gap:8px;margin-top:20px}
+.wcab .sub{font:600 13px inherit;color:var(--acFg)}
+.wcab h3{margin:0;font-size:28px;font-weight:500}
+.wcab .acoes{margin-left:auto;display:flex;gap:8px}
+.bp{min-height:36px;border-radius:18px;background:var(--ac);color:#fff;font:600 14px inherit;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+.bc{min-height:36px;border-radius:18px;border:1px solid var(--border);background:#fff;color:var(--t1);font:600 14px inherit;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.bc.tinta{border-color:var(--acBrd);background:var(--acBg);color:var(--acFg)}
+.wresumo{margin-top:16px;font-size:14px;color:var(--t2);display:flex;gap:24px}
+.wresumo b{color:var(--t1);font-weight:600}
+.wcols{display:grid;grid-template-columns:1fr 320px;gap:48px;margin-top:8px}
+.tabela{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.tabela th{font:600 12px inherit;color:var(--slate);text-align:right;padding:6px 8px;border-bottom:1px solid var(--divider)}
+.tabela th:first-child,.tabela td:first-child{text-align:left;padding-left:0}
+.tabela td{padding:12px 8px;border-bottom:1px solid var(--divider);text-align:right;color:var(--t2)}
+.tabela td:first-child{color:var(--t1)}
+.tabela tr.tot td{font-weight:700;color:var(--t1)}
+.modal{position:absolute;inset:0;background:rgba(15,15,25,.38);display:grid;place-items:center;z-index:5}
+.modal .caixaM{width:520px;background:var(--card);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:20px 24px;display:grid;gap:12px}
+.modal .caixaM.larga{width:760px}
+.solta{border:2px dashed var(--acBrd);border-radius:12px;background:var(--acBg);color:var(--acFg);display:grid;place-items:center;text-align:center;min-height:150px;font:600 15px inherit;padding:16px}
+.solta small{display:block;color:var(--t3);font-weight:600;font-size:12.5px;margin-top:4px}
+.ressalva{max-width:1220px;margin:0 auto 40px;padding:0 24px;color:var(--t3);font-size:13px}
+.ressalva div{background:var(--surface);border:1px solid var(--divider);border-radius:10px;padding:12px 16px}
+.dt{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 12px;font-size:15px;color:var(--t1);display:flex;align-items:center;gap:8px}
+.dt.vazio{color:var(--t3)}
+.dt .seta{margin-left:auto;color:var(--t3)}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bloco{display:grid;gap:6px}
+.lixo{width:44px;height:44px;display:grid;place-items:center;color:var(--t3);flex:0 0 auto;margin-right:-10px}
+.ano{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--divider);font-size:15px}
+.ano .t{min-width:0}.ano small{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.ano .d{margin-left:auto;font-size:13px;color:var(--t2);text-align:right}
+.etq{font:600 11.5px inherit;border-radius:6px;padding:2px 8px}
+.etq.ok{background:var(--okBg);color:var(--okTx)}.etq.w{background:var(--warnBg);color:var(--warnTx)}.etq.n{background:var(--subtle);color:var(--t2)}
+.fpe{padding:8px 16px 16px;display:grid;gap:8px;border-top:1px solid var(--divider)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duas .comum{width:100%}
+.dica{font-size:12px;line-height:1.5;color:var(--t3)}
+.dica a{color:var(--acFg);font-weight:600}
+.scroll{overflow:hidden}
+</style>
+</head>
+<body>
+<div class="topo">
+  <h1>O calendário escolar escrito pela casa — dois desenhos</h1>
+  <p class="intro">Hoje as datas da escola estão no código e, todos os anos, alguém tem de as acrescentar e publicar a app.
+  Aqui um adulto passa a acrescentá-las na própria app, em cinco minutos: ficam no servidor da casa e valem para todos.
+  O ano de 2026/27 continua a vir com a app. A partir de 1 de julho, se faltar o ano seguinte, a app lembra os adultos.
+  Os dois desenhos só diferem no ecrã «Acrescentar o ano». O que é novo está <span class="novo" style="padding:0 4px">contornado</span>.</p>
+  <div class="barra" id="bDes"><span>Desenho</span></div>
+  <div class="barra" id="bFun"><span>Ecrã</span></div>
+</div>
+<div class="ideia" id="ideia"></div>
+<div class="palco">
+  <div><p class="rot">Telemóvel · 402 px</p><div class="tel"><div class="raiz" id="tel"></div></div></div>
+  <div><p class="rot">Computador · 1200 px e mais (reduzido a 62 %)</p><div class="webMoldura"><div class="web" id="web"></div></div>
+    <div id="notaWeb" style="font-size:13px;color:var(--t3);margin-top:12px;max-width:744px"></div></div>
+</div>
+<div class="ressalva"><div><b style="color:var(--t2)">Ressalvas.</b> As datas de 2027/28 são inventadas para o exemplo: o despacho ainda
+não saiu. A app não vai buscar nada à internet — quem acrescenta o ano lê o despacho (ou o papel da escola) e escreve as datas.
+Uma criança vê as férias na Agenda mas não as pode mudar.</div></div>
+
+<script>
+const eur = n => { let [i,d] = Math.abs(n).toFixed(2).split('.'); i = i.replace(/\B(?=(\d{3})+(?!\d))/g,' '); return (n<0?'−':'') + i + ',' + d + ' €'; };
+const P = {
+  x:'M6 6l12 12|M18 6L6 18', seta:'M9 6l6 6-6 6', baixo:'M6 9l6 6 6-6', mais:'M12 5v14|M5 12h14',
+  casa:'M4 11l8-7 8 7v9H4z', carteira:'M4 7h16v12H4z|M16 13h2', tarefas:'M5 5h14v14H5z|M9 12l2 2 4-4', compras:'M7 3h10v18H7z|M10 8h4|M10 12h4',
+  agenda:'M4 6h16v14H4z|M4 10h16|M8 3v4|M16 3v4', painel:'M4 19l5-6 4 3 7-9', check:'M5 12l5 5 9-10',
+  aviso:'M12 4l9 16H3z|M12 10v4|M12 17v.5', escola:'M3 9l9-5 9 5-9 5z|M7 11v5c3 2 7 2 10 0v-5', bandeira:'M5 21V4|M5 4h12l-2 4 2 4H5',
+  cal:'M4 6h16v14H4z|M4 10h16|M8 3v4|M16 3v4', lixo:'M5 7h14|M10 7V4h4v3|M7 7l1 13h8l1-13', lapis:'M4 20l4-1 11-11-3-3L5 16z'
+};
+const ic = (n, s='') => `<svg class="i" viewBox="0 0 24 24" style="${s}">${P[n].split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+const COR = { R:'var(--rita)', T:'var(--tomas)', L:'var(--leo)', M:'var(--mia)' };
+const av = l => `<span class="av" style="background:${COR[l]}">${l}</span>`;
+const sec = (t, extra='', dir='') => `<div class="sec">${t}${extra?`<small>${extra}</small>`:''}${dir?`<em>${dir}</em>`:''}</div>`;
+const linha = (esq, dir='', sub='', pre='', cls='') => `<div class="linha ${cls}">${pre}<div class="t">${esq}${sub?`<small>${sub}</small>`:''}</div><div class="d">${dir}</div>${ic('seta','color:var(--t3);width:16px')}</div>`;
+const linhaSemSeta = (esq, dir='', sub='', pre='', cls='') => `<div class="linha ${cls}">${pre}<div class="t">${esq}${sub?`<small>${sub}</small>`:''}</div><div class="d">${dir}</div></div>`;
+
+const ABAS = [['Início','casa'],['Dinheiro','carteira'],['Tarefas','tarefas'],['Compras','compras'],['Agenda','agenda']];
+function tel({ titulo, sub, ativo, corpo, folha='', pe='' }) {
+  return `<div class="cab">${ic(ABAS.find(a=>a[0]===ativo)?.[1]||'casa','width:24px;height:24px')}<div><b>${titulo}</b><small>${sub}</small></div><div class="eu">R</div></div>
+  <div class="conteudo">${corpo}</div>
+  ${folha ? `<div class="veu"></div><div class="folha">${folha}${pe?`<div class="fpe">${pe}</div>`:''}</div>` : ''}
+  <div class="rodape">${ABAS.map(([n,i])=>`<div class="${n===ativo?'sim':''}">${ic(i)}${n}</div>`).join('')}</div>`;
+}
+const fcab = (t, s) => `<div class="fcab"><div><b>${t}</b><small>${s}</small></div><div class="x">${ic('x')}</div></div>`;
+
+const MENU = [['Início','casa',5],['Painel','painel',''],['Dinheiro','carteira',''],['Tarefas','tarefas',4],['Compras','compras',13],['Agenda','agenda',2]];
+function web({ ativo, sub, titulo, acoes='', principal='', lado='', modal='' }) {
+  return `<div class="menu"><div class="marca"><i></i><div><b>Nossa Casa</b><small>Família Bengui</small></div></div>
+    ${MENU.map(([n,i,c])=>`<div class="it ${n===ativo?'sim':''}">${ic(i)}${n}<span>${c}</span></div>`).join('')}
+    <div class="quem">Quem</div>
+    ${[['T','Tomás',1],['L','Léo',2],['M','Mia',1]].map(([l,n,c])=>`<div class="it">${av(l)}${n}<span>${c}</span></div>`).join('')}
+  </div>
+  <div class="webPrincipal">
+    <div class="migalha"><a>Início</a> &nbsp;›&nbsp; ${ativo}</div>
+    <div class="wcab"><div><div class="sub">${sub}</div><h3>${titulo}</h3></div><div class="acoes">${acoes}</div></div>
+    <div class="wcols"><div>${principal}</div><div>${lado}</div></div>
+    ${modal}
+  </div>`;
+}
+
+// ---------- Peças ----------
+const dt = (v, vazio) => `<div class="dt ${vazio?'vazio':''}">${v}<span class="seta">${ic('cal','width:18px')}</span></div>`;
+const deAte = (rot, de, ate, vazio) => `<div class="bloco"><div class="lbl">${rot}</div><div class="par">${dt(de||'de dd/mm/aaaa',!de||vazio)}${dt(ate||'até dd/mm/aaaa',!ate||vazio)}</div></div>`;
+const umDia = (rot, v, pre='') => `<div class="bloco"><div class="lbl">${pre}${rot}</div>${dt(v||'dd/mm/aaaa',!v)}</div>`;
+
+const ANOS = (falta) => `
+  <div class="ano">${ic('escola','color:var(--leo)')}<div class="t">2026/27<small>Do despacho · veio com a app</small></div><div class="d"><span class="etq ok">Em uso</span></div>${ic('seta','color:var(--t3);width:16px')}</div>
+  <div class="ano novo">${ic('escola','color:var(--t3)')}<div class="t">2027/28<small>${falta?'Ainda sem datas · o despacho sai em junho ou julho':'Escrito pela Rita a 14/07/2027'}</small></div><div class="d"><span class="etq ${falta?'w':'ok'}">${falta?'Falta':'Pronto'}</span></div>${ic('seta','color:var(--t3);width:16px')}</div>`;
+
+const interruptores = `
+  <div class="linha"><div class="t">Feriados nacionais<small>Os treze do Código do Trabalho</small></div><div class="d"><span style="display:inline-block;width:44px;height:26px;border-radius:13px;background:var(--ac)"></span></div></div>
+  <div class="linha"><div class="t">Calendário escolar<small>Férias e regresso às aulas</small></div><div class="d"><span style="display:inline-block;width:44px;height:26px;border-radius:13px;background:var(--ac)"></span></div></div>
+  <div class="lbl" style="margin-top:6px">Feriado municipal</div><div class="campo">Lisboa<span class="seta">${ic('baixo')}</span></div>`;
+
+const semana = `<div class="cartao"><div style="display:flex;align-items:center"><b style="font-size:17px;font-weight:500">Julho de 2027</b><span style="margin-left:auto;font:600 13px inherit;color:var(--acFg)">Ver mês</span></div>
+  <div class="semana">${[['Seg',12],['Ter',13],['Qua',14,'hoje'],['Qui',15],['Sex',16],['Sáb',17],['Dom',18]].map(([d,n,c])=>`<div class="${c||''}">${d}<b>${n}</b></div>`).join('')}</div></div>`;
+
+// ---------- Os ecrãs (os mesmos nos dois desenhos, salvo o 3) ----------
+const E1 = () => ({
+  tel: tel({ titulo:'Bom dia, Rita', sub:'Quarta, 14 de julho de 2027', ativo:'Início', corpo:
+    sec('Precisa de si','3') +
+    `<div class="linha novo">${ic('escola','color:var(--warn)')}<div class="t">Falta o calendário escolar de 2027/28<small>Sem ele, as férias das crianças não aparecem na Agenda</small></div><div class="d"></div>${ic('seta','color:var(--t3);width:16px')}</div>` +
+    linha('Pagar a conta da luz', eur(64.20), 'Vence a 20/07') + linha('Revisão do carro','até 31/07','Tomás') +
+    sec('Hoje','2') + linhaSemSeta('08:30 &nbsp; Campo de férias do Léo','','Tomás') + linhaSemSeta('18:00 &nbsp; Natação da Mia','','Rita') }),
+  web: web({ ativo:'Painel', sub:'Quarta, 14 de julho de 2027', titulo:'Painel',
+    principal: sec('Precisa de si','3') + `<div class="linha novo">${ic('escola','color:var(--warn)')}<div class="t">Falta o calendário escolar de 2027/28<small>Sem ele, as férias das crianças não aparecem na Agenda · acrescenta-se em cinco minutos</small></div><div class="d"></div>${ic('seta','color:var(--t3);width:16px')}</div>` + linha('Pagar a conta da luz', eur(64.20), 'Vence a 20/07') + linha('Revisão do carro','até 31/07','Tomás'),
+    lado: sec('Hoje') + linhaSemSeta('08:30 &nbsp; Campo de férias','Tomás') + linhaSemSeta('18:00 &nbsp; Natação da Mia','Rita') }),
+  nota:'A linha aparece a partir de 1 de julho, só aos adultos, e só enquanto o ano letivo seguinte não tiver datas. Toca-se nela e abre-se o ecrã 3. Some no dia em que o ano fica escrito — não há nada para dispensar.'
+});
+
+const E2 = () => ({
+  tel: tel({ titulo:'Agenda', sub:'12 – 18 de julho de 2027', ativo:'Agenda', corpo: semana + sec('Hoje · Quarta, 14/07'),
+    folha: fcab('Escola e Feriados','O que aparece na sua Agenda, como dias inteiros') + `<div class="fcorpo">
+      ${interruptores}
+      <div class="novo">${sec('Anos letivos')}${ANOS(true)}</div></div>`,
+    pe: `<div class="primario novo">${ic('mais')}Acrescentar 2027/28</div>` }),
+  web: web({ ativo:'Agenda', sub:'12 – 18 de julho de 2027', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+    principal: sec('Qua 14 · hoje','2') + linhaSemSeta('08:30 &nbsp; Campo de férias do Léo','Tomás') + linhaSemSeta('18:00 &nbsp; Natação da Mia','Rita'),
+    lado: sec('Escola e Feriados') + linha('Feriado municipal','Lisboa') + `<div class="novo">${sec('Anos letivos')}${ANOS(true)}<div class="primario" style="margin-top:12px">${ic('mais')}Acrescentar 2027/28</div></div>` }),
+  nota:'A folha que já existe ganha a secção «Anos letivos». O ano que veio com a app também se abre e corrige — para a escola que tenha uma ponte ou um dia de formação que o despacho nacional não traz.'
+});
+
+const E4 = () => ({
+  tel: tel({ titulo:'Agenda', sub:'13 – 19 de setembro de 2027', ativo:'Agenda', corpo:
+    `<div class="cartao"><div style="display:flex;align-items:center"><b style="font-size:17px;font-weight:500">Setembro de 2027</b><span style="margin-left:auto;font:600 13px inherit;color:var(--acFg)">Ver mês</span></div>
+      <div class="semana">${[['Seg',13],['Ter',14,'hoje'],['Qua',15],['Qui',16],['Sex',17],['Sáb',18],['Dom',19]].map(([d,n,c])=>`<div class="${c||''}">${d}<b>${n}</b></div>`).join('')}</div></div>` +
+    sec('Hoje · Terça, 14/09') + `<div class="todoDia novo"><span class="marca">Todo o dia</span>${ic('escola','color:var(--leo)')}<span>Início das aulas · Léo e Mia</span></div>` +
+    `<div class="dia"><span class="h">08:40</span>${av('T')}<div>Levar o Léo à escola<small style="display:block;font-size:12px;color:var(--t3);font-weight:600">Tomás</small></div></div>` +
+    sec('Sexta, 17/12') + `<div class="todoDia novo"><span class="marca">Todo o dia</span>${ic('escola','color:var(--leo)')}<span>Férias do Natal · até 02/01/2028</span></div>` }),
+  web: web({ ativo:'Agenda', sub:'13 – 19 de setembro de 2027', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+    principal: sec('Ter 14 · hoje','2') + `<div class="todoDia novo"><span class="marca">Todo o dia</span>${ic('escola','color:var(--leo)')}Início das aulas · Léo e Mia</div>` + linhaSemSeta('08:40 &nbsp; Levar o Léo à escola','Tomás'),
+    lado: sec('Escola e Feriados') + linha('Feriado municipal','Lisboa') + `<div class="novo">${sec('Anos letivos')}${ANOS(false)}</div>` }),
+  nota:'Na Agenda nada muda de aspeto: as datas escritas pela casa aparecem exatamente como as que vinham com a app.'
+});
+
+const D = {
+A: { nome:'A · Formulário do despacho', ideia:'O ecrã segue a ordem do despacho: início das aulas, as três férias com «de» e «até», e o último dia de aulas de cada criança (o despacho tem três datas, conforme o ano escolar — aqui só aparecem as das crianças da casa). Por baixo, «Outros dias sem aulas» para pontes e formações da escola.',
+  pros:['Impossível esquecer uma das férias: os campos estão lá','Quem preenche copia o despacho de cima para baixo','O último dia de aulas sai certo para cada criança, sem pensar em ciclos'],
+  contras:['Se um ano o despacho trouxer uma interrupção nova, não tem campo — vai para «Outros dias»','Ecrã mais comprido (desce-se uma vez no telemóvel)'],
+  3: () => ({
+    tel: tel({ titulo:'Agenda', sub:'12 – 18 de julho de 2027', ativo:'Agenda', corpo: semana,
+      folha: fcab('Ano Letivo 2027/28','Escreva as datas do despacho ou da escola') + `<div class="fcorpo novo" style="gap:10px">
+        ${umDia('Início das aulas','14/09/2027')}
+        ${deAte('Férias do Natal','17/12/2027','02/01/2028')}
+        ${deAte('Férias do Carnaval','07/02/2028','09/02/2028')}
+        ${deAte('Férias da Páscoa','',' ')}
+        <div class="lbl">Último dia de aulas</div>
+        <div class="par"><div class="dt vazio">${av('L')}<span style="font-size:14px">dd/mm/aaaa</span></div><div class="dt vazio">${av('M')}<span style="font-size:14px">dd/mm/aaaa</span></div></div>
+        ${sec('Outros dias sem aulas','da escola')}</div>`,
+      pe: `<div class="duas"><span class="comum">${ic('mais','width:16px')}Outro dia</span><span class="primario">Guardar 2027/28</span></div>` }),
+    web: web({ ativo:'Agenda', sub:'12 – 18 de julho de 2027', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+      principal: sec('Qua 14 · hoje','2') + linhaSemSeta('08:30 &nbsp; Campo de férias do Léo','Tomás'),
+      lado: sec('Escola e Feriados') + `${sec('Anos letivos')}${ANOS(true)}`,
+      modal:`<div class="modal"><div class="caixaM larga novo" style="grid-template-columns:1fr 1fr;column-gap:24px;align-items:start">
+        <div style="grid-column:1/3">${fcab('Ano Letivo 2027/28','Escreva as datas do despacho ou da escola').replace('class="fcab"','class="fcab" style="padding:0"')}</div>
+        <div style="display:grid;gap:10px">${umDia('Início das aulas','14/09/2027')}${deAte('Férias do Natal','17/12/2027','02/01/2028')}${deAte('Férias do Carnaval','07/02/2028','09/02/2028')}${deAte('Férias da Páscoa','20/03/2028','31/03/2028')}</div>
+        <div style="display:grid;gap:10px"><div class="lbl">Último dia de aulas</div>
+          <div class="par"><div class="dt">${av('L')}11/06/2028</div><div class="dt">${av('M')}30/06/2028</div></div>
+          ${sec('Outros dias sem aulas','da escola')}
+          <div class="linha pouca"><div class="t">Ponte do 5 de outubro<small>04/10/2027 · Léo e Mia</small></div><div class="d"></div><span class="lixo">${ic('lixo','width:18px')}</span></div>
+          <span class="comum">${ic('mais','width:16px')}Outro dia sem aulas</span>
+          <p class="dica" style="margin:0">O despacho sai em junho ou julho no Diário da República; a escola costuma enviá-lo aos pais.</p></div>
+        <div style="grid-column:1/3;display:flex;justify-content:flex-end;gap:8px"><span class="bc">Cancelar</span><span class="bp">Guardar 2027/28</span></div></div></div>` }),
+    nota:'No computador, o formulário cabe numa só caixa em duas colunas: as datas do despacho à esquerda, o que é de cada criança e da escola à direita.'
+  })
+},
+B: { nome:'B · Lista de períodos', ideia:'Em vez de campos fixos, o ano letivo é uma lista de períodos, cada um com nome, «de» e «até». Ao acrescentar um ano, a lista já vem com os nomes habituais (Natal, Carnaval, Páscoa) e as datas em branco; tudo o resto acrescenta-se com «Outro período».',
+  pros:['Serve para qualquer escola, mesmo uma com semestres ou férias diferentes','Ecrã mais curto: só o que tem datas','Uma só forma de escrever tudo (pontes incluídas)'],
+  contras:['Pode-se apagar o Carnaval sem dar por isso','O último dia de aulas tem de ser escrito como um período de um dia','Menos guiado para quem nunca leu um despacho'],
+  3: () => {
+    const per = (n, de, ate) => `<div class="linha pouca" style="align-items:flex-start;padding:8px 0"><div class="t" style="flex:1;display:grid;gap:6px"><span style="color:var(--t1)">${n}</span><div class="par">${dt(de||'de',!de)}${dt(ate||'até',!ate)}</div></div><span class="lixo" style="margin-top:-6px">${ic('lixo','width:18px')}</span></div>`;
+    return {
+    tel: tel({ titulo:'Agenda', sub:'12 – 18 de julho de 2027', ativo:'Agenda', corpo: semana,
+      folha: fcab('Ano Letivo 2027/28','Um período por linha, com «de» e «até»') + `<div class="fcorpo novo" style="gap:0">
+        ${per('Aulas','14/09/2027','30/06/2028')}${per('Férias do Natal','17/12/2027','02/01/2028')}${per('Férias do Carnaval','07/02/2028','09/02/2028')}${per('Férias da Páscoa','','')}</div>`,
+      pe: `<div class="duas"><span class="comum">${ic('mais','width:16px')}Outro período</span><span class="primario">Guardar 2027/28</span></div>` }),
+    web: web({ ativo:'Agenda', sub:'12 – 18 de julho de 2027', titulo:'Agenda', acoes:`<span class="bp">${ic('mais','width:16px')}Agendar evento</span>`,
+      principal: sec('Qua 14 · hoje','2') + linhaSemSeta('08:30 &nbsp; Campo de férias do Léo','Tomás'),
+      lado: sec('Escola e Feriados') + `${sec('Anos letivos')}${ANOS(true)}`,
+      modal:`<div class="modal"><div class="caixaM novo">${fcab('Ano Letivo 2027/28','Um período por linha, com «de» e «até»').replace('class="fcab"','class="fcab" style="padding:0"')}
+        <div>${per('Aulas','14/09/2027','30/06/2028')}${per('Férias do Natal','17/12/2027','02/01/2028')}${per('Férias do Carnaval','07/02/2028','09/02/2028')}${per('Férias da Páscoa','20/03/2028','31/03/2028')}</div>
+        <div style="display:flex;gap:8px"><span class="comum">${ic('mais','width:16px')}Outro período</span><span style="margin-left:auto" class="bc">Cancelar</span><span class="bp">Guardar 2027/28</span></div></div></div>` }),
+    nota:'No computador é a mesma lista numa caixa ao centro. Os períodos ordenam-se pela data de início ao guardar.'
+  }; }
+}
+};
+
+let des = 'A', fun = 3;
+const NOMES_F = { 1:'1 · O aviso de julho', 2:'2 · Escola e Feriados', 3:'3 · Acrescentar o ano', 4:'4 · Na Agenda' };
+const ECRA = { 1:E1, 2:E2, 4:E4 };
+function pinta() {
+  document.querySelectorAll('#bDes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===des));
+  document.querySelectorAll('#bFun button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k==String(fun)));
+  const d = D[des], r = fun===3 ? d[3]() : ECRA[fun]();
+  document.getElementById('tel').innerHTML = r.tel;
+  document.getElementById('web').innerHTML = r.web;
+  document.getElementById('notaWeb').textContent = r.nota || '';
+  document.getElementById('ideia').innerHTML = `<h2>${d.nome}</h2><p>${d.ideia}</p>
+    <div class="prosContras"><div><b>A favor</b><ul>${d.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b>Contra</b><ul>${d.contras.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+  history.replaceState(null,'','#'+des+fun);
+}
+for (const k of Object.keys(D)) { const b=document.createElement('button'); b.dataset.k=k; b.textContent=D[k].nome; b.onclick=()=>{des=k;pinta()}; document.getElementById('bDes').append(b); }
+for (const k of [1,2,3,4]) { const b=document.createElement('button'); b.dataset.k=k; b.textContent=NOMES_F[k]; b.onclick=()=>{fun=k;pinta()}; document.getElementById('bFun').append(b); }
+const h = location.hash.slice(1); if (/^[AB][1-4]$/.test(h)) { des=h[0]; fun=+h[1]; }
+pinta();
+</script>
+</body>
+</html>

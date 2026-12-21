@@ -307,7 +307,8 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
   const hora = agoraNaApp().getHours();
   const saudacao = hora < 13 ? 'Bom dia' : hora < 20 ? 'Boa tarde' : 'Boa noite';
   const gastar = podeGastarHoje(remaining, TODAY);
-  const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda });
+  const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
+    onAnoLetivo: (ano) => setPedidoA(pedidoDe('camadas', { ano })) });
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros))
     .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   const tarefas = allTasks().filter(x => x.today && !st.estadoDaTarefa(x).arquivada);

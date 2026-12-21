@@ -29,6 +29,13 @@ const NUNCA_VAZIAS = {
   // a casa não tem nenhuma, e a última não se apaga (06/12/2026).
   'src/screens/Gestao.jsx :: Categorias de Equipamento':
     'a lista da casa, ou as quatro de origem; a última categoria não se apaga',
+  // Os anos letivos: a lista tem sempre o ano que vem com a app (o
+  // `CALENDARIO_ESCOLAR` não é vazio), e o formulário tem sempre o botão
+  // «Outro dia sem aulas» por baixo do título (21/12/2026).
+  'src/sheets/CamadasDaAgenda.jsx :: Anos Letivos':
+    'os anos que vêm com a app nunca são zero, e um ano da casa substitui um, não o tira',
+  'src/sheets/CamadasDaAgenda.jsx :: Outros Dias sem Aulas':
+    'por baixo do título está sempre o botão «Outro dia sem aulas» e a frase de onde vem o despacho',
   'src/screens/Gestao.jsx :: Membros e PIN':
     'quem abre a Gestão é membro da casa, logo a lista tem-no sempre',
   // Chamava-se «O Meu Perfil» e passou a «Aparência» quando o ecrã foi

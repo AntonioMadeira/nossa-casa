@@ -432,6 +432,38 @@ const COLECOES = [
       deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && despesa.casa = @request.auth.casa',
     },
   },
+  // O calendário escolar de cada ano letivo (21/12/2026). A mesma definição do
+  // `criar-colecoes.mjs`, letra a letra: as crianças leem, os adultos escrevem,
+  // um registo por ano e por casa. ⚠ Na alteração o `por` ancora-se pelo CORPO
+  // (os campos simples de uma `updateRule` são os da linha guardada), e o corpo
+  // não muda a `casa`.
+  {
+    nome: 'anos_letivos',
+    campos: [
+      { name: 'casa', type: 'relation', alvo: 'casas', maxSelect: 1, required: true, cascadeDelete: true },
+      { name: 'ano', type: 'text', required: true, pattern: '^[0-9]{4}/[0-9]{2}$' },
+      { name: 'inicio', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'natal_de', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'natal_ate', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'carnaval_de', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'carnaval_ate', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'pascoa_de', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'pascoa_ate', type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+      { name: 'fim_aulas', type: 'json', maxSize: 2000 },
+      { name: 'outros', type: 'json', maxSize: 5000 },
+      { name: 'por', type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false },
+    ],
+    indexes: ['CREATE UNIQUE INDEX idx_ano_letivo_por_casa ON anos_letivos (casa, ano)'],
+    regras: {
+      listRule: 'casa = @request.auth.casa',
+      viewRule: 'casa = @request.auth.casa',
+      createRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca" && (por = "" || por.casa = @request.auth.casa)',
+      updateRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"'
+        + ' && (@request.body.por:isset = false || @request.body.por = "" || @request.body.por.casa = @request.auth.casa)'
+        + ' && @request.body.casa:isset = false',
+      deleteRule: 'casa = @request.auth.casa && @request.auth.papel != "crianca"',
+    },
+  },
 ];
 
 // ⚠ O que uma coleção NÃO pode ter. `[coleção, campo, porquê]`.

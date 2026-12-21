@@ -70,6 +70,9 @@ const semear = async (casa, dono) => {
   // O NIF (21/12/2026): aponta à casa e ao membro, que ficam — a mesma forma
   // das alergias, e por isso semeado e contado aqui.
   await tenta('nifs_membros', { membro: dono.id, nif: '123456789' });
+  // O calendário escolar (21/12/2026): aponta à casa e a quem o escreveu, que
+  // ficam — a mesma forma, e por isso semeado e contado aqui.
+  await tenta('anos_letivos', { ano: '2027/28', inicio: '2027-09-14', por: dono.id });
 
   return feitos;
 };
@@ -82,7 +85,7 @@ const quantos = async (casa) => {
   // que pode sobreviver ao «Começar de Zero» sem esta prova reparar.
   for (const c of ['eventos', 'tarefas', 'envelopes', 'lojas', 'especialidades',
     'episodios_saude', 'notas_saude', 'receitas_saude', 'decisoes_saude',
-    'tomas_saude', 'alergias_saude', 'anexos', 'nifs_membros']) {
+    'tomas_saude', 'alergias_saude', 'anexos', 'nifs_membros', 'anos_letivos']) {
     try {
       n += (await admin.collection(c).getFullList({ filter: `casa = "${casa.id}"` })).length;
     } catch (e) { /* segue */ }
@@ -136,6 +139,12 @@ await prova('⚠ o administrador da casa B não toca na casa A', async () => {
 });
 
 console.log('\n── o que o administrador da própria casa faz ──');
+
+// ⚠ A semente engole os erros (`tenta`), e uma coleção que não chegou a ser
+// semeada sai «apagada» sem a limpeza lhe tocar. O calendário escolar confere-se.
+await prova('o calendário escolar foi semeado nas duas casas — senão a limpeza dele não se prova', () => {
+  if (!dadosA.anos_letivos || !dadosB.anos_letivos) throw new Error('anos_letivos não foi semeado');
+});
 
 await prova('apaga os dados da sua casa', async () => {
   const antes = await quantos(casaA);
