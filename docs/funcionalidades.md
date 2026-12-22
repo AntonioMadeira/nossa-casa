@@ -152,6 +152,9 @@ A barra do carrinho é azul, âmbar acima de 80 % do livre do envelope Mercearia
 de 100 %. Fechar a conta escreve o total em `registered`, acrescenta ao `compras`, e divide com o
 outro adulto se `splitHalf`.
 
+**Sem preço** (1.40.2): um artigo sem estimativa diz «sem preço» na lista (telefone e computador) e
+nos «sem stock» do carrinho — «~ 0,00 €» dizia que custava nada. O modo de loja já mostrava o lápis.
+
 **O histórico guarda um ano** (1.40.1): o `shopHistory` eram as dez idas mais recentes — com idas
 semanais, dois meses e meio —, e era dele que os artigos da casa tiravam a última compra. Passa a
 guardar as idas fechadas do último ano, até 120 (`idasQueFicam`), na leitura do servidor e no fecho

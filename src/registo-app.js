@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.40.1';
+export const APP_VERSION = '1.40.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -192,6 +192,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.40.2', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'Um artigo de que a casa ainda não sabe o preço diz «sem preço» na lista, no computador e nos «sem stock» do carrinho, em vez de «~ 0,00 €»' },
   { v: '1.40.1', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'A app lembra-se das idas às compras do último ano, e não só das dez últimas: um artigo comprado de três em três meses já não aparece como «nunca comprado», nem um mensal entra na lista todas as semanas. O histórico no ecrã continua a mostrar as dez mais recentes' },
   { v: '1.40.0', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'A frase por baixo de um artigo da lista segue o ritmo: «Artigo habitual» só para os de cada ida, e «Semanal», «Quinzenal» ou «Mensal» para os outros. Mudar o ritmo nos Artigos da casa ou em Produtos e preços deixa de manter um quinzenal a passar todas as semanas como habitual' },
   { v: '1.39.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'Os semanais, quinzenais e mensais entram sozinhos na lista: ao fechar a conta de uma ida, os artigos cujo ritmo vence até ao dia da próxima entram nela, com «Pelo ritmo» por baixo do nome. Os «Só quando pedir» nunca entram' },

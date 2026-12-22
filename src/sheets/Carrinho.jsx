@@ -101,7 +101,7 @@ export default function Carrinho({ t, doneItems, items, cart, pago, user, store,
                   <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>{i.label}</Text>
                 </View>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>
-                  ~ {EUR(i.est)}
+                  {i.est > 0 ? `~ ${EUR(i.est)}` : 'sem preço'}
                 </Text>
               </View>
             ))}

@@ -1264,7 +1264,9 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
                       <Texto t={t} fraco={feito} riscado={feito}>{i.label}</Texto>
                       {st.fraseDoArtigo(i) ? <Nota t={t}>{st.fraseDoArtigo(i)}</Nota> : null}
                     </Pressable>
-                    <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>~ {EUR(precoDe(i, loja).valor)}</Text>
+                    {precoDe(i, loja).valor > 0
+                      ? <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>~ {EUR(precoDe(i, loja).valor)}</Text>
+                      : <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text3 }}>sem preço</Text>}
                   </Linha>
                 );
               })}

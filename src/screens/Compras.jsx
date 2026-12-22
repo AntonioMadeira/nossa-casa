@@ -378,7 +378,11 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                         </View>
                         <Text style={{ fontFamily: FONT.ui, fontSize: 13,
                           fontWeight: done ? '600' : '400', color: done ? t.state.okTexto : t.text3 }}>
-                          {done ? EUR(i.real || i.est) : `~ ${EUR(i.est)}`}
+                          {/* «sem preço» e não «~ 0,00 €» (22/12/2026): zero não é uma
+                              estimativa, é não saber — e um artigo que entrou pelo
+                              ritmo, sem preço na casa, dizia que custava nada. */}
+                          {(done ? (i.real || i.est) : i.est) > 0
+                            ? (done ? EUR(i.real || i.est) : `~ ${EUR(i.est)}`) : 'sem preço'}
                         </Text>
                       </Pressable>
                       <Tap onPress={() => setGerir(i.id)} label={`Gerir ${i.label}`} size={44}>
