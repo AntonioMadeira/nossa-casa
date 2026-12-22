@@ -152,6 +152,12 @@ A barra do carrinho é azul, âmbar acima de 80 % do livre do envelope Mercearia
 de 100 %. Fechar a conta escreve o total em `registered`, acrescenta ao `compras`, e divide com o
 outro adulto se `splitHalf`.
 
+**A leitura não cresce com os anos** (1.40.3): o `ler.casa()` pedia todas as `listas_compras` e todos
+os `artigos` de sempre. Pede agora a lista aberta (`fechada_em` vazio) e as fechadas do último ano, e
+os artigos pela lista deles (`lista.fechada_em`) — o mesmo ano que os preços e o `shopHistory`. Um
+filtro recusado pelo servidor cai para uma lista vazia sem erro; a prova em `provar-compras.mjs`
+confere que a aberta e a ida deste ano continuam a vir, e que uma de há dois anos não.
+
 **Sem preço** (1.40.2): um artigo sem estimativa diz «sem preço» na lista (telefone e computador) e
 nos «sem stock» do carrinho — «~ 0,00 €» dizia que custava nada. O modo de loja já mostrava o lápis.
 

@@ -937,6 +937,7 @@ const COLECOES = ['casas', 'membros', 'eventos', 'tarefas', 'tarefas_feitas',
 //
 // O erro ia calado — o `.catch(() => [])` desta função devolvia lista vazia — e
 // o registo aparecia sempre em branco. Foram as provas do servidor a apanhá-lo.
+const umAnoAtras = () => new Date(Date.now() - 366 * 86400000).toISOString().slice(0, 10);
 const OPCOES_POR_COLECAO = {
   registo: { sort: '-quando', perPage: 100 },
   // ⚠ Uma troca de tarefas vale SÓ para o dia (12/09/2026): à meia-noite
@@ -947,6 +948,16 @@ const OPCOES_POR_COLECAO = {
   // Os preços crescem com cada fatura (umas 40 linhas por semana): pede-se o
   // último ano, que é o que a comparação entre lojas usa.
   precos: { filtro: () => `dia >= "${new Date(Date.now() - 366 * 86400000).toISOString().slice(0, 10)}"` },
+  // As idas às compras (22/12/2026): a lista ABERTA (sem `fechada_em`) e as
+  // fechadas do último ano — o mesmo ano que o `shopHistory` guarda
+  // (`idasQueFicam`). Vinham todas as de sempre, com todos os artigos de cada
+  // uma, e a leitura da casa crescia ida a ida para sempre. Os artigos vão
+  // pela lista deles: os da aberta, e os das fechadas do ano.
+  // ⚠ Um filtro que o servidor recuse cai no `.catch(() => [])` lá em baixo,
+  // e a lista de compras ficava VAZIA sem erro nenhum: a prova é
+  // `provar-compras.mjs` («a leitura traz a aberta e o último ano»).
+  listas_compras: { filtro: () => `fechada_em = "" || fechada_em >= "${umAnoAtras()} 00:00:00"` },
+  artigos: { filtro: () => `lista.fechada_em = "" || lista.fechada_em >= "${umAnoAtras()} 00:00:00"` },
   trocas_tarefas: { filtro: () => {
     const ontem = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     return `dia >= "${ontem} 00:00:00"`;

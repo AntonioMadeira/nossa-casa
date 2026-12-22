@@ -328,6 +328,26 @@ await prova('a lista ABERTA não entra no histórico', async () => {
   igual((lida.shopHistory || []).length, 1);
 });
 
+// A leitura da casa traz a lista aberta e as idas do último ano — e não as de
+// sempre (22/12/2026). ⚠ Um filtro mal escrito não dá erro: a leitura dessa
+// coleção cai para vazio, e a lista de compras desaparecia. Por isso prova-se
+// o que TEM de vir, e não só o que não vem.
+await prova('⚠ a leitura traz a aberta e o último ano, e não uma ida de há dois anos', async () => {
+  const velha = await admin.collection('listas_compras').create({
+    casa: casa.id, loja, fechada_em: new Date(Date.now() - 2 * 366 * 86400000).toISOString(), total: 9 });
+  await admin.collection('artigos').create({ casa: casa.id, lista: velha.id, rotulo: 'Artigo de há dois anos', estado: 'confirmado', visibilidade: 'familia' });
+  const { ler } = await import('../../src/pocketbase.js');
+  const c = await ler.casa();
+  const ids = (c.listas_compras || []).map(l => l.id);
+  if (ids.includes(velha.id)) throw new Error('a ida de há dois anos veio');
+  if (!(c.listas_compras || []).some(l => !l.fechada_em)) throw new Error('a lista ABERTA não veio: ' + JSON.stringify(ids));
+  if (!(c.listas_compras || []).some(l => l.fechada_em)) throw new Error('a ida fechada deste ano não veio');
+  if ((c.artigos || []).some(a => a.lista === velha.id)) throw new Error('vieram os artigos da ida de há dois anos');
+  if (!(c.artigos || []).length) throw new Error('não veio artigo nenhum — o filtro dos artigos foi recusado?');
+  const lida = await sync.puxarCasa();
+  igual((lida.shopHistory || []).length, 1);
+});
+
 // ═════════════════════════════════════════════════════════════════════════════
 // As prendas: um artigo «só os adultos» não chega ao telemóvel da criança.
 // (11/09/2026 — INVARIANTE #3 aplicado à lista de compras.)
