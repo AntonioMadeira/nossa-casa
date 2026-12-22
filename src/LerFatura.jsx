@@ -68,7 +68,7 @@ const ddmmaaaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0,
 
 export default function LerFatura({ t, user, onClose }) {
   const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida,
-    confirmarProdutos, seccoes } = useStore();
+    confirmarProdutos, seccoes, palavrasDaCasa } = useStore();
   const desktop = useIsDesktop();
   const { height: altJanela } = useWindowDimensions();
   const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
@@ -206,9 +206,14 @@ export default function LerFatura({ t, user, onClose }) {
   // Recalcula-se com o nome da loja: a diferença para a última vez e a outra
   // loja mais barata dependem dela. Um nome mudado à mão volta a comparar.
   const lojaEscrita = form ? form.loja.trim() : '';
+  // As palavras que a casa já escreveu dão os acentos ao nome sugerido.
+  const palavras = palavrasDaCasa();
+  const chaveDasPalavras = palavras.join('|');
   const preparadas = useMemo(() => (fatura && linhasLidas.length
-    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: s.produtos || [], precos: s.precos || [] })
-    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, s.precos]);
+    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: s.produtos || [], precos: s.precos || [],
+        vocabulario: palavras })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, s.precos, chaveDasPalavras]);
   const linhas = preparadas.map(l => {
     const e = escolhas[l.i];
     if (!e) return l;

@@ -55,7 +55,7 @@ test('o catálogo deixa os ignorados de fora e agrupa pela ordem dos corredores'
 test('a frase diz o que subiu e onde é mais barato', () => {
   const f = fraseDoProduto(resumoDoProduto(precos, 'Iogurte natural'));
   expect(f[0]).toMatchObject({ valor: 0.1, sobe: true, depois: ' desde setembro.' });
-  expect(f[1].texto).toBe('O mais barato é o Lidl.');
+  expect(f[1].texto).toBe('Mais barato em Lidl.');
 });
 
 test('as séries têm uma linha por loja, no eixo do tempo', () => {

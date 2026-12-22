@@ -90,10 +90,10 @@ export function fraseDoProduto(r) {
   if (!r || !r.ultima) return '';
   const partes = [];
   const u = r.ultima;
-  if (u.variacao) partes.push({ texto: `No ${u.loja} ${u.variacao > 0 ? 'subiu' : 'desceu'} `, valor: Math.abs(u.variacao),
+  if (u.variacao) partes.push({ texto: `Em ${u.loja} ${u.variacao > 0 ? 'subiu' : 'desceu'} `, valor: Math.abs(u.variacao),
     sobe: u.variacao > 0, depois: ` desde ${mesDe(u.desde)}.` });
-  if (r.maisBarato && !r.jaNoMaisBarato) partes.push({ texto: `O mais barato é o ${r.maisBarato.loja}.` });
-  else if (r.jaNoMaisBarato) partes.push({ texto: `O ${u.loja} é o mais barato.` });
+  if (r.maisBarato && !r.jaNoMaisBarato) partes.push({ texto: `Mais barato em ${r.maisBarato.loja}.` });
+  else if (r.jaNoMaisBarato) partes.push({ texto: `É em ${u.loja} que está mais barato.` });
   return partes;
 }
 

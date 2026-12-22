@@ -99,7 +99,25 @@ describe('reconhecer', () => {
   test('a parecença conta palavras, não letras soltas', () => {
     expect(parecenca('LEITE MG UHT', 'Leite meio-gordo')).toBeLessThan(0.75);
     expect(parecenca('IOGURTE NAT', 'Iogurte natural')).toBe(1);
-    expect(nomeSugerido('PAO DE FORMA')).toBe('Pao de forma');
+    expect(nomeSugerido('PAO DE FORMA')).toBe('Pão de forma');
+  });
+
+  // 22/12/2026, «corrige os acentos»: a fatura escreve em maiúsculas sem acento.
+  test('o nome sugerido leva os acentos — das palavras da casa e das de mercearia', () => {
+    expect(nomeSugerido('CAFE MOIDO 250G')).toBe('Café moído 250g');
+    expect(nomeSugerido('ACUCAR BRANCO 1KG')).toBe('Açúcar branco 1kg');
+    // A casa escreveu «Requeijão fresco» e «Grelos»: o que ela já escreveu manda.
+    expect(nomeSugerido('REQUEIJAO FRESCO', ['Requeijão fresco'])).toBe('Requeijão fresco');
+    expect(nomeSugerido('NATAS CULINARIA', ['Natas para culinária'])).toBe('Natas culinária');
+    // Uma palavra que ninguém conhece fica como veio; nunca se troca por outra.
+    expect(nomeSugerido('QUEIJO FLAMENGO FATIAS')).toBe('Queijo flamengo fatias');
+    expect(nomeSugerido('PERA ROCHA')).toBe('Pera rocha');
+  });
+
+  test('as linhas novas vêm com os acentos da lista de compras', () => {
+    const [l] = prepararLinhas([{ lido: 'PAO DE FORMA', valor: 1.49, tipo: 'produto' }],
+      { nif: '509999999', loja: 'X', produtos: [], precos: [], vocabulario: ['Pão de forma'] });
+    expect(l).toMatchObject({ estado: 'novo', produto: 'Pão de forma' });
   });
 
   test('as cadeias nacionais pelo NIF; o Intermarché aprende-se por loja', () => {

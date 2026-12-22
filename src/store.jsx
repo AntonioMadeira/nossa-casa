@@ -1976,6 +1976,9 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const n = (s.itemOrder || {})[i.id];
     return typeof n === 'number' ? n : Infinity;
   };
+  // Os nomes da lista de compras, como a família os escreveu — dão os acentos
+  // ao nome que a leitura de uma fatura propõe (`comAcentos`, fatura-linhas).
+  const palavrasDaCasa = () => allItems().map(i => i.label);
   const allItems = () => [...(s.clearedSeeds ? [] : ITEMS), ...s.newItems]
     .filter(i => !s.itemGone[i.id])
     .map(i => ({ ...i, ...((s.itemEdits || {})[i.id] || {}) }))
@@ -7454,7 +7457,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
   return {
     s, set,
-    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, pedirLeitura, esquecerLeitura, atualizarLeitura, removeEquip, removerArtigo,
+    allTasks, estadoDaTarefa, arquivarTarefa, sincronizarTarefasNaGoogle, allItems, palavrasDaCasa, allEvents, allEquip, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip, pedirLeitura, esquecerLeitura, atualizarLeitura, removeEquip, removerArtigo,
     categoriasDeEquipamento, equipamentosNaCategoria, acrescentarCategoriaDeEquipamento,
     renomearCategoriaDeEquipamento, apagarCategoriaDeEquipamento,
     budget, spent, remaining: budget - spent, envelopes, kidPts,

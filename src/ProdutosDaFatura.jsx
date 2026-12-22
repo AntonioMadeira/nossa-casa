@@ -45,7 +45,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar }) {
 
   const aviso = (l) => (l.maisBarato ? (
     <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.state.warnTexto }}>
-      {`Mais barato no ${l.maisBarato.loja}: ${l.maisBarato.porUnidade
+      {`Mais barato em ${l.maisBarato.loja}: ${l.maisBarato.porUnidade
         ? `${EUR(l.maisBarato.unitario)}/${l.maisBarato.unidade || 'un'}`
         : EUR(l.maisBarato.valor)} · poupava ${EUR(l.maisBarato.poupanca)}`}
     </Text>

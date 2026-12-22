@@ -62,7 +62,7 @@ export default function ModoCompras({ t, user, onClose }) {
       return [EUR(p.valor), 'da última vez aqui',
         p.vezes > 1 ? `· ${p.vezes} compras` : null].filter(Boolean).join(' ');
     }
-    if (p.origem === 'outra-loja') return `${EUR(p.valor)} no ${p.loja} — aqui ainda não se sabe`;
+    if (p.origem === 'outra-loja') return `${EUR(p.valor)} em ${p.loja} — aqui ainda não se sabe`;
     return `estimativa ${EUR(p.valor)}`;
   };
 

@@ -75,14 +75,14 @@ function LinhaDoProduto({ t, p, last, onPress }) {
       : { valor: valorDe(u), nota: p.soUmaLoja ? 'só aqui' : 'o mais barato', cor: t.text3 };
   return (
     <Pressable onPress={onPress} accessibilityRole="button"
-      accessibilityLabel={`${p.nome}${u ? ` · ${valorDe(u)} no ${u.loja}` : ' · sem preço'}${direita && direita.cor === t.state.okTexto ? ` · mais barato no ${direita.nota}: ${direita.valor}` : ''}`}
+      accessibilityLabel={`${p.nome}${u ? ` · ${valorDe(u)} em ${u.loja}` : ' · sem preço'}${direita && direita.cor === t.state.okTexto ? ` · mais barato em ${direita.nota}: ${direita.valor}` : ''}`}
       style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: S.md,
         paddingVertical: S.xs, opacity: pressed ? 0.6 : 1,
         borderBottomWidth: last ? 0 : 1, borderBottomColor: t.divider })}>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{p.nome}</Text>
         <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
-          {u ? `${valorDe(u)} no ${u.loja} · ${diaCurto(u.dia)}` : 'Ainda sem preço'}
+          {u ? `${valorDe(u)} em ${u.loja} · ${diaCurto(u.dia)}` : 'Ainda sem preço'}
         </Text>
       </View>
       {direita ? (

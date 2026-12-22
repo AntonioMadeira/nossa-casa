@@ -128,10 +128,37 @@ export const diferencaDoTotal = (linhas, total) =>
   Math.round((Number(total || 0) * 100) - Math.round(somaDasLinhas(linhas) * 100)) / 100;
 
 // O nome que se propõe para um produto novo: a linha lida, em minúsculas com a
-// primeira maiúscula. Sem acentos, que a fatura não os traz — corrige-se no
-// ecrã.
-export const nomeSugerido = (lido) => {
-  const s = String(lido || '').toLowerCase().replace(/\s+/g, ' ').trim();
+// primeira maiúscula — e COM OS ACENTOS que a fatura não traz (22/12/2026,
+// «corrige os acentos»: «PAO DE FORMA» dava «Pao de forma», e passava).
+//
+// Os acentos vêm, por esta ordem, das palavras que a CASA já escreveu (os
+// produtos e a lista de compras: se lá está «Pão de forma», «PAO» é «pão») e
+// de uma lista curta de palavras de mercearia que só se escrevem de uma
+// maneira. Uma palavra que não está em nenhuma fica como veio: corrige-se no
+// ecrã, como antes. Só se põem acentos — nunca se troca uma palavra por outra.
+export const PALAVRAS_COM_ACENTO = [
+  'pão', 'pães', 'café', 'cafés', 'moído', 'moída', 'açúcar', 'feijão', 'grão', 'limão', 'limões',
+  'maçã', 'maçãs', 'melão', 'mamão', 'maracujá', 'ananás', 'romã', 'abóbora', 'rúcula', 'agrião',
+  'brócolos', 'salmão', 'camarão', 'água', 'águas', 'chá', 'néctar', 'óleo', 'requeijão',
+  'orégãos', 'pó', 'pêssego', 'pêssegos', 'médio', 'média', 'médios', 'médias', 'almoço',
+  'sabão', 'champô', 'lixívia', 'higiénico', 'dentífrica', 'alumínio', 'película', 'plástico',
+  'lâminas', 'fécula', 'proteína', 'clássico', 'clássica', 'tradição', 'açores', 'pré',
+];
+const semAcento = (w) => String(w).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export function comAcentos(texto, vocabulario = []) {
+  const mapa = new Map(PALAVRAS_COM_ACENTO.map(w => [semAcento(w), w]));
+  for (const nome of vocabulario || []) {
+    for (const w of String(nome || '').toLowerCase().split(/[^a-zà-ÿ]+/)) {
+      if (w && w !== semAcento(w)) mapa.set(semAcento(w), w);
+    }
+  }
+  return String(texto || '').replace(/[a-zà-ÿ]+/gi, (w) => {
+    const certo = mapa.get(semAcento(w).toLowerCase());
+    return certo && w === w.toLowerCase() ? certo : w;
+  });
+}
+export const nomeSugerido = (lido, vocabulario = []) => {
+  const s = comAcentos(String(lido || '').toLowerCase().replace(/\s+/g, ' ').trim(), vocabulario);
   return s ? s[0].toUpperCase() + s.slice(1) : '';
 };
 
@@ -152,7 +179,7 @@ export const parecenca = (a, b) => {
 //    produto).
 // 3. Não: é «Novo». Se um produto da casa se parece, vem proposto (o nome e o
 //    corredor dele), e escolhê-lo liga em vez de criar.
-export function reconhecer(linha, nif, produtos) {
+export function reconhecer(linha, nif, produtos, vocabulario = []) {
   const chave = chaveDoLido(linha.lido);
   const lista = produtos || [];
   const temLido = (p, soNif) => (p.lidos || []).some(x => chaveDoLido(x.texto) === chave && (!soNif || String(x.nif) === String(nif)));
@@ -167,7 +194,7 @@ export function reconhecer(linha, nif, produtos) {
   }
   return melhor
     ? { estado: 'novo', produto: melhor.p.nome, corredor: melhor.p.corredor || null, parecido: true }
-    : { estado: 'novo', produto: nomeSugerido(linha.lido), corredor: null, parecido: false };
+    : { estado: 'novo', produto: nomeSugerido(linha.lido, [...lista.map(p => p.nome), ...(vocabulario || [])]), corredor: null, parecido: false };
 }
 
 // O preço de uma unidade, para comparar o que se compra em tamanhos
@@ -217,10 +244,10 @@ export function maisBaratoNoutraLoja(precos, produto, loja, valor, quantidade) {
 
 // As linhas lidas, prontas para a folha: cada uma com o seu destino, o preço
 // da última vez nesta loja e o aviso de outra loja mais barata.
-export function prepararLinhas(linhas, { nif, loja, produtos, precos }) {
+export function prepararLinhas(linhas, { nif, loja, produtos, precos, vocabulario = [] }) {
   return (linhas || []).map((l, i) => {
     if (l.tipo === 'desconto') return { ...l, i, estado: 'desconto' };
-    const r = reconhecer(l, nif, produtos);
+    const r = reconhecer(l, nif, produtos, vocabulario);
     const nome = r.produto;
     const anterior = r.estado === 'ligado' && nome ? ultimoNaLoja(precos, nome, loja) : null;
     return {

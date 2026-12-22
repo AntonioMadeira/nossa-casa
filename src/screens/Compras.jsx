@@ -159,7 +159,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             conhece pouco lê-se como uma lista barata, e não é. */}
         {conhecidos > 0 ? (
           <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3, marginTop: -S.md }}>
-            {`${plural(conhecidos, 'artigo com preço', 'artigos com preço')} de ${items.length}, do que já se comprou${loja ? ` no ${loja}` : ''}.`}
+            {`${plural(conhecidos, 'artigo com preço', 'artigos com preço')} de ${items.length}, do que já se comprou${loja ? ` em ${loja}` : ''}.`}
           </Text>
         ) : null}
 
@@ -242,10 +242,10 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             <Icon name="storefront" size={22} color={t.state.okTexto} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
-                Esta lista sai {EUR(comparacao.poupanca)} mais barata no {comparacao.loja}
+                Esta lista sai {EUR(comparacao.poupanca)} mais barata em {comparacao.loja}
               </Text>
               <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-                Contra o {comparacao.contra}, sobre{' '}
+                Comparada com {comparacao.contra}, sobre{' '}
                 {plural(comparacao.sobre, 'artigo que já comprou', 'artigos que já comprou')} nas
                 duas — de {comparacao.deQuantos} na lista.
               </Text>
@@ -257,12 +257,12 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             <Pressable
               onPress={() => mudarPlanoDeCompras({ store: comparacao.loja })}
               accessibilityRole="button"
-              accessibilityLabel={`Passar as compras para o ${comparacao.loja}`}
+              accessibilityLabel={`Fazer as compras em ${comparacao.loja}`}
               style={({ pressed }) => ({ minHeight: 44, borderRadius: R.row, borderWidth: 1,
                 borderColor: t.border, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: pressed ? t.subtle : 'transparent' })}>
               <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '600', color: t.actFg }}>
-                Passar as compras para o {comparacao.loja}
+                Fazer as compras em {comparacao.loja}
               </Text>
             </Pressable>
           ) : null}
