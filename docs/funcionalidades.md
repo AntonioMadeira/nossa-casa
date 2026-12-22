@@ -32,7 +32,7 @@ app ignora o guardado e arranca na demonstração, em vez de quebrar com um form
 | `status` | `{itemId: 'open'\|'done'\|'skip'}` | Estado de cada artigo na loja |
 | `newItems`, `itemGone`, `itemOrder` | | Artigos criados / removidos / ordenados |
 | `registered` | número | Total das compras fechadas este mês |
-| `compras` | `[obj]` | Histórico — as últimas 10 compras |
+| `compras` | `[obj]` | Histórico — as idas do último ano (até 120; o ecrã mostra as 10 mais recentes) |
 | `shopPlan` | `{who, key, time, loja}` | Quem vai às compras, quando, onde |
 | `lojas` | `[string]` | Supermercados |
 | `envMove` | `{envName: delta}` | Movimentos entre envelopes (aditivo) |
@@ -151,6 +151,12 @@ sem stock   = artigos com status 'skip'
 A barra do carrinho é azul, âmbar acima de 80 % do livre do envelope Mercearia, e vermelha acima
 de 100 %. Fechar a conta escreve o total em `registered`, acrescenta ao `compras`, e divide com o
 outro adulto se `splitHalf`.
+
+**O histórico guarda um ano** (1.40.1): o `shopHistory` eram as dez idas mais recentes — com idas
+semanais, dois meses e meio —, e era dele que os artigos da casa tiravam a última compra. Passa a
+guardar as idas fechadas do último ano, até 120 (`idasQueFicam`), na leitura do servidor e no fecho
+da ida; o ecrã do histórico continua a mostrar as dez mais recentes. O servidor já devolvia todas:
+o limite era só do telemóvel.
 
 **A frase segue o ritmo** (1.40.0): o `by` de um artigo é texto fixo, escrito quando nasceu; a frase
 por baixo do nome calcula-se agora com o ritmo do produto (`fraseDaLista`, `fraseDoArtigo` no store):

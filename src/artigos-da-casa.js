@@ -89,6 +89,21 @@ export function precosComJuntos(precos, produtos) {
   return saida;
 }
 
+// As idas que se guardam (22/12/2026). Eram as DEZ mais recentes — com idas
+// semanais, dois meses e meio —, e um artigo comprado de três em três meses
+// perdia a última compra: «Está na altura» dizia «nunca comprado», e um
+// mensal entrava na lista todas as semanas. Guarda-se o último ANO, o mesmo
+// que os preços (`precos`, em src/pocketbase.js), com um teto para uma casa
+// que fecha muitas idas pequenas. O ecrã do histórico continua a mostrar dez.
+export const IDAS_TETO = 120;
+export function idasQueFicam(idas, agora = Date.now()) {
+  const desde = agora - 366 * 86400000;
+  return (idas || [])
+    .filter(h => h && Number(h.at) >= desde)
+    .sort((a, b) => Number(b.at) - Number(a.at))
+    .slice(0, IDAS_TETO);
+}
+
 const menor = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 
 // O catálogo. Entradas:

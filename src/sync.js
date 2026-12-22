@@ -59,6 +59,7 @@ import { extractosDe } from './extracto-do-mes';
 import { paraOServidor, paraALoja } from './compras-estado';
 import { SEM_CORREDOR } from './data';
 import { idDaObservacao } from './precos';
+import { idasQueFicam } from './artigos-da-casa';
 
 export { eEnderecoDeCasa, PORQUE_NAO_SOBE };
 
@@ -896,10 +897,10 @@ export async function puxarCasa() {
       });
     }
   }
-  const shopHistory = (casa.listas_compras || [])
+  // ⚠ O último ANO, e não as dez mais recentes (22/12/2026): é daqui que os
+  // artigos da casa sabem quando foi a última compra (`idasQueFicam`).
+  const shopHistory = idasQueFicam((casa.listas_compras || [])
     .filter(l => l.fechada_em)
-    .sort((a, b) => String(b.fechada_em).localeCompare(String(a.fechada_em)))
-    .slice(0, 10)
     .map(l => ({
       // O ecrã ordena e data por `at`. É a data do fecho, não a hora a que este
       // telemóvel leu — duas leituras não podem dar histórias diferentes.
@@ -912,7 +913,7 @@ export async function puxarCasa() {
       // E os artigos, para se poder repetir a ida. Só os que têm rótulo: um
       // artigo sem nome não se acrescenta a lista nenhuma.
       artigos: (artigosPorLista[l.id] || []).filter(a => a.rotulo),
-    }));
+    })));
 
   const shopPlan = aberta ? {
     idServidor: aberta.id,

@@ -11,6 +11,7 @@ import Carrinho from '../sheets/Carrinho';
 import { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import { ICONE_POR_ESCOLHER } from '../icone-do-corredor';
 import { SEM_CORREDOR } from '../data';
+import { idasQueFicam } from '../artigos-da-casa';
 
 // Modo de loja. Vivia dentro do Compras.jsx e num `<Modal>` — que no
 // react-native-web sai da raiz da app e tapava o rodapé: `elementFromPoint`
@@ -865,7 +866,8 @@ export default function ModoCompras({ t, user, onClose }) {
             // entre os dois adultos. Quem tivesse acertado contas nessa semana
             // via a dívida VOLTAR por ter ido ao supermercado.
             set(x => ({
-              shopHistory: [{
+              // O último ano de idas, e não as dez últimas (22/12/2026).
+              shopHistory: idasQueFicam([{
                 // Sem ida marcada, a linha do histórico fica com quem fechou a
                 // conta — e não rebenta a fechá-la.
                 // ⚠ Pelo `lojaDoPlano` da loja, que lê o NOME e o índice das
@@ -877,7 +879,7 @@ export default function ModoCompras({ t, user, onClose }) {
                 // O que se comprou, como o servidor o devolve (22/12/2026): é
                 // daqui que «Está na altura» sabe quando foi a última compra.
                 artigos: doneItems.map(i => ({ rotulo: i.label, corredor: i.s })),
-              }, ...x.shopHistory].slice(0, 10),
+              }, ...x.shopHistory]),
             }));
             // ⚠ A conta fechada é uma DESPESA, e sobe como tal. Isto somava ao
             // `registered` local e mais nada: a compra do sábado não aparecia
