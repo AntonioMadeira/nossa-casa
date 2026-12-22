@@ -346,4 +346,22 @@ await prova('a Rita apaga um produto, e o nome volta a poder escrever-se', async
   igual(r.ignorar, true);
 });
 
+// ── A lista que sugere (22/12/2026): o ritmo e o «Ainda há» ──────────────────
+await prova('o Tomás põe o leite a «semanal» com um «Ainda há» de hoje, e LÊ-SE DE VOLTA', async () => {
+  await doTomas.collection('produtos').update(leite.id, { ritmo: 'semanal', ainda_ha_em: '2026-12-22' });
+  const l = await admin.collection('produtos').getOne(leite.id);
+  igual(l.ritmo, 'semanal');
+  igual(l.ainda_ha_em, '2026-12-22');
+});
+
+await prova('⚠ um ritmo que não existe, ou um «Ainda há» que não é uma data, é recusado', async () => {
+  await recusado(() => doTomas.collection('produtos').update(leite.id, { ritmo: 'diario' }));
+  await recusado(() => doTomas.collection('produtos').update(leite.id, { ainda_ha_em: '22/12/2026' }));
+});
+
+await prova('⚠ a criança não muda o ritmo de um produto — nem o vê', async () => {
+  await recusado(() => doLeo.collection('produtos').update(leite.id, { ritmo: 'mensal' }));
+  igual((await admin.collection('produtos').getOne(leite.id)).ritmo, 'semanal');
+});
+
 resumo();

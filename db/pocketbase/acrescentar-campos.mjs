@@ -158,6 +158,10 @@ const CAMPOS = [
   // `contactos` nasce na lista `COLECOES` abaixo, que corre ANTES destes campos;
   // e a âncora à casa está na linha dos `equipamentos` da tabela `REGRAS`.
   ['equipamentos', 'contacto', { type: 'relation', alvo: 'contactos', maxSelect: 1, cascadeDelete: false }],
+  // A lista que sugere (22/12/2026): de quanto em quanto tempo se compra um
+  // produto, e o último «Ainda há». A última compra CALCULA-SE das idas.
+  ['produtos', 'ritmo', { type: 'select', values: ['cada-ida', 'semanal', 'quinzenal', 'mensal', 'pedido'], maxSelect: 1 }],
+  ['produtos', 'ainda_ha_em', { type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }],
 ];
 
 // As coleções que nasceram depois da base. A definição é a MESMA do

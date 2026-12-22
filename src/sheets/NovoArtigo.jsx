@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Choice, Toggle, Primary, NumField, SectionTitle } from '../ui';
+import { Label, Choice, Primary, NumField, SectionTitle } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
+import CampoDoRitmo from '../CampoDoRitmo';
 
-export default function NovoArtigo({ t, user, onClose }) {
-  const { criarArtigo, corredores: seccoes, iconeDaSeccao, produtoDaCasa } = useStore();
+// `inicial`: o nome já escrito — vem do «Criar «x»» do campo «Pôr na lista».
+export default function NovoArtigo({ t, user, onClose, inicial = '' }) {
+  const { criarArtigo, corredores: seccoes, iconeDaSeccao, produtoDaCasa, ritmoDoArtigo } = useStore();
   const [form, setForm] = useState({
-    label: '',
+    label: inicial,
     // ⚠ O primeiro corredor já ESCOLHIDO, como no protótipo (`itemDraft.s: 0`).
     // Nascia a `null` e «o primeiro é o predefinido» ficava só no código: a
     // folha abria com as quatro pastilhas brancas e o botão desactivado — nem
@@ -17,6 +19,8 @@ export default function NovoArtigo({ t, user, onClose }) {
     // que a loja ia fazer em silêncio passa a estar visível, e muda-se.
     section: seccoes[0] || null,
     staple: false,
+    // «Só quando pedir» até se escolher outro (22/12/2026).
+    ritmo: 'pedido',
     est: 0,
     // Quem vê: a casa toda, salvo se for uma prenda. Predefinição «familia»,
     // que é o que a lista sempre foi.
@@ -38,6 +42,12 @@ export default function NovoArtigo({ t, user, onClose }) {
       by: user,
       vis: form.vis,
     });
+    // O ritmo vive no produto da casa. «Só quando pedir» é o que um artigo
+    // sem produto já é — não se cria um produto para o dizer.
+    const conhecido = produtoDaCasa(form.label);
+    if (form.ritmo !== 'pedido' || (conhecido && conhecido.ritmo && conhecido.ritmo !== form.ritmo)) {
+      ritmoDoArtigo(form.label, form.section || seccoes[0], form.ritmo);
+    }
 
     onClose();
   };
@@ -60,7 +70,8 @@ export default function NovoArtigo({ t, user, onClose }) {
             // o corredor dele — enquanto ninguém tiver escolhido outro aqui.
             const conhecido = f.corredorTocado ? null : produtoDaCasa(v);
             const lembrado = conhecido && seccoes.includes(conhecido.corredor) ? conhecido.corredor : null;
-            return { ...f, label: v, ...(lembrado ? { section: lembrado } : {}) };
+            const ritmo = !f.ritmoTocado && conhecido && conhecido.ritmo ? { ritmo: conhecido.ritmo, staple: conhecido.ritmo === 'cada-ida' } : {};
+            return { ...f, label: v, ...(lembrado ? { section: lembrado } : {}), ...ritmo };
           })}
           placeholder="Ex: Leite meio-gordo · 1 L"
           placeholderTextColor={t.text3}
@@ -102,17 +113,11 @@ export default function NovoArtigo({ t, user, onClose }) {
           step={0.5} min={0} max={9999} rotulo="Preço estimado em euros" />
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12,
-        borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Artigo habitual</Text>
-          <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-            {form.staple ? 'Volta à lista todas as semanas.' : 'Entra só desta vez.'}
-          </Text>
-        </View>
-        <Toggle t={t} on={form.staple} label="Artigo habitual"
-          onPress={() => setForm(f => ({ ...f, staple: !f.staple }))} />
-      </View>
+      {/* ⚠ Era o interruptor «Artigo habitual» (22/12/2026, a lista que
+          sugere): o habitual é o ritmo «Cada ida», e os outros vivem no
+          produto da casa — é daí que «Está na altura» os lê. */}
+      <CampoDoRitmo t={t} valor={form.ritmo}
+        aoEscolher={(ritmo) => setForm(f => ({ ...f, ritmo, staple: ritmo === 'cada-ida', ritmoTocado: true }))} />
 
       {/* Quem vê o artigo. «Só os adultos» é a prenda: a criança não a recebe
           do servidor (INVARIANTE #3) e a app dela não a mostra. Esta folha é

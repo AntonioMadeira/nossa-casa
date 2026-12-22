@@ -421,6 +421,9 @@ export async function puxarCasa() {
     corredor: p.corredor || null,
     ignorar: !!p.ignorar,
     lidos: Array.isArray(p.lidos) ? p.lidos : [],
+    // A lista que sugere (22/12/2026): o ritmo e o último «Ainda há».
+    ritmo: p.ritmo || null,
+    aindaHaEm: p.ainda_ha_em || null,
   }));
   const precos = (casa.precos || []).map(p => {
     const o = {
@@ -1202,12 +1205,17 @@ export async function apagarContacto(idNoServidor) {
 // Um produto da casa (21/12/2026). Um por nome (índice único): com `id`
 // altera; sem ele procura pelo nome — outro telemóvel pode tê-lo criado com a
 // fatura dele — e só cria se não houver.
-export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos, por }) {
+//
+// O `ritmo` e o `aindaHaEm` (22/12/2026) só vão quando vêm: quem grava o
+// corredor de uma fatura não sabe o ritmo, e mandá-lo vazio apagava-o.
+export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos, por, ritmo, aindaHaEm }) {
   if (!ligado()) return null;
   const c = servidor.pb.collection('produtos');
   const campos = {
     nome: String(nome || '').trim().slice(0, 80), corredor: String(corredor || '').slice(0, 60),
     ignorar: !!ignorar, lidos: (lidos || []).slice(-100),
+    ...(ritmo !== undefined ? { ritmo: ritmo || '' } : {}),
+    ...(aindaHaEm !== undefined ? { ainda_ha_em: aindaHaEm || '' } : {}),
   };
   const ja = id ? { id } : await c.getFirstListItem(servidor.pb.filter('nome = {:n}', { n: campos.nome })).catch(() => null);
   return ja ? c.update(ja.id, campos) : c.create({ casa, ...campos, por: por || null });

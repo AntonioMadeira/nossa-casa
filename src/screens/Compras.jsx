@@ -14,6 +14,7 @@ import NovoArtigo from '../sheets/NovoArtigo';
 import GerirArtigo from '../sheets/GerirArtigo';
 import IdaAsCompras from '../sheets/IdaAsCompras';
 import ProdutosEPrecos from '../sheets/ProdutosEPrecos';
+import { PorNaLista, EstaNaAltura, LinhaDosArtigos, ArtigosDaCasa } from '../ListaQueSugere';
 
 // A lista partilhada. O modo de loja saiu daqui para ModoCompras.jsx: era um
 // <Modal>, que no react-native-web escapa à raiz da app e tapava o rodapé.
@@ -34,6 +35,10 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
   const [produtosAbertos, setProdutosAbertos] = useState(false);
   const nProdutos = (s.produtos || []).filter(p => !p.ignorar).length;
   const [gerir, setGerir] = useState(null);   // id do artigo com a folha aberta
+  // A lista que sugere (22/12/2026): o nome que o «Criar» do campo leva para
+  // a folha do artigo novo, e a folha de todos os artigos da casa.
+  const [novoInicial, setNovoInicial] = useState('');
+  const [artigosAbertos, setArtigosAbertos] = useState(false);
 
   // ── Dois adultos na mesma loja ────────────────────────────────────────────
   //
@@ -98,6 +103,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
   // administrador. Com um adulto só, não há a quem passar: fica `null` e o
   // botão desliga-se em vez de mentir.
   const adultos = Object.keys(MEMBERS).filter(n => !MEMBERS[n].kid);
+  const adulto = !!(MEMBERS[user] && !MEMBERS[user].kid);
   const proximoComprador = adultos.length > 1
     ? adultos[(Math.max(0, adultos.indexOf(planoDe)) + 1) % adultos.length]
     : null;
@@ -121,11 +127,20 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
     else if (pedido.folha === 'partilhar') setAPartilhar(true);
     else if (pedido.folha === 'gerir') setGerir(pedido.id);
     else if (pedido.folha === 'produtos') setProdutosAbertos(true);
+    else if (pedido.folha === 'artigos') setArtigosAbertos(true);
+    else if (pedido.folha === 'criar') { setNovoInicial(pedido.nome || ''); setSheetOpen(true); }
   }, [pedido]);
 
   return (
     <>
       {soFolhas ? null : (<>
+      {/* ── A lista que sugere (22/12/2026) ──────────────────────────────────
+          Desenho B de `design/compras-com-despensa.dc.html`: o campo «Pôr na
+          lista» em cima, e «Está na altura» por baixo dele. Só dos adultos —
+          os produtos da casa não chegam à criança. */}
+      {adulto ? <PorNaLista t={t} user={user} onCriar={(nome) => { setNovoInicial(nome); setSheetOpen(true); }} /> : null}
+      {adulto ? <EstaNaAltura t={t} user={user} /> : null}
+
       {/* Sem nada na lista, o cartão do topo não se mostra.
           Eram quatro contadores a zero e um plano para uma ida às compras que
           não tem o que comprar — «Compras de domingo · António · loja por
@@ -441,6 +456,8 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         </Pressable>
       ) : null}
       {produtosAbertos ? <ProdutosEPrecos t={t} onClose={() => setProdutosAbertos(false)} /> : null}
+      {!soFolhas && adulto ? <LinhaDosArtigos t={t} onPress={() => setArtigosAbertos(true)} /> : null}
+      {artigosAbertos ? <ArtigosDaCasa t={t} user={user} onClose={() => setArtigosAbertos(false)} /> : null}
 
       {!soFolhas && s.shopHistory.length ? (
         <View>
@@ -495,8 +512,8 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
 
       {sheetOpen ? (
         <Sheet t={t} title="Novo Artigo" sub="Acrescentar à lista de compras"
-          onClose={() => setSheetOpen(false)}>
-          <NovoArtigo t={t} user={user} onClose={() => setSheetOpen(false)} />
+          onClose={() => { setSheetOpen(false); setNovoInicial(''); }}>
+          <NovoArtigo t={t} user={user} inicial={novoInicial} onClose={() => { setSheetOpen(false); setNovoInicial(''); }} />
         </Sheet>
       ) : null}
     </>

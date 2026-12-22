@@ -874,6 +874,9 @@ export default function ModoCompras({ t, user, onClose }) {
                 at: Date.now(), store: loja || null,
                 who: (x.shopPlan || {}).who || user,
                 total: cart, items: doneItems.length,
+                // O que se comprou, como o servidor o devolve (22/12/2026): é
+                // daqui que «Está na altura» sabe quando foi a última compra.
+                artigos: doneItems.map(i => ({ rotulo: i.label, corredor: i.s })),
               }, ...x.shopHistory].slice(0, 10),
             }));
             // ⚠ A conta fechada é uma DESPESA, e sobe como tal. Isto somava ao

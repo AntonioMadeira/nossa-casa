@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.33.8';
+export const APP_VERSION = '1.34.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -89,6 +89,9 @@ export const AREAS = [
       'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
+      '«Pôr na lista», no topo: ao escrever aparecem os artigos que a casa já comprou, com «Pôr»; só se cria um novo quando o nome não existe. Só os adultos',
+      'Cada artigo tem um ritmo — cada ida, semanal, quinzenal, mensal ou só quando pedir. O habitual é «Cada ida». Os que passaram esse tempo desde a última compra aparecem em «Está na altura», com «Pôr» e «Ainda há»; a última compra calcula-se das idas fechadas e das faturas',
+      '«Artigos da casa», por baixo da lista: todos os que a casa já comprou, por corredor, e o ritmo de cada um',
       '«Produtos e preços», por baixo da lista: os produtos que as faturas criaram, por corredor, com o último preço e a loja mais barata. A ficha de cada um tem o gráfico do que a casa pagou, uma linha por loja, e corrige o corredor e as escritas das faturas («Desligar»). Só os adultos',
     ] },
 
@@ -187,6 +190,11 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.34.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'A lista que sugere: um campo «Pôr na lista» no topo das Compras procura nos artigos que a casa já comprou — escrever «det» mostra «Detergente da roupa», com o corredor, a última compra e o preço — e só oferece «Criar» quando o nome não existe. No computador, a caixa de acrescentar faz o mesmo. Só os adultos' },
+  { v: '1.34.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: '«Está na altura»: cada artigo tem um ritmo — cada ida, semanal, quinzenal, mensal ou só quando pedir — e os que passaram esse tempo desde a última compra aparecem por cima da lista, com «Pôr», «Ainda há» (conta como verificado hoje) e «Pôr todos». No computador, na coluna da direita' },
+  { v: '1.34.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: '«Artigos da casa»: todos os que a casa já comprou, por corredor, com o ritmo de cada um, que se muda tocando no nome' },
+  { v: '1.34.0', d: '22/12/2026', k: 'alterado', a: 'Compras', t: 'Na folha de um artigo, o interruptor «Artigo habitual» passou a «De quanto em quanto tempo»: o habitual é «Cada ida», e há mais três ritmos entre ele e «Só quando pedir»' },
+  { v: '1.34.0', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'Vários artigos acrescentados de uma vez — ao repetir uma ida antiga — já não ficam com o mesmo identificador: marcar um deixava os outros marcados também' },
   { v: '1.33.8', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'Ao fechar a conta das compras, o que não se comprou já não se perde: o que ficou por apanhar e o que estava sem stock passam para a próxima ida, junto com os habituais, outra vez por apanhar. Antes desaparecia tudo o que não era habitual, e com o servidor a lista nova nascia vazia — sem os habituais também' },
   { v: '1.33.7', d: '22/12/2026', k: 'corrigido', a: 'A App', t: 'Termos do português do Brasil trocados pelos de cá: «Soltar» passa a «Desligar» nos Produtos e Preços, «Role dentro da moldura» passa a «Deslize», «os pontos viram semanada» passa a «convertem-se em semanada», «segure firme» passa a «não mexa», «não tem como o abrir» passa a «não consegue abri-lo», e o ícone de corredor «Laticínios» passa a «Lácteos»' },
   { v: '1.33.6', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'O nome da loja deixou de levar «no» ou «o» à frente: «Mais barato em Mercearia da Praça», e não «no Mercearia da Praça». Vale para o aviso da fatura, os Produtos e Preços, a comparação da lista e o modo compras' },

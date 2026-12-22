@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Choice, Toggle, Primary, NumField, SectionTitle } from '../ui';
+import { Label, Choice, Primary, NumField, SectionTitle } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
+import CampoDoRitmo from '../CampoDoRitmo';
 import Icon from '../Icon';
 import { EUR } from '../format';
 
@@ -31,12 +32,16 @@ import { EUR } from '../format';
  * tecla era uma escrita no servidor por cada letra do nome.
  */
 export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
-  const { alterarArtigo, corredores: seccoes, iconeDaSeccao } = useStore();
+  const { alterarArtigo, corredores: seccoes, iconeDaSeccao, produtoDaCasa, ritmoDoArtigo } = useStore();
+  // O ritmo: o do produto da casa, ou o que o habitual já dizia (22/12/2026).
+  const produto = produtoDaCasa(artigo.label || '');
+  const ritmoAntes = (produto && produto.ritmo) || (artigo.staple ? 'cada-ida' : 'pedido');
   const [form, setForm] = useState({
     label: artigo.label || '',
     s: artigo.s,
     est: artigo.est || 0,
     staple: !!artigo.staple,
+    ritmo: ritmoAntes,
     vis: artigo.vis === 'adultos' || artigo.vis === 'so-eu' ? artigo.vis : 'familia',
   });
   const [erro, setErro] = useState(null);
@@ -48,6 +53,7 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
     || mudouCorredor
     || Number(form.est) !== Number(artigo.est || 0)
     || form.staple !== !!artigo.staple
+    || form.ritmo !== ritmoAntes
     || form.vis !== visAntes;
 
   const guardar = () => {
@@ -55,6 +61,7 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
       label: rotulo, s: form.s, est: Number(form.est) || 0, staple: form.staple, vis: form.vis,
     });
     if (msg) { setErro(msg); return; }
+    if (form.ritmo !== ritmoAntes) ritmoDoArtigo(rotulo, form.s, form.ritmo);
     onClose();
   };
 
@@ -112,17 +119,11 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
         </Text>
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12,
-        borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Artigo habitual</Text>
-          <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-            {form.staple ? 'Volta à lista todas as semanas.' : 'Entra só desta vez.'}
-          </Text>
-        </View>
-        <Toggle t={t} on={form.staple} label="Artigo habitual"
-          onPress={() => setForm(f => ({ ...f, staple: !f.staple }))} />
-      </View>
+      {/* ⚠ Era o interruptor «Artigo habitual» (22/12/2026, a lista que
+          sugere): o habitual é o ritmo «Cada ida», e os outros vivem no
+          produto da casa — é daí que «Está na altura» os lê. */}
+      <CampoDoRitmo t={t} valor={form.ritmo}
+        aoEscolher={(ritmo) => setForm(f => ({ ...f, ritmo, staple: ritmo === 'cada-ida' }))} />
 
       {/* Quem vê — a mesma escolha da folha de criar, pela mesma razão que
           os outros campos: o que se cria com cinco coisas altera-se com cinco. */}

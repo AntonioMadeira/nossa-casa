@@ -11,6 +11,7 @@ import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
 import { lerEntradaRapida } from './entradaRapida';
+import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
 import GraficoDoRitmo from './GraficoDoRitmo';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
@@ -1202,6 +1203,15 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
     criarArtigo({ label: a.label, section: a.section, est: 0, staple: false, by: user, vis: 'familia' });
     setEntrada('');
   };
+  // A lista que sugere (22/12/2026, «B no computador» de
+  // `design/compras-com-despensa.dc.html`): o que se escreve na caixa procura
+  // nos artigos da casa; «Está na altura» vai para a coluna da direita.
+  const adulto = !!(membros[user] && !membros[user].kid);
+  const catalogo = adulto ? st.catalogoDaCasa() : [];
+  const escrito = lerEntradaRapida(entrada, corredores);
+  const achados = escrito && escrito.label ? sugestoes(catalogo, escrito.label) : [];
+  const naAltura = catalogo.filter(a => a.naAltura);
+  const por = (a) => { st.porNaLista(a, user); setEntrada(''); };
   const grupos = [...corredores.map(sec => [sec, itens.filter(i => i.s === sec)]),
     ['Sem corredor', itens.filter(i => !corredores.includes(i.s))]].filter(([, l]) => l.length);
   return (
@@ -1226,6 +1236,22 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
               style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 15, color: t.text1, outlineStyle: 'none' }} />
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>Enter</Text>
           </View>
+          {achados.length ? (
+            <View>
+              {achados.map(a => (
+                <Linha key={a.chave} t={t}>
+                  <Texto t={t} flex>{a.nome}</Texto>
+                  <Nota t={t}>{[a.corredor, a.naLista ? 'já está na lista' : quandoFoi(a), !a.naLista && a.preco ? EUR(a.preco) : null].filter(Boolean).join(' · ')}</Nota>
+                  {a.naLista ? null : <Ligacao t={t} label="Pôr" onPress={() => por(a)} />}
+                </Linha>
+              ))}
+              {escrito && escrito.label && !existe(catalogo, escrito.label) ? (
+                <Linha t={t}>
+                  <Texto t={t} flex fraco>{`«${escrito.label}» é novo — Enter acrescenta-o${escrito.section && escrito.section !== '-' ? ` em ${escrito.section}` : ''}`}</Texto>
+                </Linha>
+              ) : null}
+            </View>
+          ) : null}
           {grupos.map(([sec, linhas]) => (
             <Seccao key={sec} t={t} titulo={sec} contagem={linhas.filter(i => estado(i) !== 'done').length}>
               {linhas.map(i => {
@@ -1263,6 +1289,31 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
                   <Barra t={t} cor={t.accent} fracao={mercearia.limit > 0 ? mercearia.used / mercearia.limit : 0} />
                 </View>
                 <Nota t={t}>resta {EUR(mercearia.limit - mercearia.used)}</Nota>
+              </Linha>
+            </Seccao>
+          ) : null,
+          adulto ? (
+            <Seccao key="na" t={t} titulo="Está na Altura" contagem={naAltura.length}
+              acao={naAltura.length > 1 ? <Ligacao t={t} label="Pôr todos" onPress={() => naAltura.forEach(a => st.porNaLista(a, user))} /> : null}>
+              {naAltura.length ? naAltura.map(a => (
+                <Linha key={a.chave} t={t}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 2, paddingVertical: S.xs }}>
+                    <Texto t={t} tamanho={14}>{a.nome}</Texto>
+                    <Nota t={t}>{quandoFoi(a)}</Nota>
+                  </View>
+                  <Ligacao t={t} label="Ainda há" onPress={() => st.aindaHaDe(a.nome, a.corredor)} />
+                  <Ligacao t={t} label="Pôr" onPress={() => st.porNaLista(a, user)} />
+                </Linha>
+              )) : (
+                <Linha t={t}><Nota t={t}>Nada a repor agora.</Nota></Linha>
+              )}
+            </Seccao>
+          ) : null,
+          adulto && catalogo.length ? (
+            <Seccao key="ac" t={t} titulo="Artigos da Casa">
+              <Linha t={t} onPress={() => pedir('artigos')} label="Ver todos os artigos da casa e o ritmo de cada um">
+                <Texto t={t} flex tamanho={14}>{`${plural(catalogo.length, 'artigo', 'artigos')} · e o ritmo de cada um`}</Texto>
+                <Icon name="caretRight" size={16} color={t.text3} />
               </Linha>
             </Seccao>
           ) : null,

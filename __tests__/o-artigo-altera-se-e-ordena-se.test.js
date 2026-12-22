@@ -338,7 +338,7 @@ describe('a folha desenha-se sozinha, com o artigo que se lhe der', () => {
     expect(t).toContain('Artigo');
     expect(t).toContain('Corredor');
     expect(t).toMatch(/Estimativa de agora:\s+1,20/);
-    expect(t).toContain('Volta à lista todas as semanas');
+    expect(t).toContain('Volta à lista em todas as idas.');
     expect(t).not.toContain('undefined');
     expect(t).not.toContain('NaN');
   });

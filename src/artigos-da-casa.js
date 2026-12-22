@@ -1,0 +1,163 @@
+// Os artigos da casa (22/12/2026, o desenho B de
+// `design/compras-com-despensa.dc.html` — «avança com a lista que sugere»).
+//
+// Por trás da lista de compras há o que a casa JÁ COMPROU: os produtos das
+// faturas, os artigos das idas fechadas e os preços pagos. Isto junta-os num
+// catálogo, um artigo por nome, e diz de cada um:
+//
+//   - quando foi comprado pela última vez (e o último «Ainda há»);
+//   - de quanto em quanto tempo se compra — o RITMO, que a casa escolhe;
+//   - se está NA ALTURA de voltar à lista.
+//
+// Puro e sem React. Nada aqui se grava: o ritmo e o «Ainda há» vivem no
+// produto (`produtos.ritmo`, `produtos.ainda_ha_em`), e a última compra
+// CALCULA-SE do histórico — não há uma data escrita que dois telefones
+// pudessem pôr diferente.
+//
+// ⚠ A chave é o nome inteiro, normalizado (`chaveDoArtigo`). «Café moído · 250 g»
+// da lista e «Café moído 250g» de uma fatura são dois artigos até alguém os
+// escrever igual — a app não adivinha que são o mesmo.
+
+import { chaveDoArtigo } from './precos';
+import { TODAY } from './format';
+
+export const RITMOS = [
+  { valor: 'cada-ida', titulo: 'Cada ida', dias: 0, explica: 'Volta à lista em todas as idas.' },
+  { valor: 'semanal', titulo: 'Semanal', dias: 7, explica: 'Sugere-se uma semana depois da última compra.' },
+  { valor: 'quinzenal', titulo: 'Quinzenal', dias: 14, explica: 'Sugere-se duas semanas depois da última compra.' },
+  { valor: 'mensal', titulo: 'Mensal', dias: 30, explica: 'Sugere-se um mês depois da última compra.' },
+  { valor: 'pedido', titulo: 'Só quando pedir', dias: null, explica: 'Nunca entra sozinho: põe-se na lista quando faz falta.' },
+];
+export const ritmoDe = (valor) => RITMOS.find(r => r.valor === valor) || RITMOS[RITMOS.length - 1];
+
+const UM_DIA = 86400000;
+const hojeEmMs = () => Date.UTC(TODAY.y, TODAY.m, TODAY.d);
+
+// Dias desde uma chave `dAAAA-MM-DD` (ou `AAAA-MM-DD`), ou desde um instante
+// em milissegundos. `null` quando não se percebe.
+export function diasDesde(quando, hoje = hojeEmMs()) {
+  if (quando == null || quando === '') return null;
+  if (typeof quando === 'number') {
+    const d = new Date(quando);
+    return Math.round((hoje - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / UM_DIA);
+  }
+  const m = /^d?(\d{4})-(\d{2})-(\d{2})/.exec(String(quando));
+  if (!m) return null;
+  return Math.round((hoje - Date.UTC(+m[1], +m[2] - 1, +m[3])) / UM_DIA);
+}
+
+const menor = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
+
+// O catálogo. Entradas:
+//   produtos   [{ nome, corredor, ignorar, ritmo, aindaHaEm }]
+//   historico  [{ at, artigos: [{ rotulo, corredor }] }]   — as idas fechadas
+//   precos     [{ rotulo, dia, valor }]
+//   lista      [{ label, s, staple, est }]                  — a ida de agora
+// Devolve [{ nome, chave, corredor, ritmo, ultima, desde, naLista, preco, naAltura }],
+// por nome. `ultima`: dias desde a última compra; `desde`: desde a última
+// compra OU o último «Ainda há», o que for mais recente.
+export function artigosDaCasa({ produtos = [], historico = [], precos = [], lista = [], hoje = hojeEmMs() } = {}) {
+  const porChave = new Map();
+  const entrada = (nome) => {
+    const chave = chaveDoArtigo(nome);
+    if (!chave) return null;
+    if (!porChave.has(chave)) {
+      porChave.set(chave, { nome: String(nome).trim(), chave, corredor: null, ritmo: null, habitual: false,
+        ultima: null, aindaHa: null, naLista: false, preco: null, diaDoPreco: null, ignorar: false });
+    }
+    return porChave.get(chave);
+  };
+
+  for (const h of historico || []) {
+    const dias = diasDesde(h && h.at, hoje);
+    for (const a of (h && h.artigos) || []) {
+      const e = entrada(a.rotulo);
+      if (!e) continue;
+      e.ultima = menor(e.ultima, dias);
+      if (!e.corredor && a.corredor && a.corredor !== '-') e.corredor = a.corredor;
+    }
+  }
+  for (const p of precos || []) {
+    const e = entrada(p.rotulo || p.artigo);
+    if (!e) continue;
+    const dias = diasDesde(p.dia, hoje);
+    e.ultima = menor(e.ultima, dias);
+    if (dias != null && (e.diaDoPreco == null || dias < e.diaDoPreco)) { e.diaDoPreco = dias; e.preco = Number(p.valor) || null; }
+  }
+  for (const i of lista || []) {
+    const e = entrada(i.label);
+    if (!e) continue;
+    e.naLista = true;
+    e.nome = String(i.label).trim();
+    if (i.s && i.s !== '-') e.corredor = i.s;
+    if (i.staple) e.habitual = true;
+    if (e.preco == null && Number(i.est) > 0) e.preco = Number(i.est);
+  }
+  // O produto manda no nome, no corredor e no ritmo — é o que a casa escolheu.
+  for (const p of produtos || []) {
+    const e = entrada(p.nome);
+    if (!e) continue;
+    if (p.ignorar) { e.ignorar = true; continue; }
+    e.nome = String(p.nome).trim();
+    if (p.corredor && p.corredor !== '-') e.corredor = p.corredor;
+    if (p.ritmo) e.ritmo = p.ritmo;
+    e.aindaHa = diasDesde(p.aindaHaEm, hoje);
+  }
+
+  return [...porChave.values()]
+    .filter(e => !e.ignorar)
+    .map(({ ignorar, diaDoPreco, habitual, ...e }) => {
+      const ritmo = e.ritmo || (habitual ? 'cada-ida' : 'pedido');
+      const desde = menor(e.ultima, e.aindaHa);
+      return { ...e, ritmo, desde, naAltura: estaNaAltura({ ...e, ritmo, desde }) };
+    })
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+}
+
+// Na altura de voltar: não está na lista, e o ritmo venceu. «Cada ida» está
+// na altura sempre que não está na lista — se saiu, foi à mão, e a app
+// lembra-o (salvo um «Ainda há» desta semana). «Só quando pedir» nunca. Um ritmo com prazo e sem compra nenhuma
+// conhecida também está — não há nada que diga que ainda há.
+export function estaNaAltura(a) {
+  if (!a || a.naLista) return false;
+  const r = ritmoDe(a.ritmo);
+  if (r.dias == null) return false;
+  // «Cada ida» com um «Ainda há» desta semana fica de fora até à seguinte:
+  // foi alguém a dizer «desta vez não».
+  if (r.dias === 0) return !(a.aindaHa != null && a.aindaHa < 7);
+  return a.desde == null || a.desde >= r.dias;
+}
+
+// O que dizer debaixo do nome: o ritmo e a última vez.
+export function quandoFoi(a) {
+  const r = ritmoDe(a.ritmo).titulo.toLowerCase();
+  const d = a.ultima;
+  const ultima = d == null ? 'nunca comprado' : d <= 0 ? 'comprado hoje' : d === 1 ? 'comprado ontem' : `comprado há ${d} dias`;
+  const ainda = a.aindaHa != null && (a.ultima == null || a.aindaHa < a.ultima)
+    ? ` · «ainda há» ${a.aindaHa <= 0 ? 'hoje' : a.aindaHa === 1 ? 'ontem' : `há ${a.aindaHa} dias`}` : '';
+  return `${r} · ${ultima}${ainda}`;
+}
+
+const semAcentos = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// As sugestões para o que se está a escrever: primeiro os que COMEÇAM assim,
+// depois os que o têm no meio; os que já estão na lista vão no fim (veem-se,
+// para não se pôr duas vezes, mas não à frente dos que faltam).
+export function sugestoes(catalogo, texto, max = 5) {
+  const q = semAcentos(texto);
+  if (!q) return [];
+  const comeca = [], tem = [];
+  for (const a of catalogo || []) {
+    const n = semAcentos(a.nome);
+    if (n.startsWith(q) || n.split(/\s+/).some(p => p.startsWith(q))) comeca.push(a);
+    else if (n.includes(q)) tem.push(a);
+  }
+  const ordem = (l) => [...l.filter(a => !a.naLista), ...l.filter(a => a.naLista)];
+  return [...ordem(comeca), ...ordem(tem)].slice(0, max);
+}
+
+// Já existe um artigo com este nome? (para não oferecer «Criar» de um que há)
+export const existe = (catalogo, texto) => {
+  const c = chaveDoArtigo(texto);
+  return !!c && (catalogo || []).some(a => a.chave === c);
+};

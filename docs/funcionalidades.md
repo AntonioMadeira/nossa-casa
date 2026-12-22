@@ -158,6 +158,16 @@ que fecha guarda os seus artigos como histórico; primeiro fecha-se, depois abre
 que passam sobem para ela como linhas novas (corredor, dono, habitual, estimativa, visibilidade).
 Limite: um artigo «Só eu» de outra pessoa não chega a este telefone e por isso não passa.
 
+**A lista que sugere** (1.34.0): por trás da lista há os *artigos da casa* — calculados, não
+escritos (`src/artigos-da-casa.js`): os produtos, as idas fechadas (`shopHistory`, que agora guarda os
+artigos também sem servidor), os preços pagos e a lista de agora, um por nome. Cada um tem um ritmo,
+guardado no produto (`produtos.ritmo`: `cada-ida`, `semanal` 7 dias, `quinzenal` 14, `mensal` 30,
+`pedido`); sem produto, o habitual é `cada-ida` e o resto `pedido`. «Ainda há» escreve
+`produtos.ainda_ha_em` com o dia de hoje. Está na altura o que não está na lista e cujo ritmo venceu
+desde a última compra ou o último «Ainda há», o que for mais recente; `cada-ida` está sempre, salvo um
+«Ainda há» desta semana; `pedido` nunca. Mudar o ritmo de um artigo sem produto cria o produto.
+Limite: o nome é a chave — «Café moído · 250 g» e «Café moído 250g» são dois artigos.
+
 **Ordem dos corredores** segue a loja onde se está a comprar.
 
 ## 2.5 Garantias

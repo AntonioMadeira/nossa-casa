@@ -12,6 +12,10 @@ import { diasDaCasa, CAMADAS_POR_OMISSAO, CALENDARIO_ESCOLAR, calendarioEscolar,
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas, chaveDoArtigo } from './precos';
+import { artigosDaCasa } from './artigos-da-casa';
+
+// O último id de artigo criado neste aparelho — ver o `criarArtigo`.
+let ultimoIdDeArtigo = 0;
 import { cadeiaDoNif, aplicarConfirmacao } from './fatura-linhas';
 import { semAEscrita } from './produtos-e-precos';
 import { testesProximos as testesDe, disciplinasDe } from './testes-escolares';
@@ -3281,6 +3285,45 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     ...p, corredor: corredor && corredor !== SEM_CORREDOR ? corredor : null }));
   const soltarEscrita = (nome, escrita) => mudarProduto(nome, p => semAEscrita(p, escrita));
 
+  // ── A lista que sugere (22/12/2026) ─────────────────────────────────────
+  //
+  // O catálogo é CALCULADO (`src/artigos-da-casa.js`): os produtos, as idas
+  // fechadas, os preços e a lista de agora. O que a casa escolhe — o ritmo, o
+  // «Ainda há» — vive no produto. Um artigo que só esteve na lista ainda não
+  // tem produto: passa a ter um, porque é o único sítio onde isso se guarda.
+  const catalogoDaCasa = () => artigosDaCasa({
+    produtos: s.produtos || [], historico: s.shopHistory || [], precos: s.precos || [], lista: allItems(),
+  });
+  const guardarNoProduto = (nome, corredor, campos) => {
+    const rotulo = String(nome || '').trim().slice(0, 80);
+    if (!rotulo) return;
+    const antes = produtoDaCasa(rotulo);
+    const corr = corredor && corredor !== SEM_CORREDOR && corredor !== '-' ? corredor : null;
+    const depois = antes ? { ...antes, ...campos } : { nome: rotulo, corredor: corr, ignorar: false, lidos: [], ...campos };
+    set(x => ({ produtos: antes
+      ? (x.produtos || []).map(p => (p === antes || (p.nome === antes.nome && !p.ignorar) ? { ...p, ...campos } : p))
+      : [...(x.produtos || []), depois] }));
+    if (!(sync && sync.ligado())) return;
+    const ses = sync.sessao();
+    if (!ses) return;
+    sync.guardarProduto({ id: antes && antes.idServidor, casa: ses.casa, nome: depois.nome, corredor: depois.corredor,
+      ignorar: depois.ignorar, lidos: depois.lidos, por: ses.membro,
+      ...('ritmo' in campos ? { ritmo: campos.ritmo } : {}),
+      ...('aindaHaEm' in campos ? { aindaHaEm: campos.aindaHaEm } : {}) })
+      .then((r) => { if (r && r.id && !(antes && antes.idServidor)) set(x => ({ produtos: (x.produtos || []).map(z => (z.nome === depois.nome ? { ...z, idServidor: r.id } : z)) })); })
+      .catch(() => {});
+  };
+  const ritmoDoArtigo = (nome, corredor, ritmo) => guardarNoProduto(nome, corredor, { ritmo: ritmo || null });
+  // «Ainda há»: a casa olhou para a despensa hoje. Conta como uma compra para a
+  // altura — o artigo sai de «Está na altura» até o ritmo vencer outra vez.
+  const aindaHaDe = (nome, corredor) => guardarNoProduto(nome, corredor, { aindaHaEm: TODAY_KEY.slice(1) });
+  // Pôr na lista um artigo do catálogo, com o corredor que a casa lhe deu se
+  // ele ainda existir. O habitual é o ritmo «cada ida».
+  const porNaLista = (a, by) => {
+    const corr = a.corredor && listaDeSeccoes(s).includes(a.corredor) ? a.corredor : SEM_CORREDOR;
+    return criarArtigo({ label: a.nome, section: corr, est: a.preco || 0, staple: a.ritmo === 'cada-ida', by, vis: 'familia' });
+  };
+
   // ── Os contratos e as renovações ────────────────────────────────────────
   //
   // O seguro do carro, a internet, a inspeção: o que renova ou acaba num dia,
@@ -4120,7 +4163,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       const conhecido = produtoDaCasa(rotulo);
       if (conhecido && conhecido.corredor && listaDeSeccoes(s).includes(conhecido.corredor)) section = conhecido.corredor;
     }
-    const id = 'art-' + Date.now();
+    // ⚠ Um id por artigo, mesmo com vários no mesmo milissegundo (22/12/2026):
+    // o «Pôr todos» e o «Repetir» criam-nos num ciclo, e com `Date.now()` cru
+    // saíam todos com o MESMO id — marcar um marcava os outros. Continua a ser
+    // `art-<ms>`, que é o que a leitura do servidor usa para saber a idade.
+    ultimoIdDeArtigo = Math.max(Date.now(), ultimoIdDeArtigo + 1);
+    const id = 'art-' + ultimoIdDeArtigo;
     // «so-eu» desde 02/12/2026: só o vê quem o pediu (`by`).
     const visibilidade = vis === 'adultos' || vis === 'so-eu' ? vis : 'familia';
     set(x => ({
@@ -7545,7 +7593,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, ritmoDoArtigo, aindaHaDe, porNaLista,
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
