@@ -4504,6 +4504,14 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // compras vivia só no telefone de quem foi ao supermercado.
   const fecharIdaAsCompras = (total = 0) => {
     const loja = lojaDoPlano();
+    // ⚠ O QUE PASSA para a ida seguinte (22/12/2026, «o que não se comprou
+    // perde-se»): os habituais e TUDO o que não ficou apanhado — por apanhar
+    // ou sem stock. Antes só os habituais ficavam, e só neste telefone: no
+    // servidor os artigos ficam presos à lista que fecha, e a lista nova
+    // nascia vazia — sem o que faltou comprar e sem os habituais.
+    const estadoDe = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
+    const passam = allItems().filter(i => i.staple || estadoDe(i) !== 'done');
+    const ficam = new Set(passam.map(i => i.id));
     set(x => ({
       registo: maisRegisto(x, `Ida às compras fechada${loja ? ` · ${loja}` : ''} · ${EUR(total)}`, 'Compras'),
       // ⚠ A IDA TERMINA AQUI, e não só no servidor (15/09/2026).
@@ -4519,15 +4527,53 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       // valiam para ela. Os habituais ficam — voltam à lista na semana
       // seguinte, que é o que «habitual» quer dizer.
       status: {},
-      newItems: (x.newItems || []).filter(i => i.staple),
-      itemGone: {},
+      // Ficam os que passam, sem o `idServidor` da lista que fecha: lá
+      // continuam como o histórico desta ida, e na lista nova são linhas novas.
+      newItems: (x.newItems || []).filter(i => ficam.has(i.id)).map(({ idServidor, ...i }) => i),
+      // As sementes da demonstração não estão no `newItems`: a que foi
+      // comprada e não é habitual sai por aqui.
+      itemGone: Object.fromEntries((x.clearedSeeds ? [] : ITEMS).filter(i => !ficam.has(i.id)).map(i => [i.id, true])),
     }));
     const lista = listaAberta();
     if (sync && lista) {
-      sync.alterarListaDeCompras(lista, { fechadaEm: TODAY_KEY, total }).catch(() => {});
       set(x => ({ shopPlan: { ...x.shopPlan, idServidor: null } }));
       listaEmAbertura.current = null;
+      // Primeiro fecha-se esta; só depois se abre a seguinte e os artigos
+      // passam — duas listas abertas ao mesmo tempo seriam duas idas.
+      const ses = sync.sessao();
+      sync.alterarListaDeCompras(lista, { fechadaEm: TODAY_KEY, total })
+        .then(() => (ses && passam.length ? passarParaAIdaSeguinte(ses, passam) : null))
+        .catch((e) => { console.warn('A ida seguinte não recebeu os artigos:', e && e.message); });
     }
+  };
+
+  // Os artigos que passam sobem para uma lista nova, um a um, com o corredor,
+  // o dono, o habitual, a estimativa e quem os vê. O id local fica o mesmo, e
+  // ganha o `idServidor` novo quando a linha nasce.
+  const passarParaAIdaSeguinte = (ses, passam) => {
+    const p = sync.listaDeCompras({ casa: ses.casa }).then((r) => {
+      if (!r || !r.id) { listaEmAbertura.current = null; return null; }
+      set(x => ({ shopPlan: { ...(x.shopPlan || {}), idServidor: r.id } }));
+      return r.id;
+    });
+    listaEmAbertura.current = p;
+    return Promise.all([p, corredoresNoServidor(ses)]).then(([novaLista, ids]) => {
+      if (!novaLista) return null;
+      return Promise.all(passam.map((i) => {
+        const semCorredor = !i.s || i.s === SEM_CORREDOR;
+        // O dono: o `by` é o nome (artigo criado aqui) ou a frase do servidor.
+        // Um habitual vindo do servidor diz «Artigo habitual» e sobe sem dono.
+        const dono = (/^Adicionado por (.+)$/.exec(i.by || '') || [])[1] || i.by;
+        return sync.artigoDeCompras({
+          casa: ses.casa, lista: novaLista, rotulo: i.label,
+          corredor: semCorredor ? null : ((ids || {})[i.s] || seccaoNoServidor(i.s)),
+          pedidoPor: idDoMembro(dono), habitual: !!i.staple, estimativa: i.est,
+          visibilidade: i.vis || 'familia',
+        }).then((linha) => { if (linha && linha.id) set(x => ({
+          newItems: (x.newItems || []).map(a => (a.id === i.id ? { ...a, idServidor: linha.id } : a)),
+        })); });
+      }));
+    });
   };
 
   // ── Registar uma despesa ────────────────────────────────────────────────

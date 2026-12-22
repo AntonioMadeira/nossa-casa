@@ -152,6 +152,12 @@ A barra do carrinho é azul, âmbar acima de 80 % do livre do envelope Mercearia
 de 100 %. Fechar a conta escreve o total em `registered`, acrescenta ao `compras`, e divide com o
 outro adulto se `splitHalf`.
 
+**O que passa para a ida seguinte** (1.33.8): os habituais e tudo o que não ficou apanhado (`open`
+ou `skip`), outra vez por apanhar; só sai o que se apanhou e não é habitual. Com servidor, a lista
+que fecha guarda os seus artigos como histórico; primeiro fecha-se, depois abre-se a seguinte e os
+que passam sobem para ela como linhas novas (corredor, dono, habitual, estimativa, visibilidade).
+Limite: um artigo «Só eu» de outra pessoa não chega a este telefone e por isso não passa.
+
 **Ordem dos corredores** segue a loja onde se está a comprar.
 
 ## 2.5 Garantias

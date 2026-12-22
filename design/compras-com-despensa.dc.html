@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Compras com os artigos da casa — três desenhos</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chrome:#241239; --accent:#722ED1; --actBg:#F1EAFB; --actBrd:#A47BE3; --actFg:#5B23B0;
+    --page:#F6F5F9; --surface:#FFFFFF; --subtle:#FAFAFC; --border:#D9D9D9; --divider:#ECEAF0;
+    --text1:#262626; --text2:#434343; --text3:#656C7C; --slate:#606E90;
+    --ok:#2E8B3E; --okTexto:#21712F; --warn:#C98A00; --warnTexto:#8A5A00; --warnBg:#FFF6E0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9E7EE;font-family:Roboto,sans-serif;color:var(--text1)}
+  header.topo{padding:28px 40px 8px}
+  header.topo h1{font:500 22px Roboto;margin:0 0 6px}
+  header.topo p{margin:0;color:var(--text2);font-size:14px;max-width:980px;line-height:1.5}
+  .escolha{display:flex;gap:8px;padding:16px 40px 0;flex-wrap:wrap}
+  .escolha button{height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--actBrd);background:var(--surface);color:var(--actFg);font:600 14px Inter;cursor:pointer}
+  .escolha button.on{background:var(--actBg)}
+  .palco{display:flex;gap:40px;padding:24px 40px 48px;align-items:flex-start;flex-wrap:wrap}
+  .nota{max-width:360px;font-size:14px;line-height:1.55;color:var(--text2)}
+  .nota h2{font:500 17px Roboto;color:var(--text1);margin:0 0 8px}
+  .nota ul{padding-left:18px;margin:8px 0}
+  .nota .rec{display:inline-block;background:var(--actBg);color:var(--actFg);font:600 12px Inter;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+  .nota .contra{color:var(--warnTexto)}
+  /* O telemóvel: 402 × 874, cabeçalho, conteúdo, rodapé — o rodapé é o último filho */
+  .tel{width:402px;height:874px;background:var(--page);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(36,18,57,.25);position:relative;border:8px solid #111}
+  .cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:18px 20px 14px;display:flex;align-items:center;gap:12px}
+  .cab .t{font:500 21px Roboto}
+  .cab .s{font:500 13px Inter;color:rgba(255,255,255,.72);margin-top:2px}
+  .cab .av{margin-left:auto;width:40px;height:40px;border-radius:20px;background:#fff;color:var(--chrome);display:flex;align-items:center;justify-content:center;font:600 16px Inter}
+  .meio{flex:1 1 auto;overflow-y:auto;padding:16px 16px 24px}
+  .rod{flex:0 0 auto;background:var(--chrome);display:flex;justify-content:space-around;padding:8px 0 14px}
+  .rod div{width:64px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font:500 11px Inter;gap:4px}
+  .rod div.on{color:#fff}
+  .rod i{width:20px;height:20px;border:1.75px solid currentColor;border-radius:5px;display:block}
+  /* peças */
+  .sec{display:flex;align-items:center;gap:8px;min-height:44px;font:600 13px Inter;color:var(--actFg);margin-top:8px}
+  .sec .n{color:var(--text3);font-weight:500}
+  .sec::after{content:"";flex:1;height:1px;background:var(--border)}
+  .sec .acao{order:3;color:var(--actFg);font:600 13px Inter;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 0 0 8px}
+  .linha{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--divider);padding:4px 2px}
+  .linha:last-child{border-bottom:0}
+  .linha > div:not(.marca):not(.btxt):not(.dir):not(.dupla){flex:1;min-width:0}
+  .linha .nome{font:400 15px Roboto;color:var(--text1)}
+  .linha .sub{font:500 11.5px Inter;color:var(--text3);margin-top:2px}
+  .linha .dir{margin-left:auto;text-align:right;font:500 13px Inter;color:var(--text2);white-space:nowrap}
+  .marca{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:-10px}
+  .marca span{width:22px;height:22px;border-radius:11px;border:2px solid var(--text3)}
+  .marca.feito span{background:var(--accent);border-color:var(--accent);position:relative}
+  .marca.feito span::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .marca.falta span{border-color:var(--warn);background:var(--warnBg)}
+  .riscado .nome{text-decoration:line-through;color:var(--text3)}
+  .btxt{min-width:76px;min-height:44px;display:flex;align-items:center;justify-content:center;font:600 14px Inter;color:var(--actFg);cursor:pointer;border-radius:8px;flex:0 0 auto}
+  .btxt:hover{background:var(--actBg)}
+  .pastilha{display:inline-block;font:600 11px Inter;padding:2px 8px;border-radius:10px;background:var(--actBg);color:var(--actFg);margin-left:6px;vertical-align:1px}
+  .pastilha.cinza{background:#EEEEF2;color:var(--text3)}
+  .campo{display:flex;align-items:center;gap:10px;height:48px;border:1.5px solid var(--actBrd);border-radius:10px;background:var(--surface);padding:0 14px}
+  .campo input{border:0;outline:0;font:400 16px Roboto;flex:1;background:transparent;color:var(--text1)}
+  .sugestoes{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-top:6px;overflow:hidden}
+  .sugestoes .linha{padding:4px 12px}
+  .cartao{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 14px;margin-top:8px}
+  .cartao.aviso{border-left:4px solid var(--warn)}
+  .tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
+  .tabs div{flex:1;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 14px Inter;color:var(--text2);cursor:pointer}
+  .tabs div.on{background:var(--actBg);color:var(--actFg)}
+  .primario{height:48px;border-radius:10px;border:1.5px solid var(--actBrd);background:var(--actBg);color:var(--actFg);font:600 15px Inter;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:12px}
+  .primario.cheio{background:var(--accent);border-color:var(--accent);color:#fff}
+  .dupla{display:flex;gap:6px}
+  .dupla div{min-width:64px;height:44px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font:600 13px Inter;color:var(--text2);cursor:pointer;background:var(--surface)}
+  .dupla div.on{background:var(--actBg);border-color:var(--actBrd);color:var(--actFg)}
+  .resumo{font:500 13px Inter;color:var(--text2);margin:4px 0 4px}
+  .resumo b{color:var(--text1)}
+  .legenda{font:500 12px Inter;color:var(--text3);line-height:1.5;margin-top:8px}
+  .folha{position:absolute;left:0;right:0;bottom:66px;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);padding:18px 18px 20px;z-index:5;display:none}
+  .folha.aberta{display:block}
+  .veu{position:absolute;inset:0 0 66px 0;background:rgba(20,10,35,.35);z-index:4;display:none}
+  .veu.aberto{display:block}
+  .folha h3{font:500 19px Roboto;margin:0 0 2px}
+  .folha .s{font:500 12.5px Inter;color:var(--text3);margin-bottom:12px}
+  .rotulo{font:600 12px Inter;color:var(--slate);margin:12px 0 6px}
+  .ritmos{display:flex;flex-wrap:wrap;gap:6px}
+  .ritmos div{height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border);display:flex;align-items:center;font:600 13px Inter;color:var(--text2);cursor:pointer}
+  .ritmos div.on{background:var(--actBg);border-color:var(--actBrd);color:var(--actFg)}
+  /* computador */
+  .pc{width:1180px;height:720px;background:var(--page);border-radius:12px;overflow:hidden;display:flex;box-shadow:0 10px 40px rgba(36,18,57,.2);border:1px solid #CFCBD8}
+  .lateral{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:22px 14px}
+  .lateral .marcaapp{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+  .lateral .ico{width:36px;height:36px;border-radius:8px;background:#001529}
+  .lateral .item{height:44px;border-radius:14px;display:flex;align-items:center;padding:0 12px;font:400 15px Roboto;color:var(--text2)}
+  .lateral .item.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .pcmeio{flex:1;padding:22px 32px;overflow:auto;display:grid;grid-template-columns:1fr 330px;gap:32px;align-content:start}
+  .pcmeio h2{font:500 26px Roboto;margin:0}
+  .migalha{font:500 13px Inter;color:var(--actFg);grid-column:1/-1}
+  .oculto{display:none!important}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Compras com os artigos da casa — três desenhos</h1>
+  <p>Por trás da lista passa a haver os <b>artigos da casa</b>: tudo o que já se comprou, por corredor, com um ritmo («cada ida», «semanal», «quinzenal», «mensal» ou «só quando pedir»). A lista de cada ida é feita destes artigos. Os três desenhos mudam só <b>como se põe um artigo na lista</b>. Pode mexer: escrever, pôr, marcar, e «Fechar a ida» para ver o que passa para a próxima.</p>
+</header>
+<div class="escolha">
+  <button data-op="A">A · Duas abas: Lista e Artigos da casa</button>
+  <button data-op="B" class="on">B · A lista sugere (recomendado)</button>
+  <button data-op="C">C · Preparar a ida, corredor a corredor</button>
+  <button data-op="PC">B no computador</button>
+</div>
+<div class="palco" id="palco"></div>
+
+<script>
+// ── Os artigos da casa (fictícios) ───────────────────────────────────────────
+const CORREDORES = ['Frutas & Legumes', 'Frescos', 'Mercearia', 'Limpeza'];
+const RITMOS = ['Cada ida', 'Semanal', 'Quinzenal', 'Mensal', 'Só quando pedir'];
+const DIAS_DO_RITMO = { 'Cada ida': 0, 'Semanal': 7, 'Quinzenal': 14, 'Mensal': 30, 'Só quando pedir': Infinity };
+let artigos = [
+  { n: 'Bananas', c: 'Frutas & Legumes', r: 'Semanal', ha: 8, p: 1.19 },
+  { n: 'Maçã reineta', c: 'Frutas & Legumes', r: 'Semanal', ha: 3, p: 2.29 },
+  { n: 'Cenoura', c: 'Frutas & Legumes', r: 'Quinzenal', ha: 9, p: 0.99 },
+  { n: 'Leite meio-gordo', c: 'Frescos', r: 'Cada ida', ha: 6, p: 0.89 },
+  { n: 'Iogurtes naturais', c: 'Frescos', r: 'Semanal', ha: 7, p: 1.99 },
+  { n: 'Queijo flamengo', c: 'Frescos', r: 'Quinzenal', ha: 20, p: 2.49 },
+  { n: 'Natas', c: 'Frescos', r: 'Só quando pedir', ha: 40, p: 0.79 },
+  { n: 'Pão de forma', c: 'Mercearia', r: 'Semanal', ha: 6, p: 1.39 },
+  { n: 'Café moído', c: 'Mercearia', r: 'Mensal', ha: 25, p: 3.29 },
+  { n: 'Arroz agulha', c: 'Mercearia', r: 'Mensal', ha: 33, p: 1.30 },
+  { n: 'Grão-de-bico', c: 'Mercearia', r: 'Só quando pedir', ha: 60, p: 0.95 },
+  { n: 'Açúcar', c: 'Mercearia', r: 'Mensal', ha: 12, p: 1.05 },
+  { n: 'Detergente da roupa', c: 'Limpeza', r: 'Mensal', ha: 31, p: 8.99 },
+  { n: 'Papel higiénico', c: 'Limpeza', r: 'Quinzenal', ha: 15, p: 3.79 },
+  { n: 'Lixívia', c: 'Limpeza', r: 'Só quando pedir', ha: 75, p: 1.15 },
+];
+// Estado da ida: nome → 'lista' | 'feito' | 'falta'
+let ida = {};
+const NA_LISTA_DE_INICIO = ['Leite meio-gordo', 'Bananas', 'Pão de forma', 'Iogurtes naturais', 'Papel higiénico'];
+const reiniciar = () => { ida = {}; NA_LISTA_DE_INICIO.forEach(n => ida[n] = 'lista'); };
+reiniciar();
+let op = 'B', abaA = 'lista', procura = '', folhaDe = null, preparar = {};
+const eur = v => v.toFixed(2).replace('.', ',') + '\u00A0€';
+const devido = a => a.r !== 'Só quando pedir' && a.ha >= DIAS_DO_RITMO[a.r];
+const quando = a => a.ha === 0 ? 'hoje' : a.ha === 1 ? 'ontem' : `há ${a.ha} dias`;
+const naLista = () => artigos.filter(a => ida[a.n]);
+const porCorredor = (lista) => CORREDORES.map(c => [c, lista.filter(a => a.c === c)]).filter(([, l]) => l.length);
+
+function linhaDaLista(a) {
+  const e = ida[a.n];
+  return `<div class="linha ${e === 'feito' ? 'riscado' : ''}">
+    <div class="marca ${e === 'feito' ? 'feito' : e === 'falta' ? 'falta' : ''}" onclick="marcar('${a.n}')" title="Marcar"><span></span></div>
+    <div><div class="nome">${a.n}${a.r === 'Cada ida' ? '<span class="pastilha">cada ida</span>' : ''}</div>
+    <div class="sub">${e === 'falta' ? 'Sem stock — passa para a próxima' : `${a.r.toLowerCase()} · último ${quando(a)}`}</div></div>
+    <div class="dir">~ ${eur(a.p)}</div></div>`;
+}
+function blocoDaLista(titulo = 'Lista desta ida') {
+  const l = naLista();
+  const tot = l.reduce((s, a) => s + a.p, 0);
+  let h = `<div class="resumo">${titulo}: <b>${l.length} artigos</b> · estimativa <b>~ ${eur(tot)}</b></div>`;
+  for (const [c, as] of porCorredor(l)) h += `<div class="sec">${c} <span class="n">${as.length}</span></div>` + as.map(linhaDaLista).join('');
+  if (!l.length) h += `<div class="legenda">A lista está vazia.</div>`;
+  h += `<div class="primario" onclick="fecharIda()">Fechar a ida (simulação)</div>
+        <div class="legenda">Marque um artigo uma vez para «apanhado» e outra para «sem stock». Ao fechar: o que se apanhou volta aos artigos da casa com o dia de hoje; o que ficou por apanhar ou sem stock passa para a próxima ida.</div>`;
+  return h;
+}
+function campoDePor(lugar) {
+  const q = procura.trim().toLowerCase();
+  const sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const achados = q ? artigos.filter(a => sem(a.n).includes(sem(q))) : [];
+  const novo = q && !artigos.some(a => sem(a.n) === sem(q));
+  let h = `<div class="campo"><span style="color:var(--actFg);font:600 20px Inter">+</span><input id="procura-${lugar}" placeholder="Pôr na lista — escreva o nome" value="${procura}" oninput="procurar(this.value,'${lugar}')"></div>`;
+  if (q) {
+    h += `<div class="sugestoes">` + achados.slice(0, 5).map(a => `<div class="linha">
+      <div><div class="nome">${a.n}</div><div class="sub">${a.c} · ${ida[a.n] ? 'já está na lista' : `último ${quando(a)} · ${eur(a.p)}`}</div></div>
+      ${ida[a.n] ? '<div class="dir">na lista</div>' : `<div class="btxt" onclick="por('${a.n}')">Pôr</div>`}</div>`).join('')
+      + (novo ? `<div class="linha"><div><div class="nome">«${procura.trim()}»</div><div class="sub">Artigo novo — escolhe-se o corredor</div></div><div class="btxt" onclick="criar('${procura.trim().replace(/'/g, '')}')">Criar</div></div>` : '')
+      + `</div>`;
+  }
+  return h;
+}
+function blocoDaAltura() {
+  const d = artigos.filter(a => !ida[a.n] && devido(a));
+  if (!d.length) return '';
+  return `<div class="sec">Está na altura <span class="n">${d.length}</span><span class="acao" onclick="porTodos()">Pôr todos</span></div>
+    <div class="cartao aviso">` + d.map(a => `<div class="linha">
+      <div><div class="nome">${a.n}</div><div class="sub">${a.r.toLowerCase()} · último ${quando(a)}</div></div>
+      <div class="btxt" onclick="aindaHa('${a.n}')">Ainda há</div><div class="btxt" onclick="por('${a.n}')">Pôr</div></div>`).join('') + `</div>`;
+}
+function folhaDoArtigo() {
+  const a = artigos.find(x => x.n === folhaDe);
+  if (!a) return '';
+  return `<div class="veu aberto" onclick="fecharFolha()"></div><div class="folha aberta">
+    <h3>${a.n}</h3><div class="s">${a.c} · último ${quando(a)} a ${eur(a.p)}</div>
+    <div class="rotulo">De quanto em quanto tempo</div>
+    <div class="ritmos">${RITMOS.map(r => `<div class="${a.r === r ? 'on' : ''}" onclick="ritmo('${a.n}','${r}')">${r}</div>`).join('')}</div>
+    <div class="legenda">«Cada ida» entra sempre. «Semanal», «quinzenal» e «mensal» aparecem em «Está na altura» quando passa esse tempo desde a última compra. «Só quando pedir» nunca entra sozinho.</div>
+    <div class="primario" onclick="fecharFolha()">Feito</div></div>`;
+}
+function telemovel(titulo, sub, conteudo, rodOn = 'Compras') {
+  return `<div class="tel"><div class="cab"><div><div class="t">${titulo}</div><div class="s">${sub}</div></div><div class="av">R</div></div>
+    <div class="meio">${conteudo}</div>${folhaDoArtigo()}
+    <div class="rod">${['Início', 'Dinheiro', 'Tarefas', 'Compras', 'Agenda'].map(n => `<div class="${n === rodOn ? 'on' : ''}"><i></i>${n}</div>`).join('')}</div></div>`;
+}
+
+// ── Os três desenhos ─────────────────────────────────────────────────────────
+function desenhoA() {
+  const tabs = `<div class="tabs"><div class="${abaA === 'lista' ? 'on' : ''}" onclick="aba('lista')">Lista · ${naLista().length}</div><div class="${abaA === 'casa' ? 'on' : ''}" onclick="aba('casa')">Artigos da casa · ${artigos.length}</div></div>`;
+  let c = tabs;
+  if (abaA === 'lista') c += `<div style="height:8px"></div>` + blocoDaLista();
+  else {
+    c += `<div class="legenda">Tocar num nome abre o ritmo. «Pôr» leva-o à lista.</div>`;
+    for (const [cor, as] of porCorredor(artigos)) c += `<div class="sec">${cor} <span class="n">${as.length}</span></div>` + as.map(a => `<div class="linha">
+      <div onclick="abrirFolha('${a.n}')" style="cursor:pointer;flex:1"><div class="nome">${a.n}${devido(a) && !ida[a.n] ? '<span class="pastilha">na altura</span>' : ''}</div><div class="sub">${a.r.toLowerCase()} · último ${quando(a)}</div></div>
+      ${ida[a.n] ? '<div class="dir">na lista</div>' : `<div class="btxt" onclick="por('${a.n}')">Pôr</div>`}</div>`).join('');
+  }
+  return telemovel('Lista de Compras', 'Semana de 21/12 · Continente', c) + nota(
+    'A · Duas abas', false,
+    ['«Lista» é a ida de agora; «Artigos da casa» é o catálogo inteiro, por corredor.', 'Pôr na lista é ir à segunda aba e tocar em «Pôr».', 'O ritmo vê-se em cada artigo; os que estão na altura levam uma pastilha.'],
+    ['Para pôr um artigo é preciso mudar de aba e procurar na lista inteira.', 'Os que estão na altura ficam espalhados pelos corredores.']);
+}
+function desenhoB() {
+  const c = campoDePor('B') + blocoDaAltura() + `<div style="height:8px"></div>` + blocoDaLista()
+    + `<div class="sec">Artigos da casa <span class="n">${artigos.length}</span></div><div class="linha" style="cursor:pointer" onclick="op='A';abaA='casa';desenhar()"><div><div class="nome">Ver todos, por corredor</div><div class="sub">E mudar o ritmo de cada um</div></div><div class="dir">›</div></div>`;
+  return telemovel('Lista de Compras', 'Semana de 21/12 · Continente', c) + nota(
+    'B · A lista sugere', true,
+    ['A lista fica como está, com um campo em cima: «Pôr na lista». Ao escrever, aparecem os artigos da casa — «det» dá «Detergente da roupa». Só se cria um novo quando não existe.', '«Está na altura»: os artigos cujo ritmo venceu, com «Pôr» e «Ainda há» (que conta como comprado hoje, para não voltar a aparecer já). «Pôr todos» de uma vez.', 'Os «cada ida» entram sozinhos.', 'Os artigos da casa, todos, ficam a um toque, para mudar o ritmo.'],
+    ['É o que menos muda o ecrã de hoje — por isso também o que menos ensina de novo.']);
+}
+function desenhoC() {
+  const cor = CORREDORES.find(c => !preparar['_' + c]) || null;
+  let c = `<div class="resumo">Antes de sair: corredor a corredor, o que é preciso.</div>`;
+  if (cor) {
+    const as = artigos.filter(a => a.c === cor);
+    c += `<div class="sec">${cor} <span class="n">${CORREDORES.indexOf(cor) + 1} de ${CORREDORES.length}</span></div>` + as.map(a => {
+      const v = preparar[a.n] ?? (ida[a.n] || devido(a) ? 'preciso' : 'tenho');
+      return `<div class="linha"><div><div class="nome">${a.n}</div><div class="sub">${a.r.toLowerCase()} · último ${quando(a)}</div></div>
+        <div class="dupla" style="margin-left:auto"><div class="${v === 'tenho' ? 'on' : ''}" onclick="prep('${a.n}','tenho')">Tenho</div><div class="${v === 'preciso' ? 'on' : ''}" onclick="prep('${a.n}','preciso')">Preciso</div></div></div>`;
+    }).join('') + `<div class="primario" onclick="proximoCorredor('${cor}')">${CORREDORES.indexOf(cor) < CORREDORES.length - 1 ? 'Corredor seguinte' : 'Fazer a lista'}</div>
+      <div class="legenda">Vem marcado «Preciso» o que já está na lista e o que está na altura pelo ritmo.</div>`;
+  } else {
+    c += blocoDaLista('A lista feita') + `<div class="btxt" style="width:100%" onclick="preparar={};desenhar()">Preparar outra vez</div>`;
+  }
+  return telemovel('Preparar a Ida', 'Continente · domingo, 27/12', c) + nota(
+    'C · Preparar a ida', false,
+    ['Antes de cada ida, a app percorre os artigos da casa corredor a corredor: «Tenho» ou «Preciso».', 'É como abrir os armários com a lista na mão. No fim sai a lista.'],
+    ['Obriga a passar por todos os artigos em cada ida — com 80 artigos, são 80 toques.', 'Pôr uma coisa a meio da semana continua a precisar do campo do B.']);
+}
+function desenhoPC() {
+  const l = naLista();
+  const tot = l.reduce((s, a) => s + a.p, 0);
+  let esq = `<div class="migalha">Início › Compras</div><div><h2>Lista de Compras</h2><div class="resumo" style="margin:6px 0 14px">Por comprar <b>${l.filter(a => ida[a.n] === 'lista').length}</b> · estimativa <b>~ ${eur(tot)}</b></div>`
+    + campoDePor('PC') + `<div style="height:6px"></div>`;
+  for (const [cor, as] of porCorredor(l)) esq += `<div class="sec">${cor} <span class="n">${as.length}</span></div>` + as.map(linhaDaLista).join('');
+  esq += `<div class="primario" style="max-width:260px" onclick="fecharIda()">Fechar a ida (simulação)</div></div>`;
+  const d = artigos.filter(a => !ida[a.n] && devido(a));
+  let dir = `<div><div class="sec">Está na altura <span class="n">${d.length}</span>${d.length ? '<span class="acao" onclick="porTodos()">Pôr todos</span>' : ''}</div>`
+    + (d.length ? d.map(a => `<div class="linha"><div><div class="nome">${a.n}</div><div class="sub">${a.r.toLowerCase()} · último ${quando(a)}</div></div><div class="btxt" onclick="aindaHa('${a.n}')">Ainda há</div><div class="btxt" onclick="por('${a.n}')">Pôr</div></div>`).join('') : '<div class="legenda">Nada a repor agora.</div>')
+    + `<div class="sec">Artigos da casa <span class="n">${artigos.length}</span></div><div class="linha"><div class="nome">Ver todos e mudar o ritmo</div><div class="dir">›</div></div>
+       <div class="sec">Produtos e Preços</div><div class="linha"><div class="nome">O que a casa pagou, loja a loja</div><div class="dir">›</div></div></div>`;
+  return `<div class="pc"><div class="lateral"><div class="marcaapp"><div class="ico"></div><div><div style="font:500 17px Roboto">Nossa Casa</div><div style="font:600 11px Inter;color:var(--text3)">Família Bengui</div></div></div>
+    ${['Início', 'Painel', 'Dinheiro', 'Tarefas', 'Compras', 'Agenda'].map(n => `<div class="item ${n === 'Compras' ? 'on' : ''}">${n}</div>`).join('')}</div>
+    <div class="pcmeio">${esq}${dir}</div></div>`;
+}
+function nota(titulo, rec, pros, contras) {
+  return `<div class="nota">${rec ? '<span class="rec">Recomendado</span>' : ''}<h2>${titulo}</h2><ul>${pros.map(p => `<li>${p}</li>`).join('')}</ul>
+    <div class="contra"><b>Contra:</b><ul>${contras.map(p => `<li>${p}</li>`).join('')}</ul></div>
+    <h2 style="margin-top:18px">Igual nos três</h2><ul>
+    <li>Os artigos da casa são os mesmos que os <b>Produtos e Preços</b> das faturas: o preço pago fica no artigo.</li>
+    <li>Ao fechar a ida, o que se apanhou volta aos artigos da casa com o dia; o que não se apanhou passa para a próxima.</li>
+    <li>A criança continua a poder pedir um artigo — e continua sem ver preços.</li></ul></div>`;
+}
+
+// ── Mexer ────────────────────────────────────────────────────────────────────
+function desenhar() {
+  document.querySelectorAll('.escolha button').forEach(b => b.classList.toggle('on', b.dataset.op === op));
+  const palco = document.getElementById('palco');
+  palco.innerHTML = op === 'A' ? desenhoA() : op === 'B' ? desenhoB() : op === 'C' ? desenhoC() : desenhoPC();
+}
+document.querySelectorAll('.escolha button').forEach(b => b.onclick = () => { op = b.dataset.op; folhaDe = null; desenhar(); });
+function procurar(v, lugar) { procura = v; desenhar(); const i = document.getElementById('procura-' + lugar); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } }
+function por(n) { ida[n] = 'lista'; procura = ''; desenhar(); }
+function porTodos() { artigos.filter(a => !ida[a.n] && devido(a)).forEach(a => ida[a.n] = 'lista'); desenhar(); }
+function aindaHa(n) { const a = artigos.find(x => x.n === n); a.ha = 0; desenhar(); }
+function criar(n) { if (!n) return; artigos.push({ n: n[0].toUpperCase() + n.slice(1), c: 'Mercearia', r: 'Só quando pedir', ha: 999, p: 0 }); ida[artigos[artigos.length - 1].n] = 'lista'; procura = ''; desenhar(); }
+function marcar(n) { ida[n] = ida[n] === 'lista' ? 'feito' : ida[n] === 'feito' ? 'falta' : 'lista'; desenhar(); }
+function fecharIda() {
+  const passa = {};
+  for (const a of artigos) {
+    if (ida[a.n] === 'feito') a.ha = 0;
+    else if (ida[a.n]) passa[a.n] = 'lista';
+  }
+  for (const a of artigos) if (a.r === 'Cada ida') passa[a.n] = 'lista';
+  ida = passa; desenhar();
+}
+function aba(x) { abaA = x; desenhar(); }
+function abrirFolha(n) { folhaDe = n; desenhar(); }
+function fecharFolha() { folhaDe = null; desenhar(); }
+function ritmo(n, r) { artigos.find(x => x.n === n).r = r; desenhar(); }
+function prep(n, v) { preparar[n] = v; desenhar(); }
+function proximoCorredor(c) {
+  for (const a of artigos.filter(x => x.c === c)) {
+    const v = preparar[a.n] ?? (ida[a.n] || devido(a) ? 'preciso' : 'tenho');
+    if (v === 'preciso') ida[a.n] = ida[a.n] || 'lista'; else delete ida[a.n];
+  }
+  preparar['_' + c] = true; desenhar();
+}
+desenhar();
+</script>
+</body>
+</html>
