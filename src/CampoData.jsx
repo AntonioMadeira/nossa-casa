@@ -183,10 +183,17 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
           uma divisória pelo meio. Estavam separados por um espaço, e liam-se
           como um campo e um botão sem relação — o botão parecia poder abrir
           outra coisa qualquer. */}
+      {/* ⚠ O contorno é uma camada POR CIMA, e não a borda da caixa
+          (22/12/2026). Com a borda, a caixa media 46 — 44 da caixa de texto
+          mais um píxel de cada lado — e ao lado de um campo de 44 (o Preço, na
+          ficha do equipamento) ficava 2 px mais baixa. Encolher a caixa de
+          texto para 42 punha o botão do calendário abaixo dos 44 de alvo. */}
       <View style={{ flexDirection: 'row', alignItems: 'stretch',
-        borderWidth: 1, borderRadius: R.row, overflow: 'hidden',
-        borderColor: escritoMasInvalido ? t.state.err : aberto ? t.accent : t.border,
+        borderRadius: R.row, overflow: 'hidden',
         backgroundColor: t.card }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          zIndex: 1, borderWidth: 1, borderRadius: R.row,
+          borderColor: escritoMasInvalido ? t.state.err : aberto ? t.accent : t.border }} />
         <TextInput
           value={texto}
           onChangeText={escrever}

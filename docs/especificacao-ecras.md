@@ -610,6 +610,9 @@ dos componentes que já existiam — nenhum valor novo no `theme.js`.
   que se escreve, e não só no calendário. Fora deles a data não chega ao formulário, a borda passa a
   `state.err` e a legenda, em `errTexto`, diz «Essa data ainda não chegou.» (máximo hoje), «Essa data
   já passou.» (mínimo hoje) ou «Não pode ser depois/antes de dd/mm/aaaa.».
+- **Altura do campo de data** (1.33.3): 44, como o resto dos campos. O contorno é uma camada absoluta
+  por cima (`pointerEvents="none"`) e não a borda da caixa, que somava 2 px — ao lado do Preço o
+  «Comprado a» ficava 2 px mais abaixo. O botão do calendário mantém 44 de alvo.
 
 ---
 

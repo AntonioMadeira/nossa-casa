@@ -46,3 +46,11 @@ it('a legenda do ícone genérico cabe na célula de 66 px', () => {
 it('a criança não muda o PIN para o mesmo', () => {
   expect(semComentarios(ler('src/KidApp.jsx'))).toMatch(/if \(novo === atual\) \{ setErro\('O PIN novo é igual ao atual\.'\); return; \}/);
 });
+
+// O campo de data tem 44 como os outros: o contorno é uma camada por cima e
+// não uma borda que soma 2 px à caixa de 44 da caixa de texto.
+it('o campo de data não soma a borda à altura', () => {
+  const c = semComentarios(ler('src/CampoData.jsx'));
+  expect(c).toMatch(/<View pointerEvents="none" style=\{\{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,\s*zIndex: 1, borderWidth: 1/);
+  expect(c).not.toMatch(/alignItems: 'stretch',\s*borderWidth: 1/);
+});
