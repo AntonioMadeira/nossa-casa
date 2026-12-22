@@ -623,7 +623,9 @@ const rotuloDo = (t, { disabled, comum }) =>
 // No desktop (formas A + B): 36 à vista com a `Folga` a dar o alvo de 44, e
 // à largura do rótulo — encostado à esquerda — em vez de esticar a página.
 // Com `sub` tem duas linhas e fica nos 48, que já passam dos 44.
-export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => {
+// `largo`: no desktop, estica com o pai em vez de encostar à esquerda — para
+// quando faz parte de uma fila de botões iguais (a ficha do equipamento).
+export const Primary = ({ t, label, sub, icon, onPress, disabled, comum, largo }) => {
   const compacto = useCompacto();
   return (
   // ⚠ A prop `disabled` do `Pressable`, e não um `aria-disabled` à mão: na web
@@ -635,7 +637,7 @@ export const Primary = ({ t, label, sub, icon, onPress, disabled, comum }) => {
     accessibilityState={{ disabled: !!disabled }}
     style={({ pressed }) => ({
       minHeight: sub ? (compacto ? 48 : 56) : (compacto ? VISIVEL : 48), borderRadius: novo(t) ? RAIO_LINHA : R.row, flexDirection: 'row',
-      ...(compacto ? { alignSelf: 'flex-start', paddingHorizontal: S.lg } : {}),
+      ...(compacto ? { paddingHorizontal: S.lg, ...(largo ? {} : { alignSelf: 'flex-start' }) } : {}),
       alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: disabled || comum ? t.actBg : t.accent,
       // A borda é o que separa o botão em tinta da folha onde está: a tinta a

@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
 import { Label, Primary, NumField } from '../ui';
+import { useCompacto } from '../densidade';
 import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -66,6 +67,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const [manut, setManut] = useState(null);   // rascunho da manutenção
   // A exportação da fatura: `null` parada, `'a preparar'`, ou a frase do fim.
   const [exportacao, setExportacao] = useState(null);
+  const compacto = useCompacto();
   // A fatura a pré-visualizar, ou `null` (17/09/2026).
   const [aVer, setAVer] = useState(null);
   // O que se altera (15/09/2026 — «quando se faz editar, o título não tem
@@ -286,9 +288,16 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                 por uma régua — é onde as folhas de gerir o têm (o artigo, a
                 meta, a conta fixa, a tarefa): quem vem mudar o nome não passa
                 pelo apagar a caminho. */}
-            <Primary comum t={t} label="Guardar alterações"
-              sub={!form.name.trim() ? 'Escreva o nome do equipamento' : !mudou ? 'Nada mudou' : 'A ficha fica como escreveu'}
-              disabled={!form.name.trim() || !mudou} onPress={guardar} />
+            {/* ⚠ No desktop (22/12/2026, opção C de
+                `design/rodape-ficha-equipamento.dc.html`): os três numa fila,
+                um terço cada e da mesma altura. O «Guardar» compacto encostava
+                à esquerda por cima de dois botões a meias — dois tamanhos e
+                duas grelhas na mesma zona. No telemóvel fica como estava. */}
+            {compacto ? null : (
+              <Primary comum t={t} label="Guardar alterações"
+                sub={!form.name.trim() ? 'Escreva o nome do equipamento' : !mudou ? 'Nada mudou' : 'A ficha fica como escreveu'}
+                disabled={!form.name.trim() || !mudou} onPress={guardar} />
+            )}
             {/* Lado a lado, como «Exportar» e «Marcar» na ficha de saúde — o
                 dono da casa (13/09/2026): «botões lado a lado (agendar e
                 exportar) em todos os ecrãs que tiverem estes dois». */}
@@ -299,6 +308,13 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                 desativado={!equip.fatura || exportacao === 'a preparar'}
                 porque={!equip.fatura ? 'Ainda não há fatura para exportar.' : null}
                 onPress={exportarFatura} />
+              {compacto ? (
+                <View style={{ flex: 1 }}>
+                  <Primary comum largo t={t} label="Guardar alterações"
+                    sub={!form.name.trim() ? 'Escreva o nome do equipamento' : !mudou ? 'Nada mudou' : 'A ficha fica como escreveu'}
+                    disabled={!form.name.trim() || !mudou} onPress={guardar} />
+                </View>
+              ) : null}
             </View>
             {exportacao && exportacao !== 'a preparar' ? (
               <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, textAlign: 'center',

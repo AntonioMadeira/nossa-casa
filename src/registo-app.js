@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.33.3';
+export const APP_VERSION = '1.33.4';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -187,6 +187,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.33.4', d: '22/12/2026', k: 'alterado', a: 'Equipamentos', t: 'No computador, o fundo da ficha de um equipamento tem os três botões numa fila e do mesmo tamanho: «Agendar manutenção», «Exportar fatura» e «Guardar alterações». O «Guardar» era pequeno e encostado à esquerda, por cima de dois botões a meias. No telemóvel fica como estava' },
   { v: '1.33.3', d: '22/12/2026', k: 'corrigido', a: 'A App', t: 'Um campo de data tem a mesma altura que os outros campos: tinha 46 em vez de 44, e ao lado do Preço, na ficha do equipamento, o «Comprado a» ficava 2 px mais abaixo' },
   { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'Equipamentos', t: 'Na ficha de um equipamento, o «Contacto» aparecia escrito duas vezes, um por cima do outro, e o «Ligar» ficava mais alto do que a caixa ao lado. Fica um rótulo só, e o botão ao nível da caixa. O mesmo na consulta da Saúde' },
   { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'No ícone de um corredor, o da caixa chama-se «Genérico» — «Por escolher» não cabia na grelha e lia-se «Por escol…»' },

@@ -75,7 +75,12 @@ describe('os botões compactos no desktop', () => {
 
   test('no desktop, os botões não esticam (forma B)', () => {
     const ui = ler('src/ui.jsx');
-    expect(ui).toMatch(/compacto \? \{ alignSelf: 'flex-start', paddingHorizontal: S\.lg \} : \{\}/);
+    // O `largo` (22/12/2026) é a única saída: um principal numa fila de botões
+    // iguais (a ficha do equipamento, opção C). Sem ele, encosta à esquerda.
+    expect(ui).toMatch(/compacto \? \{ paddingHorizontal: S\.lg, \.\.\.\(largo \? \{\} : \{ alignSelf: 'flex-start' \}\) \} : \{\}/);
+    const largos = require('fs').readdirSync(require('path').join(__dirname, '..', 'src'), { recursive: true })
+      .filter(f => /\.jsx$/.test(f)).filter(f => /<Primary\b[^>]*\blargo\b/.test(ler(`src/${f.replace(/\\/g, '/')}`)));
+    expect(largos.map(f => f.replace(/\\/g, '/'))).toEqual(['sheets/FichaEquipamento.jsx']);
     expect(ui).toMatch(/largura === 'conteudo' \|\| compacto \? \{ paddingHorizontal: 14 \} : \{ flex: 1 \}/);
     const perfil = ler('src/screens/Perfil.jsx');
     expect(perfil).toMatch(/const apagarBotao = comoPagina \? \{ minHeight: VISIVEL, paddingHorizontal: S\.lg \} : \{ flex: 1, minHeight: 44 \};/);

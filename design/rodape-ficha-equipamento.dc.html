@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Rodapé da ficha do equipamento — cinco opções</title>
+<style>
+  :root{--actBg:#F1EAFA;--actBrd:#A579E2;--actFg:#722ED1;--surface:#FFFFFF;--subtle:#FAFAFA;--border:#D9D9D9;--t1:#262626;--t2:#434343;--t3:#656C7C;--page:#F6F7F9}
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EBF0;font:15px Roboto,system-ui,sans-serif;color:var(--t1);padding:24px 32px 64px}
+  h1{font-size:24px;margin:0 0 4px}
+  .intro{color:var(--t3);max-width:900px;line-height:1.5;margin:0 0 16px}
+  .estado{display:flex;gap:8px;align-items:center;margin:0 0 24px}
+  .estado button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--actBrd);background:var(--actBg);color:var(--actFg);font:600 14px Roboto,system-ui;cursor:pointer}
+  .estado button.on{background:var(--actFg);color:#fff;border-color:var(--actFg)}
+  .opcao{background:#fff;border-radius:16px;padding:20px 24px 24px;margin:0 0 24px;box-shadow:0 1px 4px #0001}
+  .opcao h2{font-size:17px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+  .opcao h2 .letra{display:inline-flex;width:28px;height:28px;border-radius:14px;background:var(--actFg);color:#fff;align-items:center;justify-content:center;font-size:14px}
+  .opcao h2 .rec{font-size:12px;font-weight:600;color:var(--actFg);background:var(--actBg);border:1px solid var(--actBrd);border-radius:12px;padding:2px 10px}
+  .opcao p{margin:0 0 16px;color:var(--t2);line-height:1.45;max-width:980px;font-size:14px}
+  .lado{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+  .rot{font:600 12px Roboto,system-ui;color:var(--t3);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+  /* as folhas */
+  .folha{background:var(--surface);border:1px solid #E4E6EB;border-radius:16px;overflow:hidden}
+  .desk{width:640px}.tel{width:402px}
+  .corpo{padding:16px 24px;background:var(--surface)}
+  .tel .corpo{padding:12px 23px}
+  .campo-rot{font:600 12px Roboto,system-ui;color:#606E90;margin:0 0 6px}
+  .caixa{height:44px;border:1px solid var(--border);border-radius:8px;background:#FCFCFD;display:flex;align-items:center;padding:0 12px;color:var(--t1)}
+  .linha-man{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--t2);margin-top:12px}
+  .linha-man small{display:block;color:var(--t3);font-size:12px}
+  .rodape{border-top:1px solid #ECEDF1;padding:16px 24px 20px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
+  .tel .rodape{padding:12px 23px 16px}
+  .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;border:1px solid var(--actBrd);background:var(--actBg);color:var(--actFg);font:700 15px Roboto,system-ui;min-height:48px;padding:0 16px;flex-direction:column;line-height:1.15}
+  .b .s{font:500 12px Roboto,system-ui}
+  .b.cont{background:var(--surface);border-color:var(--actFg)}
+  .b.off{background:var(--subtle);border-color:var(--border);color:var(--t3)}
+  .b.guard.off{border-style:dashed;border-color:var(--actBrd);background:var(--actBg);color:var(--actFg);opacity:.75}
+  .b.desk36{min-height:36px;font-size:14px;padding:0 16px}
+  .b.desk36 .s{display:none}
+  .b.txt{border-color:transparent;background:transparent;min-height:44px;padding:0 8px}
+  .b.txt.off{color:var(--t3)}
+  .row{display:flex;gap:12px;align-items:flex-start}
+  .row>*{flex:1}
+  .fim{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .dica{font-size:12px;color:var(--t3);text-align:center}
+  .ic{width:18px;height:18px;flex:0 0 auto}
+  .lin{display:flex;align-items:center;gap:8px}
+  .sub-esq{font-size:12.5px;color:var(--t3)}
+  .ok{color:#2E7D32}
+  .row .b{width:100%}
+  .tel .b{font-size:14px;white-space:nowrap;padding:0 8px}
+  .tel .b .s{font-size:12px}
+</style>
+</head>
+<body>
+<h1>Rodapé da ficha do equipamento — cinco opções</h1>
+<p class="intro"><b>Escolhida: C, só no computador (22/12/2026, 1.33.4).</b> Hoje, no computador, «Guardar alterações» encolhe e encosta à esquerda (a regra dos botões compactos do desktop), e os dois de baixo ocupam metade cada um: dois tamanhos e duas grelhas na mesma zona. Cada opção mostra o computador (folha de 640) e o telemóvel (402). Cores do esquema Violeta, aspeto claro. O botão de cima alterna entre «nada mudou» e «com alterações».</p>
+<div class="estado"><span class="rot" style="margin:0">Estado da ficha</span>
+  <button id="b-nada" class="on" onclick="estado(false)">Nada mudou</button>
+  <button id="b-mudou" onclick="estado(true)">Com alterações</button>
+</div>
+<div id="opcoes"></div>
+
+<script>
+const IC = {
+  cal: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  imp: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg>',
+  ref: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#656C7C" stroke-width="1.75" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>',
+  doc: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#656C7C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
+};
+let mudou = false;
+const sub = () => mudou ? 'A ficha fica como escreveu' : 'Nada mudou';
+const guardar = (cls = '') => `<span class="b guard ${mudou ? '' : 'off'} ${cls}">Guardar alterações<span class="s">${sub()}</span></span>`;
+const agendar = (cls = '') => `<span class="b ${cls}"><span class="lin">${IC.cal}Agendar manutenção</span></span>`;
+const exportar = (cls = '') => `<span class="b cont off ${cls}"><span class="lin">${IC.imp}Exportar fatura</span></span>`;
+const corpo = (extra = '') => `<div class="corpo">
+  <div class="campo-rot">Contacto</div><div class="caixa">Dra. Ana Costa</div>
+  <div class="linha-man">${IC.ref}<div>Substituição do filtro de água<small>a fazer até 30/01/2027</small></div></div>${extra}</div>`;
+
+const OPCOES = [
+  { l: 'A', t: 'Como no telemóvel', d: 'O computador deixa de encolher este botão: «Guardar alterações» à largura toda, e os dois por baixo a meias. Igual nos dois tamanhos, mas no computador é uma barra de 592 px para um botão que muitas vezes está desligado.',
+    desk: () => `${corpo()}<div class="rodape">${guardar()}<div class="row">${agendar()}<div>${exportar()}<div class="dica" style="margin-top:4px">Ainda não há fatura para exportar.</div></div></div></div>`,
+    tel: () => `${corpo()}<div class="rodape">${guardar()}<div class="row">${agendar()}<div>${exportar()}<div class="dica" style="margin-top:4px">Ainda não há fatura para exportar.</div></div></div></div>` },
+  { l: 'B', t: 'Uma linha: as secundárias à esquerda, a principal à direita', rec: true, d: 'No computador, os três na mesma linha e com a mesma altura (36 desenhados, 44 de alvo): «Agendar manutenção» e «Exportar fatura» à esquerda, «Guardar alterações» à direita, com o «Nada mudou» por baixo dele. É a arrumação habitual de uma janela de computador: a ação que fecha fica no canto. No telemóvel fica como está hoje.',
+    desk: () => `${corpo()}<div class="rodape"><div class="fim"><div class="lin" style="gap:12px">${agendar('desk36')}${exportar('desk36')}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${guardar('desk36')}<span class="sub-esq ${mudou ? 'ok' : ''}">${sub()}</span></div></div><div class="sub-esq">Exportar fatura: ainda não há fatura para exportar.</div></div>`,
+    tel: () => `${corpo()}<div class="rodape">${guardar()}<div class="row">${agendar()}<div>${exportar()}<div class="dica" style="margin-top:4px">Ainda não há fatura para exportar.</div></div></div></div>` },
+  { l: 'C', t: 'Três iguais numa linha', d: 'No computador, três botões do mesmo tamanho, um terço cada: Agendar, Exportar, Guardar. Arrumado, mas a principal deixa de se distinguir das outras, e «Agendar manutenção» parte em duas linhas a um terço.',
+    desk: () => `${corpo()}<div class="rodape"><div class="row">${agendar()}<div>${exportar()}</div>${guardar()}</div><div class="dica">Exportar fatura: ainda não há fatura para exportar.</div></div>`,
+    tel: () => `${corpo()}<div class="rodape">${guardar()}<div class="row">${agendar()}<div>${exportar()}<div class="dica" style="margin-top:4px">Ainda não há fatura para exportar.</div></div></div></div>` },
+  { l: 'D', t: 'As ações sobem para o corpo, junto do que tratam', d: '«Agendar manutenção» passa para a linha da manutenção e «Exportar fatura» para a linha da fatura, como botões de texto. O rodapé fica só com «Guardar alterações» — à direita no computador, à largura toda no telemóvel. É a mais limpa, mas muda o que o dono da casa pediu em 13/09/2026: «agendar e exportar lado a lado em todos os ecrãs que tiverem estes dois».',
+    desk: () => `${corpo(`<div class="linha-man" style="justify-content:space-between"><span class="lin">${IC.doc}<span>Fatura de compra<small style="display:block;color:#656C7C;font-size:12px">Por adicionar</small></span></span><span class="b txt off desk36"><span class="lin">${IC.imp}Exportar fatura</span></span></div><div style="display:flex;justify-content:flex-end;margin-top:-4px"><span class="b txt desk36"><span class="lin">${IC.cal}Agendar manutenção</span></span></div>`)}<div class="rodape"><div class="fim"><span class="sub-esq ${mudou ? 'ok' : ''}">${sub()}</span>${guardar('desk36')}</div></div>`,
+    tel: () => `${corpo(`<div class="linha-man" style="justify-content:space-between"><span class="lin">${IC.doc}<span>Fatura de compra<small style="display:block;color:#656C7C;font-size:12px">Por adicionar</small></span></span><span class="b txt off"><span class="lin">${IC.imp}Exportar</span></span></div><div style="display:flex;justify-content:flex-end"><span class="b txt"><span class="lin">${IC.cal}Agendar manutenção</span></span></div>`)}<div class="rodape">${guardar()}</div>` },
+  { l: 'E', t: 'Principal à direita, as outras como botões de texto', d: 'Como a B, mas «Agendar manutenção» e «Exportar fatura» perdem a caixa e ficam texto com ícone (44 de alvo). A principal é a única com caixa e não há dúvida sobre qual é. No telemóvel, «Guardar alterações» à largura toda e os dois de texto por baixo, lado a lado.',
+    desk: () => `${corpo()}<div class="rodape"><div class="fim"><div class="lin" style="gap:4px"><span class="b txt desk36"><span class="lin">${IC.cal}Agendar manutenção</span></span><span class="b txt off desk36"><span class="lin">${IC.imp}Exportar fatura</span></span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${guardar('desk36')}<span class="sub-esq ${mudou ? 'ok' : ''}">${sub()}</span></div></div></div>`,
+    tel: () => `${corpo()}<div class="rodape">${guardar()}<div class="fim"><span class="b txt"><span class="lin">${IC.cal}Agendar manutenção</span></span><span class="b txt off"><span class="lin">${IC.imp}Exportar fatura</span></span></div></div>` },
+];
+
+function desenhar() {
+  document.getElementById('opcoes').innerHTML = OPCOES.map(o => `<section class="opcao">
+    <h2><span class="letra">${o.l}</span>${o.t}${o.rec ? '<span class="rec">Recomendada</span>' : ''}</h2>
+    <p>${o.d}</p>
+    <div class="lado">
+      <div><div class="rot">Computador · folha de 640</div><div class="folha desk">${o.desk()}</div></div>
+      <div><div class="rot">Telemóvel · 402</div><div class="folha tel">${o.tel()}</div></div>
+    </div></section>`).join('');
+}
+function estado(v) { mudou = v; document.getElementById('b-nada').classList.toggle('on', !v); document.getElementById('b-mudou').classList.toggle('on', v); desenhar(); }
+desenhar();
+</script>
+</body>
+</html>
