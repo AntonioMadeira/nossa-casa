@@ -474,9 +474,10 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           const lista = contactosDaCasa ? contactosDaCasa() : [];
           const escolhido = contactoDaCasa ? contactoDaCasa(equip.contacto) : null;
           return (
-            <View style={{ gap: S.xs }}>
-              <Label t={t}>Contacto</Label>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+            // O rótulo é o do CampoDeEscolha, e o «Ligar» encosta-se ao fundo
+            // da linha para ficar ao nível da caixa e não do rótulo.
+            <View>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: S.sm }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <CampoDeEscolha t={t} rotulo="Contacto" titulo="Contacto" sub={`Quem chamar para ${equip.name}`}
                     valor={escolhido ? escolhido.id : ''} porEscolher="Nenhum"

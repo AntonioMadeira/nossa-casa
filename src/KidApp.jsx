@@ -104,6 +104,8 @@ function FolhaDoPin({ t, kid, onClose }) {
 
   const guardar = async () => {
     if (novo !== outraVez) { setErro('O PIN novo não está igual nas duas caixas.'); return; }
+    // Mudar para o mesmo PIN não muda nada, e dizer «PIN mudado» seria mentir.
+    if (novo === atual) { setErro('O PIN novo é igual ao atual.'); return; }
     setAGuardar(true);
     const e = await mudarMeuPin(kid, atual, novo);
     setAGuardar(false);

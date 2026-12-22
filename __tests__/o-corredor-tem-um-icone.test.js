@@ -173,9 +173,9 @@ describe('o corredor tem um ícone', () => {
     expect(rotuloDoIcone('charcutaria')).toBe('Enchidos');
     expect(rotuloDoIcone('hortalica')).toBe('Legumes');
     expect(rotuloDoIcone('limpeza')).toBe('Limpeza');
-    expect(rotuloDoIcone('caixa')).toBe('Por escolher');
+    expect(rotuloDoIcone('caixa')).toBe('Genérico');
     // E um nome que não existe não dá vazio.
-    expect(rotuloDoIcone('inventado')).toBe('Por escolher');
+    expect(rotuloDoIcone('inventado')).toBe('Genérico');
   });
 
   it('⚠ e nenhum rótulo é comprido de mais para a célula', () => {

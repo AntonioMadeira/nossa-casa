@@ -600,7 +600,8 @@ oferece o que ele recusaria.
   dias sem aulas — e o regresso às aulas calcula-se (o dia útil a seguir ao Natal e à Páscoa). Fica
   na coleção `anos_letivos` (uma linha por ano e por casa; só adultos escrevem, as crianças leem), e
   um ano da casa substitui o da app com o mesmo nome. A partir de 1 de julho, o Início lembra aos
-  adultos o ano que falta.
+  adultos o ano que falta. Desde a 1.33.2 as datas conferem-se por ordem — início, Natal (em
+  dezembro), Carnaval, Páscoa, último dia de aulas — e um formulário fora de ordem não se grava.
 - **A fatura com produtos** (1.32.0, `design/fatura-com-produtos.dc.html`, desenho B): o PDF de uma fatura
   de supermercado lê-se também em TEXTO, no aparelho, e as linhas viram produtos em três montes — Novos (nome
   e corredor por escolher; a app não adivinha), Reconhecidos (preço, diferença para a última vez nessa loja)

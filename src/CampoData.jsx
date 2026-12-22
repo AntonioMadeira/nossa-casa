@@ -100,7 +100,11 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
     const v = comBarras(bruto);
     setTexto(v);
     const chave = chaveDeDMY(v);
-    if (chave && diaValido(v)) onChange(chave);
+    // ⚠ O mínimo e o máximo valiam só no calendário (22/12/2026): escrita à
+    // mão, uma compra para o ano que vem passava. Fora do intervalo a data não
+    // chega ao formulário, e a legenda diz porquê.
+    if (chave && diaValido(v) && !foraDoIntervalo(chave)) onChange(chave);
+    else if (chave && diaValido(v)) onChange(null);
     else if (v === '') onChange(null);
   };
 
@@ -129,9 +133,15 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
   const hp = partesDaHora(hora) || { h: 9, min: 0 };
   const porHora = (h, min) => onHora(`${doisDigitos(h)}:${doisDigitos(min)}`);
 
-  const escritoMasInvalido = texto.length === 10 && !diaValido(texto);
   const foraDoIntervalo = (chave) =>
     (minimo && chave < minimo) || (maximo && chave > maximo);
+  const chaveEscrita = texto.length === 10 && diaValido(texto) ? chaveDeDMY(texto) : null;
+  const escritaFora = chaveEscrita && foraDoIntervalo(chaveEscrita)
+    ? (maximo && chaveEscrita > maximo
+      ? (maximo === TODAY_KEY ? 'Essa data ainda não chegou.' : `Não pode ser depois de ${paraTexto(maximo)}.`)
+      : (minimo === TODAY_KEY ? 'Essa data já passou.' : `Não pode ser antes de ${paraTexto(minimo)}.`))
+    : null;
+  const escritoMasInvalido = (texto.length === 10 && !diaValido(texto)) || !!escritaFora;
 
   // O que a caixa diz por baixo. Um campo de data tem três estados que valem a
   // pena distinguir, e antes tinha um: silêncio, ou vermelho.
@@ -151,8 +161,9 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
   const fraseDoAviso = typeof avisoSePassou === 'string' ? avisoSePassou
     : 'esta data já passou. Confirme se é mesmo esta.';
 
-  const legenda = escritoMasInvalido ? { texto: 'Esse dia não existe nesse mês.', cor: t.state.err }
-    : (comHora && hora && !horaValida) ? { texto: 'Essa hora não existe.', cor: t.state.err }
+  const legenda = escritaFora ? { texto: escritaFora, cor: t.state.errTexto }
+    : escritoMasInvalido ? { texto: 'Esse dia não existe nesse mês.', cor: t.state.errTexto }
+    : (comHora && hora && !horaValida) ? { texto: 'Essa hora não existe.', cor: t.state.errTexto }
     : valor ? {
       // «Hoje, Quinta, 03/09 às 09:00» — o dia e a hora numa frase, que é o
       // que o protótipo mostra na linha de resumo.

@@ -388,9 +388,9 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
               {!soLeitura && st.contactosDaCasa ? (() => {
                 const escolhido = st.contactoDaCasa((s.healthContactos || {})[record.id]);
                 return (
-                  <View style={{ gap: S.sm }}>
-                    <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.slate }}>Contacto</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+                  // O rótulo é o do CampoDeEscolha; o «Ligar» ao nível da caixa.
+                  <View>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: S.sm }}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <CampoDeEscolha t={t} rotulo="Contacto" titulo="Contacto" sub={`Quem ligar sobre ${record.specialty}`}
                           valor={escolhido ? escolhido.id : ''} porEscolher="Nenhum"

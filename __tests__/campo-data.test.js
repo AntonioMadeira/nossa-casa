@@ -227,3 +227,31 @@ describe('O desenho diz o estado, em vez de o esconder', () => {
     expect(c.texto()).toBe('20/08/2026');
   });
 });
+
+// ⚠ 22/12/2026: a simulação com todos os campos cheios escreveu uma data de
+// compra no futuro, e o equipamento aceitou-a. O máximo só valia no calendário.
+describe('O mínimo e o máximo também valem para o que se escreve', () => {
+  const { TODAY_KEY, dmyDeChave, dkey } = require('../src/format');
+  const amanha = (() => { const d = new Date(); d.setDate(d.getDate() + 1);
+    return dkey(d.getFullYear(), d.getMonth(), d.getDate()); })();
+
+  test('uma compra amanhã não chega ao formulário, e diz porquê', () => {
+    const c = campo(null, { maximo: TODAY_KEY });
+    c.escrever(dmyDeChave(amanha).replace(/\//g, ''));
+    expect(c.valor()).toBe(null);
+    expect(c.todoOTexto()).toContain('Essa data ainda não chegou.');
+  });
+
+  test('hoje passa', () => {
+    const c = campo(null, { maximo: TODAY_KEY });
+    c.escrever(dmyDeChave(TODAY_KEY).replace(/\//g, ''));
+    expect(c.valor()).toBe(TODAY_KEY);
+  });
+
+  test('antes do mínimo diz o dia', () => {
+    const c = campo(null, { minimo: dkey(2027, 0, 10) });
+    c.escrever('09012027');
+    expect(c.valor()).toBe(null);
+    expect(c.todoOTexto()).toContain('Não pode ser antes de 10/01/2027.');
+  });
+});

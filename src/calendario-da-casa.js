@@ -262,6 +262,24 @@ export function problemaDoFormulario(f) {
   for (const o of f.outros || []) {
     if (valido(o.de) && valido(o.ate) && o.ate < o.de) return `Em «${o.nome || 'Sem aulas'}» o «até» é antes do «de».`;
   }
+  // A ordem do ano (22/12/2026): o formulário aceitava as férias do Natal em
+  // março e o início das aulas depois delas. Cada data tem de vir depois da
+  // anterior que estiver escrita: início, Natal, Carnaval, Páscoa, último dia.
+  const ordem = [['o início das aulas', f.inicio, f.inicio]];
+  for (const { campo, nome } of FERIAS_DO_DESPACHO) {
+    ordem.push([`as f${nome.slice(1)}`, f[`${campo}_de`], f[`${campo}_ate`]]);
+  }
+  const escritas = ordem.filter(([, de]) => valido(de));
+  for (let i = 1; i < escritas.length; i++) {
+    const [antes, , ateAntes] = escritas[i - 1];
+    const [depois, de] = escritas[i];
+    if (de <= ateAntes) return `${depois[0].toUpperCase()}${depois.slice(1)} têm de vir depois d${antes.startsWith('o ') ? 'o ' + antes.slice(2) : 'as ' + antes.slice(3)}.`;
+  }
+  if (valido(f.natal_de) && f.natal_de.slice(5, 7) !== '12') return 'As férias do Natal começam em dezembro.';
+  const ultima = escritas.length ? escritas[escritas.length - 1] : null;
+  for (const [quem, dia] of Object.entries(f.fimAulas || {})) {
+    if (valido(dia) && ultima && dia <= ultima[2]) return `O último dia de aulas ${quem ? `de ${quem} ` : ''}tem de vir depois d${ultima[0].startsWith('o ') ? 'o ' + ultima[0].slice(2) : 'as ' + ultima[0].slice(3)}.`;
+  }
   return null;
 }
 

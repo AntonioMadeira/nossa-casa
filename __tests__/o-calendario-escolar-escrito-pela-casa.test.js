@@ -142,6 +142,24 @@ describe('o que está mal recusa-se em palavras', () => {
   test('uma data de outro ano letivo', () => {
     expect(problemaDoFormulario({ ...ANO, inicio: '2026-09-14' })).toMatch(/fora do ano letivo 2027\/28/);
   });
+  // ⚠ 22/12/2026: a simulação com todos os campos cheios pôs o Natal em março
+  // e o início das aulas em fevereiro, e o formulário aceitou.
+  test('as férias do Natal antes do início das aulas', () => {
+    expect(problemaDoFormulario({ ...ANO, inicio: '2027-12-20' }))
+      .toBe('As férias do Natal têm de vir depois do início das aulas.');
+  });
+  test('o Natal em março', () => {
+    expect(problemaDoFormulario({ ...ANO, natal_de: '2028-03-06', natal_ate: '2028-03-10', carnaval_de: '', carnaval_ate: '' }))
+      .toBe('As férias do Natal começam em dezembro.');
+  });
+  test('o Carnaval antes do Natal', () => {
+    expect(problemaDoFormulario({ ...ANO, carnaval_de: '2027-11-01', carnaval_ate: '2027-11-02' }))
+      .toBe('As férias do Carnaval têm de vir depois das férias do Natal.');
+  });
+  test('o último dia de aulas antes da Páscoa', () => {
+    expect(problemaDoFormulario({ ...ANO, fimAulas: { 'Léo': '2028-03-15' } }))
+      .toBe('O último dia de aulas de Léo tem de vir depois das férias da Páscoa.');
+  });
 });
 
 describe('mudar o nome de uma criança', () => {

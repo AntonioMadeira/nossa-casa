@@ -106,7 +106,9 @@ const ROTULOS = {
   animais: 'Animais',
   cozinha: 'Cozinha',
   jardim: 'Jardim',
-  caixa: 'Por escolher',
+  // «Genérico» e não «Por escolher» (22/12/2026): pela mesma razão da
+  // «Massa», cortava-se em «Por escol…» na célula de 66 px.
+  caixa: 'Genérico',
 };
 
 /**

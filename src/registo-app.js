@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.33.1';
+export const APP_VERSION = '1.33.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -187,6 +187,11 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'Equipamentos', t: 'Na ficha de um equipamento, o «Contacto» aparecia escrito duas vezes, um por cima do outro, e o «Ligar» ficava mais alto do que a caixa ao lado. Fica um rótulo só, e o botão ao nível da caixa. O mesmo na consulta da Saúde' },
+  { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'No ícone de um corredor, o da caixa chama-se «Genérico» — «Por escolher» não cabia na grelha e lia-se «Por escol…»' },
+  { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'A App', t: 'Uma data escrita à mão fora do que o campo aceita já não passa: uma compra no futuro diz «Essa data ainda não chegou.» e não se grava. Até aqui o limite só valia ao escolher no calendário' },
+  { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'Agenda', t: 'O ano letivo escrito pela casa confere a ordem: o início das aulas, o Natal (em dezembro), o Carnaval, a Páscoa e o último dia de aulas, por esta ordem. Aceitava as férias do Natal em março' },
+  { v: '1.33.2', d: '22/12/2026', k: 'corrigido', a: 'Perfil', t: 'Na folha «O Meu PIN» da criança, um PIN novo igual ao atual diz «O PIN novo é igual ao atual.» em vez de dizer que mudou' },
   { v: '1.33.1', d: '21/12/2026', k: 'corrigido', a: 'Entrada', t: 'O PIN de uma criança tem 6 dígitos, e é isso que a entrada e a folha «O Meu PIN» passam a dizer — diziam 4, e a Gestão da Casa e o servidor pediam 6. Quem ainda tem um PIN antigo de 4 continua a entrar com ele' },
   { v: '1.33.1', d: '21/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'A linha «Extracto de …» abre sempre: num mês sem movimentos não fazia nada, e agora a folha diz porque está vazia' },
   { v: '1.33.1', d: '21/12/2026', k: 'corrigido', a: 'Tarefas', t: 'Na app da criança, «Terminar sessão» pede confirmação, como nos adultos — um toque no canto deixava-a à porta, a precisar do PIN' },
