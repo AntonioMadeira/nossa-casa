@@ -179,6 +179,16 @@ na lista, nos preços (`precosComJuntos`, que é o `precos` que o store dá aos 
 ficha do produto, em *Produtos e preços*. Sem campo novo no servidor. Limite: um artigo da lista com o
 nome que saiu fica na lista com esse nome — conta como o outro, mas não muda de rótulo.
 
+**Arrumar os artigos da casa** (1.38.0): no artigo aberto, ao lado de *Juntar com outro…*:
+*Mudar o nome* (`mudarNomeDoArtigo`) — nasce o produto com o nome novo, com o corredor, o ritmo e as
+escritas do antigo, e o nome antigo fica como escrita junta, para as idas, os preços e as faturas com
+ele continuarem a contar; o produto antigo apaga-se, e os artigos da lista com o nome antigo passam ao
+novo. Um nome que já existe é recusado, com a indicação de usar *Juntar com outro…*. Só um acento ou
+uma maiúscula muda o nome do mesmo produto. *Tirar* (`tirarDosArtigos`, não num artigo que está na
+lista) guarda o dia em `produtos.fora_em`: o artigo sai do catálogo — sugestões, *Está na altura*, a
+folha — até haver uma compra ou um preço DEPOIS desse dia, ou estar na lista (`foiTirado`); voltar a
+pô-lo na lista limpa o dia. Os preços continuam em *Produtos e preços*. Migração 1794100000.
+
 **A fatura conhece a lista** (1.35.0, opção A de `design/ligar-faturas-a-lista.dc.html`): ao
 preparar as linhas de um PDF, os artigos da lista que ainda não são produtos entram como produtos
 propostos (`produtosComALista`, em `src/fatura-linhas.js`), e a chave de nome liga «LEITE MEIO GORDO

@@ -3318,7 +3318,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     sync.guardarProduto({ id: antes && antes.idServidor, casa: ses.casa, nome: depois.nome, corredor: depois.corredor,
       ignorar: depois.ignorar, lidos: depois.lidos, por: ses.membro,
       ...('ritmo' in campos ? { ritmo: campos.ritmo } : {}),
-      ...('aindaHaEm' in campos ? { aindaHaEm: campos.aindaHaEm } : {}) })
+      ...('aindaHaEm' in campos ? { aindaHaEm: campos.aindaHaEm } : {}),
+      ...('foraEm' in campos ? { foraEm: campos.foraEm } : {}) })
       .then((r) => { if (r && r.id && !(antes && antes.idServidor)) set(x => ({ produtos: (x.produtos || []).map(z => (z.nome === depois.nome ? { ...z, idServidor: r.id } : z)) })); })
       .catch(() => {});
   };
@@ -3371,6 +3372,55 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     }));
     if (pa && pa.idServidor && sync && sync.ligado()) sync.apagarProduto(pa.idServidor).catch(() => {});
     return true;
+  };
+  // ── Arrumar os artigos da casa (22/12/2026) ─────────────────────────────
+  //
+  // Mudar o nome: o artigo passa a ter outro, e o antigo fica como escrita
+  // junta (a mesma peça do `juntarArtigos`) — as idas, os preços e as faturas
+  // com o nome antigo continuam a contar. O produto do nome antigo apaga-se e
+  // nasce o do novo, com o corredor, o ritmo e as escritas; os artigos da
+  // lista com o nome antigo passam ao novo. Devolve a frase do erro, ou null.
+  const mudarNomeDoArtigo = (artigo, novoNome) => {
+    const a = String(artigo && artigo.nome || '').trim();
+    const n = String(novoNome || '').trim().slice(0, 80);
+    if (!a) return 'Esse artigo não existe.';
+    if (!n) return 'Escreva o nome novo.';
+    if (n === a) return null;
+    const ca = chaveDoArtigo(a), cn = chaveDoArtigo(n);
+    const naLista = allItems().filter(i => chaveDoArtigo(i.label) === ca);
+    if (cn === ca) {
+      // Só a escrita muda (um acento, uma maiúscula): o produto é o mesmo.
+      if (produtoDaCasa(a)) guardarNoProduto(a, artigo.corredor, { nome: n });
+      for (const i of naLista) alterarArtigo(i.id, { label: n });
+      return null;
+    }
+    const outro = artigosDaCasa({ produtos: s.produtos || [], historico: s.shopHistory || [], precos: s.precos || [], lista: allItems() })
+      .find(x => x.chave === cn);
+    if (outro || juntosDe(s.produtos).has(cn)) {
+      return `Já há «${outro ? outro.nome : n}» nos artigos da casa. Para os tornar um só, use «Juntar com outro…».`;
+    }
+    const pa = (s.produtos || []).find(p => !p.ignorar && chaveDoArtigo(p.nome) === ca) || null;
+    const lidos = [...((pa && pa.lidos) || []), escritaJunta(a)].filter(l => l && l.texto && chaveDoArtigo(l.texto) !== cn);
+    guardarNoProduto(n, artigo.corredor, { lidos, ritmo: (pa && pa.ritmo) || artigo.ritmo || null,
+      ...(pa && pa.aindaHaEm ? { aindaHaEm: pa.aindaHaEm } : {}) });
+    set(x => ({
+      produtos: pa ? (x.produtos || []).filter(p => !(p === pa || (!p.ignorar && chaveDoArtigo(p.nome) === ca))) : x.produtos,
+      registo: maisRegisto(x, `«${a}» passou a chamar-se «${n}» nos artigos da casa`, 'Compras'),
+    }));
+    if (pa && pa.idServidor && sync && sync.ligado()) sync.apagarProduto(pa.idServidor).catch(() => {});
+    for (const i of naLista) alterarArtigo(i.id, { label: n });
+    return null;
+  };
+  // Tirar: sai do catálogo — das sugestões, de «Está na altura», da folha —
+  // até ser comprado ou posto na lista outra vez (`foiTirado`). Guarda-se o
+  // DIA, no produto; nada do histórico se apaga.
+  const tirarDosArtigos = (artigo) => {
+    const a = String(artigo && artigo.nome || '').trim();
+    if (!a) return 'Esse artigo não existe.';
+    if (artigo.naLista) return 'Está na lista desta ida — tira-se da lista primeiro.';
+    guardarNoProduto(a, artigo.corredor, { foraEm: TODAY_KEY.slice(1) });
+    set(x => ({ registo: maisRegisto(x, `«${a}» saiu dos artigos da casa`, 'Compras') }));
+    return null;
   };
   const ritmoDoArtigo = (nome, corredor, ritmo) => guardarNoProduto(nome, corredor, { ritmo: ritmo || null });
   // «Ainda há»: a casa olhou para a despensa hoje. Conta como uma compra para a
@@ -4222,6 +4272,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       const conhecido = produtoDaCasa(rotulo);
       if (conhecido && conhecido.corredor && listaDeSeccoes(s).includes(conhecido.corredor)) section = conhecido.corredor;
     }
+    // Um artigo que a casa tinha tirado dos artigos da casa e volta à lista
+    // volta também ao catálogo (22/12/2026): limpa-se o dia em que saiu, senão
+    // a compra de hoje — no mesmo dia em que se tirou — escondia-o outra vez.
+    const tirado = produtoDaCasa(rotulo);
+    if (tirado && tirado.foraEm) guardarNoProduto(tirado.nome, tirado.corredor, { foraEm: null });
     // ⚠ Um id por artigo, mesmo com vários no mesmo milissegundo (22/12/2026):
     // o «Pôr todos» e o «Repetir» criam-nos num ciclo, e com `Date.now()` cru
     // saíam todos com o MESMO id — marcar um marcava os outros. Continua a ser
@@ -7654,7 +7709,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, juntarArtigos, ritmoDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, juntarArtigos, mudarNomeDoArtigo, tirarDosArtigos, ritmoDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,

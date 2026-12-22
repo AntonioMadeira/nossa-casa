@@ -111,7 +111,7 @@ export function artigosDaCasa({ produtos = [], historico = [], precos = [], list
     if (!chave) return null;
     if (!porChave.has(chave)) {
       porChave.set(chave, { nome: String(nome).trim(), chave, corredor: null, ritmo: null, habitual: false,
-        ultima: null, aindaHa: null, naLista: false, preco: null, diaDoPreco: null, ignorar: false });
+        ultima: null, aindaHa: null, fora: null, naLista: false, preco: null, diaDoPreco: null, ignorar: false });
     }
     const e = porChave.get(chave);
     e.juntou = juntou;
@@ -154,16 +154,26 @@ export function artigosDaCasa({ produtos = [], historico = [], precos = [], list
     if (p.corredor && p.corredor !== '-') e.corredor = p.corredor;
     if (p.ritmo) e.ritmo = p.ritmo;
     e.aindaHa = diasDesde(p.aindaHaEm, hoje);
+    e.fora = diasDesde(p.foraEm, hoje);
   }
 
   return [...porChave.values()]
-    .filter(e => !e.ignorar)
-    .map(({ ignorar, diaDoPreco, habitual, juntou, ...e }) => {
+    .filter(e => !e.ignorar && !foiTirado(e))
+    .map(({ ignorar, diaDoPreco, habitual, juntou, fora, ...e }) => {
       const ritmo = e.ritmo || (habitual ? 'cada-ida' : 'pedido');
       const desde = menor(e.ultima, e.aindaHa);
       return { ...e, ritmo, desde, naAltura: estaNaAltura({ ...e, ritmo, desde }) };
     })
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+}
+
+// Tirado dos artigos da casa (22/12/2026, «Tirar»): sai do catálogo até
+// voltar a acontecer alguma coisa DEPOIS desse dia — uma compra, um preço, ou
+// estar na lista. No próprio dia da saída, uma compra desse dia não o traz:
+// foi provavelmente a última, e é por isso que se tirou.
+export function foiTirado(e) {
+  if (!e || e.fora == null || e.naLista) return false;
+  return e.ultima == null || e.ultima >= e.fora;
 }
 
 // Na altura de voltar: não está na lista, e o ritmo venceu. «Cada ida» está

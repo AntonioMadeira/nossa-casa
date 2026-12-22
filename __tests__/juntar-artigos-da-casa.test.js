@@ -61,7 +61,7 @@ test('a ficha mostra a escrita junta, e «Desligar» separa-os outra vez', () =>
 test('a folha tem o «Juntar com outro…» e o store junta, apaga o produto que sai e escreve no registo', () => {
   const folha = fs.readFileSync(path.join(__dirname, '../src/ListaQueSugere.jsx'), 'utf8');
   expect(folha).toMatch(/Juntar com outro…/);
-  expect(folha).toMatch(/st\.juntarArtigos\(a, para\)/);
+  expect(folha).toMatch(/st\.juntarArtigos\(artigo, para\)/);
   const store = fs.readFileSync(path.join(__dirname, '../src/store.jsx'), 'utf8');
   const corpo = store.slice(store.indexOf('const juntarArtigos = '), store.indexOf('const ritmoDoArtigo = '));
   expect(corpo).toMatch(/escritaJunta\(a\)/);

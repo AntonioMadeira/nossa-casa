@@ -359,6 +359,20 @@ await prova('⚠ um ritmo que não existe, ou um «Ainda há» que não é uma d
   await recusado(() => doTomas.collection('produtos').update(leite.id, { ainda_ha_em: '22/12/2026' }));
 });
 
+// ── Arrumar os artigos da casa (22/12/2026): o dia em que se tirou ───────────
+await prova('a Rita tira o leite dos artigos da casa, e o dia LÊ-SE DE VOLTA', async () => {
+  await daRita.collection('produtos').update(leite.id, { fora_em: '2026-12-22' });
+  igual((await admin.collection('produtos').getOne(leite.id)).fora_em, '2026-12-22');
+  await daRita.collection('produtos').update(leite.id, { fora_em: '' });
+  igual((await admin.collection('produtos').getOne(leite.id)).fora_em, '');
+});
+
+await prova('⚠ um «tirado em» que não é uma data é recusado, e a criança não o escreve', async () => {
+  await recusado(() => doTomas.collection('produtos').update(leite.id, { fora_em: '22/12/2026' }));
+  await recusado(() => doLeo.collection('produtos').update(leite.id, { fora_em: '2026-12-22' }));
+  igual((await admin.collection('produtos').getOne(leite.id)).fora_em, '');
+});
+
 await prova('⚠ a criança não muda o ritmo de um produto — nem o vê', async () => {
   await recusado(() => doLeo.collection('produtos').update(leite.id, { ritmo: 'mensal' }));
   igual((await admin.collection('produtos').getOne(leite.id)).ritmo, 'semanal');

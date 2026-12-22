@@ -155,26 +155,83 @@ export function LinhaDosArtigos({ t, onPress }) {
   );
 }
 
-// «Juntar com outro…» (22/12/2026): dois artigos que são o mesmo escrito de
-// duas maneiras. Dentro do artigo aberto, três passos na mesma folha — o
-// botão, a lista dos outros, e a confirmação, que diz o que acontece e como
-// se desfaz. Ver `juntarArtigos` em src/store.jsx.
-function JuntarComOutro({ t, artigo, catalogo, aoJuntar, aoMudar }) {
-  const [passo, setPassoAqui] = useState(null);   // null | 'escolher' | o artigo escolhido
-  // Quem está à volta esconde o ritmo enquanto se junta: duas listas de
-  // escolha seguidas pareciam a mesma pergunta.
-  const setPasso = (v) => { setPassoAqui(v); if (aoMudar) aoMudar(!!v); };
+// Arrumar um artigo (22/12/2026): «Mudar o nome», «Juntar com outro…» e
+// «Tirar», dentro do artigo aberto e na mesma folha. Cada uma abre o seu
+// passo no lugar dos botões — e do ritmo (`aoMudar`), porque duas perguntas
+// seguidas pareciam a mesma. Ver `mudarNomeDoArtigo`, `juntarArtigos` e
+// `tirarDosArtigos` em src/store.jsx.
+const Acao = ({ t, label, etiqueta, dica, onPress }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etiqueta} accessibilityHint={dica}
+    style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingRight: S.md, opacity: pressed ? 0.6 : 1 })}>
+    <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>{label}</Text>
+  </Pressable>
+);
+const Explica = ({ t, children, forte = false }) => (
+  <Text style={{ fontFamily: FONT.ui, fontSize: forte ? 13 : 12, lineHeight: forte ? 19 : 17, color: forte ? t.text2 : t.text3 }}>{children}</Text>
+);
+const Botoes = ({ t, children }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>{children}</View>;
+
+function ArrumarArtigo({ t, artigo, catalogo, aoFeito, aoMudar }) {
+  const st = useStore();
+  // null | 'nome' | 'escolher' | 'tirar' | o artigo com que se vai juntar
+  const [passo, setPassoAqui] = useState(null);
+  const [nome, setNome] = useState(artigo.nome);
+  const [erro, setErro] = useState('');
+  const setPasso = (v) => { setPassoAqui(v); setErro(''); if (aoMudar) aoMudar(!!v); };
   const outros = catalogo.filter(a => a.chave !== artigo.chave);
-  if (!outros.length) return null;
+  const cancelar = <BotaoCompacto t={t} tom="contorno" largura="conteudo" label="Cancelar" etiqueta="Cancelar" onPress={() => setPasso(null)} />;
+
   if (!passo) {
     return (
-      <Pressable onPress={() => setPasso('escolher')} accessibilityRole="button"
-        accessibilityLabel={`Juntar ${artigo.nome} com outro artigo`}
-        accessibilityHint="Para dois artigos que são o mesmo, escritos de duas maneiras"
-        style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.sm, alignSelf: 'flex-start',
-          paddingRight: S.md, opacity: pressed ? 0.6 : 1 })}>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Juntar com outro…</Text>
-      </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: S.sm }}>
+        <Acao t={t} label="Mudar o nome" etiqueta={`Mudar o nome de ${artigo.nome}`}
+          onPress={() => { setNome(artigo.nome); setPasso('nome'); }} />
+        {outros.length ? (
+          <Acao t={t} label="Juntar com outro…" etiqueta={`Juntar ${artigo.nome} com outro artigo`}
+            dica="Para dois artigos que são o mesmo, escritos de duas maneiras" onPress={() => setPasso('escolher')} />
+        ) : null}
+        {artigo.naLista ? null : (
+          <Acao t={t} label="Tirar" etiqueta={`Tirar ${artigo.nome} dos artigos da casa`}
+            dica="Deixa de ser sugerido até voltar a ser comprado" onPress={() => setPasso('tirar')} />
+        )}
+      </View>
+    );
+  }
+  if (passo === 'nome') {
+    const escrito = nome.trim();
+    const guardar = () => {
+      const e = st.mudarNomeDoArtigo(artigo, escrito);
+      if (e) setErro(e); else aoFeito();
+    };
+    return (
+      <View style={{ gap: S.sm }}>
+        <Label t={t}>Nome</Label>
+        <TextInput value={nome} onChangeText={(v) => { setNome(v); setErro(''); }} autoFocus maxLength={80}
+          accessibilityLabel={`Nome novo de ${artigo.nome}`} onSubmitEditing={guardar}
+          style={{ minHeight: 44, paddingHorizontal: 13, borderRadius: R.row, borderWidth: 1, borderColor: erro ? t.state.err : t.border,
+            backgroundColor: t.card, fontFamily: FONT.body, fontSize: 15, color: t.text2, outlineStyle: 'none' }} />
+        {erro ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.state.errTexto }}>{erro}</Text>
+          : <Explica t={t}>As compras, os preços e as faturas com o nome antigo continuam a contar, e a lista desta ida passa ao nome novo.</Explica>}
+        <Botoes t={t}>
+          {cancelar}
+          <BotaoCompacto t={t} tom="comum" largura="conteudo" label="Guardar" etiqueta={`Guardar o nome de ${artigo.nome}`}
+            disabled={!escrito || escrito === artigo.nome} onPress={guardar} />
+        </Botoes>
+      </View>
+    );
+  }
+  if (passo === 'tirar') {
+    return (
+      <View style={{ gap: S.sm }}>
+        <Explica t={t} forte>{`«${artigo.nome}» sai dos artigos da casa: deixa de aparecer nas sugestões e em «Está na altura».`}</Explica>
+        <Explica t={t}>Volta sozinho se for comprado ou posto na lista outra vez. Os preços que a casa pagou ficam em Produtos e preços.</Explica>
+        <Botoes t={t}>
+          {cancelar}
+          <BotaoCompacto t={t} tom="comum" largura="conteudo" label="Tirar" etiqueta={`Tirar ${artigo.nome} dos artigos da casa`}
+            onPress={() => { const e = st.tirarDosArtigos(artigo); if (e) setErro(e); else aoFeito(); }} />
+        </Botoes>
+        {erro ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.state.errTexto }}>{erro}</Text> : null}
+      </View>
     );
   }
   if (passo === 'escolher') {
@@ -184,24 +241,22 @@ function JuntarComOutro({ t, artigo, catalogo, aoJuntar, aoMudar }) {
         <ListaDeEscolha t={t} valor={null} nomeDaLista="Artigos da casa"
           opcoes={outros.map(a => ({ valor: a.chave, titulo: a.nome, sub: [a.corredor, quandoFoi(a)].filter(Boolean).join(' · ') }))}
           aoEscolher={(chave) => setPasso(outros.find(a => a.chave === chave) || null)} />
-        <BotaoCompacto t={t} tom="contorno" largura="conteudo" label="Cancelar" etiqueta="Cancelar a junção" onPress={() => setPasso(null)} />
+        <Botoes t={t}>{cancelar}</Botoes>
       </View>
     );
   }
   const para = passo;
   return (
     <View style={{ gap: S.sm }}>
-      <Text style={{ fontFamily: FONT.ui, fontSize: 13, lineHeight: 19, color: t.text2 }}>
+      <Explica t={t} forte>
         {`«${artigo.nome}» passa a ser «${para.nome}». As compras, os preços e as faturas de um contam no outro, e fica o corredor e o ritmo de «${para.nome}».`}
-      </Text>
-      <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text3 }}>
-        {`Desfaz-se com «Desligar» na ficha de «${para.nome}», em Produtos e preços.`}
-      </Text>
-      <View style={{ flexDirection: 'row', gap: S.sm }}>
-        <BotaoCompacto t={t} tom="contorno" largura="conteudo" label="Cancelar" etiqueta="Cancelar a junção" onPress={() => setPasso(null)} />
+      </Explica>
+      <Explica t={t}>{`Desfaz-se com «Desligar» na ficha de «${para.nome}», em Produtos e preços.`}</Explica>
+      <Botoes t={t}>
+        {cancelar}
         <BotaoCompacto t={t} tom="comum" largura="conteudo" label="Juntar" etiqueta={`Juntar ${artigo.nome} com ${para.nome}`}
-          onPress={() => aoJuntar(para)} />
-      </View>
+          onPress={() => { st.juntarArtigos(artigo, para); aoFeito(); }} />
+      </Botoes>
     </View>
   );
 }
@@ -247,8 +302,8 @@ export function ArtigosDaCasa({ t, user, onClose }) {
                         <CampoDoRitmo t={t} dentroDeFolha valor={a.ritmo}
                           aoEscolher={(ritmo) => { st.ritmoDoArtigo(a.nome, a.corredor, ritmo); setAberto(null); }} />
                       )}
-                      <JuntarComOutro t={t} artigo={a} catalogo={catalogo} aoMudar={setJuntando}
-                        aoJuntar={(para) => { st.juntarArtigos(a, para); setAberto(null); }} />
+                      <ArrumarArtigo t={t} artigo={a} catalogo={catalogo} aoMudar={setJuntando}
+                        aoFeito={() => setAberto(null)} />
                     </View>
                   ) : null}
                 </Linha>

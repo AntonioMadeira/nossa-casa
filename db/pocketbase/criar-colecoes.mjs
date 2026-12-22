@@ -1018,6 +1018,10 @@ await criar({
     // migração 1794000000.
     sel('ritmo', ['cada-ida', 'semanal', 'quinzenal', 'mensal', 'pedido']),
     txt('ainda_ha_em', { max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }),
+    // Arrumar os artigos da casa (22/12/2026): o dia em que se tirou. Volta se
+    // for comprado ou posto na lista depois. Também no `acrescentar-campos.mjs`
+    // e na migração 1794100000.
+    txt('fora_em', { max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }),
     rel('por', ids.membros),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_produto_por_casa ON produtos (casa, nome)'],

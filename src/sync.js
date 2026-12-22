@@ -424,6 +424,8 @@ export async function puxarCasa() {
     // A lista que sugere (22/12/2026): o ritmo e o último «Ainda há».
     ritmo: p.ritmo || null,
     aindaHaEm: p.ainda_ha_em || null,
+    // Arrumar os artigos da casa (22/12/2026): o dia em que se tirou.
+    foraEm: p.fora_em || null,
   }));
   const precos = (casa.precos || []).map(p => {
     const o = {
@@ -1208,7 +1210,7 @@ export async function apagarContacto(idNoServidor) {
 //
 // O `ritmo` e o `aindaHaEm` (22/12/2026) só vão quando vêm: quem grava o
 // corredor de uma fatura não sabe o ritmo, e mandá-lo vazio apagava-o.
-export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos, por, ritmo, aindaHaEm }) {
+export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos, por, ritmo, aindaHaEm, foraEm }) {
   if (!ligado()) return null;
   const c = servidor.pb.collection('produtos');
   const campos = {
@@ -1216,6 +1218,7 @@ export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos,
     ignorar: !!ignorar, lidos: (lidos || []).slice(-100),
     ...(ritmo !== undefined ? { ritmo: ritmo || '' } : {}),
     ...(aindaHaEm !== undefined ? { ainda_ha_em: aindaHaEm || '' } : {}),
+    ...(foraEm !== undefined ? { fora_em: foraEm || '' } : {}),
   };
   const ja = id ? { id } : await c.getFirstListItem(servidor.pb.filter('nome = {:n}', { n: campos.nome })).catch(() => null);
   return ja ? c.update(ja.id, campos) : c.create({ casa, ...campos, por: por || null });
