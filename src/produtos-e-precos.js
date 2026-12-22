@@ -117,7 +117,7 @@ export function seriesDoProduto(precos, nome) {
 // As escritas das faturas ligadas a um produto, com o nome da loja quando a
 // casa o conhece. `lojaDoNif` é o `lojaConhecida` da loja.
 export const escritasDe = (produto, lojaDoNif) => (produto && produto.lidos ? produto.lidos : [])
-  .map(l => ({ nif: String(l.nif || ''), texto: l.texto, loja: (lojaDoNif && lojaDoNif(l.nif)) || null }));
+  .map(l => ({ nif: String(l.nif || ''), texto: l.texto, ...(l.junto ? { junto: true } : {}), loja: l.junto ? null : (lojaDoNif && lojaDoNif(l.nif)) || null }));
 
 // Soltar uma escrita: deixa de apontar para este produto, e a próxima fatura
 // volta a perguntar o que ela é.

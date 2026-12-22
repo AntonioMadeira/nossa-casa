@@ -1221,6 +1221,13 @@ export async function guardarProduto({ id, casa, nome, corredor, ignorar, lidos,
   return ja ? c.update(ja.id, campos) : c.create({ casa, ...campos, por: por || null });
 }
 
+// Apagar um produto: só quando se junta a outro — o nome dele passa a ser uma
+// escrita do que fica, e um produto com esse nome a mais mandava no catálogo.
+export async function apagarProduto(idNoServidor) {
+  if (!ligado() || !idNoServidor) return { pendente: true };
+  return servidor.pb.collection('produtos').delete(idNoServidor);
+}
+
 // Uma observação de preço: aditiva, pela fila — como o dinheiro. O índice
 // único do servidor recusa a mesma compra duas vezes, e a recusa sai da fila.
 export async function precoObservado({ casa, artigo, rotulo, loja, valor, dia, quantidade, unidade, origem, por }) {

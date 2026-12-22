@@ -166,7 +166,18 @@ guardado no produto (`produtos.ritmo`: `cada-ida`, `semanal` 7 dias, `quinzenal`
 `produtos.ainda_ha_em` com o dia de hoje. Está na altura o que não está na lista e cujo ritmo venceu
 desde a última compra ou o último «Ainda há», o que for mais recente; `cada-ida` está sempre, salvo um
 «Ainda há» desta semana; `pedido` nunca. Mudar o ritmo de um artigo sem produto cria o produto.
-Limite: o nome é a chave — «Café moído · 250 g» e «Café moído 250g» são dois artigos.
+Limite: o nome é a chave — «Café moído · 250 g» e «Café moído 250g» são dois artigos até a casa os
+juntar.
+
+**Juntar com outro…** (1.36.0): no artigo aberto dos *Artigos da casa*, escolhe-se o artigo que fica.
+Nada do que ficou para trás se reescreve — os preços são observações aditivas e as idas são o que
+foram: o nome que sai entra nos `lidos` do produto que fica como `{ nif: '', texto, junto: true }`
+(`escritaJunta`, em `src/artigos-da-casa.js`), com as escritas de fatura que o outro tinha, e o produto
+do que sai apaga-se. A partir daí `juntosDe` faz o nome que saiu contar como o que ficou — nas idas,
+na lista, nos preços (`precosComJuntos`, que é o `precos` que o store dá aos ecrãs) e nas faturas
+(`reconhecer` já lia os `lidos`). Ficam o corredor e o ritmo do que fica. Desfaz-se com «Desligar» na
+ficha do produto, em *Produtos e preços*. Sem campo novo no servidor. Limite: um artigo da lista com o
+nome que saiu fica na lista com esse nome — conta como o outro, mas não muda de rótulo.
 
 **A fatura conhece a lista** (1.35.0, opção A de `design/ligar-faturas-a-lista.dc.html`): ao
 preparar as linhas de um PDF, os artigos da lista que ainda não são produtos entram como produtos
@@ -175,8 +186,7 @@ propostos (`produtosComALista`, em `src/fatura-linhas.js`), e a chave de nome li
 «Artigo novo» (nome e corredor à mão) ou «Não é produto». *Da lista desta ida · N* lista os artigos
 da lista cujo nome é o produto de uma linha (`vieramNaFatura`), marcados; os habituais não têm marca
 e ficam. *Registar* chama `compradosNaFatura`, que tira os marcados da lista — no servidor também —
-e escreve uma linha no registo. Limites: o nome continua a ser a chave; «Juntar com outro…» nos
-Artigos da casa ainda não existe.
+e escreve uma linha no registo. Limite: o nome continua a ser a chave — dois nomes do mesmo artigo juntam-se nos Artigos da casa.
 
 **Ordem dos corredores** segue a loja onde se está a comprar.
 

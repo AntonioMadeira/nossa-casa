@@ -16,7 +16,8 @@
 //
 // ⚠ A chave é o nome inteiro, normalizado (`chaveDoArtigo`). «Café moído · 250 g»
 // da lista e «Café moído 250g» de uma fatura são dois artigos até alguém os
-// escrever igual — a app não adivinha que são o mesmo.
+// escrever igual — a app não adivinha que são o mesmo. Quem sabe que são
+// JUNTA-OS (ver `juntosDe`, abaixo).
 
 import { chaveDoArtigo } from './precos';
 import { TODAY } from './format';
@@ -46,6 +47,48 @@ export function diasDesde(quando, hoje = hojeEmMs()) {
   return Math.round((hoje - Date.UTC(+m[1], +m[2] - 1, +m[3])) / UM_DIA);
 }
 
+// ── Juntar dois artigos (22/12/2026) ────────────────────────────────────
+//
+// «Café moído · 250 g» e «Café moído 250g» são o mesmo, e só a casa o sabe.
+// Juntar o primeiro ao segundo NÃO reescreve nada do que ficou para trás — os
+// preços são observações aditivas (INVARIANTE #2) e o histórico das idas é o
+// que foi: o nome que sai fica como mais uma ESCRITA do produto que fica, nos
+// `lidos`, marcada `junto`. A partir daí, tudo o que tiver esse nome — uma ida
+// antiga, um preço, uma linha de fatura, um artigo da lista — conta como o
+// outro. Desfaz-se com «Desligar» na ficha do produto, como qualquer escrita.
+//
+// Sem campo novo no servidor: os `lidos` são um JSON e aceitam a marca.
+export const escritaJunta = (nome) => ({ nif: '', texto: String(nome || '').trim().slice(0, 80), junto: true });
+
+// chave do nome que saiu → o nome do produto que ficou.
+export function juntosDe(produtos) {
+  const m = new Map();
+  for (const p of produtos || []) {
+    if (!p || p.ignorar || !p.nome) continue;
+    for (const l of p.lidos || []) {
+      if (!l || !l.junto) continue;
+      const c = chaveDoArtigo(l.texto);
+      if (c && c !== chaveDoArtigo(p.nome)) m.set(c, String(p.nome).trim());
+    }
+  }
+  return m;
+}
+
+// Os preços com os nomes juntos a contar como o que ficou: a observação não
+// muda (é do servidor e é aditiva), muda a chave por que se lê.
+// A mesma lista enquanto os preços e os produtos forem os mesmos: os ecrãs
+// põem-na nas dependências de um `useMemo`, e uma lista nova a cada desenho
+// refazia as linhas da fatura a cada tecla.
+let ultimo = { precos: null, produtos: null, saida: [] };
+export function precosComJuntos(precos, produtos) {
+  if (ultimo.precos === precos && ultimo.produtos === produtos) return ultimo.saida;
+  const juntos = juntosDe(produtos);
+  const saida = !juntos.size ? (precos || [])
+    : (precos || []).map(p => (juntos.has(p.artigo) ? { ...p, artigo: chaveDoArtigo(juntos.get(p.artigo)) } : p));
+  ultimo = { precos, produtos, saida };
+  return saida;
+}
+
 const menor = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 
 // O catálogo. Entradas:
@@ -58,14 +101,21 @@ const menor = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 // compra OU o último «Ainda há», o que for mais recente.
 export function artigosDaCasa({ produtos = [], historico = [], precos = [], lista = [], hoje = hojeEmMs() } = {}) {
   const porChave = new Map();
-  const entrada = (nome) => {
+  const juntos = juntosDe(produtos);
+  // `nome` de um artigo que se juntou a outro dá a entrada do outro, e não lhe
+  // muda o nome (`juntou` diz a quem chama que foi assim).
+  const entrada = (nomeEscrito) => {
+    const juntou = juntos.has(chaveDoArtigo(nomeEscrito));
+    const nome = juntou ? juntos.get(chaveDoArtigo(nomeEscrito)) : nomeEscrito;
     const chave = chaveDoArtigo(nome);
     if (!chave) return null;
     if (!porChave.has(chave)) {
       porChave.set(chave, { nome: String(nome).trim(), chave, corredor: null, ritmo: null, habitual: false,
         ultima: null, aindaHa: null, naLista: false, preco: null, diaDoPreco: null, ignorar: false });
     }
-    return porChave.get(chave);
+    const e = porChave.get(chave);
+    e.juntou = juntou;
+    return e;
   };
 
   for (const h of historico || []) {
@@ -88,7 +138,7 @@ export function artigosDaCasa({ produtos = [], historico = [], precos = [], list
     const e = entrada(i.label);
     if (!e) continue;
     e.naLista = true;
-    e.nome = String(i.label).trim();
+    if (!e.juntou) e.nome = String(i.label).trim();
     if (i.s && i.s !== '-') e.corredor = i.s;
     if (i.staple) e.habitual = true;
     if (e.preco == null && Number(i.est) > 0) e.preco = Number(i.est);
@@ -96,7 +146,9 @@ export function artigosDaCasa({ produtos = [], historico = [], precos = [], list
   // O produto manda no nome, no corredor e no ritmo — é o que a casa escolheu.
   for (const p of produtos || []) {
     const e = entrada(p.nome);
-    if (!e) continue;
+    // Um produto com o nome de um que se juntou a outro (outro telemóvel ainda
+    // não o apagou) não manda em nada: manda o que ficou.
+    if (!e || e.juntou) continue;
     if (p.ignorar) { e.ignorar = true; continue; }
     e.nome = String(p.nome).trim();
     if (p.corredor && p.corredor !== '-') e.corredor = p.corredor;
@@ -106,7 +158,7 @@ export function artigosDaCasa({ produtos = [], historico = [], precos = [], list
 
   return [...porChave.values()]
     .filter(e => !e.ignorar)
-    .map(({ ignorar, diaDoPreco, habitual, ...e }) => {
+    .map(({ ignorar, diaDoPreco, habitual, juntou, ...e }) => {
       const ritmo = e.ritmo || (habitual ? 'cada-ida' : 'pedido');
       const desde = menor(e.ultima, e.aindaHa);
       return { ...e, ritmo, desde, naAltura: estaNaAltura({ ...e, ritmo, desde }) };

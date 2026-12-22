@@ -69,7 +69,7 @@ const ddmmaaaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0,
 
 export default function LerFatura({ t, user, onClose }) {
   const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida,
-    confirmarProdutos, seccoes, palavrasDaCasa, listaParaAFatura, compradosNaFatura, catalogoDaCasa } = useStore();
+    confirmarProdutos, seccoes, palavrasDaCasa, listaParaAFatura, compradosNaFatura, catalogoDaCasa, precos: precosDaCasa } = useStore();
   const desktop = useIsDesktop();
   const { height: altJanela } = useWindowDimensions();
   const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
@@ -217,16 +217,16 @@ export default function LerFatura({ t, user, onClose }) {
   const lista = listaParaAFatura();
   const chaveDaLista = lista.map(i => `${i.id}:${i.label}`).join('|');
   const preparadas = useMemo(() => (fatura && linhasLidas.length
-    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: produtosComALista(s.produtos || [], lista), precos: s.precos || [],
+    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: produtosComALista(s.produtos || [], lista), precos: precosDaCasa,
         vocabulario: palavras })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, s.precos, chaveDasPalavras, chaveDaLista]);
+    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, precosDaCasa, chaveDasPalavras, chaveDaLista]);
   const linhas = preparadas.map(l => {
     const e = escolhas[l.i];
     if (!e) return l;
     const m = { ...l, ...e };
     if (e.produto !== undefined && e.produto !== l.produto) {
-      m.maisBarato = m.produto ? maisBaratoNoutraLoja(s.precos || [], m.produto, lojaEscrita, m.valor, m.quantidade) : null;
+      m.maisBarato = m.produto ? maisBaratoNoutraLoja(precosDaCasa, m.produto, lojaEscrita, m.valor, m.quantidade) : null;
       m.diferenca = null;
     }
     if (m.estado === 'ignorado') m.maisBarato = null;

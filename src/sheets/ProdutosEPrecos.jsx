@@ -33,8 +33,8 @@ export default function ProdutosEPrecos({ t, onClose }) {
   const [procurar, setProcurar] = useState('');
   const [aberto, setAberto] = useState(null);
   const corredores = st.seccoes || [];
-  const todos = catalogo(s.produtos, s.precos, { corredores, semCorredor: SEM_CORREDOR });
-  const grupos = procurar.trim() ? catalogo(s.produtos, s.precos, { corredores, semCorredor: SEM_CORREDOR, procurar }) : todos;
+  const todos = catalogo(s.produtos, st.precos, { corredores, semCorredor: SEM_CORREDOR });
+  const grupos = procurar.trim() ? catalogo(s.produtos, st.precos, { corredores, semCorredor: SEM_CORREDOR, procurar }) : todos;
   const total = todos.reduce((a, g) => a + g.produtos.length, 0);
 
   if (aberto) return <FichaDoProduto t={t} nome={aberto} onVoltar={() => setAberto(null)} onClose={onClose} />;
@@ -109,7 +109,7 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
   const st = useStore();
   const { s } = st;
   const produto = st.produtoDaCasa(nome);
-  const r = resumoDoProduto(s.precos, nome);
+  const r = resumoDoProduto(st.precos, nome);
   const frase = fraseDoProduto(r);
   const escritas = escritasDe(produto, (nif) => { const l = st.lojaConhecida(nif); return l ? l.nome : null; });
   const corredores = (st.seccoes || []).filter(c => c !== SEM_CORREDOR);
@@ -139,7 +139,7 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
         </Text>
       ) : null}
 
-      {r.vezes ? <Grafico t={t} series={seriesDoProduto(s.precos, nome)} unidade={r.porUnidade ? (r.ultima && r.ultima.unidade) : null} /> : null}
+      {r.vezes ? <Grafico t={t} series={seriesDoProduto(st.precos, nome)} unidade={r.porUnidade ? (r.ultima && r.ultima.unidade) : null} /> : null}
 
       {r.porLoja.length ? (
         <View>
@@ -180,11 +180,11 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
               borderBottomWidth: i === escritas.length - 1 ? 0 : 1, borderBottomColor: t.divider }}>
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 14, color: t.text2 }}>{e.texto}</Text>
-                <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{e.loja || `NIF ${e.nif}`}</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{e.junto ? 'Junto nos artigos da casa' : e.loja || `NIF ${e.nif}`}</Text>
               </View>
               <Pressable onPress={() => st.soltarEscrita(nome, e)} accessibilityRole="button"
                 accessibilityLabel={`Desligar «${e.texto}» de ${nome}`}
-                accessibilityHint="A próxima fatura volta a perguntar o que é"
+                accessibilityHint={e.junto ? 'Volta a ser um artigo à parte' : 'A próxima fatura volta a perguntar o que é'}
                 style={({ pressed }) => ({ minWidth: 76, minHeight: 44, alignItems: 'center', justifyContent: 'center',
                   paddingHorizontal: S.sm, opacity: pressed ? 0.6 : 1 })}>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Desligar</Text>
@@ -192,7 +192,9 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
             </View>
           ))}
           <Text style={{ marginTop: S.sm, fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text3 }}>
-            Desligar tira esta escrita do produto: a próxima fatura volta a perguntar o que ela é.
+            {escritas.some(e => e.junto)
+              ? 'Desligar tira esta escrita do produto. Um nome junto volta a ser um artigo à parte; uma escrita de fatura volta a ser perguntada na próxima.'
+              : 'Desligar tira esta escrita do produto: a próxima fatura volta a perguntar o que ela é.'}
           </Text>
         </View>
       ) : null}
