@@ -7,6 +7,8 @@ import { S, R, FONT } from '../theme';
 import { EUR, plural } from '../format';
 import { SectionTitle, Empty } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
+import CampoDoRitmo from '../CampoDoRitmo';
+import { chaveDoArtigo } from '../precos';
 import Icon from '../Icon';
 import { SEM_CORREDOR } from '../data';
 import { catalogo, resumoDoProduto, seriesDoProduto, fraseDoProduto, escritasDe, diaCurto, mesDe } from '../produtos-e-precos';
@@ -20,7 +22,8 @@ import { catalogo, resumoDoProduto, seriesDoProduto, fraseDoProduto, escritasDe,
  * a loja mais barata. Tocar num abre a ficha dele: o que a casa pagou ao longo
  * do tempo — uma linha por loja, cada uma com a sua cor E o seu traço, porque a
  * cor sozinha não chega a quem não distingue cores —, a tabela por loja, as
- * escritas das faturas (com «Desligar» — era «Soltar», que é do Brasil) e o corredor.
+ * escritas das faturas (com «Desligar» — era «Soltar», que é do Brasil), o corredor
+ * e — desde 22/12/2026 — o ritmo, o mesmo dos «Artigos da casa» (`ritmoDoArtigo`).
  *
  * Só os adultos: o modo criança não tem preços. Não precisa de nada novo no
  * servidor — são os `produtos` e os `precos` da 1.32.0.
@@ -116,6 +119,9 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
   const opcoes = [...corredores.map(c => ({ valor: c, titulo: c, icone: st.iconeDaSeccao ? st.iconeDaSeccao(c) : undefined })),
     { valor: SEM_CORREDOR, titulo: 'Sem corredor' }];
   const corredor = produto && produto.corredor ? produto.corredor : SEM_CORREDOR;
+  // O ritmo é o do artigo da casa: o que o produto guarda, ou o que o artigo
+  // tem por omissão (habitual na lista → «Cada ida»; o resto, «Só quando pedir»).
+  const artigo = st.catalogoDaCasa().find(a => a.chave === chaveDoArtigo(nome));
 
   return (
     <Sheet t={t} title={nome}
@@ -170,6 +176,11 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
       {produto ? (
         <CampoDeEscolha t={t} rotulo="Corredor" titulo="Corredor" sub={`Onde fica «${nome}» na lista`}
           valor={corredor} opcoes={opcoes} aoEscolher={(v) => st.corredorDoProduto(nome, v)} />
+      ) : null}
+
+      {produto ? (
+        <CampoDoRitmo t={t} valor={(artigo && artigo.ritmo) || produto.ritmo}
+          aoEscolher={(v) => st.ritmoDoArtigo(nome, produto.corredor, v)} />
       ) : null}
 
       {escritas.length ? (

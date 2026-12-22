@@ -70,3 +70,9 @@ test('a folha tem o «Juntar com outro…» e o store junta, apaga o produto que
   expect(store).toMatch(/precos: precosComJuntos\(/);
   expect(fs.readFileSync(path.join(__dirname, '../src/sync.js'), 'utf8')).toMatch(/export async function apagarProduto\(/);
 });
+
+test('a ficha de um produto tem o ritmo, o mesmo dos artigos da casa', () => {
+  const ficha = fs.readFileSync(path.join(__dirname, '../src/sheets/ProdutosEPrecos.jsx'), 'utf8');
+  expect(ficha).toMatch(/<CampoDoRitmo t=\{t\} valor=\{\(artigo && artigo\.ritmo\) \|\| produto\.ritmo\}/);
+  expect(ficha).toMatch(/st\.ritmoDoArtigo\(nome, produto\.corredor, v\)/);
+});

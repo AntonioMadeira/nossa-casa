@@ -657,7 +657,8 @@ oferece o que ele recusaria.
   domingo, ou quando sobra uma de um dia passado, no lugar da linha «por confirmar».
 - **Produtos e Preços** (1.33.0): em Compras, os produtos que as faturas criaram, por corredor, com o último preço
   e a loja mais barata; a ficha de cada um tem o gráfico do que a casa pagou (uma linha por loja, cor e traço), a
-  tabela por loja, o corredor e as escritas das faturas com «Desligar». Só os adultos. O nome não se muda: os preços
+  tabela por loja, o corredor, o ritmo (1.37.0, o mesmo dos Artigos da casa) e as escritas das faturas com
+  «Desligar». Só os adultos. O nome não se muda: os preços
   guardam-se pela chave do nome.
 - **Aniversários** (1.33.0): coleção `aniversarios` (nome, dia, mês, ano opcional, quem avisar, dias antes,
   visibilidade «casa» ou «adultos»). Camada da Agenda todos os anos (o 29/02 cai a 28 nos anos comuns), aviso no

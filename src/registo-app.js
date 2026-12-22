@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.36.0';
+export const APP_VERSION = '1.37.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -94,7 +94,7 @@ export const AREAS = [
       '«Pôr na lista», no topo: ao escrever aparecem os artigos que a casa já comprou, com «Pôr»; só se cria um novo quando o nome não existe. Só os adultos',
       'Cada artigo tem um ritmo — cada ida, semanal, quinzenal, mensal ou só quando pedir. O habitual é «Cada ida». Os que passaram esse tempo desde a última compra aparecem em «Está na altura», com «Pôr» e «Ainda há»; a última compra calcula-se das idas fechadas e das faturas',
       '«Artigos da casa», por baixo da lista: todos os que a casa já comprou, por corredor, e o ritmo de cada um. «Juntar com outro…» faz de dois artigos escritos de maneiras diferentes um só; desfaz-se com «Desligar» em «Produtos e preços»',
-      '«Produtos e preços», por baixo da lista: os produtos que as faturas criaram, por corredor, com o último preço e a loja mais barata. A ficha de cada um tem o gráfico do que a casa pagou, uma linha por loja, e corrige o corredor e as escritas das faturas («Desligar»). Só os adultos',
+      '«Produtos e preços», por baixo da lista: os produtos que as faturas criaram, por corredor, com o último preço e a loja mais barata. A ficha de cada um tem o gráfico do que a casa pagou, uma linha por loja, e corrige o corredor, o ritmo e as escritas das faturas («Desligar»). Só os adultos',
     ] },
 
   { area: 'Agenda', icon: 'calendar',
@@ -192,6 +192,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.37.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'A ficha de um produto, em «Produtos e preços», tem também o ritmo — «De quanto em quanto tempo», por baixo do corredor —, o mesmo que se escolhe nos Artigos da casa' },
   { v: '1.36.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: '«Juntar com outro…» nos Artigos da casa: dois artigos que são o mesmo escrito de duas maneiras — «Bananas da Madeira» e «Banana · 1 kg» — passam a ser um. As compras, os preços e as faturas de um contam no outro, e desfaz-se com «Desligar» na ficha do produto' },
   { v: '1.35.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'A fatura conhece a lista: ao confirmar o PDF de uma fatura, cada produto novo vem proposto como o artigo da lista ou da casa com o mesmo nome — «LEITE MEIO GORDO 1L» passa a «Leite meio-gordo» —, num campo «É o artigo da casa» que também aceita «Artigo novo» e «Não é produto»' },
   { v: '1.35.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: '«Da lista desta ida»: a fatura mostra os artigos da lista que vieram nela, marcados para sair, e o botão diz «Registar X € e tirar N da lista». Desmarca-se o que veio mas ainda falta; os habituais ficam sempre para a ida seguinte' },
