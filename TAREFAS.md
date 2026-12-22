@@ -90,7 +90,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   - [ ] Confirmar as datas do calendário escolar 2026/27 no Diário da República (Despacho n.º 10430/2026); outras fontes dão o Natal até 31/12
   - [ ] Ler o código de um PDF (hoje só imagens)
 - **1.28.0** — «Digitalizar» (`design/digitalizar-documento.dc.html`; decisão de 15/12: avança, ao lado do «Fotografar», em «Documento» por omissão). `src/digitalizar-imagem.js` é puro e provado em Node: a homografia, a folha encontrada como a maior mancha clara (Otsu, a maior região ligada, o contorno convexo e o quadrilátero de maior área), o endireitar bilinear com uma margem de 0,8 % para dentro, o modo «Documento» (limiar adaptativo por imagem integral, com o valor absoluto nas manchas escuras) e o PDF escrito à mão (um JPEG por página, `DCTDecode`). `src/Digitalizar.jsx` é a folha: a câmara ao vivo (`getUserMedia`), a deteção três vezes por segundo, a fotografia que se tira sozinha com a folha parada, os cantos de 44 com lupa, «Rodar», «Outra página» (até 10) e o PDF em `data:`. Só na web e só onde se aceita PDF (saúde, fatura, contrato). Sem OpenCV — o desenho previa-o (~9 MB e WebAssembly). Guarda `digitalizar` (25 provas). Provado na demonstração com uma câmara falsa do Chrome (uma folha de lado numa mesa) e o PDF aberto pelo `pdfinfo`/`pdftoppm` da VPS
-  - [ ] **No nginx:** `Permissions-Policy` passa de `camera=()` a `camera=(self)`. Sem isso o navegador recusa a câmara ao vivo, e «Digitalizar» oferece a câmara do telemóvel e a galeria, que seguem para os mesmos cantos
+  - [x] **No nginx:** `Permissions-Policy` passa de `camera=()` a `camera=(self)` — está no servidor (conferido a 22/12/2026). Sem isso o navegador recusa a câmara ao vivo, e «Digitalizar» oferece a câmara do telemóvel e a galeria, que seguem para os mesmos cantos
 - **1.27.3** — a leitura passa a `tesseract … --psm 1` (deteção de orientação, pacote `osd`) e a 2000 px em vez de 3200: um relatório de TAC fotografado ao contrário saía de pernas para o ar, e uma fotografia de iPhone a 3200 px esgotou a memória da VPS (1 CPU, 856 MB) ao lado de um PocketBase de provas. Fotografia de teste `relatorio-ao-contrario.jpg` (página ao contrário, sem EXIF); a prova falha com o hook anterior (28/1) e passa com o novo (29/29). Instalado na casa a 15/12, base antes em `/root/antes-da-orientacao-20261215-204434.db`
 - **1.27.2** — o Safari do iOS ampliava a página ao tocar num campo com letra abaixo de 16 px (64 dos 68 campos) e não voltava atrás. `public/sem-zoom-no-ios.js` acrescenta `maximum-scale=1` ao viewport só no iOS (onde não trava o zoom de dois dedos); num ficheiro e não embutido, por causa do `script-src 'self'` da política de segurança. Guarda `o-iphone-nao-amplia-ao-escrever`
 - **1.27.1** — a moldura do `PreVisualizarPDF` encolhia (altura fixa de 2200 numa coluna flex com `flexShrink: 1`): a 402 px o papel ocupava 209 de 430. A altura passa a ser `alturaDaMoldura(escala)` (a caixa desfeita a escala) com `flexShrink: 0`, e o documento rola dentro dela. Guarda `a-pre-visualizacao-enche-a-caixa`
@@ -134,10 +134,14 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       cifra está guardada também fora da VPS, num gestor de palavras-passe do dono da casa.
 - [ ] **Correio**: a TransIP bloqueia o SMTP de saída — pedir à Amen que o levante. O resto está
       configurado (Gmail, remetente geral@anossacasa.app, SPF).
-- [ ] **CSP**: passar de «só relatório» a obrigatória, depois de uns dias sem avisos.
+- [x] **CSP**: obrigatória desde 22/12/2026. Antes ensaiou-se a app inteira com ela obrigatória
+      (fatura em PDF, câmara, pré-visualização, telemóvel e computador): zero bloqueios. Cópia da
+      configuração anterior em `/root/seguranca.conf.antes-csp-20261222-233535`.
 - [ ] **«Começar de Zero»**: cada administrador confirmar no próprio telemóvel, em vez de escrever
       a palavra-passe dos outros (que entram pela Google e podem não a saber).
-- [ ] **Provas do servidor todas verdes**: uma credencial Google de teste para as 3 da agenda.
+- [x] **Provas do servidor todas verdes** (22/12/2026): 46 ficheiros, 898 provas. As 3 da agenda
+      não precisavam de credencial verdadeira — o `/ligar` só monta o endereço; a prova põe um
+      cliente Google inventado quando o servidor não tem nenhum, e repõe-no no fim.
 - [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
 - [ ] **Desktop — o que ficou de fora**: o «Ver mês» da Agenda; o estado do ecrã (filtro de pessoa,
       página, dia escolhido) perde-se ao atravessar os 1200 px, porque são dois ecrãs; os botões

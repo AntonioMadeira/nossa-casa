@@ -112,6 +112,29 @@ await prova('quem não ligou a agenda não recebe token', async () => {
 
 console.log('\n── o consentimento pede offline, que é o ponto de tudo isto ──');
 
+// ── Um cliente Google de provas (22/12/2026) ─────────────────────────────────
+//
+// O `/ligar` só MONTA o endereço do consentimento: lê o identificador do
+// cliente e não fala com a Google. Num servidor de provas não há cliente
+// nenhum, e as três provas abaixo davam 400 «O provedor Google não está
+// configurado» — vermelhas sem defeito, que é como um vermelho deixa de se ler.
+//
+// Põe-se então um cliente inventado, e só quando não há credencial NENHUMA a
+// perder: a API devolve os segredos MASCARADOS, e voltar a gravar uma
+// configuração lida daqui apagaria o segredo verdadeiro de quem o tenha. Um
+// servidor com a Google configurada fica intacto e prova com o cliente dele.
+// No fim repõe-se o que estava.
+const SEGREDO_DO_CLIENTE = 'segredo-de-provas-nao-e-da-google';
+const oauth2Antes = (await admin.collections.getOne('membros')).oauth2;
+const provedoresAntes = oauth2Antes?.providers || [];
+const clienteDeProvas = !provedoresAntes.some(p => p.clientId);
+if (clienteDeProvas) {
+  await admin.collections.update('membros', { oauth2: { ...oauth2Antes, enabled: true, providers: [
+    { name: 'google', clientId: 'cliente-de-provas.apps.googleusercontent.com', clientSecret: SEGREDO_DO_CLIENTE },
+  ] } });
+}
+try {
+
 await prova('/ligar devolve um endereço da Google com access_type=offline', async () => {
   const r = await chamar('POST', '/api/agenda/ligar', comoRita.authStore.token);
   if (r.estado !== 200) throw new Error(`devolveu ${r.estado}, esperava 200`);
@@ -132,6 +155,7 @@ await prova('o endereço do consentimento não leva o segredo do cliente', async
   // Um endereço vazio passaria neste teste sem nada provar. Já passou.
   if (!destino.startsWith('https://accounts.google.com/')) throw new Error('não há endereço para verificar');
   if (/client_secret/.test(destino)) throw new Error('o segredo vai no endereço');
+  if (clienteDeProvas && destino.includes(SEGREDO_DO_CLIENTE)) throw new Error('o valor do segredo vai no endereço');
 });
 
 await prova('/ligar guarda um estado ligado a quem pediu', async () => {
@@ -143,6 +167,11 @@ await prova('/ligar guarda um estado ligado a quem pediu', async () => {
     .getFirstListItem(`membro = "${tomas.id}"`);
   if (guardado.estado !== estado) throw new Error('o estado guardado não é o que foi enviado');
 });
+
+} finally {
+  // O cliente inventado não fica no servidor depois das provas.
+  if (clienteDeProvas) await admin.collections.update('membros', { oauth2: oauth2Antes });
+}
 
 await prova('um retorno com estado inventado é recusado', async () => {
   const r = await chamar('GET', '/api/agenda/retorno?code=abc&state=inventado-por-mim');
