@@ -728,8 +728,8 @@ O que se afasta dela, e porquê:
 - **Marca de água no desktop** (1.20.5): a `MarcaDeAgua` do telemóvel (opacidade
   `OPACIDADE_DA_MARCA`, 0,05), com 440 px, primeiro filho de uma `View` à volta do scroll do
   conteúdo — fica parada ao centro, por trás, e não apanha toque.
-- **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto `RAIO_LINHA`
-  e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
+- **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto de 9 (desde a 1.33.5 — 22 % do lado,
+  a proporção do ícone de app; era `RAIO_LINHA`, 16, e lia-se quase um círculo) e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
   «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.
 - **Dinheiro no desktop** (1.20.2): no cabeçalho, à esquerda do «Mover entre envelopes», um
   `BotaoFantasma` do mês, só para administradores — «Fechar {mês}» (ícone `check`) com

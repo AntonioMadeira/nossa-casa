@@ -54,6 +54,12 @@ const R_INNER = RAIO_LINHA;
 // lateral é o ícone tal e qual — e o ícone da app NÃO leva cor de esquema (erro
 // #3 do CLAUDE.md: o acento fixo no ícone ficou incoerente quando o laranja saiu).
 const FUNDO_DO_ICONE = '#001529';
+// O canto do logotipo (1.33.5, opção C de cinco): a proporção do ícone de app
+// no telemóvel, cerca de 22 % do lado — 9 num quadrado de 40. Era o
+// `RAIO_LINHA` (16), pensado para linhas largas, e no quadrado lia-se quase um
+// círculo. Não é um raio do tema: é o do ícone, medido pelo lado.
+const LADO_DO_LOGOTIPO = 40;
+const RAIO_DO_LOGOTIPO = Math.round(LADO_DO_LOGOTIPO * 0.22);
 const COLUNA_LATERAL = 320;
 
 // ── Componentes base ─────────────────────────────────────────────────────────
@@ -252,7 +258,7 @@ function MenuLateral({ t, tab, irPara, nomeDaCasa, membros, user, onPerfil, cont
           ao lado do nome. É imagem e não alvo: o nome diz o mesmo à voz. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md, paddingBottom: S.lg }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ width: 40, height: 40, borderRadius: R_INNER, backgroundColor: FUNDO_DO_ICONE, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ width: LADO_DO_LOGOTIPO, height: LADO_DO_LOGOTIPO, borderRadius: RAIO_DO_LOGOTIPO, backgroundColor: FUNDO_DO_ICONE, alignItems: 'center', justifyContent: 'center' }}>
           <Logotipo size={32} />
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

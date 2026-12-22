@@ -278,6 +278,12 @@ describe('o logotipo no menu lateral (1.20.2)', () => {
     expect(menu).toMatch(/backgroundColor: FUNDO_DO_ICONE/);
     expect(menu).toMatch(/<Logotipo size=\{32\} \/>/);
   });
+  it('o canto é o do ícone de app (≈ 22 % do lado), não o raio das linhas (1.33.5)', () => {
+    const menu = fonte.slice(fonte.indexOf('function MenuLateral'), fonte.indexOf('{NAV.map'));
+    expect(menu).toMatch(/borderRadius: RAIO_DO_LOGOTIPO, backgroundColor: FUNDO_DO_ICONE/);
+    expect(fonte).toMatch(/const RAIO_DO_LOGOTIPO = Math\.round\(LADO_DO_LOGOTIPO \* 0\.22\);/);
+    expect(Math.round(40 * 0.22)).toBe(9);
+  });
 });
 
 describe('a marca de água no desktop (1.20.5)', () => {
