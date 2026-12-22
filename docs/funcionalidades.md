@@ -168,6 +168,16 @@ desde a última compra ou o último «Ainda há», o que for mais recente; `cada
 «Ainda há» desta semana; `pedido` nunca. Mudar o ritmo de um artigo sem produto cria o produto.
 Limite: o nome é a chave — «Café moído · 250 g» e «Café moído 250g» são dois artigos.
 
+**A fatura conhece a lista** (1.35.0, opção A de `design/ligar-faturas-a-lista.dc.html`): ao
+preparar as linhas de um PDF, os artigos da lista que ainda não são produtos entram como produtos
+propostos (`produtosComALista`, em `src/fatura-linhas.js`), e a chave de nome liga «LEITE MEIO GORDO
+1L» a «Leite meio-gordo». Em *Novos*, cada linha tem *É o artigo da casa* — o artigo proposto,
+«Artigo novo» (nome e corredor à mão) ou «Não é produto». *Da lista desta ida · N* lista os artigos
+da lista cujo nome é o produto de uma linha (`vieramNaFatura`), marcados; os habituais não têm marca
+e ficam. *Registar* chama `compradosNaFatura`, que tira os marcados da lista — no servidor também —
+e escreve uma linha no registo. Limites: o nome continua a ser a chave; «Juntar com outro…» nos
+Artigos da casa ainda não existe.
+
 **Ordem dos corredores** segue a loja onde se está a comprar.
 
 **Grafia** (1.34.1): a app escreve segundo o Acordo Ortográfico — «Extrato», «ação», «atualizada». O guarda `a-app-fala-portugues-de-portugal` recusa os termos do Brasil e as grafias de antes do Acordo, também numa palavra solta.

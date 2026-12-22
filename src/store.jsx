@@ -3313,6 +3313,30 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       .then((r) => { if (r && r.id && !(antes && antes.idServidor)) set(x => ({ produtos: (x.produtos || []).map(z => (z.nome === depois.nome ? { ...z, idServidor: r.id } : z)) })); })
       .catch(() => {});
   };
+  // ── A fatura e a lista (22/12/2026) ─────────────────────────────────────
+  //
+  // A lista na forma que a folha da fatura precisa, e o que acontece ao que
+  // veio nela: sai da lista, comprado — como no fecho de uma ida, só o que não
+  // é habitual (o habitual fica para a próxima). Uma linha no registo para
+  // todos, e não uma por artigo.
+  const listaParaAFatura = () => allItems().map(i => ({ id: i.id, label: i.label, s: i.s, staple: !!i.staple }));
+  const compradosNaFatura = (ids, loja) => {
+    const tirar = allItems().filter(i => (ids || []).includes(i.id) && !i.staple);
+    if (!tirar.length) return 0;
+    for (const i of tirar) {
+      const noServidor = artigoNoServidor(i.id);
+      if (sync && noServidor) sync.apagarArtigo(noServidor).catch(() => {});
+    }
+    const fora = new Set(tirar.map(i => i.id));
+    const semEles = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => !fora.has(k)));
+    set(x => ({
+      newItems: (x.newItems || []).filter(i => !fora.has(i.id)),
+      itemGone: { ...x.itemGone, ...Object.fromEntries(tirar.filter(i => !(x.newItems || []).some(n => n.id === i.id)).map(i => [i.id, true])) },
+      status: semEles(x.status), precoPago: semEles(x.precoPago),
+      registo: maisRegisto(x, `${tirar.length === 1 ? `«${tirar[0].label}» saiu` : `${tirar.length} artigos saíram`} da lista de compras, comprados${String(loja || '').trim() ? ` em ${String(loja).trim()}` : ''} (fatura)`, 'Compras'),
+    }));
+    return tirar.length;
+  };
   const ritmoDoArtigo = (nome, corredor, ritmo) => guardarNoProduto(nome, corredor, { ritmo: ritmo || null });
   // «Ainda há»: a casa olhou para a despensa hoje. Conta como uma compra para a
   // altura — o artigo sai de «Está na altura» até o ritmo vencer outra vez.
@@ -7593,7 +7617,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, ritmoDoArtigo, aindaHaDe, porNaLista,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, ritmoDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,

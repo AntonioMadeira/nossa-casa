@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { useStore } from './store';
 import { S, R, FONT, corSobre } from './theme';
 import { EUR, plural } from './format';
-import { Primary, Label, Toggle, Avatar, avatarDe } from './ui';
+import { Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA } from './ui';
 import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
@@ -13,6 +13,7 @@ import { lerPdf } from './ler-pdf';
 import ProdutosDaFatura from './ProdutosDaFatura';
 import {
   linhasDaFatura, prepararLinhas, maisBaratoNoutraLoja, resumoDoMaisBarato, diferencaDoTotal, somaDasLinhas,
+  produtosComALista, vieramNaFatura,
 } from './fatura-linhas';
 import { useIsDesktop } from './desktop/useIsDesktop';
 import {
@@ -68,7 +69,7 @@ const ddmmaaaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0,
 
 export default function LerFatura({ t, user, onClose }) {
   const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida,
-    confirmarProdutos, seccoes, palavrasDaCasa } = useStore();
+    confirmarProdutos, seccoes, palavrasDaCasa, listaParaAFatura, compradosNaFatura, catalogoDaCasa } = useStore();
   const desktop = useIsDesktop();
   const { height: altJanela } = useWindowDimensions();
   const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
@@ -84,6 +85,8 @@ export default function LerFatura({ t, user, onClose }) {
   const [linhasLidas, setLinhasLidas] = useState([]);
   const [deFoto, setDeFoto] = useState(false);
   const [escolhas, setEscolhas] = useState({});
+  // Os artigos da lista que vieram na fatura mas FICAM (desmarcados à mão).
+  const [ficam, setFicam] = useState({});
 
   const video = useRef(null);
   const fluxo = useRef(null);
@@ -106,7 +109,7 @@ export default function LerFatura({ t, user, onClose }) {
     setFatura(f);
     setLinhasLidas(linhasDoPdf ? linhasDaFatura(linhasDoPdf) : []);
     setDeFoto(!linhasDoPdf);
-    setEscolhas({});
+    setEscolhas({}); setFicam({});
     setForm({
       loja: conhecida.nome || '',
       envelope: nomes.includes(conhecida.envelope) ? conhecida.envelope
@@ -209,11 +212,15 @@ export default function LerFatura({ t, user, onClose }) {
   // As palavras que a casa já escreveu dão os acentos ao nome sugerido.
   const palavras = palavrasDaCasa();
   const chaveDasPalavras = palavras.join('|');
+  // ⚠ Com os artigos da LISTA também (22/12/2026): um artigo que só esteve na
+  // lista reconhece-se como um produto, e a linha vem proposta para ele.
+  const lista = listaParaAFatura();
+  const chaveDaLista = lista.map(i => `${i.id}:${i.label}`).join('|');
   const preparadas = useMemo(() => (fatura && linhasLidas.length
-    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: s.produtos || [], precos: s.precos || [],
+    ? prepararLinhas(linhasLidas, { nif: fatura.nifEmitente, loja: lojaEscrita, produtos: produtosComALista(s.produtos || [], lista), precos: s.precos || [],
         vocabulario: palavras })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, s.precos, chaveDasPalavras]);
+    : []), [fatura, linhasLidas, lojaEscrita, s.produtos, s.precos, chaveDasPalavras, chaveDaLista]);
   const linhas = preparadas.map(l => {
     const e = escolhas[l.i];
     if (!e) return l;
@@ -228,6 +235,13 @@ export default function LerFatura({ t, user, onClose }) {
   const mudarLinha = (i, campos) => setEscolhas(x => ({ ...x, [i]: { ...(x[i] || {}), ...campos } }));
   const novosSemNome = linhas.some(l => l.estado === 'novo' && !String(l.produto || '').trim());
   const resumo = resumoDoMaisBarato(linhas);
+  // O que veio da lista desta ida. Os habituais não saem (ficam para a
+  // próxima, como no fecho de uma ida); os outros saem, salvo os desmarcados.
+  const vieram = linhas.length ? vieramNaFatura(linhas, lista) : [];
+  const saem = vieram.filter(i => !i.staple && !ficam[i.id]);
+  const catalogo = useMemo(() => (linhas.length ? catalogoDaCasa().map(a => ({ nome: a.nome, corredor: a.corredor, naLista: a.naLista })) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [linhas.length, s.produtos, chaveDaLista]);
 
   // ── O registo ─────────────────────────────────────────────────────────────
   const nifSemDono = fatura && fatura.nifAdquirente !== CONSUMIDOR_FINAL && !pessoaDoNif(fatura.nifAdquirente, s.nifs);
@@ -241,6 +255,8 @@ export default function LerFatura({ t, user, onClose }) {
     if (nifSemDono && form.donoDoNif && nifValido(f.nifAdquirente)) guardarNif(form.donoDoNif, f.nifAdquirente);
     // Os produtos e os preços, com o dia da FATURA — é nesse dia que custou.
     if (linhas.length) confirmarProdutos(linhas, { nif: f.nifEmitente, loja: form.loja, dia: `d${f.data}` });
+    // O que veio da lista sai dela, comprado (22/12/2026).
+    if (saem.length) compradosNaFatura(saem.map(i => i.id), form.loja);
     registarDespesa({
       envelope: form.envelope, valor: f.total, descricao: form.loja.trim(),
       pagador: form.pagador, divideMeias: form.meias,
@@ -332,7 +348,7 @@ export default function LerFatura({ t, user, onClose }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
           {botaoDeTexto('Ler outra', outra, 'Ler outra fatura')}
           <View style={{ flex: 1 }}>
-            <Primary t={t} comum largo disabled={!form.envelope || !!repetida || novosSemNome} label={`Registar ${EUR(f.total)}`} onPress={registar} />
+            <Primary t={t} comum largo disabled={!form.envelope || !!repetida || novosSemNome} label={`Registar ${EUR(f.total)}${saem.length ? ` e tirar ${saem.length} da lista` : ''}`} onPress={registar} />
           </View>
         </View>
       )}>
@@ -401,11 +417,48 @@ export default function LerFatura({ t, user, onClose }) {
           )}
 
           {linhas.length ? (
-            <ProdutosDaFatura t={t} linhas={linhas} corredores={seccoes || []} mudar={mudarLinha} />
+            <ProdutosDaFatura t={t} linhas={linhas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
           ) : deFoto ? (
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
               Os produtos e os preços leem-se do PDF da fatura. De uma fotografia, só o código.
             </Text>
+          ) : null}
+
+          {/* ── Da lista desta ida (22/12/2026) ──────────────────────────────
+              O que veio na fatura sai da lista, comprado; desmarca-se o que
+              tem de ficar (só se trouxe metade). O habitual fica sempre. */}
+          {vieram.length ? (
+            <View>
+              <SectionTitle t={t}>{`Da lista desta ida · ${vieram.length}`}</SectionTitle>
+              {vieram.map((i, n) => {
+                const sai = !i.staple && !ficam[i.id];
+                const linha = (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                    {i.staple ? <View style={{ width: MARCA }} /> : <MarcaDeEstado t={t} estado={sai ? 'marcado' : 'por-marcar'} size={MARCA} />}
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }} numberOfLines={2}>{i.label}</Text>
+                      <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+                        {i.staple ? 'habitual — comprado, fica para a próxima ida' : sai ? 'veio nesta fatura — sai da lista, comprado' : 'veio, mas fica na lista'}
+                      </Text>
+                    </View>
+                  </View>
+                );
+                return (
+                  <View key={i.id} style={{ borderBottomWidth: n === vieram.length - 1 ? 0 : 1, borderBottomColor: t.divider, paddingHorizontal: S.xs }}>
+                    {i.staple ? linha : (
+                      <Pressable onPress={() => setFicam(x => ({ ...x, [i.id]: !x[i.id] }))} accessibilityRole="checkbox"
+                        accessibilityState={{ checked: sai }} aria-checked={sai} accessibilityLabel={`${i.label}: ${sai ? 'sai da lista' : 'fica na lista'}`}
+                        style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+                        {linha}
+                      </Pressable>
+                    )}
+                  </View>
+                );
+              })}
+              <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3, marginTop: S.xs }}>
+                {`${lista.length - vieram.length > 0 ? `${plural(lista.length - vieram.length, 'outro artigo fica', 'outros artigos ficam')} na lista. ` : ''}Desmarque o que veio mas ainda tem de se comprar.`}
+              </Text>
+            </View>
           ) : null}
 
           <CampoDeEscolha t={t} rotulo="Envelope" titulo="Envelope" sub="Onde esta despesa entra"

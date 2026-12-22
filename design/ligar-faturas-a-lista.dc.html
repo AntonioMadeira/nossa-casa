@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>A fatura e a lista de compras — três desenhos</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chrome:#241239; --accent:#722ED1; --actBg:#F1EAFB; --actBrd:#A47BE3; --actFg:#5B23B0;
+    --page:#F6F5F9; --surface:#FFFFFF; --subtle:#FAFAFC; --border:#D9D9D9; --divider:#ECEAF0;
+    --text1:#262626; --text2:#434343; --text3:#656C7C; --slate:#606E90;
+    --ok:#2E8B3E; --okTexto:#21712F; --okBg:#EEF8EF; --warn:#C98A00; --warnTexto:#8A5A00; --warnBg:#FFF6E0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9E7EE;font-family:Roboto,sans-serif;color:var(--text1)}
+  header.topo{padding:28px 40px 8px}
+  header.topo h1{font:500 22px Roboto;margin:0 0 6px}
+  header.topo p{margin:0;color:var(--text2);font-size:14px;max-width:1000px;line-height:1.5}
+  .escolha{display:flex;gap:8px;padding:16px 40px 0;flex-wrap:wrap}
+  .escolha button{height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--actBrd);background:var(--surface);color:var(--actFg);font:600 14px Inter;cursor:pointer}
+  .escolha button.on{background:var(--actBg)}
+  .palco{display:flex;gap:40px;padding:24px 40px 48px;align-items:flex-start;flex-wrap:wrap}
+  .nota{max-width:380px;font-size:14px;line-height:1.55;color:var(--text2)}
+  .nota h2{font:500 17px Roboto;color:var(--text1);margin:0 0 8px}
+  .nota ul{padding-left:18px;margin:8px 0}
+  .nota .rec{display:inline-block;background:var(--actBg);color:var(--actFg);font:600 12px Inter;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+  .nota .contra{color:var(--warnTexto)}
+  .recomecar{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font:600 13px Inter;color:var(--text2);cursor:pointer;margin-top:12px}
+  /* O telemóvel: o rodapé é o ÚLTIMO filho da raiz, e as folhas ficam por baixo dele */
+  .tel{width:402px;height:874px;background:var(--page);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(36,18,57,.25);position:relative;border:8px solid #111}
+  .cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:18px 20px 14px;display:flex;align-items:center;gap:12px}
+  .cab .t{font:500 21px Roboto}
+  .cab .s{font:500 13px Inter;color:rgba(255,255,255,.72);margin-top:2px}
+  .cab .av{margin-left:auto;width:40px;height:40px;border-radius:20px;background:#fff;color:var(--chrome);display:flex;align-items:center;justify-content:center;font:600 16px Inter}
+  .meio{flex:1 1 auto;overflow-y:auto;padding:16px 16px 24px}
+  .rod{flex:0 0 auto;background:var(--chrome);display:flex;justify-content:space-around;padding:8px 0 14px;position:relative;z-index:9}
+  .rod div{width:64px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font:500 11px Inter;gap:4px}
+  .rod div.on{color:#fff}
+  .rod i{width:20px;height:20px;border:1.75px solid currentColor;border-radius:5px;display:block}
+  .veu{position:absolute;inset:0 0 70px 0;background:rgba(20,10,35,.35);z-index:4}
+  .folha{position:absolute;left:0;right:0;bottom:70px;top:70px;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);z-index:5;display:flex;flex-direction:column}
+  .folha.baixa{top:auto;max-height:640px}
+  .folha .corpo{flex:1;overflow-y:auto;padding:4px 18px 12px}
+  .folha .topo{padding:18px 18px 8px;display:flex;align-items:flex-start;gap:8px}
+  .folha h3{font:500 20px Roboto;margin:0}
+  .folha .s{font:500 12.5px Inter;color:var(--text3);margin-top:2px}
+  .folha .fechar{margin-left:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:400 24px Roboto;color:var(--text3);cursor:pointer;margin-top:-10px;margin-right:-10px}
+  .folha .pe{padding:10px 18px 14px;border-top:1px solid var(--divider);background:var(--surface)}
+  .folha2{z-index:7}
+  .veu2{z-index:6}
+  /* peças */
+  .sec{display:flex;align-items:center;gap:8px;min-height:40px;font:600 13px Inter;color:var(--actFg);margin-top:8px}
+  .sec .n{color:var(--text3);font-weight:500}
+  .sec::after{content:"";flex:1;height:1px;background:var(--border)}
+  .talao{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface)}
+  .talao .l{font:500 15px Roboto}
+  .talao .m{font:500 12px Inter;color:var(--text3);margin-top:2px}
+  .talao .tot{display:flex;justify-content:space-between;font:500 15px Roboto;margin-top:8px;padding-top:8px;border-top:1px solid var(--divider)}
+  .lf{border-bottom:1px solid var(--divider);padding:10px 0}
+  .lf:last-child{border-bottom:0}
+  .lf .lido{display:flex;justify-content:space-between;gap:8px;font:500 12px Inter;color:var(--text3)}
+  .lf .lido b{color:var(--text2);font-weight:600}
+  .e{display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid var(--border);border-radius:10px;padding:0 12px;margin-top:6px;cursor:pointer;background:var(--surface)}
+  .e .r{font:600 11px Inter;color:var(--slate);flex:0 0 auto}
+  .e .v{flex:1;min-width:0;font:400 15px Roboto;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .e .v.fraco{color:var(--text3)}
+  .e .caret{color:var(--text3);font:400 16px Roboto}
+  .pastilha{display:inline-block;font:600 11px Inter;padding:2px 8px;border-radius:10px;background:var(--actBg);color:var(--actFg);white-space:nowrap}
+  .pastilha.ok{background:var(--okBg);color:var(--okTexto)}
+  .pastilha.cinza{background:#EEEEF2;color:var(--text3)}
+  .pastilha.aviso{background:var(--warnBg);color:var(--warnTexto)}
+  .linha{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--divider);padding:4px 2px}
+  .linha:last-child{border-bottom:0}
+  .linha .txt{flex:1;min-width:0}
+  .linha .nome{font:400 15px Roboto;color:var(--text1)}
+  .linha .sub{font:500 11.5px Inter;color:var(--text3);margin-top:2px}
+  .linha .dir{text-align:right;font:500 13px Inter;color:var(--text2);white-space:nowrap}
+  .linha.toca{cursor:pointer}
+  .caixa{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:-10px}
+  .caixa span{width:22px;height:22px;border-radius:6px;border:2px solid var(--text3);position:relative}
+  .caixa.on span{background:var(--accent);border-color:var(--accent)}
+  .caixa.on span::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .marca{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;margin-left:-10px}
+  .marca span{width:22px;height:22px;border-radius:11px;border:2px solid var(--text3)}
+  .resumo{background:var(--subtle);border:1px solid var(--divider);border-radius:12px;padding:10px 14px;margin-top:8px;font:500 13px Inter;color:var(--text2);line-height:1.6}
+  .resumo b{color:var(--text1);font-weight:600}
+  .primario{min-height:48px;border-radius:10px;border:1.5px solid var(--actBrd);background:var(--actBg);color:var(--actFg);font:600 15px Inter;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 14px;text-align:center}
+  .par{display:flex;gap:8px;align-items:center}
+  .par .btxt{flex:0 0 auto}
+  .par .primario{flex:1}
+  .btxt{min-width:64px;min-height:44px;display:flex;align-items:center;justify-content:center;font:600 14px Inter;color:var(--actFg);cursor:pointer;border-radius:8px;padding:0 10px}
+  .btxt:hover{background:var(--actBg)}
+  .procura{display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--border);border-radius:10px;padding:0 12px;margin:4px 0 8px}
+  .procura input{border:0;outline:0;font:400 15px Roboto;flex:1}
+  .aviso-topo{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:12px;background:var(--surface);padding:10px 12px;margin-bottom:12px}
+  .aviso-topo .t{font:400 15px Roboto}
+  .aviso-topo .sub{font:500 11.5px Inter;color:var(--text3);margin-top:2px;line-height:1.5}
+  .toast{position:absolute;left:16px;right:16px;bottom:86px;background:#2B2236;color:#fff;border-radius:12px;padding:12px 14px;font:500 13px Inter;z-index:8;line-height:1.45}
+  .legenda{font:500 12px Inter;color:var(--text3);line-height:1.5;margin-top:6px}
+  /* computador */
+  .pc{width:1180px;height:740px;background:var(--page);border-radius:12px;overflow:hidden;display:flex;box-shadow:0 10px 40px rgba(36,18,57,.2);border:1px solid #CFCBD8;position:relative}
+  .lateral{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:22px 14px}
+  .lateral .marcaapp{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+  .lateral .ico{width:36px;height:36px;border-radius:8px;background:#001529}
+  .lateral .item{height:44px;border-radius:14px;display:flex;align-items:center;padding:0 12px;font:400 15px Roboto;color:var(--text2)}
+  .lateral .item.on{background:var(--actBg);color:var(--actFg);font-weight:500}
+  .pcfundo{flex:1;padding:22px 32px;color:var(--text3)}
+  .pcveu{position:absolute;inset:0;background:rgba(20,10,35,.35)}
+  .dialogo{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:900px;max-height:660px;background:var(--surface);border-radius:20px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .dialogo .corpo{flex:1;overflow:auto;padding:0 28px 12px;display:grid;grid-template-columns:1fr 280px;gap:28px}
+  .dialogo .topo{padding:22px 28px 10px;display:flex}
+  .dialogo h3{font:500 22px Roboto;margin:0}
+  .dialogo .pe{padding:12px 28px 18px;border-top:1px solid var(--divider)}
+  table.t{width:100%;border-collapse:collapse}
+  table.t th{font:600 12px Inter;color:var(--slate);text-align:left;padding:8px 6px;border-bottom:1px solid var(--border)}
+  table.t td{padding:4px 6px;border-bottom:1px solid var(--divider);font:400 14px Roboto;vertical-align:middle;height:52px}
+  table.t td.lido{font:500 12px Inter;color:var(--text3)}
+  table.t .e{margin:0;min-height:44px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>A fatura e a lista de compras — três desenhos</h1>
+  <p>Hoje, ler a fatura da <b>Mercearia da Praça</b> regista a despesa e os preços, mas a lista de compras não sabe de nada: o leite, o café, o pão e as bananas continuam lá por apanhar, e «Café moído 250g» da fatura e «Café moído · 250 g» da lista são dois artigos. Os três desenhos resolvem as duas coisas — <b>cada linha da fatura fica ligada a um artigo da casa</b>, e <b>o que veio na fatura sai da lista</b> — e mudam só <b>onde</b> isso se faz. Pode mexer: tocar no «É» de uma linha para a ligar a outro artigo, desmarcar, e registar para ver a lista depois.</p>
+</header>
+<div class="escolha">
+  <button data-op="A" class="on">A · Na própria fatura (recomendado)</button>
+  <button data-op="B">B · Um passo a seguir à fatura</button>
+  <button data-op="C">C · Nas Compras, mais tarde</button>
+  <button data-op="PC">A no computador</button>
+</div>
+<div class="palco" id="palco"></div>
+
+<script>
+// ── Os dados da simulação ────────────────────────────────────────────────────
+const CATALOGO = [
+  { n: 'Leite meio-gordo · 1 L', c: 'Frescos' }, { n: 'Café moído · 250 g', c: 'Mercearia' },
+  { n: 'Pão de forma', c: 'Mercearia' }, { n: 'Bananas · 1 kg', c: 'Frutas & Legumes' },
+  { n: 'Detergente da roupa', c: 'Casa' }, { n: 'Iogurtes naturais · 4', c: 'Frescos' },
+  { n: 'Arroz agulha · 1 kg', c: 'Mercearia' }, { n: 'Manteiga sem sal', c: 'Frescos' },
+];
+const LISTA0 = ['Leite meio-gordo · 1 L', 'Café moído · 250 g', 'Pão de forma', 'Bananas · 1 kg', 'Detergente da roupa', 'Iogurtes naturais · 4'];
+const FATURA = [
+  { lido: 'LEITE MEIO GORDO 1L', q: '2 un', v: 1.78, palpite: 'Leite meio-gordo · 1 L' },
+  { lido: 'CAFE MOIDO 250G', q: '', v: 2.49, palpite: 'Café moído · 250 g' },
+  { lido: 'PAO FORMA', q: '', v: 1.15, palpite: 'Pão de forma' },
+  { lido: 'BANANA KG', q: '0,96 kg', v: 0.95, palpite: 'Bananas · 1 kg' },
+  { lido: 'SACO REUTILIZAVEL', q: '', v: 0.10, palpite: null, ignorar: true },
+];
+const eur = v => v.toFixed(2).replace('.', ',') + '\u00a0€';
+let op = 'A', liga = {}, tira = {}, registado = false, escolherDe = null, procura = '', aberta = 'fatura';
+function recomecar() {
+  liga = {}; tira = {}; registado = false; escolherDe = null; procura = ''; aberta = op === 'C' ? 'compras' : 'fatura';
+  FATURA.forEach((f, i) => { liga[i] = f.ignorar ? '__ignorar' : f.palpite; });
+  LISTA0.forEach(n => { tira[n] = FATURA.some((f, i) => liga[i] === n); });
+}
+const naLista = n => LISTA0.includes(n);
+const ligados = () => new Set(Object.values(liga).filter(v => v && v !== '__ignorar' && !String(v).startsWith('__novo:')));
+const saem = () => LISTA0.filter(n => ligados().has(n) && tira[n] !== false);
+const ficam = () => LISTA0.filter(n => !saem().includes(n));
+const listaDepois = () => registado ? ficam() : LISTA0;
+
+// ── Peças ────────────────────────────────────────────────────────────────────
+function telemovel(titulo, sub, conteudo, folhas = '', rodOn = 'Dinheiro') {
+  return `<div class="tel"><div class="cab"><div><div class="t">${titulo}</div><div class="s">${sub}</div></div><div class="av">R</div></div>
+    <div class="meio">${conteudo}</div>${folhas}
+    <div class="rod">${['Início', 'Dinheiro', 'Tarefas', 'Compras', 'Agenda'].map(n => `<div class="${n === rodOn ? 'on' : ''}"><i></i>${n}</div>`).join('')}</div></div>`;
+}
+function talao() {
+  return `<div class="talao"><div class="l">Mercearia da Praça</div><div class="m">NIF 509 999 999 · 22/12/2026 · FS 2026/4182</div>
+    <div class="tot"><span>Total</span><span>${eur(6.47)}</span></div></div>`;
+}
+function campoE(i) {
+  const v = liga[i];
+  const txt = v === '__ignorar' ? 'Não é produto — ignorado' : v && v.startsWith('__novo:') ? `Artigo novo «${v.slice(6)}»` : v;
+  const past = v === '__ignorar' ? '' : v && naLista(v) ? '<span class="pastilha">na lista</span>' : v && !v.startsWith('__novo:') ? '<span class="pastilha cinza">da casa</span>' : '<span class="pastilha cinza">novo</span>';
+  return `<div class="e" onclick="abrirEscolha(${i})" role="button" aria-label="É o artigo ${txt}"><span class="r">É</span><span class="v ${v === '__ignorar' ? 'fraco' : ''}">${txt}</span>${past}<span class="caret">⌄</span></div>`;
+}
+function linhaDaFatura(f, i) {
+  return `<div class="lf"><div class="lido"><span>Na fatura: <b>${f.lido}</b>${f.q ? ' · ' + f.q : ''}</span><span>${eur(f.v)}</span></div>${campoE(i)}</div>`;
+}
+function folhaEscolher() {
+  if (escolherDe === null) return '';
+  const f = FATURA[escolherDe];
+  const sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = sem(procura.trim());
+  const achados = CATALOGO.filter(a => !q || sem(a.n).includes(q));
+  const proposto = f.lido.charAt(0) + f.lido.slice(1).toLowerCase();
+  return `<div class="veu veu2" onclick="fecharEscolha()"></div><div class="folha folha2 baixa"><div class="topo"><div><h3>${f.lido}</h3><div class="s">Que artigo da casa é este?</div></div><div class="fechar" onclick="fecharEscolha()">×</div></div>
+    <div class="corpo"><div class="procura"><span style="color:var(--text3)">⌕</span><input id="procura" placeholder="Procurar nos artigos da casa" value="${procura}" oninput="procurar(this.value)"></div>
+    ${achados.map(a => `<div class="linha toca" onclick="escolher('${a.n}')"><div class="txt"><div class="nome">${a.n}</div><div class="sub">${a.c}${naLista(a.n) ? ' · na lista desta ida' : ''}</div></div>${liga[escolherDe] === a.n ? '<span class="pastilha">escolhido</span>' : ''}</div>`).join('')}
+    <div class="linha toca" onclick="escolher('__novo:${proposto}')"><div class="txt"><div class="nome">Artigo novo «${proposto}»</div><div class="sub">Entra nos artigos da casa; escolhe-se o corredor</div></div></div>
+    <div class="linha toca" onclick="escolher('__ignorar')"><div class="txt"><div class="nome">Não é produto</div><div class="sub">Um saco, uma taxa — a próxima fatura já o ignora</div></div></div>
+    </div></div>`;
+}
+function blocoDaLista(titulo = 'Da lista desta ida') {
+  const s = saem(), fi = ficam();
+  return `<div class="sec">${titulo}</div>
+    ${LISTA0.map(n => {
+      const ligado = ligados().has(n);
+      const on = ligado && tira[n] !== false;
+      return `<div class="linha">${ligado ? `<div class="caixa ${on ? 'on' : ''}" onclick="alternar('${n}')" role="checkbox" aria-checked="${on}"><span></span></div>` : '<div class="marca"><span></span></div>'}
+        <div class="txt"><div class="nome">${n}</div><div class="sub">${ligado ? (on ? 'veio nesta fatura — sai da lista, comprado' : 'veio, mas fica na lista') : 'não veio — fica na lista'}</div></div></div>`;
+    }).join('')}
+    <div class="legenda">Desmarque o que veio na fatura mas ainda tem de se comprar mais (por exemplo, só se trouxe metade).</div>`;
+}
+function ecraCompras(extra = '') {
+  const l = listaDepois();
+  return extra + `<div class="sec">Por comprar <span class="n">${l.length}</span></div>` + l.map(n => `<div class="linha"><div class="marca"><span></span></div><div class="txt"><div class="nome">${n}</div><div class="sub">${CATALOGO.find(a => a.n === n).c}</div></div></div>`).join('');
+}
+
+// ── Os três desenhos ─────────────────────────────────────────────────────────
+function desenhoA() {
+  if (registado) {
+    return telemovel('Lista de Compras', 'Semana de 21/12 · partilhada com 2 adultos', ecraCompras(),
+      `<div class="toast">Despesa de ${eur(6.47)} registada. ${saem().length} artigos saíram da lista, comprados na Mercearia da Praça; os preços ficaram em cada um.</div>`, 'Compras')
+      + nota('A · Na própria fatura', true,
+        ['Cada linha da fatura tem um campo «É»: o artigo da casa que ela é. A app propõe — «CAFE MOIDO 250G» dá «Café moído · 250 g» — e um toque muda.', 'Por baixo, «Da lista desta ida»: o que veio na fatura sai da lista, comprado; o que não veio fica. Desmarca-se o que tem de ficar.', 'Um botão só: «Registar 6,47 € e tirar 4 da lista».', 'A ligação aprende: a próxima fatura desta loja já traz o «É» certo.'],
+        ['A folha da fatura fica mais comprida — mais uma secção por baixo das linhas.']);
+  }
+  const corpo = talao() + `<div class="sec">Linhas <span class="n">${FATURA.length}</span></div>` + FATURA.map(linhaDaFatura).join('') + blocoDaLista();
+  const folha = `<div class="veu"></div><div class="folha"><div class="topo"><div><h3>Confirmar a Fatura</h3><div class="s">Lida agora · nada saiu deste aparelho</div></div><div class="fechar">×</div></div>
+    <div class="corpo">${corpo}</div>
+    <div class="pe"><div class="par"><div class="btxt">Ler outra</div><div class="primario" onclick="registar()">Registar ${eur(6.47)}${saem().length ? ` e tirar ${saem().length} da lista` : ''}</div></div></div></div>` + folhaEscolher();
+  return telemovel('Dinheiro', 'Conta conjunta · Dezembro de 2026', '', folha)
+    + nota('A · Na própria fatura', true,
+      ['Cada linha da fatura tem um campo «É»: o artigo da casa que ela é. A app propõe — «CAFE MOIDO 250G» dá «Café moído · 250 g» — e um toque muda.', 'Por baixo, «Da lista desta ida»: o que veio na fatura sai da lista, comprado; o que não veio fica. Desmarca-se o que tem de ficar.', 'Um botão só: «Registar 6,47 € e tirar 4 da lista».', 'A ligação aprende: a próxima fatura desta loja já traz o «É» certo.'],
+      ['A folha da fatura fica mais comprida — mais uma secção por baixo das linhas.']);
+}
+function desenhoB() {
+  if (aberta === 'fatura') {
+    const corpo = talao() + `<div class="sec">Linhas <span class="n">${FATURA.length}</span></div>` + FATURA.map(linhaDaFatura).join('');
+    const folha = `<div class="veu"></div><div class="folha"><div class="topo"><div><h3>Confirmar a Fatura</h3><div class="s">Lida agora · nada saiu deste aparelho</div></div><div class="fechar">×</div></div>
+      <div class="corpo">${corpo}</div><div class="pe"><div class="par"><div class="btxt">Ler outra</div><div class="primario" onclick="aberta='passo';desenhar()">Registar ${eur(6.47)}</div></div></div></div>` + folhaEscolher();
+    return telemovel('Dinheiro', 'Conta conjunta · Dezembro de 2026', '', folha) + notaB();
+  }
+  if (aberta === 'passo') {
+    const folha = `<div class="veu"></div><div class="folha baixa"><div class="topo"><div><h3>O que veio nesta fatura?</h3><div class="s">Despesa registada · ${eur(6.47)} na Mercearia da Praça</div></div></div>
+      <div class="corpo">${blocoDaLista('Lista desta ida')}</div>
+      <div class="pe"><div class="par"><div class="btxt" onclick="aberta='fim';desenhar()">Agora não</div><div class="primario" onclick="registado=true;aberta='fim';desenhar()">Tirar ${saem().length} da lista</div></div></div></div>`;
+    return telemovel('Dinheiro', 'Conta conjunta · Dezembro de 2026', '', folha) + notaB();
+  }
+  return telemovel('Lista de Compras', 'Semana de 21/12 · partilhada com 2 adultos', ecraCompras(), registado ? `<div class="toast">${saem().length} artigos saíram da lista, comprados na Mercearia da Praça.</div>` : '', 'Compras') + notaB();
+}
+const notaB = () => nota('B · Um passo a seguir à fatura', false,
+  ['A folha da fatura fica como está, com o «É» em cada linha.', 'Depois de «Registar», uma segunda folha curta: «O que veio nesta fatura?», com a lista desta ida e os que vieram já marcados. «Tirar 4 da lista» ou «Agora não».', 'Separa o dinheiro (a fatura) das compras (a lista).'],
+  ['São duas folhas seguidas, e a segunda é fácil de dispensar com «Agora não» — e a lista fica por arrumar.']);
+function desenhoC() {
+  if (aberta === 'compras') {
+    const aviso = registado ? '' : `<div class="aviso-topo"><div style="flex:1"><div class="t">A fatura da Mercearia da Praça trouxe 4 artigos da lista</div><div class="sub">Lida hoje às 18:42 · leite, café, pão e bananas</div></div><div class="btxt" onclick="aberta='ver';desenhar()">Ver</div></div>`;
+    return telemovel('Lista de Compras', 'Semana de 21/12 · partilhada com 2 adultos', ecraCompras(aviso), registado ? `<div class="toast">${saem().length} artigos saíram da lista.</div>` : '', 'Compras') + notaC();
+  }
+  const folha = `<div class="veu"></div><div class="folha baixa"><div class="topo"><div><h3>Fatura da Mercearia da Praça</h3><div class="s">22/12/2026 · ${eur(6.47)} · já registada</div></div><div class="fechar" onclick="aberta='compras';desenhar()">×</div></div>
+    <div class="corpo">${FATURA.filter(f => !f.ignorar).map((f, i) => linhaDaFatura(f, i)).join('')}${blocoDaLista('Da lista desta ida')}</div>
+    <div class="pe"><div class="primario" onclick="registado=true;aberta='compras';desenhar()">Tirar ${saem().length} da lista</div></div></div>` + folhaEscolher();
+  return telemovel('Lista de Compras', 'Semana de 21/12 · partilhada com 2 adultos', ecraCompras(), folha, 'Compras') + notaC();
+}
+const notaC = () => nota('C · Nas Compras, mais tarde', false,
+  ['A fatura regista o dinheiro e mais nada. Nas Compras aparece um aviso: «A fatura da Mercearia da Praça trouxe 4 artigos da lista», com «Ver».', '«Ver» abre a fatura do lado das compras: o «É» de cada linha e o que sai da lista.', 'Serve a quem leu a fatura no sofá e quer arrumar a lista depois — ou a outro adulto.'],
+  ['Dois sítios para a mesma fatura; enquanto ninguém tocar no aviso, a lista mente.', 'Um aviso por fatura lida — com três faturas por semana, são três avisos.']);
+function desenhoPC() {
+  const linhas = FATURA.map((f, i) => `<tr><td class="lido">${f.lido}${f.q ? '<br>' + f.q : ''}</td><td>${campoE(i)}</td><td style="text-align:right;white-space:nowrap">${eur(f.v)}</td></tr>`).join('');
+  const lista = LISTA0.map(n => { const lg = ligados().has(n), on = lg && tira[n] !== false;
+    return `<div class="linha">${lg ? `<div class="caixa ${on ? 'on' : ''}" onclick="alternar('${n}')"><span></span></div>` : '<div class="marca"><span></span></div>'}<div class="txt"><div class="nome" style="font-size:14px">${n}</div><div class="sub">${lg ? (on ? 'sai, comprado' : 'fica') : 'não veio — fica'}</div></div></div>`; }).join('');
+  const escolha = escolherDe === null ? '' : `<div class="pcveu" style="z-index:6" onclick="fecharEscolha()"></div><div class="dialogo" style="width:460px;z-index:7;top:120px">${folhaEscolher().replace(/^.*?<div class="folha[^"]*">/, '').replace(/<\/div>$/, '')}</div>`;
+  return `<div class="pc"><div class="lateral"><div class="marcaapp"><div class="ico"></div><div><div style="font:500 17px Roboto">Nossa Casa</div><div style="font:600 11px Inter;color:var(--text3)">Família Bengui</div></div></div>
+    ${['Início', 'Painel', 'Dinheiro', 'Tarefas', 'Compras', 'Agenda'].map(n => `<div class="item ${n === 'Dinheiro' ? 'on' : ''}">${n}</div>`).join('')}</div>
+    <div class="pcfundo">Dinheiro…</div><div class="pcveu"></div>
+    <div class="dialogo"><div class="topo"><div><div style="font:500 13px Inter;color:var(--actFg);margin-bottom:6px">Início › Dinheiro › Confirmar a Fatura</div><h3>Confirmar a Fatura</h3><div style="font:500 13px Inter;color:var(--text3);margin-top:2px">Mercearia da Praça · NIF 509 999 999 · 22/12/2026 · ${eur(6.47)}</div></div></div>
+      <div class="corpo"><div><table class="t"><tr><th style="width:190px">Na fatura</th><th>É o artigo da casa</th><th style="text-align:right">Preço</th></tr>${linhas}</table></div>
+      <div><div class="sec" style="margin-top:0">Da lista desta ida</div>${lista}<div class="legenda">O que veio sai da lista, comprado. Desmarque o que tem de ficar.</div></div></div>
+      <div class="pe"><div class="par"><div class="btxt">Ler outra</div><div class="primario" onclick="registar()">${registado ? 'Registado — ' + saem().length + ' saíram da lista' : `Registar ${eur(6.47)}${saem().length ? ` e tirar ${saem().length} da lista` : ''}`}</div></div></div></div>${escolha}</div>`;
+}
+function nota(titulo, rec, pros, contras) {
+  return `<div class="nota">${rec ? '<span class="rec">Recomendado</span>' : ''}<h2>${titulo}</h2><ul>${pros.map(p => `<li>${p}</li>`).join('')}</ul>
+    <div class="contra"><b>Contra:</b><ul>${contras.map(p => `<li>${p}</li>`).join('')}</ul></div>
+    <h2 style="margin-top:18px">Igual nos três</h2><ul>
+    <li>O «É» propõe pelo nome sem acentos, sem pontuação e sem unidades coladas («250G» = «250 g»); quando não tem a certeza, deixa «Artigo novo» e pergunta.</li>
+    <li>Ligar uma linha a um artigo junta-os de vez: o preço pago fica no artigo, e a próxima fatura desta loja já vem ligada.</li>
+    <li>O que sai da lista conta como comprado nesse dia — é daí que «Está na altura» sabe a última compra.</li>
+    <li>Nos «Artigos da casa», cada artigo ganha «Juntar com outro…», para os dois que já existem em duplicado.</li>
+    <li>Tudo isto só para os adultos, como as faturas.</li></ul>
+    <button class="recomecar" onclick="recomecar();desenhar()">Recomeçar a simulação</button></div>`;
+}
+
+// ── Mexer ────────────────────────────────────────────────────────────────────
+function desenhar() {
+  document.querySelectorAll('.escolha button').forEach(b => b.classList.toggle('on', b.dataset.op === op));
+  const p = document.getElementById('palco');
+  p.innerHTML = op === 'A' ? desenhoA() : op === 'B' ? desenhoB() : op === 'C' ? desenhoC() : desenhoPC();
+  const i = document.getElementById('procura'); if (i && procura) { i.focus(); i.setSelectionRange(procura.length, procura.length); }
+}
+function abrirEscolha(i) { escolherDe = i; procura = ''; desenhar(); }
+function fecharEscolha() { escolherDe = null; desenhar(); }
+function procurar(v) { procura = v; desenhar(); }
+function escolher(v) { liga[escolherDe] = v; if (naLista(v)) tira[v] = true; escolherDe = null; desenhar(); }
+function alternar(n) { tira[n] = tira[n] === false; desenhar(); }
+function registar() { registado = true; desenhar(); }
+document.querySelectorAll('.escolha button').forEach(b => b.onclick = () => { op = b.dataset.op; recomecar(); desenhar(); });
+recomecar(); desenhar();
+</script>
+</body>
+</html>

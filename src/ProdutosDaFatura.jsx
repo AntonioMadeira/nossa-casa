@@ -7,6 +7,7 @@ import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
 import { SEM_CORREDOR } from './data';
 import { nomeSugerido } from './fatura-linhas';
+import { chaveDoArtigo } from './precos';
 
 /**
  * Os produtos de uma fatura de supermercado, em três montes (21/12/2026, o
@@ -24,8 +25,30 @@ import { nomeSugerido } from './fatura-linhas';
  *
  * As linhas e as escolhas vivem na folha (`LerFatura`); isto só desenha.
  * `linhas`: as de `prepararLinhas`, já com as escolhas por cima.
+ *
+ * ⚠ «É o artigo da casa» (22/12/2026, desenho A de
+ * `design/ligar-faturas-a-lista.dc.html`): cada linha nova diz que artigo da
+ * casa ela é — um que já existe (da lista, das idas, das faturas) ou um novo.
+ * O nome e o corredor só se escrevem para um NOVO; ligar a um que existe leva
+ * o nome e o corredor dele. `catalogo`: [{ nome, corredor, naLista }].
  */
-export default function ProdutosDaFatura({ t, linhas, corredores, mudar }) {
+const NOVO = '__novo';
+const NAO_E_PRODUTO = '__ignorar';
+export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalogo = [] }) {
+  const porChave = new Map(catalogo.map(a => [chaveDoArtigo(a.nome), a]));
+  const naLista = (nome) => { const a = porChave.get(chaveDoArtigo(nome)); return !!(a && a.naLista); };
+  const artigoDe = (l) => (l.escrever ? null : porChave.get(chaveDoArtigo(l.produto)) || null);
+  const opcoesDoArtigo = (l) => [
+    { valor: NOVO, titulo: 'Artigo novo', sub: `«${l.escrever ? l.produto : nomeSugerido(l.lido)}» — entra nos artigos da casa; escreve-se o nome e o corredor` },
+    { valor: NAO_E_PRODUTO, titulo: 'Não é produto', sub: 'Um saco, uma taxa — a próxima fatura já o ignora' },
+    ...catalogo.map(a => ({ valor: a.nome, titulo: a.nome,
+      sub: [a.corredor && a.corredor !== SEM_CORREDOR ? a.corredor : 'Sem corredor', a.naLista ? 'na lista desta ida' : null].filter(Boolean).join(' · ') })),
+  ];
+  const escolherArtigo = (l, v) => {
+    if (v === NAO_E_PRODUTO) mudar(l.i, { estado: 'ignorado' });
+    else if (v === NOVO) mudar(l.i, { produto: nomeSugerido(l.lido), corredor: null, escrever: true });
+    else { const a = porChave.get(chaveDoArtigo(v)); mudar(l.i, { produto: v, corredor: (a && a.corredor) || null, escrever: false }); }
+  };
   const [verIgnorados, setVerIgnorados] = useState(false);
   const novos = linhas.filter(l => l.estado === 'novo');
   const ligados = linhas.filter(l => l.estado === 'ligado');
@@ -58,30 +81,39 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar }) {
       {novos.length ? (
         <View style={{ gap: S.md }}>
           <SectionTitle t={t}>{`Novos · ${novos.length}`}</SectionTitle>
-          {novos.map(l => (
+          {novos.map(l => {
+            const artigo = artigoDe(l);
+            return (
             <View key={l.i} style={{ gap: S.sm, paddingBottom: S.md, borderBottomWidth: 1, borderBottomColor: t.divider }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-                <TextInput value={l.produto} onChangeText={(v) => mudar(l.i, { produto: v.slice(0, 80) })}
-                  accessibilityLabel={`Nome do produto lido como ${l.lido}`} placeholder="Nome do produto"
-                  placeholderTextColor={t.text3}
-                  style={{ flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row,
-                    paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
+                <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+                  {`Na fatura: ${l.lido}${quantidade(l)}`}
+                </Text>
                 <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{EUR(l.valor)}</Text>
               </View>
-              <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
-                {`Na fatura: ${l.lido}${quantidade(l)}${l.parecido ? ' · parecido com um produto da casa' : ''}`}
-              </Text>
-              {aviso(l)}
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: S.md }}>
-                <View style={{ flex: 1 }}>
+              <CampoDeEscolha t={t} rotulo="É o artigo da casa" titulo="Que artigo da casa é este?" sub={`Na fatura: ${l.lido}`}
+                valor={artigo ? artigo.nome : NOVO} opcoes={opcoesDoArtigo(l)}
+                aoEscolher={(v) => escolherArtigo(l, v)} />
+              {artigo ? (
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: artigo.naLista ? t.actFg : t.text3 }}>
+                  {artigo.naLista ? 'Está na lista desta ida' : `${artigo.corredor && artigo.corredor !== SEM_CORREDOR ? artigo.corredor : 'Sem corredor'} · dos artigos da casa`}
+                </Text>
+              ) : (
+                <>
+                  <TextInput value={l.produto} onChangeText={(v) => mudar(l.i, { produto: v.slice(0, 80), escrever: true })}
+                    accessibilityLabel={`Nome do produto lido como ${l.lido}`} placeholder="Nome do produto"
+                    placeholderTextColor={t.text3}
+                    style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row,
+                      paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
                   <CampoDeEscolha t={t} rotulo="Corredor" titulo="Corredor" sub={`Onde fica «${l.produto || l.lido}» na lista`}
                     valor={l.corredor || ''} opcoes={opcoesDeCorredor}
                     aoEscolher={(v) => mudar(l.i, { corredor: v })} />
-                </View>
-                {botaoPequeno('Ignorar', () => mudar(l.i, { estado: 'ignorado' }), `Ignorar ${l.lido}`)}
-              </View>
+                </>
+              )}
+              {aviso(l)}
             </View>
-          ))}
+            );
+          })}
         </View>
       ) : null}
 
@@ -97,7 +129,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar }) {
                 <View style={{ flex: 1, gap: 1 }}>
                   <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }} numberOfLines={1}>{l.produto}</Text>
                   <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }} numberOfLines={1}>
-                    {`${l.corredor && l.corredor !== SEM_CORREDOR ? l.corredor : 'Sem corredor'}${quantidade(l)}`}
+                    {`${l.corredor && l.corredor !== SEM_CORREDOR ? l.corredor : 'Sem corredor'}${quantidade(l)}${naLista(l.produto) ? ' · na lista desta ida' : ''}`}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 1 }}>

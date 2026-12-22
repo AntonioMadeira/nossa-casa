@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.34.1';
+export const APP_VERSION = '1.35.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -55,7 +55,8 @@ export const AREAS = [
       'O extrato de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
       'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
-      'O PDF de uma fatura de supermercado traz também os produtos: os novos arrumam-se num corredor, os conhecidos mostram a diferença para a última vez, e a fatura avisa quando outra loja vendeu o mesmo mais barato',
+      'O PDF de uma fatura de supermercado traz também os produtos: os novos ligam-se a um artigo da casa ou arrumam-se num corredor, os conhecidos mostram a diferença para a última vez, e a fatura avisa quando outra loja vendeu o mesmo mais barato',
+      'Registar uma fatura tira da lista de compras os artigos que vieram nela — os que a fatura mostra em «Da lista desta ida», menos os desmarcados e os habituais',
       'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. Em fevereiro, o Início conta os dias até 25/02',
     ] },
 
@@ -89,6 +90,7 @@ export const AREAS = [
       'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
+      'Uma fatura lida em PDF propõe para cada produto o artigo da lista com o mesmo nome, e ao registá-la saem da lista os que vieram — menos os habituais e os que se desmarcarem',
       '«Pôr na lista», no topo: ao escrever aparecem os artigos que a casa já comprou, com «Pôr»; só se cria um novo quando o nome não existe. Só os adultos',
       'Cada artigo tem um ritmo — cada ida, semanal, quinzenal, mensal ou só quando pedir. O habitual é «Cada ida». Os que passaram esse tempo desde a última compra aparecem em «Está na altura», com «Pôr» e «Ainda há»; a última compra calcula-se das idas fechadas e das faturas',
       '«Artigos da casa», por baixo da lista: todos os que a casa já comprou, por corredor, e o ritmo de cada um',
@@ -190,6 +192,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.35.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'A fatura conhece a lista: ao confirmar o PDF de uma fatura, cada produto novo vem proposto como o artigo da lista ou da casa com o mesmo nome — «LEITE MEIO GORDO 1L» passa a «Leite meio-gordo» —, num campo «É o artigo da casa» que também aceita «Artigo novo» e «Não é produto»' },
+  { v: '1.35.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: '«Da lista desta ida»: a fatura mostra os artigos da lista que vieram nela, marcados para sair, e o botão diz «Registar X € e tirar N da lista». Desmarca-se o que veio mas ainda falta; os habituais ficam sempre para a ida seguinte' },
   { v: '1.34.1', d: '22/12/2026', k: 'corrigido', a: 'A App', t: 'As grafias de antes do Acordo Ortográfico passaram às de agora: «Extrato» em vez de «Extracto» no Dinheiro, «Esta ação» no Perfil, e «atualizada» no aviso de uma ficha de saúde' },
   { v: '1.34.1', d: '22/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'No computador, o botão «Registar» de uma fatura lida ocupa a largura do fundo da folha, em vez de ficar pequeno e encostado à esquerda' },
   { v: '1.34.1', d: '22/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'Ao ler uma fatura, o campo do nome da loja diz «Ex: Continente», e a explicação passa para baixo dele — no telemóvel cortava-se a meio' },

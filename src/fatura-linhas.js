@@ -305,3 +305,33 @@ export function aplicarConfirmacao(produtos, linhas, { nif, loja, dia, semCorred
   }
   return { lista, mudados: [...mudados], observacoes };
 }
+
+// ── A fatura e a lista de compras (22/12/2026, desenho A de
+// `design/ligar-faturas-a-lista.dc.html`, «avança com o da própria fatura») ──
+//
+// Os artigos da lista também se reconhecem: um artigo que só esteve na lista
+// (ainda não é produto) entra como produto SEM escritas de loja, e a
+// parecença propõe-no — «CAFE MOIDO 250G» dá «Café moído · 250 g». Confirmar
+// a linha cria o produto com o nome do artigo, e a ligação fica.
+// `lista`: [{ label, s }].
+export function produtosComALista(produtos, lista) {
+  const tem = new Set((produtos || []).map(p => chaveDoArtigo(p.nome)));
+  const mais = [];
+  for (const i of lista || []) {
+    const k = chaveDoArtigo(i.label);
+    if (!k || tem.has(k)) continue;
+    tem.add(k);
+    mais.push({ nome: String(i.label).trim(), corredor: i.s && i.s !== '-' ? i.s : null, ignorar: false, lidos: [] });
+  }
+  return [...(produtos || []), ...mais];
+}
+
+// Os artigos da lista que vieram nesta fatura: os que uma linha confirmada
+// (nova ou reconhecida, não ignorada) aponta pelo nome. Uma vez cada.
+// `lista`: [{ id, label, staple }].
+export function vieramNaFatura(linhas, lista) {
+  const chaves = new Set((linhas || [])
+    .filter(l => l.tipo !== 'desconto' && (l.estado === 'novo' || l.estado === 'ligado') && String(l.produto || '').trim())
+    .map(l => chaveDoArtigo(l.produto)));
+  return (lista || []).filter(i => chaves.has(chaveDoArtigo(i.label)));
+}
