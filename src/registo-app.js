@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.38.0';
+export const APP_VERSION = '1.39.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -87,7 +87,7 @@ export const AREAS = [
       'Cada artigo altera-se e arrasta-se para o lugar certo dentro do corredor; sem corredor, fica no «-»',
       'Um artigo pode ser «Só os adultos» (uma prenda) ou «Só eu» — esse só o vê quem o pediu',
       'Cada artigo marca-se como apanhado ou sem stock, e os dois telemóveis veem o mesmo',
-      'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual',
+      'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual. E entram nela, sozinhos, os artigos cujo ritmo vence até ao dia da próxima ida',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
       'Uma fatura lida em PDF propõe para cada produto o artigo da lista com o mesmo nome, e ao registá-la saem da lista os que vieram — menos os habituais e os que se desmarcarem',
@@ -192,6 +192,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.39.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'Os semanais, quinzenais e mensais entram sozinhos na lista: ao fechar a conta de uma ida, os artigos cujo ritmo vence até ao dia da próxima entram nela, com «Pelo ritmo» por baixo do nome. Os «Só quando pedir» nunca entram' },
   { v: '1.38.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'Arrumar os Artigos da casa: cada artigo aberto tem «Mudar o nome» — as compras, os preços e as faturas com o nome antigo continuam a contar, e a lista passa ao nome novo — e «Tirar», que o deixa de sugerir até voltar a ser comprado ou posto na lista' },
   { v: '1.37.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: 'A ficha de um produto, em «Produtos e preços», tem também o ritmo — «De quanto em quanto tempo», por baixo do corredor —, o mesmo que se escolhe nos Artigos da casa' },
   { v: '1.36.0', d: '22/12/2026', k: 'novo', a: 'Compras', t: '«Juntar com outro…» nos Artigos da casa: dois artigos que são o mesmo escrito de duas maneiras — «Bananas da Madeira» e «Banana · 1 kg» — passam a ser um. As compras, os preços e as faturas de um contam no outro, e desfaz-se com «Desligar» na ficha do produto' },

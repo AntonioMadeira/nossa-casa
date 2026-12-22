@@ -190,6 +190,20 @@ export function estaNaAltura(a) {
   return a.desde == null || a.desde >= r.dias;
 }
 
+// Os que ENTRAM SOZINHOS na próxima ida (22/12/2026). Ao fechar uma ida, a
+// app olha para a seguinte: entra quem vai estar na altura no DIA dela —
+// `horizonte` dias à frente —, e não só quem já está hoje. Um semanal
+// comprado há cinco dias entra numa ida daqui a três; um mensal comprado há
+// uma semana, não. O catálogo tem de já contar as compras da ida que fecha e
+// ter na lista o que passa para a seguinte (esses não entram outra vez).
+// «Só quando pedir» nunca entra.
+export function entramNaProxima(catalogo, horizonte = 7) {
+  const h = Math.max(0, Math.round(Number(horizonte) || 0));
+  const mais = (d) => (d == null ? null : d + h);
+  return (catalogo || []).filter(a => ritmoDe(a.ritmo).dias != null
+    && estaNaAltura({ ...a, desde: mais(a.desde), aindaHa: mais(a.aindaHa) }));
+}
+
 // O que dizer debaixo do nome: o ritmo e a última vez.
 export function quandoFoi(a) {
   const r = ritmoDe(a.ritmo).titulo.toLowerCase();

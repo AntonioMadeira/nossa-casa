@@ -50,7 +50,7 @@ test('fechar a ida deixa os habituais e o que não se apanhou, por apanhar', () 
 test('com servidor, fecha-se primeiro e só depois a seguinte recebe os artigos', () => {
   const fonte = fs.readFileSync(path.join(__dirname, '../src/store.jsx'), 'utf8');
   const fecho = fonte.slice(fonte.indexOf('const fecharIdaAsCompras'), fonte.indexOf('const passarParaAIdaSeguinte'));
-  expect(fecho).toMatch(/sync\.alterarListaDeCompras\(lista, \{ fechadaEm: TODAY_KEY, total \}\)\s*\.then\(\(\) => \(ses && passam\.length \? passarParaAIdaSeguinte\(ses, passam\)/);
+  expect(fecho).toMatch(/sync\.alterarListaDeCompras\(lista, \{ fechadaEm: TODAY_KEY, total \}\)\s*\.then\(\(\) => \(ses && \(passam\.length \|\| entram\.length\) \? passarParaAIdaSeguinte\(ses, \[\.\.\.passam, \.\.\.entram\]\)/);
   expect(fecho).toMatch(/const passam = allItems\(\)\.filter\(i => i\.staple \|\| estadoDe\(i\) !== 'done'\)/);
   const passar = fonte.slice(fonte.indexOf('const passarParaAIdaSeguinte'), fonte.indexOf('// ── Registar uma despesa'));
   for (const campo of ['rotulo: i.label', 'corredor:', 'pedidoPor: idDoMembro(dono)', 'habitual: !!i.staple', 'estimativa: i.est', "visibilidade: i.vis || 'familia'"]) {

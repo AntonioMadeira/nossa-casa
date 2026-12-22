@@ -152,6 +152,16 @@ A barra do carrinho é azul, âmbar acima de 80 % do livre do envelope Mercearia
 de 100 %. Fechar a conta escreve o total em `registered`, acrescenta ao `compras`, e divide com o
 outro adulto se `splitHalf`.
 
+**O que entra sozinho na ida seguinte** (1.39.0): no mesmo fecho, `entramNaProxima`
+(`src/artigos-da-casa.js`) escolhe do catálogo — já com as compras da ida que fecha e com o que passa
+na lista — os artigos que vão estar na altura no DIA da próxima ida: o dia planeado, se for depois de
+hoje, ou daqui a sete dias. Um semanal comprado hoje entra na ida da semana seguinte, não numa daqui a
+cinco dias; um mensal nunca comprado entra já; «Só quando pedir» nunca; um tirado não. Entram com
+«Pelo ritmo · {ritmo}» por baixo do nome e sem dono no servidor (o outro telemóvel vê-os sem a
+frase), e uma linha no registo diz quais foram. É no fecho, e não ao abrir a app, porque só um
+telemóvel fecha a ida — dois a acrescentar ao mesmo tempo eram artigos em duplicado. Sem campo novo
+no servidor.
+
 **O que passa para a ida seguinte** (1.33.8): os habituais e tudo o que não ficou apanhado (`open`
 ou `skip`), outra vez por apanhar; só sai o que se apanhou e não é habitual. Com servidor, a lista
 que fecha guarda os seus artigos como histórico; primeiro fecha-se, depois abre-se a seguinte e os

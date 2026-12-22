@@ -12,7 +12,7 @@ import { diasDaCasa, CAMADAS_POR_OMISSAO, CALENDARIO_ESCOLAR, calendarioEscolar,
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas, chaveDoArtigo } from './precos';
-import { artigosDaCasa, escritaJunta, juntosDe, precosComJuntos } from './artigos-da-casa';
+import { artigosDaCasa, escritaJunta, juntosDe, precosComJuntos, entramNaProxima, ritmoDe } from './artigos-da-casa';
 
 // O último id de artigo criado neste aparelho — ver o `criarArtigo`.
 let ultimoIdDeArtigo = 0;
@@ -4674,8 +4674,35 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     const estadoDe = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
     const passam = allItems().filter(i => i.staple || estadoDe(i) !== 'done');
     const ficam = new Set(passam.map(i => i.id));
-    set(x => ({
-      registo: maisRegisto(x, `Ida às compras fechada${loja ? ` · ${loja}` : ''} · ${EUR(total)}`, 'Compras'),
+    // ⚠ E O QUE ENTRA SOZINHO (22/12/2026): os artigos cujo ritmo vence até à
+    // próxima ida — o dia planeado, se for depois de hoje, ou daqui a uma
+    // semana. O catálogo conta já o que se comprou nesta ida (o histórico
+    // ainda não o tem: o `s` é o de antes do fecho) e tem na lista o que passa.
+    // É aqui, no fecho, e não ao abrir a app, porque só UM telemóvel fecha a
+    // ida: dois a acrescentar ao mesmo tempo eram artigos em duplicado.
+    const comprados = allItems().filter(i => estadoDe(i) === 'done');
+    const catalogo = artigosDaCasa({
+      produtos: s.produtos || [], precos: s.precos || [], lista: passam,
+      historico: [{ at: Date.now(), artigos: comprados.map(i => ({ rotulo: i.label, corredor: i.s })) }, ...(s.shopHistory || [])],
+    });
+    const diasAte = daysUntil((s.shopPlan || {}).day);
+    const seccoesDaCasa = listaDeSeccoes(s);
+    const entram = entramNaProxima(catalogo, diasAte > 0 ? diasAte : 7).map((a) => {
+      ultimoIdDeArtigo = Math.max(Date.now(), ultimoIdDeArtigo + 1);
+      return {
+        id: 'art-' + ultimoIdDeArtigo, label: a.nome,
+        s: a.corredor && seccoesDaCasa.includes(a.corredor) ? a.corredor : SEM_CORREDOR,
+        est: a.preco || 0, staple: a.ritmo === 'cada-ida', vis: 'familia',
+        by: `Pelo ritmo · ${ritmoDe(a.ritmo).titulo.toLowerCase()}`,
+      };
+    });
+    const fraseDosQueEntram = entram.length === 1
+      ? `«${entram[0].label}» entrou sozinho na próxima ida, pelo ritmo`
+      : `${entram.length} artigos entraram sozinhos na próxima ida, pelo ritmo: ${entram.map(i => i.label).join(', ')}`;
+    set(x => {
+      const comOFecho = maisRegisto(x, `Ida às compras fechada${loja ? ` · ${loja}` : ''} · ${EUR(total)}`, 'Compras');
+      return {
+      registo: entram.length ? maisRegisto({ registo: comOFecho }, fraseDosQueEntram, 'Compras') : comOFecho,
       // ⚠ A IDA TERMINA AQUI, e não só no servidor (15/09/2026).
       //
       // Isto escrevia uma linha de registo e mais nada. Com servidor o lixo era
@@ -4691,11 +4718,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       status: {},
       // Ficam os que passam, sem o `idServidor` da lista que fecha: lá
       // continuam como o histórico desta ida, e na lista nova são linhas novas.
-      newItems: (x.newItems || []).filter(i => ficam.has(i.id)).map(({ idServidor, ...i }) => i),
+      newItems: [...(x.newItems || []).filter(i => ficam.has(i.id)).map(({ idServidor, ...i }) => i), ...entram],
       // As sementes da demonstração não estão no `newItems`: a que foi
       // comprada e não é habitual sai por aqui.
       itemGone: Object.fromEntries((x.clearedSeeds ? [] : ITEMS).filter(i => !ficam.has(i.id)).map(i => [i.id, true])),
-    }));
+      };
+    });
     const lista = listaAberta();
     if (sync && lista) {
       set(x => ({ shopPlan: { ...x.shopPlan, idServidor: null } }));
@@ -4704,7 +4732,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       // passam — duas listas abertas ao mesmo tempo seriam duas idas.
       const ses = sync.sessao();
       sync.alterarListaDeCompras(lista, { fechadaEm: TODAY_KEY, total })
-        .then(() => (ses && passam.length ? passarParaAIdaSeguinte(ses, passam) : null))
+        .then(() => (ses && (passam.length || entram.length) ? passarParaAIdaSeguinte(ses, [...passam, ...entram]) : null))
         .catch((e) => { console.warn('A ida seguinte não recebeu os artigos:', e && e.message); });
     }
   };
@@ -4725,7 +4753,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         const semCorredor = !i.s || i.s === SEM_CORREDOR;
         // O dono: o `by` é o nome (artigo criado aqui) ou a frase do servidor.
         // Um habitual vindo do servidor diz «Artigo habitual» e sobe sem dono.
-        const dono = (/^Adicionado por (.+)$/.exec(i.by || '') || [])[1] || i.by;
+        // O que entrou pelo ritmo («Pelo ritmo · …») não tem dono: foi a casa.
+        const dono = /^Pelo ritmo/.test(i.by || '') ? null : (/^Adicionado por (.+)$/.exec(i.by || '') || [])[1] || i.by;
         return sync.artigoDeCompras({
           casa: ses.casa, lista: novaLista, rotulo: i.label,
           corredor: semCorredor ? null : ((ids || {})[i.s] || seccaoNoServidor(i.s)),
