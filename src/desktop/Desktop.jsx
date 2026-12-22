@@ -1262,7 +1262,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
                     <Pressable onPress={() => pedir('gerir', { id: i.id })} accessibilityRole="button" accessibilityLabel={`Gerir ${i.label}`}
                       style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md + S.xs, opacity: pressed ? 0.6 : 1 })}>
                       <Texto t={t} fraco={feito} riscado={feito}>{i.label}</Texto>
-                      {i.by ? <Nota t={t}>{i.by}</Nota> : null}
+                      {st.fraseDoArtigo(i) ? <Nota t={t}>{st.fraseDoArtigo(i)}</Nota> : null}
                     </Pressable>
                     <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>~ {EUR(precoDe(i, loja).valor)}</Text>
                   </Linha>

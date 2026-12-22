@@ -152,6 +152,12 @@ A barra do carrinho é azul, âmbar acima de 80 % do livre do envelope Mercearia
 de 100 %. Fechar a conta escreve o total em `registered`, acrescenta ao `compras`, e divide com o
 outro adulto se `splitHalf`.
 
+**A frase segue o ritmo** (1.40.0): o `by` de um artigo é texto fixo, escrito quando nasceu; a frase
+por baixo do nome calcula-se agora com o ritmo do produto (`fraseDaLista`, `fraseDoArtigo` no store):
+«Artigo habitual» só para «Cada ida», o nome do ritmo para os outros, e quem o pediu a seguir. E
+`ritmoDoArtigo` acerta o habitual dos artigos da lista com esse nome — o habitual É «Cada ida», e é
+o que passa sozinho de ida para ida. O modo criança mostra o `by` tal como está.
+
 **O que entra sozinho na ida seguinte** (1.39.0): no mesmo fecho, `entramNaProxima`
 (`src/artigos-da-casa.js`) escolhe do catálogo — já com as compras da ida que fecha e com o que passa
 na lista — os artigos que vão estar na altura no DIA da próxima ida: o dia planeado, se for depois de

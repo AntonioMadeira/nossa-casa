@@ -12,7 +12,7 @@ import { diasDaCasa, CAMADAS_POR_OMISSAO, CALENDARIO_ESCOLAR, calendarioEscolar,
 import { iconesDosCorredores, donoDeCadaIcone, corredoresPorEscolher,
          ICONE_POR_ESCOLHER } from './icone-do-corredor';
 import { observacao, precosDe, estimativaDe, compararLojas, chaveDoArtigo } from './precos';
-import { artigosDaCasa, escritaJunta, juntosDe, precosComJuntos, entramNaProxima, ritmoDe } from './artigos-da-casa';
+import { artigosDaCasa, escritaJunta, juntosDe, precosComJuntos, entramNaProxima, ritmoDe, fraseDaLista } from './artigos-da-casa';
 
 // O último id de artigo criado neste aparelho — ver o `criarArtigo`.
 let ultimoIdDeArtigo = 0;
@@ -3422,7 +3422,23 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     set(x => ({ registo: maisRegisto(x, `«${a}» saiu dos artigos da casa`, 'Compras') }));
     return null;
   };
-  const ritmoDoArtigo = (nome, corredor, ritmo) => guardarNoProduto(nome, corredor, { ritmo: ritmo || null });
+  // O ritmo de um artigo, e o «habitual» dos artigos da lista com esse nome a
+  // segui-lo (22/12/2026): o habitual é o que passa sozinho de ida para ida, e
+  // é o ritmo «Cada ida». Mudar o ritmo nos Artigos da casa deixava um
+  // quinzenal a passar todas as semanas, a dizer «Artigo habitual».
+  const ritmoDoArtigo = (nome, corredor, ritmo) => {
+    guardarNoProduto(nome, corredor, { ritmo: ritmo || null });
+    if (!ritmo) return;
+    const habitual = ritmo === 'cada-ida';
+    for (const i of allItems()) {
+      if (chaveDoArtigo(i.label) === chaveDoArtigo(nome) && !!i.staple !== habitual) alterarArtigo(i.id, { staple: habitual });
+    }
+  };
+  // A frase debaixo de um artigo da lista, com o ritmo de agora.
+  const fraseDoArtigo = (i) => {
+    const p = i && produtoDaCasa(i.label || '');
+    return fraseDaLista(i && i.by, i && i.staple, p && p.ritmo);
+  };
   // «Ainda há»: a casa olhou para a despensa hoje. Conta como uma compra para a
   // altura — o artigo sai de «Está na altura» até o ritmo vencer outra vez.
   const aindaHaDe = (nome, corredor) => guardarNoProduto(nome, corredor, { aindaHaEm: TODAY_KEY.slice(1) });
@@ -7738,7 +7754,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, juntarArtigos, mudarNomeDoArtigo, tirarDosArtigos, ritmoDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
+    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, juntarArtigos, mudarNomeDoArtigo, tirarDosArtigos, ritmoDoArtigo, fraseDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,

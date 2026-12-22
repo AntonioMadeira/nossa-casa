@@ -204,6 +204,23 @@ export function entramNaProxima(catalogo, horizonte = 7) {
     && estaNaAltura({ ...a, desde: mais(a.desde), aindaHa: mais(a.aindaHa) }));
 }
 
+// A frase debaixo de um artigo DA LISTA (22/12/2026). O `by` é texto fixo —
+// «Artigo habitual», «Adicionado por Rita», «Pelo ritmo · mensal» —, escrito
+// quando o artigo nasceu; o ritmo muda depois, nos Artigos da casa ou em
+// Produtos e preços. A frase segue o ritmo de AGORA: «Artigo habitual» só
+// para «Cada ida», o nome do ritmo para os outros, e o resto da frase (quem
+// o pediu) fica. `ritmo` é o do produto, ou nulo quando a casa não o escolheu
+// — aí vale o habitual da lista.
+const SO_O_RITMO = /^(Artigo habitual|Pelo ritmo)(?: · (?:cada ida|semanal|quinzenal|mensal|só quando pedir))?(?: · |$)/i;
+export function fraseDaLista(by, staple, ritmo) {
+  const resto = String(by || '').replace(SO_O_RITMO, '').trim();
+  const r = ritmo || (staple ? 'cada-ida' : null);
+  const titulo = r === 'cada-ida' ? 'Artigo habitual'
+    : r && ritmoDe(r).dias ? ritmoDe(r).titulo : null;
+  if (!titulo) return resto;
+  return resto ? `${titulo} · ${resto}` : titulo;
+}
+
 // O que dizer debaixo do nome: o ritmo e a última vez.
 export function quandoFoi(a) {
   const r = ritmoDe(a.ritmo).titulo.toLowerCase();

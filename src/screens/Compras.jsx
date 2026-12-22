@@ -373,7 +373,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                             {i.vis === 'so-eu' ? (
                               <Pill label="Só eu" fg={t.text3} bg={t.subtle} border={t.border} />
                             ) : null}
-                            <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{i.by}</Text>
+                            <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{st.fraseDoArtigo(i)}</Text>
                           </View>
                         </View>
                         <Text style={{ fontFamily: FONT.ui, fontSize: 13,
