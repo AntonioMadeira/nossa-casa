@@ -49,14 +49,14 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
 
   if (!e) {
     return (
-      <Sheet t={t} title="Extracto" sub="Cada movimento de dinheiro da casa" onClose={onClose}>
+      <Sheet t={t} title="Extrato" sub="Cada movimento de dinheiro da casa" onClose={onClose}>
         {/* ⚠ Diz PORQUÊ, e não só que está vazio. Sem o servidor da casa a
             responder, a app corre local e guarda as somas do mês — não as
             linhas de cada despesa —, e sem linhas não há extracto. Um ecrã
             vazio sem explicação manda a pessoa procurar o defeito no sítio
             errado; já aconteceu com o «a Google está mal configurada». */}
         <Empty t={t} icon="fileText" title="Ainda não há movimentos"
-          hint="O extracto é feito das linhas da base de dados da casa — cada despesa, cada semanada, cada acerto. Sem o servidor da casa a responder, a app corre local e não as guarda." />
+          hint="O extrato é feito das linhas da base de dados da casa — cada despesa, cada semanada, cada acerto. Sem o servidor da casa a responder, a app corre local e não as guarda." />
       </Sheet>
     );
   }
@@ -128,7 +128,7 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
   };
 
   return (
-    <Sheet t={t} title={`Extracto de ${e.nome}`}
+    <Sheet t={t} title={`Extrato de ${e.nome}`}
       sub={e.aberto ? 'Mês em curso · até hoje' : `Mês fechado${e.fechadoEm ? ` a ${dmyDeChave(e.fechadoEm)}` : ''}`}
       onClose={onClose}
       action={<Primary t={t} comum icon="printer" label="Exportar em PDF"
@@ -181,7 +181,7 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
 
         {aVer ? (
           <PreVisualizarPDF t={t} nome={aVer.nome} html={aVer.html}
-            titulo={`Extracto de ${e.nome}`} sub="É isto que sai em PDF"
+            titulo={`Extrato de ${e.nome}`} sub="É isto que sai em PDF"
             onFechar={() => setAVer(null)} />
         ) : null}
       </View>

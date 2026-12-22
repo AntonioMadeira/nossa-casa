@@ -170,6 +170,8 @@ Limite: o nome é a chave — «Café moído · 250 g» e «Café moído 250g» 
 
 **Ordem dos corredores** segue a loja onde se está a comprar.
 
+**Grafia** (1.34.1): a app escreve segundo o Acordo Ortográfico — «Extrato», «ação», «atualizada». O guarda `a-app-fala-portugues-de-portugal` recusa os termos do Brasil e as grafias de antes do Acordo, também numa palavra solta.
+
 ## 2.5 Garantias
 
 ```
@@ -544,7 +546,7 @@ oferece o que ele recusaria.
   repõe-na. Só no desktop — no telemóvel o gesto de voltar é o da própria app.
 - O Dinheiro no desktop (1.20.2): fechar e abrir o mês são um só botão no cabeçalho, que muda
   com o estado do mês; a coluna da direita é uma lista com o nome do mês (contas entre nós,
-  extracto, metas, equipamentos).
+  extrato, metas, equipamentos).
 - O Painel (1.22.0) é uma página só do desktop, entre o Início e o Dinheiro: a casa toda num
   relance. Sete círculos, um por área, na cor do seu estado (urgente, atenção, tudo bem) e
   ordenados por ela; por cima, à largura toda, o pormenor de UMA área de cada vez, que as setas,
@@ -562,7 +564,7 @@ oferece o que ele recusaria.
   - **Tarefas**: Urgentes, Normais e Sem Pressa como títulos na cor da urgência (a mesma `URG`
     do telemóvel, INVARIANTE #6), sem páginas; o Arquivo é uma linha no fim.
   - **Dinheiro**: os envelopes em linhas com barra e um traço no ritmo do mês (dia ÷ dias do mês);
-    as contas fixas por pagar; à direita as contas entre os dois, o extracto, as metas, os
+    as contas fixas por pagar; à direita as contas entre os dois, o extrato, as metas, os
     equipamentos e a administração do mês.
   - **Compras**: uma caixa de entrada rápida (`src/desktop/entradaRapida.js`) — o nome e, no fim,
     o corredor, com ou sem acentos; sem corredor, o primeiro. Escreve pelo `criarArtigo`.

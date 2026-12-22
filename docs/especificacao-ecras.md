@@ -736,7 +736,7 @@ O que se afasta dela, e porquê:
 - **Dinheiro no desktop** (1.20.2): no cabeçalho, à esquerda do «Mover entre envelopes», um
   `BotaoFantasma` do mês, só para administradores — «Fechar {mês}» (ícone `check`) com
   `mesAberto`, «Abrir {mês seguinte}» sem ele. A coluna lateral é UMA secção com o nome do mês,
-  em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extracto,
+  em linhas «rótulo · valor» (`Valor`): contas entre nós (abre o acerto se houver), extrato,
   metas (cada uma com o valor; «Sem metas» abre a nova meta) e equipamentos.
 - **Painel** (1.22.0, o Semáforo de `design/painel-cinco-visuais.dc.html` com o palco de
   `design/painel-rotativo.dc.html`; era o desenho D de 1.21.0, só o dinheiro): item do menu

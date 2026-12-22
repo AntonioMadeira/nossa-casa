@@ -327,12 +327,12 @@ export default function LerFatura({ t, user, onClose }) {
   return (
     <Sheet t={t} title={f.motivo ? 'Fatura Lida' : 'Confirmar a Fatura'} sub="Lida agora · nada saiu deste aparelho" onClose={fechar}
       action={f.motivo ? (
-        <Primary t={t} comum label="Ler outra fatura" onPress={outra} />
+        <Primary t={t} comum largo label="Ler outra fatura" onPress={outra} />
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
           {botaoDeTexto('Ler outra', outra, 'Ler outra fatura')}
           <View style={{ flex: 1 }}>
-            <Primary t={t} comum disabled={!form.envelope || !!repetida || novosSemNome} label={`Registar ${EUR(f.total)}`} onPress={registar} />
+            <Primary t={t} comum largo disabled={!form.envelope || !!repetida || novosSemNome} label={`Registar ${EUR(f.total)}`} onPress={registar} />
           </View>
         </View>
       )}>
@@ -363,10 +363,15 @@ export default function LerFatura({ t, user, onClose }) {
           <View style={{ gap: S.sm }}>
             <Label t={t}>Nome da loja</Label>
             <TextInput value={form.loja} onChangeText={(v) => setForm(x => ({ ...x, loja: v.slice(0, 60) }))}
-              placeholder="O código não traz o nome — a casa lembra-o daqui em diante"
+              placeholder="Ex: Continente"
               placeholderTextColor={t.text3} accessibilityLabel="Nome da loja"
               style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row, paddingHorizontal: S.md,
                 fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
+            {/* ⚠ A explicação era o texto de exemplo do campo, e no telemóvel
+                cortava-se a meio («…daqu», 22/12/2026). Passa para baixo. */}
+            <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+              O código não traz o nome — a casa lembra-o daqui em diante.
+            </Text>
           </View>
 
           {/* Para o IRS de quem: o NIF da fatura diz — ou diz que não diz. */}

@@ -75,7 +75,7 @@ export const O_QUE_SOBE = {
   monthLimits: ['campo', 'O `limites` da linha do mês aberto, um objeto `envelope → limite` guardado como JSON. Muda com o `mudarLimiteDoMes`.', 'alterarMes'],
   monthZero: ['local', 'Marca uma casa que ainda não abriu mês nenhum, e nessas o gasto dos envelopes-semente não conta. Com servidor, quem responde a isso é o `mes` ser nulo; isto fica para a app correr sem servidor, como sempre correu.'],
   monthName: ['local', 'O nome do mês a mostrar. É uma etiqueta do ecrã, calculada da data.'],
-  extractos: ['local', 'O extracto de cada mês — cada movimento de dinheiro, por ordem do tempo, com quem o fez e o saldo a seguir a ele. NÃO é dado: é uma DERIVAÇÃO das linhas do mês (`despesas`, `cofre_movimentos`, `meta_movimentos`, `acertos`, `transferencias`) feita na leitura (`extractosDe`), e refaz-se a cada leitura. Nada se grava ao fechar o mês: um extracto gravado seria um saldo escrito, e é o INVARIANTE #2 ao contrário. Sem servidor fica vazio — a app local guarda as somas do mês, não as linhas.'],
+  extractos: ['local', 'O extrato de cada mês — cada movimento de dinheiro, por ordem do tempo, com quem o fez e o saldo a seguir a ele. NÃO é dado: é uma DERIVAÇÃO das linhas do mês (`despesas`, `cofre_movimentos`, `meta_movimentos`, `acertos`, `transferencias`) feita na leitura (`extractosDe`), e refaz-se a cada leitura. Nada se grava ao fechar o mês: um extrato gravado seria um saldo escrito, e é o INVARIANTE #2 ao contrário. Sem servidor fica vazio — a app local guarda as somas do mês, não as linhas.'],
 
   // ── Compras ───────────────────────────────────────────────────────────────
   newItems: ['linhas', 'A coleção `artigos`, ligada à `listas_compras` da ida às compras.'],
@@ -141,7 +141,7 @@ export const O_QUE_SOBE = {
   clearedSeeds: ['local', 'Se as sementes de demonstração já saíram deste dispositivo. É um facto sobre este telefone, não sobre a casa.'],
   deDemonstracao: ['local', 'Se a app está a correr com a família de demonstração. É o oposto de ter servidor — por definição não sobe.'],
   casaDoServidor: ['local', 'O `id` da casa do servidor que a cópia local deste aparelho reflete. Serve para quem entrar de OUTRA casa no mesmo telemóvel não ver a anterior: se o id mudar, o estado volta a vazio antes da leitura. É o aparelho a saber de quem é a cópia, não dado da casa.'],
-  registo: ['linhas', 'A coleção `registo`, que só se apende. Não há repetidas para juntar: a linha nasce no momento da acção, escrita por quem a fez. E traz o `quem`, que é a única coisa que um registo local nunca podia ter.', 'registoDaCasa'],
+  registo: ['linhas', 'A coleção `registo`, que só se apende. Não há repetidas para juntar: a linha nasce no momento da ação, escrita por quem a fez. E traz o `quem`, que é a única coisa que um registo local nunca podia ter.', 'registoDaCasa'],
 };
 
 // As três respostas possíveis, para a prova as poder verificar.

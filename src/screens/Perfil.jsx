@@ -97,14 +97,14 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
   const APAGAR = {
     repor: {
       titulo: 'Repor Dados de Demonstração',
-      aviso: 'Esta acção substitui a casa pelos dados de demonstração. '
+      aviso: 'Esta ação substitui a casa pelos dados de demonstração. '
         + 'O que esta família escreveu — eventos, tarefas, despesas, cofres — sai. Não se desfaz.',
       rotulo: 'Repor a demonstração',
       fazer: async () => { resetDemo(); },
     },
     zero: {
       titulo: 'Começar de Zero',
-      aviso: 'Esta acção apaga os dados desta casa — eventos, tarefas, despesas, '
+      aviso: 'Esta ação apaga os dados desta casa — eventos, tarefas, despesas, '
         + 'cofres, equipamentos e preços — NESTE APARELHO E NO SERVIDOR. '
         + 'Os membros e os papéis ficam. Não se desfaz.',
       rotulo: 'Apagar os dados da casa',

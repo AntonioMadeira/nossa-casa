@@ -25,7 +25,20 @@ const BRASIL = [
   'gênero', 'tênis', 'higiênico', 'segure firme', 'tem como', 'viram semanada', 'vira observações',
   'carregando', 'salvando', 'enviando', 'baixando', 'processando', 'aguardando', 'buscando',
 ];
-const PROCURA = new RegExp(`(?<![\\wà-ÿ])(${BRASIL.map(p => p.replace(/ /g, '\\s+')).join('|')})(?![\\wà-ÿ])`, 'i');
+// E as grafias de ANTES do Acordo Ortográfico (22/12/2026, «e o resto da
+// lista?»): «Esta acção», «Extracto de dezembro», «vêem», «actualizada». A app
+// escreve como o Acordo — a mesma palavra com duas grafias lia-se como desleixo.
+const ANTES_DO_ACORDO = [
+  'acção', 'acções', 'actual', 'actuais', 'actualizar', 'actualiza', 'actualizada', 'actualizado',
+  'actualização', 'actualmente', 'activar', 'activa', 'activo', 'activado', 'activada', 'desactivar',
+  'desactiva', 'desactivado', 'desactivada', 'desactivava', 'exacto', 'exacta', 'exactamente', 'óptimo',
+  'direcção', 'colecção', 'factura', 'facturas', 'eléctrico', 'eléctrica', 'selecção', 'protecção',
+  'afectar', 'afecta', 'afectado', 'vêem', 'lêem', 'crêem', 'dêem', 'extracto', 'extractos', 'adoptar',
+  'objectivo', 'objectivos', 'colectivo', 'espectáculo', 'recepção', 'projecto', 'correcção', 'correcto',
+  'correcta', 'inspecção', 'excepção', 'excepto', 'efectuar', 'efectivo', 'respectivo', 'respectiva',
+];
+const ANTES = new RegExp(`^(${ANTES_DO_ACORDO.join('|')})$`, 'i');
+const PROCURA = new RegExp(`(?<![\\wà-ÿ])(${[...BRASIL, ...ANTES_DO_ACORDO].map(p => p.replace(/ /g, '\\s+')).join('|')})(?![\\wà-ÿ])`, 'i');
 
 const semComentarios = (txt) => txt
   .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
@@ -33,7 +46,7 @@ const semComentarios = (txt) => txt
 
 const LITERAL = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`|>([^<>{}\n]*[A-Za-zÀ-ÿ][^<>{}\n]*)</g;
 
-test('nenhum texto da interface usa um termo do português do Brasil', () => {
+test('nenhum texto da interface usa um termo do português do Brasil, nem uma grafia de antes do Acordo', () => {
   const achados = [];
   for (const f of ficheiros(RAIZ)) {
     const rel = path.relative(RAIZ, f).split(path.sep).join('/');
@@ -41,6 +54,12 @@ test('nenhum texto da interface usa um termo do português do Brasil', () => {
     const txt = semComentarios(fs.readFileSync(f, 'utf8'));
     for (const m of txt.matchAll(LITERAL)) {
       let s = m[1] ?? m[2] ?? m[3] ?? m[4];
+      // ⚠ Uma palavra SOZINHA com maiúscula também é texto — um título, um
+      // rótulo («Extracto» na coluna do Dinheiro escapou-se por ser uma só).
+      if (s && /^[A-ZÀ-Ý][a-zà-ÿ]+$/.test(s.trim()) && ANTES.test(s)) {
+        achados.push(`${rel}:${txt.slice(0, m.index).split('\n').length} «${s.trim()}»`);
+        continue;
+      }
       if (!s || !/[a-zà-ÿ]{3,}\s+[a-zà-ÿ]/i.test(s)) continue;     // frases, não chaves
       s = s.replace(/\$\{[^}]*\}/g, ' ');                       // o código dentro de `${…}` não é texto
       if (historia) s = s.replace(/«[^»]*»/g, ' ');
@@ -59,4 +78,8 @@ test('o guarda apanha o que deve apanhar', () => {
   expect(PROCURA.test('Desligar tira esta escrita')).toBe(false);
   expect(PROCURA.test('Vai para o arquivo')).toBe(false);
   expect(PROCURA.test('Controlo da casa')).toBe(false);
+  expect(PROCURA.test('Esta acção apaga a casa')).toBe(true);
+  expect(PROCURA.test('Extracto de dezembro')).toBe(true);
+  expect(PROCURA.test('Extrato de dezembro')).toBe(false);
+  expect(PROCURA.test('o contacto do técnico')).toBe(false);
 });

@@ -1277,7 +1277,7 @@ export async function registoDaCasa({ casa, texto, quem, quando, area }) {
 // ⚠ E só quando o travão está FECHADO. Num servidor de casa não há nada a
 // esconder de quem já lá tem a ficha inteira, e um diário mais pobre do que
 // precisa de ser também é um defeito.
-export const TEXTO_NEUTRO_DE_SAUDE = 'Uma ficha de saúde foi actualizada';
+export const TEXTO_NEUTRO_DE_SAUDE = 'Uma ficha de saúde foi atualizada';
 
 export const textoDoRegisto = (texto, area) => (
   String(area || '') === 'Saúde' && !saudeSincroniza()

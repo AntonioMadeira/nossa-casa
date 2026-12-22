@@ -80,7 +80,9 @@ describe('os botões compactos no desktop', () => {
     expect(ui).toMatch(/compacto \? \{ paddingHorizontal: S\.lg, \.\.\.\(largo \? \{\} : \{ alignSelf: 'flex-start' \}\) \} : \{\}/);
     const largos = require('fs').readdirSync(require('path').join(__dirname, '..', 'src'), { recursive: true })
       .filter(f => /\.jsx$/.test(f)).filter(f => /<Primary\b[^>]*\blargo\b/.test(ler(`src/${f.replace(/\\/g, '/')}`)));
-    expect(largos.map(f => f.replace(/\\/g, '/'))).toEqual(['sheets/FichaEquipamento.jsx']);
+    // E o fundo da fatura lida (22/12/2026): «Registar X €» numa fila com
+    // «Ler outra» ficava pequeno e encostado à esquerda — a mesma queixa da ficha.
+    expect(largos.map(f => f.replace(/\\/g, '/')).sort()).toEqual(['LerFatura.jsx', 'sheets/FichaEquipamento.jsx']);
     expect(ui).toMatch(/largura === 'conteudo' \|\| compacto \? \{ paddingHorizontal: 14 \} : \{ flex: 1 \}/);
     const perfil = ler('src/screens/Perfil.jsx');
     expect(perfil).toMatch(/const apagarBotao = comoPagina \? \{ minHeight: VISIVEL, paddingHorizontal: S\.lg \} : \{ flex: 1, minHeight: 44 \};/);

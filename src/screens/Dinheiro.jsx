@@ -314,14 +314,14 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
             // fazia coisa nenhuma (21/12/2026, a ronda dos popups). A folha
             // sabe dizer porque está vazia; tem é de abrir.
             <Pressable onPress={() => setExtracto(e || { vazio: true })} accessibilityRole="button"
-              accessibilityLabel={`Extracto de ${nome} · ${plural(quantos, 'movimento', 'movimentos')}`}
+              accessibilityLabel={`Extrato de ${nome} · ${plural(quantos, 'movimento', 'movimentos')}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md,
                 minHeight: 44, marginTop: S.xs, paddingTop: S.md,
                 borderTopWidth: 1, borderTopColor: t.divider, opacity: pressed ? 0.6 : 1 })}>
               <Icon name="fileText" size={20} color={t.titulo} />
               <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                 <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 14.5, color: t.text2 }}>
-                  {`Extracto de ${nome}`}
+                  {`Extrato de ${nome}`}
                 </Text>
                 <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
                   {quantos > 0

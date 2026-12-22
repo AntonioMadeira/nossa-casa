@@ -355,7 +355,7 @@ export function documentoDoExtracto({ extracto, casa, hoje, quemImprime = null, 
   const estado = e.aberto ? 'mês em curso' : `mês fechado${e.fechadoEm ? ` a ${escapar(dmyDeChave(e.fechadoEm))}` : ''}`;
 
   return paginaDaApp({
-    titulo: `Extracto de ${e.nome}`,
+    titulo: `Extrato de ${e.nome}`,
     origem: `Casa ${escapar(casa)} · ${estado} · exportado a ${escapar(dayLabel(hoje).replace('Hoje · ', ''))}`,
     corpo,
     aviso: 'Documento gerado pela aplicação Nossa Casa. Contém o dinheiro da casa — não é para as crianças.',

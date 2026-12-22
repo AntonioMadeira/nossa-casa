@@ -527,8 +527,8 @@ function DinheiroDesktop({ t, user, onEquip }) {
             <Valor t={t} rotulo="Contas entre nós"
               valor={acertado ? 'Tudo acertado' : `${oNome(acerto.devedor)} deve ${EUR(acerto.valor)}`}
               onPress={acertado ? null : () => pedir('settle')} acao="Acertar contas" />
-            <Valor t={t} rotulo="Extracto" valor={plural(nMov, 'movimento', 'movimentos')}
-              onPress={() => pedir('extracto')} acao="Ver o extracto" />
+            <Valor t={t} rotulo="Extrato" valor={plural(nMov, 'movimento', 'movimentos')}
+              onPress={() => pedir('extrato')} acao="Ver o extrato" />
             {/* O IRS do ano (21/12/2026), por pessoa — e, em fevereiro, o prazo. */}
             <Valor t={t} rotulo={`IRS de ${anoDoIrs()}`}
               valor={prazoDoIrs(TODAY) ? `até 25/02 · ${plural(prazoDoIrs(TODAY).dias, 'dia', 'dias')}` : 'por pessoa'}
