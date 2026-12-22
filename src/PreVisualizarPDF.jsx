@@ -124,7 +124,7 @@ export default function PreVisualizarPDF({ t, nome, html, titulo, sub, acento, o
 
         <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 17, color: t.text3 }}>
           {Platform.OS === 'web'
-            ? 'É isto que vai sair. Role dentro da moldura para ver o resto.'
+            ? 'É isto que vai sair. Deslize dentro da moldura para ver o resto.'
             : 'É isto que vai sair.'}
         </Text>
 

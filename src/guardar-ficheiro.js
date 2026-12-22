@@ -118,7 +118,7 @@ async function pdfNoTelemovel(nome, html) {
     const partilha = await import('expo-sharing');
     if (!(await partilha.isAvailableAsync())) {
       return { ok: false,
-        motivo: 'O PDF foi criado, mas este dispositivo não tem como o abrir ou guardar.' };
+        motivo: 'O PDF foi criado, mas este dispositivo não consegue abri-lo nem guardá-lo.' };
     }
     await partilha.shareAsync(uri, {
       mimeType: 'application/pdf', UTI: 'com.adobe.pdf',

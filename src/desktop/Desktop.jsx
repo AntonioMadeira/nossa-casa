@@ -1221,7 +1221,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
             flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg }}>
             <Icon name="plus" size={18} color={t.titulo} />
             <TextInput value={entrada} onChangeText={setEntrada} onSubmitEditing={acrescentar} blurOnSubmit={false}
-              accessibilityLabel="Acrescentar um artigo à lista" placeholder="Acrescentar — por exemplo: iogurtes laticínios"
+              accessibilityLabel="Acrescentar um artigo à lista" placeholder="Acrescentar — por exemplo: iogurtes lacticínios"
               placeholderTextColor={t.text3} returnKeyType="done"
               style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 15, color: t.text1, outlineStyle: 'none' }} />
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>Enter</Text>

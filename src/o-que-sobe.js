@@ -88,7 +88,7 @@ export const O_QUE_SOBE = {
   shopHistory: ['linhas', 'As últimas dez `listas_compras` FECHADAS, com o `total` que a ida custou. Era uma lista escrita no telefone de quem foi ao supermercado: quem não tinha ido via o histórico vazio.', 'shopHistory'],
   precos: ['linhas', 'A coleção `precos` (21/12/2026): uma observação por produto, loja, dia e valor, aditiva e com índice único — a mesma compra não entra duas vezes. Sobe pela fila ao fechar a conta das compras e ao registar uma fatura com produtos. Só os adultos a leem; lê-se o último ano. O histórico de antes desse dia fica neste aparelho e junta-se ao do servidor.', 'precoObservado'],
   produtos: ['linhas', 'A coleção `produtos` (21/12/2026): o nome da casa, o corredor e as escritas das lojas na fatura (`lidos`), com índice único por nome. É o que liga duas lojas ao mesmo produto. Só os adultos a leem.', 'guardarProduto'],
-  precoPago: ['local', 'O que se escreveu no corredor NESTA ida. É um rascunho: vira observações ao fechar a conta, e limpa-se.'],
+  precoPago: ['local', 'O que se escreveu no corredor NESTA ida. É um rascunho: passa a observações ao fechar a conta, e limpa-se.'],
 
   // ── Regras e listas da casa ───────────────────────────────────────────────
   roles: ['campo', 'O `papel` de cada membro. Decide o que o servidor DEVOLVE — mudá-lo só no cliente mudava a aparência e mais nada.', 'editarMembro'],

@@ -197,7 +197,7 @@ export default function Gestao({ t, user, onClose }) {
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Atribuir pontos às tarefas</Text>
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
               {pontosNasTarefas
-                ? 'As tarefas valem pontos, e os pontos viram semanada. Desligar esconde-os — não apaga nada, e voltar a ligar traz tudo de volta.'
+                ? 'As tarefas valem pontos, e os pontos convertem-se em semanada. Desligar esconde-os — não apaga nada, e voltar a ligar traz tudo de volta.'
                 : 'As tarefas não têm pontos. O que já estava contado fica guardado e volta se ligar outra vez.'}
             </Text>
           </View>

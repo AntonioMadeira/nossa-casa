@@ -20,7 +20,7 @@ import { catalogo, resumoDoProduto, seriesDoProduto, fraseDoProduto, escritasDe,
  * a loja mais barata. Tocar num abre a ficha dele: o que a casa pagou ao longo
  * do tempo — uma linha por loja, cada uma com a sua cor E o seu traço, porque a
  * cor sozinha não chega a quem não distingue cores —, a tabela por loja, as
- * escritas das faturas (com «Soltar») e o corredor.
+ * escritas das faturas (com «Desligar» — era «Soltar», que é do Brasil) e o corredor.
  *
  * Só os adultos: o modo criança não tem preços. Não precisa de nada novo no
  * servidor — são os `produtos` e os `precos` da 1.32.0.
@@ -183,16 +183,16 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
                 <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{e.loja || `NIF ${e.nif}`}</Text>
               </View>
               <Pressable onPress={() => st.soltarEscrita(nome, e)} accessibilityRole="button"
-                accessibilityLabel={`Soltar «${e.texto}» de ${nome}`}
+                accessibilityLabel={`Desligar «${e.texto}» de ${nome}`}
                 accessibilityHint="A próxima fatura volta a perguntar o que é"
                 style={({ pressed }) => ({ minWidth: 76, minHeight: 44, alignItems: 'center', justifyContent: 'center',
                   paddingHorizontal: S.sm, opacity: pressed ? 0.6 : 1 })}>
-                <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Soltar</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Desligar</Text>
               </Pressable>
             </View>
           ))}
           <Text style={{ marginTop: S.sm, fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text3 }}>
-            Soltar tira a escrita deste produto: a próxima fatura volta a perguntar o que ela é.
+            Desligar tira esta escrita do produto: a próxima fatura volta a perguntar o que ela é.
           </Text>
         </View>
       ) : null}

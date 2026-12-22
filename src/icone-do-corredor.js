@@ -84,7 +84,7 @@ const ROTULOS = {
   charcutaria: 'Enchidos',
   padaria: 'Padaria',
   pastelaria: 'Pastelaria',
-  laticinios: 'Laticínios',
+  laticinios: 'Lácteos',          // «Laticínios» é a grafia do Brasil (22/12/2026); «Lacticínios» tem 11 letras
   queijo: 'Queijo',
   ovos: 'Ovos',
   bebidas: 'Bebidas',

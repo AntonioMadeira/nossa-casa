@@ -369,7 +369,7 @@ export default function Digitalizar({ t, onFeito, onClose }) {
             style: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' } },
           React.createElement('polygon', { points: poligono(aoVivo.cantos), fill: t.actBg, fillOpacity: 0.35,
             stroke: t.titulo, strokeWidth: Math.max(aoVivo.w, aoVivo.h) / 130, strokeLinejoin: 'round' })) : null}
-          {dica(aoVivo && aoVivo.cantos ? 'Folha encontrada — segure firme' : 'Procure a folha', !!(aoVivo && aoVivo.cantos))}
+          {dica(aoVivo && aoVivo.cantos ? 'Folha encontrada — não mexa' : 'Procure a folha', !!(aoVivo && aoVivo.cantos))}
         </>
       )) : null}
 
