@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.46.0';
+export const APP_VERSION = '1.47.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -107,6 +107,7 @@ export const AREAS = [
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
       'No computador, a semana é uma grelha de sete colunas; as férias da escola são uma faixa que atravessa os dias que ocupam',
+      'No computador, «Semana · Mês» muda para o mês inteiro: os dias todos do mesmo tamanho, até três linhas em cada um e «+N» para o resto. Tocar num dia abre a semana dele. A escolha fica guardada neste computador',
       'Uma data que já passou avisa, ao marcar',
       'Os feriados nacionais, o do concelho (qualquer um dos 308), as férias da escola e os aniversários aparecem como dias inteiros; cada um escolhe os seus em «escola, feriados e aniversários»',
       'O calendário escolar de cada ano escreve-o um adulto, em «escola, feriados e aniversários», com as datas do despacho; a partir de julho, o Início lembra o ano que falta',
@@ -195,6 +196,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.47.0', d: '23/12/2026', k: 'novo', a: 'Agenda', t: 'No computador, a Agenda vê o mês: «Semana · Mês» no cabeçalho. Os dias têm todos o mesmo tamanho, e o texto encolhe-se em vez de os alargar — a hora e o título numa linha, as férias numa faixa, «+N» para o que não cabe. Tocar num dia abre a semana dele, com o dia marcado. A escolha fica guardada neste computador' },
   { v: '1.46.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: '«Começar de Zero» deixou de pedir a palavra-passe dos outros administradores neste telemóvel — quem entra pela Google pode não ter nenhuma, e ficava sem poder apagar. Agora quem pede confirma com a sua sessão, e a folha espera pelos outros e atualiza-se sozinha. Quando todos confirmam, o «Apagar» acorda; «Cancelar o pedido» acaba com ele. O pedido vale 30 minutos' },
   { v: '1.46.0', d: '23/12/2026', k: 'novo', a: 'Início', t: 'Quando outro administrador pede para apagar os dados da casa, o pedido aparece em primeiro lugar no «Precisa de Si», a vermelho, com quem pediu e até quando vale. Abre o aviso inteiro, e confirma-se ou recusa-se neste telemóvel. Só os administradores o veem' },
   { v: '1.45.0', d: '23/12/2026', k: 'novo', a: 'Dinheiro', t: '«alterar os limites», por baixo dos envelopes, leva o administrador à Gestão da Casa já nos Envelopes. A linha de cada envelope continua a não abrir nada, para o «Reforçar» dentro dela não se confundir com ela. No computador é a ação da secção Envelopes' },

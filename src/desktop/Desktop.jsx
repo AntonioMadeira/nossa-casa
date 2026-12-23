@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, TextInput, useWindowDimensions } from 'react-native';
 import { useStore, podeVerEvento } from '../store';
 import { FONT, R, S, corDoMembro } from '../theme';
-import { EUR, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
+import { EUR, MONTHS, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
          dkey, WD_SHORT, warrantyDaysLeft, agoraNaApp } from '../format';
 import Icon, { Marca as Logotipo } from '../Icon';
-import { Avatar, avatarDe, MarcaDeAgua, Folga } from '../ui';
+import { Avatar, avatarDe, MarcaDeAgua, Folga, Segmented } from '../ui';
 import { Compacto, VISIVEL } from '../densidade';
 import { podeGastarHoje, RAIO_LINHA } from '../visual-novo';
 import { precisaDeSi } from '../screens/Inicio';
@@ -14,6 +14,7 @@ import { lerEntradaRapida } from './entradaRapida';
 import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
 import { estadoDoArtigo, daIda, porApanhar } from '../compras-estado';
 import GraficoDoRitmo from './GraficoDoRitmo';
+import { grelhaDoMes, semanasEntre } from './mesDaAgenda';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import { contaDosPassos } from '../sheets/PartesDaTarefa';
@@ -1386,10 +1387,22 @@ const vaiAo = (e, quem) => !quem || e.owner === quem || String(e.who || '').spli
 // faixa de N dias é uma View com `flex: N` e o mesmo 4 — assim a barra acaba
 // exatamente onde acaba a coluna, sem medir nada.
 const MEIO_INTERVALO = S.sm;
+// ── O mês (1.47.0, opção A de design/agenda-ver-mes-no-computador.dc.html) ──
+// «Semana · Mês» no cabeçalho. Em «Mês», sete colunas por cinco ou seis
+// semanas, e cada dia é uma célula de ALTURA FIXA e largura igual (`flex: 1`):
+// «os quadrados do dia devem ter o mesmo tamanho e o texto é que se deve
+// ajustar» — cada linha corta-se com reticências, e o que não cabe vira «+N».
+// A célula inteira é UM alvo: abre a semana desse dia, com o dia marcado.
+// Nenhum evento é alvo dentro dela (erro #6) — abrem-se na semana.
+const ALTURA_DO_DIA = 132;
+const LINHAS_DO_DIA = 3;   // faixa da casa + eventos, antes do «+N»
 function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem }) {
   const st = useStore();
-  const { allEvents, membros } = st;
+  const { allEvents, membros, s, set } = st;
+  const emMes = !!s.agendaEmMes;
   const [deslocamento, setDeslocamento] = useState(0);   // semanas a partir desta
+  const [mesDesloc, setMesDesloc] = useState(0);         // meses a partir deste
+  const [marcado, setMarcado] = useState(null);          // o dia de onde se veio, do mês
   const [pedido, setPedido] = useState(null);
   const [abrir, setAbrir] = useState(null);
   const abrirEvento = (id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); };
@@ -1424,7 +1437,19 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
     : `${seg.getDate()} de ${MESES[seg.getMonth()]} – ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`;
   const nomeDoDia = (d) => `${WD_SHORT[(d.getDay() + 6) % 7]} ${d.getDate()}`;
   const daSemana = chaves.reduce((a, k) => a.concat(doDia(k)), []);
-  const porPessoa = Object.keys(membros).map(n => [n, daSemana.filter(e => e.owner === n).length]);
+  // O mês: começa na segunda antes do dia 1 e acaba no domingo depois do último.
+  const { ano: anoDoMes, mes, nSemanas, celulas } = grelhaDoMes(TODAY.y, TODAY.m + mesDesloc);
+  const chavesDoMes = celulas.map(chave);
+  const daCasaDoMes = emMes ? st.diasDaCasaPara(user, chavesDoMes[0], chavesDoMes[chavesDoMes.length - 1], { cobrir: true }) : [];
+  const daCasaNoDia = (k) => daCasaDoMes.filter(e => e.day === k || (e.ate && e.day < k && k <= e.ate));
+  const doMes = chavesDoMes.filter((k, i) => celulas[i].getMonth() === mes).reduce((a, k) => a.concat(doDia(k)), []);
+  const nomeDoMes = mesComAno(MONTHS[mes], anoDoMes);
+  const abrirSemanaDe = (d) => {
+    setDeslocamento(semanasEntre(hoje, d));
+    setMarcado(chave(d));
+    set({ agendaEmMes: false });
+  };
+  const porPessoa = Object.keys(membros).map(n => [n, (emMes ? doMes : daSemana).filter(e => e.owner === n).length]);
   const camadas = st.camadasDe(user);
 
   const faixa = ({ e, i, f }) => (
@@ -1466,10 +1491,20 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
 
   return (
     <>
-      <Cabecalho t={t} sobre={intervalo} titulo={`Agenda${quem ? ` · ${quem}` : ''}`}>
-        <BotaoFantasma t={t} so label="Semana anterior" icone="caretLeft" onPress={() => setDeslocamento(d => d - 1)} />
-        <BotaoFantasma t={t} so label="Semana seguinte" icone="caretRight" onPress={() => setDeslocamento(d => d + 1)} />
-        {deslocamento !== 0 ? <BotaoFantasma t={t} label="Esta semana" icone={null} onPress={() => setDeslocamento(0)} /> : null}
+      <Cabecalho t={t} sobre={emMes ? nomeDoMes : intervalo} titulo={`Agenda${quem ? ` · ${quem}` : ''}`}>
+        <View style={{ width: 176 }}>
+          <Segmented t={t} options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mês' }]}
+            value={emMes ? 'mes' : 'semana'} onChange={(v) => { setMarcado(null); set({ agendaEmMes: v === 'mes' }); }} />
+        </View>
+        {emMes ? (<>
+          <BotaoFantasma t={t} so label="Mês anterior" icone="caretLeft" onPress={() => setMesDesloc(m => m - 1)} />
+          <BotaoFantasma t={t} so label="Mês seguinte" icone="caretRight" onPress={() => setMesDesloc(m => m + 1)} />
+          {mesDesloc !== 0 ? <BotaoFantasma t={t} label="Este mês" icone={null} onPress={() => setMesDesloc(0)} /> : null}
+        </>) : (<>
+          <BotaoFantasma t={t} so label="Semana anterior" icone="caretLeft" onPress={() => { setMarcado(null); setDeslocamento(d => d - 1); }} />
+          <BotaoFantasma t={t} so label="Semana seguinte" icone="caretRight" onPress={() => { setMarcado(null); setDeslocamento(d => d + 1); }} />
+          {deslocamento !== 0 ? <BotaoFantasma t={t} label="Esta semana" icone={null} onPress={() => { setMarcado(null); setDeslocamento(0); }} /> : null}
+        </>)}
         <BotaoPrincipal t={t} label="Agendar evento" onPress={() => setPedido(pedidoDe('novo', { dia: TODAY_KEY }))} />
       </Cabecalho>
       {/* Os calendários da semana, e as duas ligações que eram a coluna lateral. */}
@@ -1486,15 +1521,77 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
           onPress={() => setPedido(pedidoDe('camadas'))} />
         <Ligacao t={t} label="Importar do Google" onPress={() => setPedido(pedidoDe('importar'))} />
       </View>
+      {emMes ? (
+      <View style={{ marginHorizontal: -MEIO_INTERVALO, marginTop: -S.lg }}>
+        <View style={{ flexDirection: 'row' }}>
+          {WD_SHORT.map(w => (
+            <View key={w} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
+              <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3, paddingBottom: S.md,
+                borderBottomWidth: 1, borderBottomColor: t.border }}>{w}</Text>
+            </View>
+          ))}
+        </View>
+        {Array.from({ length: nSemanas }, (_, w) => (
+          <View key={w} style={{ flexDirection: 'row', marginTop: S.md }}>
+            {celulas.slice(w * 7, w * 7 + 7).map((d, j) => {
+              const k = chavesDoMes[w * 7 + j];
+              if (d.getMonth() !== mes) {
+                // Os dias dos meses ao lado: só o número, sem caixa nem alvo.
+                return (
+                  <View key={k} style={{ flex: 1, minWidth: 0, height: ALTURA_DO_DIA, paddingHorizontal: MEIO_INTERVALO }}>
+                    <Text style={{ padding: S.md, fontFamily: FONT.display, fontSize: 15, color: t.text3 }}>{d.getDate()}</Text>
+                  </View>
+                );
+              }
+              const evs = doDia(k);
+              const casa = daCasaNoDia(k);
+              const ehHoje = k === TODAY_KEY;
+              const faixasDoDia = casa.slice(0, 1);
+              const vistos = evs.slice(0, LINHAS_DO_DIA - faixasDoDia.length);
+              const resto = evs.length - vistos.length + Math.max(0, casa.length - 1);
+              return (
+                <View key={k} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
+                  <Pressable onPress={() => abrirSemanaDe(d)} accessibilityRole="button"
+                    accessibilityLabel={`${d.getDate()} de ${MESES[mes]}${evs.length ? ` · ${plural(evs.length, 'evento', 'eventos')}` : ''} — abrir a semana`}
+                    style={({ pressed, hovered }) => ({ height: ALTURA_DO_DIA, padding: S.md, gap: S.xs, overflow: 'hidden',
+                      borderRadius: R.row, backgroundColor: t.surface, opacity: pressed ? 0.8 : 1,
+                      borderWidth: ehHoje ? 2 : 1, borderColor: ehHoje ? t.titulo : hovered ? t.actBrd : t.divider })}>
+                    <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: ehHoje ? t.actFg : t.text1 }}>{d.getDate()}</Text>
+                    {faixasDoDia.map(e => (
+                      <Text key={e.id} numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.actFg,
+                        backgroundColor: t.actBg, borderRadius: R.sm, paddingHorizontal: S.sm, overflow: 'hidden' }}>{e.curto || e.title}</Text>
+                    ))}
+                    {vistos.map(e => (
+                      <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minWidth: 0 }}>
+                        <View style={{ width: 3, height: 12, borderRadius: R.sm, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
+                        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 13, color: t.text1 }}>
+                          {e.time ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{`${evTime(e.time)} `}</Text> : null}
+                          {e.title}
+                        </Text>
+                      </View>
+                    ))}
+                    {resto > 0 ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.actFg }}>{`+${resto}`}</Text> : null}
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      ) : (
       <View style={{ marginHorizontal: -MEIO_INTERVALO, marginTop: -S.lg }}>
         <View style={{ flexDirection: 'row' }}>
           {dias.map((d, i) => {
             const ehHoje = chaves[i] === TODAY_KEY;
+            // O dia de onde se veio, do mês: o cabeçalho da coluna em tinta.
+            const ehMarcado = chaves[i] === marcado && !ehHoje;
             return (
               <View key={chaves[i]} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm, paddingBottom: S.md,
-                  borderBottomWidth: 2, borderBottomColor: ehHoje ? t.titulo : t.border }}>
-                  <Text style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '500', color: ehHoje ? t.actFg : t.text1 }}>{d.getDate()}</Text>
+                  ...(ehMarcado ? { backgroundColor: t.actBg, borderTopLeftRadius: R.row, borderTopRightRadius: R.row,
+                    marginHorizontal: -S.xs, paddingHorizontal: S.xs, marginTop: -S.md, paddingTop: S.md } : {}),
+                  borderBottomWidth: 2, borderBottomColor: ehHoje ? t.titulo : ehMarcado ? t.actBrd : t.border }}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '500', color: ehHoje || ehMarcado ? t.actFg : t.text1 }}>{d.getDate()}</Text>
                   <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: FONT.ui, fontSize: 13, fontWeight: ehHoje ? '600' : '400', color: ehHoje ? t.actFg : t.text3 }}>
                     {`${WD_SHORT[(d.getDay() + 6) % 7]}${ehHoje ? ' · hoje' : ''}`}
                   </Text>
@@ -1523,6 +1620,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
           })}
         </View>
       </View>
+      )}
       <AgendaMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial}
         abrirImportar={abrirImportar} onImportarAberto={onImportarAberto} />
     </>

@@ -145,7 +145,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       não precisavam de credencial verdadeira — o `/ligar` só monta o endereço; a prova põe um
       cliente Google inventado quando o servidor não tem nenhum, e repõe-no no fim.
 - [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
-- [ ] **Desktop — o que ficou de fora**: o «Ver mês» da Agenda; o estado do ecrã (filtro de pessoa,
+- [ ] **Desktop — o que ficou de fora**: o estado do ecrã (filtro de pessoa,
       página, dia escolhido) perde-se ao atravessar os 1200 px, porque são dois ecrãs; os botões
       ficam a 16 de canto e não em pílula (regra da casa); a app da criança não tem versão desktop.
 - [ ] **Visual novo — o que falta**: os campos de texto continuam com os cantos de sempre; a app
@@ -423,7 +423,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 
 ## 7. AGENDA & EVENTOS
 - [x] Agendar — campo de texto + popup (calendário em cima, roller hora/minuto em baixo)
-- [x] Calendário — «Ver mês» no telemóvel — tocar escolhe o dia, pressão longa agenda; no desktop falta (ver «Por fazer»)
+- [x] Calendário — «Ver mês» no telemóvel — tocar escolhe o dia, pressão longa agenda; no desktop desde a 1.47.0 («Semana · Mês», tocar num dia abre a semana)
 - [x] Importar do Google — seleção, recorrentes desligados, visibilidade — `ImportarGoogle.jsx`
 - [x] Agendar Evento — partilhado ou só seu — três níveis em vez de um interruptor
 - [x] Saúde na Agenda — consulta é um evento com etiqueta Saúde

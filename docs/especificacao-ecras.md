@@ -756,6 +756,22 @@ O que se afasta dela, e porquê:
   baixo de todos, «Agendar» (44, borda tracejada `border`, `actBrd` ao passar, ícone e texto em
   `actFg`). Por cima da grelha, uma linha com os calendários (bola de 10, nome a 14, «N eventos» a
   13) e, encostadas à direita, as ligações «Feriados e escola» e «Importar do Google».
+- **Agenda no desktop, o mês** (1.47.0, opção A de `design/agenda-ver-mes-no-computador.dc.html`):
+  no cabeçalho, à esquerda das setas, um `Segmented` de 176 «Semana · Mês» (36 desenhado, 44 de
+  alvo pela `Folga`). Em «Mês», o «sobre» diz «Dezembro de 2026», as setas são «Mês anterior» /
+  «Mês seguinte» e aparece «Este mês» fora do mês de hoje. A grelha (`grelhaDoMes`,
+  `src/desktop/mesDaAgenda.js`) vai da segunda antes do dia 1 ao domingo depois do último: 4 a 6
+  semanas. Cabeça: os dias da semana a 13/`text3` com régua de 1 em `border`. Cada dia é uma
+  célula de **largura igual** (`flex: 1, minWidth: 0`, 4 de cada lado) e **altura fixa de 132**
+  com `overflow: hidden` — o texto ajusta-se, a célula não: enchimento 8, `surface`, borda 1
+  `divider` (`actBrd` ao passar; hoje 2 em `titulo` e o número em `actFg`), canto `R.row`. Dentro:
+  o número a 15/500; até três linhas — uma faixa da casa (12 em `actFg` sobre `actBg`, o nome
+  sem «até») e os eventos pela hora (traço de 3×12 na cor do membro, a hora a 12/`text3`, o título
+  a 13), cada uma numa linha só com reticências; o resto em «+N» a 12/600 `actFg`. A célula
+  inteira é UM alvo («23 de dezembro · 2 eventos — abrir a semana»): abre a semana do dia, com a
+  cabeça desse dia em `actBg` e régua `actBrd`. Os dias dos meses ao lado mostram só o número em
+  `text3`, sem caixa nem alvo. A escolha guarda-se em `agendaEmMes` (local, neste aparelho).
+  Medido: a 1440 cada célula tem 149,7 px, a 1920 tem 218,3 — iguais nas 31.
 - **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto de 9 (desde a 1.33.5 — 22 % do lado,
   a proporção do ícone de app; era `RAIO_LINHA`, 16, e lia-se quase um círculo) e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
   «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.

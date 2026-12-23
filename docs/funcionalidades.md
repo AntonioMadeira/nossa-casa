@@ -628,6 +628,9 @@ oferece o que ele recusaria.
   a página lisa, sem a fotografia de entrada. Abaixo de 1200 nada muda.
 - A Agenda do computador é uma grelha da semana (1.43.0): sete colunas, os eventos pela hora em
   cada dia, e os feriados, as férias da escola e os aniversários numa faixa que atravessa os dias.
+- E vê o mês (1.47.0): «Semana · Mês» no cabeçalho. Os dias têm todos o mesmo tamanho e o texto
+  corta-se para caber; o que não cabe é «+N». Tocar num dia abre a semana dele. A escolha fica
+  guardada no computador, não na casa.
 - Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações
   abrem as MESMAS folhas: cada ecrã do telemóvel monta-se com `soFolhas` (só as folhas) e o
   `pedido` diz qual abrir. O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.

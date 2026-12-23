@@ -363,6 +363,7 @@ const DATA_KEYS = [
   'membros', 'nomeDaCasa', 'deDemonstracao',
   'casaDoServidor',         // a casa cuja leitura está guardada neste aparelho
   'arranquePorFazer',       // a folha «Vamos Preparar a Casa», depois de Começar de Zero
+  'agendaEmMes',            // no computador, a Agenda em «Mês» e não em «Semana»
 ];
 
 // Versão do formato gravado. Sobe sempre que a forma de um campo persistido
@@ -831,6 +832,7 @@ export const DEMO = () => ({
   // a mostra. ⚠ No `DEMO()` e não só no `BLANK()` — uma chave nas `DATA_KEYS`
   // sem omissão no `DEMO()` já partiu a leitura uma vez (o `healthArchived`).
   arranquePorFazer: false,
+  agendaEmMes: false,
   stores: ['Continente de Belém', 'Pingo Doce da Ajuda', 'Mercado de Alcântara'],
   shopPlan: {
     who: Object.keys(MEMBERS).filter(n => !MEMBERS[n].kid)[1] || Object.keys(MEMBERS)[0],
@@ -946,6 +948,7 @@ export const BLANK = () => ({
   healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, healthContactos: {}, filaGoogle: [],
   faturas: [], nifs: {}, anosLetivos: [], produtos: [], aniversarios: [], aniversariosTratados: {}, contactos: [],
   arranquePorFazer: true,
+  agendaEmMes: false,
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -3026,6 +3029,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     ].map(d => ({
       id: d.id, day: d.day, time: '', title: d.nome, who: d.quem, owner: null,
       diaDaCasa: d.tipo, ...(d.ate ? { ate: d.ate } : {}),
+      // O nome sem o «· até dd/mm»: no mês da Agenda a faixa já se vê nos dias.
+      ...(d.curto ? { curto: d.curto } : {}),
     }));
   };
 
