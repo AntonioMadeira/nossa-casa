@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Agenda num ecrã largo — a grelha da semana</title>
+<style>
+:root{
+  --page:#F6F7F9; --card:#FCFCFD; --surface:#FFFFFF; --subtle:#FAFAFA;
+  --border:#D9D9D9; --divider:#F0F2F5; --regua:#E4E6EB;
+  --t1:#262626; --t2:#434343; --t3:#656C7C; --slate:#606E90;
+  /* o esquema Violeta, como na captura do ecrã dele */
+  --ac:#722ED1; --acFg:#531DAB; --acBg:#F1EAFA; --acBrd:#B58BEB;
+  --rc:8px; --rr:6px; --rp:100px;
+  --rita:#722ED1; --tomas:#08979C; --leo:#1890FF; --mia:#011B58;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF0F3;color:var(--t1);padding:26px;
+  font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:27px;letter-spacing:-.02em;margin:0 0 8px}
+p.intro{color:var(--t2);max-width:92ch;margin:0 0 6px;line-height:1.6}
+.aviso{background:#FEFFD0;border-left:3px solid #FAAD14;padding:12px 14px;
+  border-radius:0 var(--rc) var(--rc) 0;max-width:92ch;margin:14px 0 6px}
+code{background:#E9ECF1;border-radius:4px;padding:1px 5px;font-size:12.5px}
+
+.comando{position:sticky;top:0;z-index:9;background:#EEF0F3;padding:14px 0 12px;
+  margin:18px 0 14px;border-bottom:1px solid #DADDE2;display:flex;align-items:center;
+  gap:10px;flex-wrap:wrap}
+.comando b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-left:10px}
+.comando b:first-child{margin-left:0}
+.comando button{min-height:36px;padding:0 15px;border-radius:var(--rp);cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--t2);font:600 13.5px/1 inherit}
+.comando button[aria-pressed="true"]{background:var(--acBg);border-color:var(--acBrd);color:var(--acFg)}
+.medida{font-size:12.5px;color:var(--t3);margin:0 0 10px}
+.medida b{color:var(--t1);font-variant-numeric:tabular-nums}
+.explica{max-width:92ch;color:var(--t2);font-size:14px;line-height:1.6;margin:0 0 12px}
+
+/* ── A janela, à escala ───────────────────────────────────────────────────── */
+.moldura{background:#fff;border-radius:10px;overflow:hidden;
+  box-shadow:0 8px 24px rgba(16,18,29,.13),0 0 0 1px rgba(16,18,29,.07)}
+.janela{transform-origin:0 0;display:flex;background:var(--page);height:1100px}
+.menu{width:248px;flex:none;background:var(--surface);border-right:1px solid var(--divider);padding:24px 16px}
+.marca{display:flex;gap:10px;align-items:center;margin:0 0 24px 8px}
+.marca i{width:40px;height:40px;border-radius:9px;background:#10121D;display:block}
+.marca b{display:block;font-size:19px;font-weight:500}.marca span{font-size:12.5px;color:var(--t3)}
+.nav{display:flex;align-items:center;gap:12px;height:46px;padding:0 12px;border-radius:12px;color:var(--t2);font-size:15px}
+.nav.on{background:var(--acBg);color:var(--acFg)}
+.nav em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--t3)}
+.nav .q{width:16px;height:16px;border:1.75px solid currentColor;border-radius:3px}
+.area{flex:1;overflow:hidden;padding:24px 48px}
+.conteudo{margin:0 auto}
+.mig{font-size:13px;color:var(--t3);margin-bottom:12px}.mig a{color:var(--acFg)}
+.cab{display:flex;align-items:flex-end;gap:8px;margin-bottom:24px}
+.cab .sobre{font-size:13px;color:var(--acFg)}
+.cab h2{font-size:28px;font-weight:500;margin:0;line-height:1.2}
+.cab .esp{flex:1}
+.seta{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);
+  display:grid;place-items:center;color:var(--t2);font-size:15px}
+.prim{height:36px;padding:0 16px;border-radius:var(--rp);background:var(--ac);color:#fff;
+  display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.fant{height:36px;padding:0 14px;border-radius:var(--rp);border:1px solid var(--acBrd);background:var(--acBg);
+  color:var(--acFg);display:flex;align-items:center;font-weight:600;font-size:13.5px}
+
+/* a lista de hoje (referência) */
+.duas{display:flex;gap:48px}.duas .princ{flex:1;min-width:0}.duas .lat{width:320px;flex:none}
+.sec{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--acFg);margin:16px 0 4px}
+.sec.dia{color:var(--t1);font-weight:600}.sec.dia.hoje{color:var(--acFg)}
+.sec hr{flex:1;border:0;border-top:1px solid var(--regua);margin:0}
+.sec a{color:var(--acFg);font-weight:500}
+.linha{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--divider);font-size:15px}
+.linha .h{width:64px;font-size:13px;color:var(--t3)}
+.linha .b{width:2px;height:20px;border-radius:2px}
+.linha .meta{margin-left:auto;font-size:13px;color:var(--t3)}
+.av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.lat .linha{font-size:14px}
+.ponto{width:10px;height:10px;border-radius:50%}
+
+/* ── A grelha da semana ───────────────────────────────────────────────────── */
+.legenda{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-8px 0 16px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--rp);
+  border:1px solid var(--border);background:var(--surface);font-size:13.5px;color:var(--t2)}
+.chip em{font-style:normal;color:var(--t3);font-size:12.5px}
+.grelha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:8px}
+.cdia{padding:0 0 8px;border-bottom:2px solid var(--regua);display:flex;align-items:baseline;gap:6px}
+.cdia b{font-size:22px;font-weight:500;color:var(--t1)}.cdia span{font-size:13px;color:var(--t3)}
+.cdia.hoje{border-bottom-color:var(--ac)}.cdia.hoje b,.cdia.hoje span{color:var(--acFg)}
+.cdia.fds span{color:var(--slate)}
+.todo{margin-top:8px;min-height:44px;border-radius:var(--rr);display:flex;align-items:center;gap:8px;
+  padding:0 12px;font-size:13.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.todo.escola{background:#EAF4FF;color:#0B5394}.todo.feriado{background:#FFF1E6;color:#8F3A00}
+.todo small{font-size:12px;opacity:.8}
+.col{display:flex;flex-direction:column;gap:8px;padding-top:8px;min-height:360px;border-radius:var(--rr)}
+.col.hoje{background:linear-gradient(var(--acBg),transparent 70%)}
+.ev{min-height:44px;background:var(--surface);border-radius:var(--rr);border:1px solid var(--divider);
+  border-left:4px solid var(--c);padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.ev .h{font-size:12.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.ev .t{font-size:14.5px;line-height:1.3;color:var(--t1)}
+.ev .q{font-size:12.5px;color:var(--t3);display:flex;align-items:center;gap:6px;margin-top:2px}
+.ev .q .av{width:18px;height:18px;font-size:9.5px}
+.livre{font-size:13px;color:var(--t3);padding:8px 2px}
+.mais{min-height:44px;border:1px dashed var(--border);border-radius:var(--rr);display:flex;align-items:center;
+  justify-content:center;color:var(--acFg);font-size:13.5px;font-weight:600;opacity:.0;transition:opacity .15s}
+.col:hover .mais,.col.vazia .mais{opacity:1}
+
+/* C: a grelha com as horas */
+.horas{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));column-gap:8px}
+.eixo{position:relative}
+.eixo span{position:absolute;right:0;font-size:12px;color:var(--t3);transform:translateY(-50%)}
+.pista{position:relative;border-radius:var(--rr)}
+.pista .r{position:absolute;left:0;right:0;border-top:1px solid var(--divider)}
+.pista.hoje{background:var(--acBg)}
+.pista .ev{position:absolute;left:0;right:0;overflow:hidden}
+.pista .ev.curto{flex-direction:row;align-items:center;gap:8px;padding:0 10px}
+.pista .ev.curto .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agora{position:absolute;left:-4px;right:0;border-top:2px solid var(--ac)}
+.agora::before{content:"";position:absolute;left:0;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+</style>
+</head>
+<body>
+
+<h1>A Agenda num ecrã largo</h1>
+<p class="intro">Desde a 1.41.3 o conteúdo cresce até 1680 px. Na Agenda isso deixou entre o nome do
+evento e os detalhes cerca de <b>1200 px de linha vazia</b>, medidos a 2560. A página ficou maior,
+mas não mostra mais nada. Aqui estão a lista de hoje e duas grelhas, com os eventos da semana de
+demonstração (21 a 27/12/2026). Escolha a largura da janela no comando.</p>
+<div class="aviso"><b>Fica igual em qualquer opção:</b> o telemóvel e o tablet (abaixo de 1200 px)
+continuam com a lista de sempre. Cada evento abre a mesma folha de hoje. «Agendar» continua a ser
+um botão em cada dia, e todos os alvos têm pelo menos 44 px.</div>
+
+<div class="comando" role="toolbar">
+  <b>Opção</b>
+  <button data-op="A">A · Lista (hoje)</button>
+  <button data-op="B">B · Grelha de 7 colunas</button>
+  <button data-op="C">C · Grelha com horas</button>
+  <b>Janela</b>
+  <button data-w="1440">1440</button>
+  <button data-w="1920">1920</button>
+  <button data-w="2560">2560 (o seu)</button>
+</div>
+
+<p class="explica" id="explica"></p>
+<p class="medida" id="medida"></p>
+<div class="moldura" id="moldura"><div class="janela" id="janela"></div></div>
+
+<script>
+const COR = { Rita: 'var(--rita)', Tomás: 'var(--tomas)', Léo: 'var(--leo)', Mia: 'var(--mia)' };
+const DIAS = [
+  { k: 21, n: 'Seg' }, { k: 22, n: 'Ter' }, { k: 23, n: 'Qua', hoje: true },
+  { k: 24, n: 'Qui' }, { k: 25, n: 'Sex' }, { k: 26, n: 'Sáb', fds: true }, { k: 27, n: 'Dom', fds: true },
+];
+// Os dias todos: de/até em índices da semana (0 = Seg 21).
+const TODOS = [
+  { t: 'Férias do Natal', sub: 'até 31/12 · Léo e Mia', de: 2, ate: 6, tipo: 'escola' },
+  { t: 'Natal', sub: 'feriado nacional', de: 4, ate: 4, tipo: 'feriado' },
+];
+const EVS = [
+  { d: 23, h: '08:40', f: '09:20', t: 'Levar o Léo à escola', quem: 'Tomás', meta: 'Escola Básica do Restelo' },
+  { d: 23, h: '15:30', f: '16:30', t: 'Ballet da Mia', quem: 'Rita', meta: 'até às 16:30' },
+  { d: 24, h: '09:00', f: '10:00', t: 'Reunião de pais — 2.º ano', quem: 'Rita', meta: 'Rita e Tomás' },
+  { d: 24, h: '17:00', f: '18:00', t: 'Natação do Léo', quem: 'Léo', meta: 'Rita leva' },
+  { d: 26, h: '10:30', f: '11:30', t: 'Compras da semana', quem: 'Tomás', meta: 'lista com 13 artigos' },
+  { d: 26, h: '16:00', f: '19:00', t: 'Anos da Clara — festa', quem: 'Mia', meta: 'levar prenda' },
+];
+const SEM_EMOJI = { escola: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
+  feriado: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>' };
+const av = (n) => `<span class="av" style="background:${COR[n]}">${n[0]}</span>`;
+const larguraDoConteudo = (j) => Math.min(1680, Math.max(1120, j - 248 - 96));
+
+let op = 'B', W = 2560;
+
+const menu = () => `<div class="menu">
+  <div class="marca"><i></i><div><b>Nossa Casa</b><span>Família Bengui</span></div></div>
+  ${['Início|6', 'Painel|', 'Dinheiro|', 'Tarefas|4', 'Compras|13', 'Agenda|2'].map(x => { const [n, c] = x.split('|');
+    return `<div class="nav ${n === 'Agenda' ? 'on' : ''}"><span class="q"></span>${n}<em>${c}</em></div>`; }).join('')}
+  <div style="font-size:12.5px;color:var(--t3);margin:24px 12px 8px">Quem</div>
+  ${['Tomás|1', 'Léo|2', 'Mia|1'].map(x => { const [n, c] = x.split('|');
+    return `<div class="nav">${av(n)}${n}<em>${c}</em></div>`; }).join('')}
+</div>`;
+
+const cabecalho = (extra) => `<div class="mig"><a>Início</a> &nbsp;›&nbsp; Agenda</div>
+  <div class="cab"><div><div class="sobre">21 – 27 de dezembro de 2026</div><h2>Agenda</h2></div>
+  <div class="esp"></div>${extra || ''}<span class="seta">‹</span><span class="seta">›</span>
+  <span class="prim">+ Agendar evento</span></div>`;
+
+function lista() {
+  const porDia = DIAS.map(d => {
+    const evs = EVS.filter(e => e.d === d.k);
+    const todos = TODOS.filter(x => x.de === DIAS.indexOf(d));
+    if (!evs.length && !todos.length) return '';
+    return `<div class="sec dia ${d.hoje ? 'hoje' : ''}">${d.n} ${d.k}${d.hoje ? ' · hoje' : ''} <span style="color:var(--t3);font-weight:400">${evs.length + todos.length}</span><hr><a>Agendar ${d.n} ${d.k}</a></div>
+      ${todos.map(x => `<div class="linha"><span class="h">Dia todo</span>${SEM_EMOJI[x.tipo]}${x.t}<span class="meta">${x.sub}</span></div>`).join('')}
+      ${evs.map(e => `<div class="linha"><span class="h">${e.h}</span><span class="b" style="background:${COR[e.quem]}"></span>${e.t}<span class="meta">${e.quem} · ${e.meta}</span>${av(e.quem)}</div>`).join('')}`;
+  }).join('');
+  return cabecalho() + `<div class="duas"><div class="princ">${porDia}
+    <p style="font-size:13px;color:var(--t3);margin-top:16px">Sem nada: Seg 21, Ter 22, Dom 27.</p></div>
+    <div class="lat"><div class="sec">Calendários <span style="color:var(--t3)">esta semana</span><hr></div>
+    ${['Rita|2 eventos', 'Tomás|2 eventos', 'Léo|1 evento', 'Mia|1 evento'].map(x => { const [n, c] = x.split('|');
+      return `<div class="linha"><span class="ponto" style="background:${COR[n]}"></span>${n}<span class="meta">${c}</span></div>`; }).join('')}
+    <div class="sec">Camadas da Agenda<hr></div><div class="linha">Feriados e escola<span class="meta">›</span></div>
+    <div class="sec">Google Calendar<hr></div><div class="linha">Importar do Google<span class="meta">›</span></div></div></div>`;
+}
+
+const legenda = () => `<div class="legenda">
+  ${['Rita|2', 'Tomás|2', 'Léo|1', 'Mia|1'].map(x => { const [n, c] = x.split('|');
+    return `<span class="chip"><span class="ponto" style="background:${COR[n]}"></span>${n}<em>${c}</em></span>`; }).join('')}
+  <span style="flex:1"></span><span class="chip">Feriados e escola ›</span><span class="chip">Importar do Google ›</span></div>`;
+
+// Cada «dia todo» numa PISTA: a primeira onde não se sobrepõe a outra.
+const PISTAS = [];
+TODOS.forEach(x => {
+  let i = 0; while ((PISTAS[i] || []).some(o => !(o.ate < x.de || o.de > x.ate))) i++;
+  (PISTAS[i] = PISTAS[i] || []).push(x); x.pista = i;
+});
+const faixasDeDiaTodo = (colunaInicial) => TODOS.map(x =>
+  `<div class="todo ${x.tipo}" style="grid-row:${2 + x.pista};grid-column:${x.de + colunaInicial} / ${x.ate + colunaInicial + 1}" title="${x.t} · ${x.sub}">${SEM_EMOJI[x.tipo]}<b style="font-weight:600">${x.t}</b> <small>${x.sub}</small></div>`).join('');
+const LINHA_DOS_DIAS = 2 + PISTAS.length;
+
+function grelha() {
+  const cab = DIAS.map((d, i) => `<div class="cdia ${d.hoje ? 'hoje' : ''} ${d.fds ? 'fds' : ''}" style="grid-row:1;grid-column:${i + 1}"><b>${d.k}</b><span>${d.n}${d.hoje ? ' · hoje' : ''}</span></div>`).join('');
+  const cols = DIAS.map((d, i) => {
+    const evs = EVS.filter(e => e.d === d.k);
+    return `<div class="col ${d.hoje ? 'hoje' : ''} ${evs.length ? '' : 'vazia'}" style="grid-row:${LINHA_DOS_DIAS};grid-column:${i + 1}">
+      ${evs.map(e => `<div class="ev" style="--c:${COR[e.quem]}"><span class="h">${e.h}</span><span class="t">${e.t}</span>
+        <span class="q">${av(e.quem)}${e.meta}</span></div>`).join('')}
+      ${evs.length ? '' : '<div class="livre">Livre</div>'}
+      <div class="mais">+ Agendar</div></div>`;
+  }).join('');
+  return cabecalho() + legenda() + `<div class="grelha">${cab}${faixasDeDiaTodo(1)}${cols}</div>`;
+}
+
+function horas() {
+  const H0 = 8, H1 = 20, PX = 52;
+  const min = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const y = (s) => (min(s) - H0 * 60) / 60 * PX;
+  const altura = (H1 - H0) * PX;
+  const cab = DIAS.map((d, i) => `<div class="cdia ${d.hoje ? 'hoje' : ''} ${d.fds ? 'fds' : ''}" style="grid-row:1;grid-column:${i + 2}"><b>${d.k}</b><span>${d.n}${d.hoje ? ' · hoje' : ''}</span></div>`).join('');
+  const eixo = `<div class="eixo" style="grid-row:${LINHA_DOS_DIAS};grid-column:1;margin-top:16px;height:${altura}px">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * PX}px">${String(H0 + i).padStart(2, '0')}:00</span>`).join('')}</div>`;
+  const pistas = DIAS.map((d, i) => `<div class="pista ${d.hoje ? 'hoje' : ''}" style="grid-row:${LINHA_DOS_DIAS};grid-column:${i + 2};margin-top:16px;height:${altura}px">
+    ${Array.from({ length: H1 - H0 }, (_, i) => `<div class="r" style="top:${i * PX}px"></div>`).join('')}
+    ${EVS.filter(e => e.d === d.k).map(e => { const alt = Math.max(44, y(e.f) - y(e.h) - 2), curto = alt < 60;
+      return `<div class="ev ${curto ? 'curto' : ''}" style="--c:${COR[e.quem]};top:${y(e.h)}px;height:${alt}px">
+      <span class="h">${curto ? e.h : `${e.h}–${e.f}`}</span><span class="t">${e.t}</span></div>`; }).join('')}
+    ${d.hoje ? `<div class="agora" style="top:${y('11:20')}px"></div>` : ''}</div>`).join('');
+  return cabecalho() + legenda() + `<div class="horas">${cab}${faixasDeDiaTodo(2)}${eixo}${pistas}</div>`;
+}
+
+const TEXTO = {
+  A: '<b>A · A lista de hoje.</b> Um dia por bloco e um evento por linha, com o nome à esquerda e os detalhes à direita. Num ecrã largo a linha estica, e as duas pontas ficam a cerca de 1200 px uma da outra.',
+  B: '<b>B · A grelha de 7 colunas.</b> Os sete dias lado a lado, cada um com os eventos empilhados por hora. Os «dia todo» passam a uma faixa que atravessa os dias: as férias vão de quarta a domingo numa só barra, sem a repetição «até 31/12». Os calendários passam a pastilhas por cima da grelha, para ela ter a largura toda. Num dia livre aparece «Livre» e o «+ Agendar»; nos outros dias, o «+ Agendar» aparece ao passar o rato.',
+  C: '<b>C · A grelha com horas.</b> A B com um eixo das 08:00 às 20:00: a altura de cada evento é a duração dele, e uma linha marca a hora atual. Vêem-se os buracos do dia, mas o que fica fora do eixo (antes das 8 ou depois das 20) precisa de deslocar a grelha, e a página fica mais comprida numa semana calma.',
+};
+
+function desenhar() {
+  const larg = larguraDoConteudo(W);
+  const corpo = op === 'A' ? lista() : op === 'B' ? grelha() : horas();
+  const j = document.getElementById('janela');
+  j.style.width = W + 'px';
+  j.innerHTML = menu() + `<div class="area"><div class="conteudo" style="width:${larg}px">${corpo}</div></div>`;
+  const m = document.getElementById('moldura');
+  const escala = Math.min(1, m.parentElement.clientWidth / W);
+  j.style.transform = `scale(${escala})`;
+  m.style.height = (1100 * escala) + 'px';
+  document.querySelectorAll('[data-op]').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === op));
+  document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === W));
+  document.getElementById('explica').innerHTML = TEXTO[op];
+  const colunaB = Math.round((larg - 6 * 8) / 7), colunaC = Math.round((larg - 56 - 7 * 8) / 7);
+  document.getElementById('medida').innerHTML = `Janela <b>${W}</b> · conteúdo <b>${larg}</b> px` +
+    (op === 'B' ? ` · cada dia <b>${colunaB}</b> px` : op === 'C' ? ` · cada dia <b>${colunaC}</b> px` : '') +
+    ` · desenhada a ${Math.round(Math.min(1, m.parentElement.clientWidth / W) * 100)} % para caber aqui`;
+}
+document.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { op = b.dataset.op; desenhar(); });
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { W = +b.dataset.w; desenhar(); });
+addEventListener('resize', desenhar);
+desenhar();
+</script>
+</body>
+</html>

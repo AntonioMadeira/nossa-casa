@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.42.0';
+export const APP_VERSION = '1.43.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -106,6 +106,7 @@ export const AREAS = [
       'As manutenções dos equipamentos também: «Revisão · Caldeira», com quem a agendou',
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
+      'No computador, a semana é uma grelha de sete colunas; as férias da escola são uma faixa que atravessa os dias que ocupam',
       'Uma data que já passou avisa, ao marcar',
       'Os feriados nacionais, o do concelho (qualquer um dos 308), as férias da escola e os aniversários aparecem como dias inteiros; cada um escolhe os seus em «escola, feriados e aniversários»',
       'O calendário escolar de cada ano escreve-o um adulto, em «escola, feriados e aniversários», com as datas do despacho; a partir de julho, o Início lembra o ano que falta',
@@ -194,6 +195,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.43.0', d: '23/12/2026', k: 'alterado', a: 'Agenda', t: 'No computador, a semana é uma grelha de sete colunas, um dia em cada uma, com os eventos pela hora. Os feriados, as férias da escola e os aniversários vão numa faixa por cima, que atravessa os dias que ocupam: as férias do Natal são uma barra só, e aparecem em todas as semanas que tocam. Quem tem quantos eventos, os feriados e escola e a importação da Google passaram para uma linha por cima da grelha, e cada dia tem o seu «Agendar». No telemóvel e no tablet a Agenda continua uma lista' },
   { v: '1.42.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: '«Adiar para a próxima ida», na folha de cada artigo: o artigo fica na lista, numa secção «Para a Próxima Ida» no fim, mas sai desta ida — não conta na estimativa nem no «Por comprar», não aparece no Modo Compras nem na lista partilhada. Tocar na linha trá-lo de volta, e ao fechar a conta volta por apanhar. Os dois telemóveis veem o mesmo' },
   { v: '1.41.4', d: '23/12/2026', k: 'corrigido', a: 'Gestão da Casa', t: 'Na casa de demonstração, a recusa diz o que se tentou — mudar o papel de um membro, o nome dele, o nome da casa, acrescentar ou tirar alguém. Era uma frase só, «para acrescentar ou remover membros», mesmo para quem mudava um papel' },
   { v: '1.41.3', d: '23/12/2026', k: 'alterado', a: 'A App', t: 'No computador, num ecrã maior, o conteúdo ocupa mais da janela: cresce com ela até 1680 px, em vez de ficar sempre nos 1120 ao centro. Até cerca de 1470 px de janela nada muda' },

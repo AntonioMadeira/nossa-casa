@@ -114,7 +114,12 @@ export const CAMADAS_POR_OMISSAO = { nacionais: true, municipal: '', escola: tru
 // PRIMEIRO dia e, se já começou, em hoje — e não em cada um dos dezanove dias,
 // que encheriam a lista de grupos vazios. `criancas` são os nomes das crianças
 // da casa, para a linha dizer a quem diz respeito.
-export function diasDaCasa({ de, ate, hoje, camadas, criancas = [], escolar = CALENDARIO_ESCOLAR }) {
+//
+// `cobrir` (1.43.0, a grelha da semana no computador): uma interrupção aparece
+// UMA vez em qualquer intervalo que toque — no primeiro dia dela que lá cabe —,
+// e leva o `ate`, para a grelha a desenhar como uma faixa até ao fim. Sem ele,
+// a lista de sempre: o primeiro dia e hoje.
+export function diasDaCasa({ de, ate, hoje, camadas, criancas = [], escolar = CALENDARIO_ESCOLAR, cobrir = false }) {
   const c = { ...CAMADAS_POR_OMISSAO, ...(camadas || {}) };
   const dentro = (k) => k >= de && k <= ate;
   const fora = [];
@@ -135,8 +140,12 @@ export function diasDaCasa({ de, ate, hoje, camadas, criancas = [], escolar = CA
         const ini = deIso(i.de), fim = deIso(i.ate);
         // Um dia só (a ponte, a formação da escola) não tem «até».
         const nome = i.ate === i.de ? i.nome : `${i.nome} · até ${ddmm(i.ate)}`;
-        if (dentro(ini)) fora.push({ id: `escola:${i.de}`, day: ini, nome, quem, tipo: 'escola' });
-        if (hoje && hoje > ini && hoje <= fim && dentro(hoje)) fora.push({ id: `escola:${i.de}:hoje`, day: hoje, nome, quem, tipo: 'escola' });
+        if (cobrir) {
+          if (ini <= ate && fim >= de) fora.push({ id: `escola:${i.de}`, day: ini > de ? ini : de, ate: fim, nome, quem, tipo: 'escola' });
+          continue;
+        }
+        if (dentro(ini)) fora.push({ id: `escola:${i.de}`, day: ini, ate: fim, nome, quem, tipo: 'escola' });
+        if (hoje && hoje > ini && hoje <= fim && dentro(hoje)) fora.push({ id: `escola:${i.de}:hoje`, day: hoje, ate: fim, nome, quem, tipo: 'escola' });
       }
       for (const m of ano.marcos) {
         const k = deIso(m.dia);
