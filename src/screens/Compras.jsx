@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, Modal } from 'react-native';
+import { View, Text, Pressable, Modal, Platform } from 'react-native';
 
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
@@ -14,6 +14,8 @@ import NovoArtigo from '../sheets/NovoArtigo';
 import GerirArtigo from '../sheets/GerirArtigo';
 import IdaAsCompras from '../sheets/IdaAsCompras';
 import ProdutosEPrecos from '../sheets/ProdutosEPrecos';
+import LerFatura from '../LerFatura';
+import { maisBaratoNaLista } from '../produtos-e-precos';
 import { PorNaLista, EstaNaAltura, LinhaDosArtigos, ArtigosDaCasa } from '../ListaQueSugere';
 import { estadoDoArtigo, daIda } from '../compras-estado';
 import { useNoEcra } from '../LugarDoEcra';
@@ -22,6 +24,9 @@ import { nomeDoCorredor } from '../data';
 // A lista partilhada. O modo de loja saiu daqui para ModoCompras.jsx: era um
 // <Modal>, que no react-native-web escapa à raiz da app e tapava o rodapé.
 // «Compras de domingo» — o dia por extenso, minúsculo, como na referência.
+// «Mais barato em Lidl · 0,79 €» — ao quilo quando a casa compara ao quilo.
+export const textoDoMaisBarato = (b) => `Mais barato em ${b.loja} · ${EUR(b.valor)}${b.unidade ? `/${b.unidade}` : ''}`;
+
 const diaDaSemana = (k) => {
   const o = parseKey(k);
   return o ? WD[(new Date(o.y, o.m, o.d).getDay() + 6) % 7].toLowerCase() : '';
@@ -36,6 +41,9 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
   // artigos acrescentados sem aviso são uma lista que ninguém reconhece.
   const [aRepetir, setARepetir] = useState(null);
   const [produtosAbertos, setProdutosAbertos] = useState(false);
+  // Ler a fatura das compras aqui mesmo (23/12/2026, 1.58.0): a mesma folha de
+  // Dinheiro — os produtos e os preços entram no catálogo e a despesa regista-se.
+  const [faturaAberta, setFaturaAberta] = useState(false);
   const nProdutos = (s.produtos || []).filter(p => !p.ignorar).length;
   const [gerir, setGerir] = useState(null);   // id do artigo com a folha aberta
   // A lista que sugere (22/12/2026): o nome que o «Criar» do campo leva para
@@ -136,6 +144,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
     else if (pedido.folha === 'partilhar') setAPartilhar(true);
     else if (pedido.folha === 'gerir') setGerir(pedido.id);
     else if (pedido.folha === 'produtos') setProdutosAbertos(true);
+    else if (pedido.folha === 'fatura') setFaturaAberta(true);
     else if (pedido.folha === 'artigos') setArtigosAbertos(true);
     else if (pedido.folha === 'criar') { setNovoInicial(pedido.nome || ''); setSheetOpen(true); }
   }, [pedido]);
@@ -325,6 +334,8 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
               aoLargar={(ids) => st.reordenarArtigos(ids)}
               render={(i, { arrastando, armar }) => {
                 const done = stateOf(i) === 'done';
+                // Já apanhado, já não há loja a escolher.
+                const barato = done ? null : maisBaratoNaLista(st.precos, i.label, loja);
                 return (
                   <Linha key={i.id} t={t}
                     // Linha plana (desenho C, 09/09/2026): o estado que era a
@@ -385,6 +396,13 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                             ) : null}
                             <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{st.fraseDoArtigo(i)}</Text>
                           </View>
+                          {/* Mais barato noutra loja (1.58.0), a verde e numa linha
+                              SUA, que pode partir em duas. A primeira versão ia à
+                              frente da frase numa linha só, e com «Pingo Doce da
+                              Ajuda» o corte levava exatamente o preço (medido a 412). */}
+                          {barato ? (
+                            <Text numberOfLines={2} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.state.okTexto }}>{textoDoMaisBarato(barato)}</Text>
+                          ) : null}
                         </View>
                         <Text style={{ fontFamily: FONT.ui, fontSize: 13,
                           fontWeight: done ? '600' : '400', color: done ? t.state.okTexto : t.text3 }}>
@@ -486,7 +504,14 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
       {/* ⚠ Fora do bloco do `soFolhas`, os dois apareciam no fundo das Compras do
           desktop, repetidos — que tem os seus no cabeçalho (09/12/2026). */}
       {noEcra(<>
-        <AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} />
+        {/* «ler fatura» ao lado (1.58.0), como em Dinheiro: só na web, e só os
+            adultos — registar a fatura regista uma despesa. */}
+        <View style={{ flexDirection: 'row', gap: S.md }}>
+          <View style={{ flex: 1 }}><AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} /></View>
+          {adulto && Platform.OS === 'web' ? (
+            <View style={{ flex: 1 }}><AddButton t={t} icone="codigoQr" label="ler fatura" onPress={() => setFaturaAberta(true)} /></View>
+          ) : null}
+        </View>
         <AddButton t={t} label="iniciar compras na loja" onPress={onModoCompras} />
       </>)}
 
@@ -507,6 +532,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         </Pressable>
       ) : null)}
       {produtosAbertos ? <ProdutosEPrecos t={t} onClose={() => setProdutosAbertos(false)} /> : null}
+      {faturaAberta ? <LerFatura t={t} user={user} onClose={() => setFaturaAberta(false)} /> : null}
       {noEcra(adulto ? <LinhaDosArtigos t={t} onPress={() => setArtigosAbertos(true)} /> : null)}
       {artigosAbertos ? <ArtigosDaCasa t={t} user={user} onClose={() => setArtigosAbertos(false)} /> : null}
 

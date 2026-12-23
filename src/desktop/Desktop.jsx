@@ -20,7 +20,8 @@ import { grelhaDoMes, semanasEntre, dataDaChave, mesesEntre, listaDoMes } from '
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import { contaDosPassos } from '../sheets/PartesDaTarefa';
-import ComprasMobile from '../screens/Compras';
+import ComprasMobile, { textoDoMaisBarato } from '../screens/Compras';
+import { maisBaratoNaLista } from '../produtos-e-precos';
 import AgendaMobile from '../screens/Agenda';
 import { anoDoIrs } from '../sheets/IrsDoAno';
 import RevisaoDaSemana from '../sheets/RevisaoDaSemana';
@@ -1279,6 +1280,8 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
               onSair={() => { setEntrada(''); setAberto(false); }}
               label="Acrescentar um artigo à lista" placeholder="Acrescentar — por exemplo: iogurtes lacticínios" />
           : <BotaoFantasma t={t} so label="Acrescentar (tecla N)" onPress={() => setAberto(true)} />}
+        {/* Ler a fatura das compras (1.58.0): a folha de Dinheiro, daqui. */}
+        {adulto ? <BotaoFantasma t={t} so label="Ler fatura" icone="codigoQr" onPress={() => pedir('fatura')} /> : null}
         {porComprar.length ? <BotaoPrincipal t={t} so label="Iniciar compras na loja" icone="fileDone" onPress={onModoCompras} /> : null}
       </Cabecalho>
       <Pagina
@@ -1303,13 +1306,18 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
             <Seccao key={sec} t={t} titulo={sec} contagem={linhas.filter(i => estado(i) !== 'done').length}>
               {linhas.map(i => {
                 const feito = estado(i) === 'done';
+                const barato = feito ? null : maisBaratoNaLista(st.precos, i.label, loja);
                 return (
                   <Linha key={i.id} t={t}>
                     <Marca t={t} feita={feito} onPress={() => marcarArtigo(i.id, 'done')} label={`Marcar ${i.label}`} />
                     <Pressable onPress={() => pedir('gerir', { id: i.id })} accessibilityRole="button" accessibilityLabel={`Gerir ${i.label}`}
                       style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md + S.xs, opacity: pressed ? 0.6 : 1 })}>
                       <Texto t={t} fraco={feito} riscado={feito}>{i.label}</Texto>
-                      {st.fraseDoArtigo(i) ? <Nota t={t}>{st.fraseDoArtigo(i)}</Nota> : null}
+                      {/* Mais barato noutra loja (1.58.0), a verde, NO LUGAR da frase:
+                          os três na mesma linha apertavam o nome do artigo até
+                          «Maçã reineta ·…» (medido a 1280). O nome não encolhe. */}
+                      {barato ? <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 13, color: t.state.okTexto }}>{textoDoMaisBarato(barato)}</Text>
+                        : st.fraseDoArtigo(i) ? <Nota t={t}>{st.fraseDoArtigo(i)}</Nota> : null}
                     </Pressable>
                     {precoDe(i, loja).valor > 0
                       ? <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>~ {EUR(precoDe(i, loja).valor)}</Text>

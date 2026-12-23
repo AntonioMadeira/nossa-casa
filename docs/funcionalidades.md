@@ -700,7 +700,8 @@ oferece o que ele recusaria.
     o corredor, com ou sem acentos; sem corredor escrito, o que a casa já lhe conhece (1.55.0), e
     senão o primeiro. Escreve pelo `criarArtigo`. O grupo sem corredor diz «Sem corredor». Desde a
     1.55.0 abre-se pelo botão «+» do cabeçalho, ou pela tecla N, num campo de 480 ao lado do
-    botão (só ícone) que inicia as compras na loja.
+    botão (só ícone) que inicia as compras na loja. Desde a 1.58.0 há um terceiro, `codigoQr`,
+    que abre «Ler fatura» (só os adultos).
   - **Agenda**: só os dias com eventos, uma linha com os dias livres, a cor de quem vai.
 - As migalhas (1.19.2, opção B de `design/navegacao-desktop.dc.html`), em TODOS os ecrãs do
   desktop: no topo de cada página o caminho desde o Início — «Início › Tarefas», «Início › Tarefas ›
@@ -823,3 +824,17 @@ oferece o que ele recusaria.
   validade (receitas) e o documento, que se troca ou se tira — trocar leva o texto lido do antigo.
   O caixote apaga-o, no servidor primeiro: se ele recusar, o anexo fica e a razão aparece. Apagar
   uma nota ou um anexo pergunta sempre primeiro, e diz o que vai com ele.
+
+## 9.x A fatura nas Compras e o «mais barato» na linha (1.58.0)
+
+- **«ler fatura» nas Compras.** Ao lado de «acrescentar artigo» (só na web, como em Dinheiro, e só
+  os adultos); no computador, um botão só ícone (`codigoQr`) no cabeçalho da lista. Abre a MESMA
+  folha (`src/LerFatura.jsx`): os produtos e os preços entram em `produtos` e `precos`, a despesa
+  regista-se no envelope, e os artigos da ida que vieram na fatura saem da lista.
+- **O aviso por artigo.** `maisBaratoNaLista(precos, rótulo, loja)` (`src/produtos-e-precos.js`)
+  compara a loja da ida com a mais barata do `resumoDoProduto` — ao quilo quando todas as últimas
+  compras têm quantidade. Só fala quando a casa sabe o preço NAS DUAS lojas e a diferença passa de
+  0,05 € e de 2 % (o limiar do aviso da fatura). Sem loja marcada, ou com o artigo já apanhado,
+  cala-se. A linha mostra «Mais barato em Lidl · 0,79 €» em `state.okTexto`: no telemóvel numa
+  linha própria por baixo da frase do artigo; no computador no lugar dela. O cartão «Esta lista sai X € mais barata em Y»
+  continua, para a lista inteira.

@@ -772,6 +772,15 @@ O que se afasta dela, e porquê:
   campo, o Esc e o foco perdido com ela vazia fecham-na. Parada a escrita 400 ms, o `plus` do campo passa a
   um círculo de 26 no acento cheio, com o `plus` a branco e 44 de alvo, que acrescenta como o Enter. A estimativa vai para «Ida às Compras»;
   sem preços diz «sem preços», e o envelope sem valor «por definir».
+- **Compras, a fatura e o «mais barato»** (1.58.0): no telemóvel, «ler fatura» (`AddButton`
+  com `codigoQr`) partilha a linha de «acrescentar artigo», metade cada um, `gap` 8 — só na web e
+  só os adultos; «iniciar compras na loja» fica por baixo, à largura toda. No computador, um
+  terceiro botão só ícone no cabeçalho, `codigoQr` fantasma, 36 desenhados e 44 de alvo, entre o
+  `plus` e o `fileDone`. Em cada linha por apanhar, quando `maisBaratoNaLista` devolve alguma
+  coisa: «Mais barato em <loja> · <valor>[/<unidade>]» em `state.okTexto` — no telemóvel a 11,5,
+  numa linha SUA por baixo da frase, até duas linhas (na mesma linha da frase o corte levava o
+  preço, medido a 412 com «Pingo Doce da Ajuda»); no computador a 13, NO LUGAR da `Nota` (os três
+  na mesma linha apertavam o rótulo, medido a 1280).
 - **Marca de água no desktop** (1.20.5): a `MarcaDeAgua` do telemóvel (opacidade
   `OPACIDADE_DA_MARCA`, 0,05), com 440 px, primeiro filho de uma `View` à volta do scroll do
   conteúdo — fica parada ao centro, por trás, e não apanha toque.

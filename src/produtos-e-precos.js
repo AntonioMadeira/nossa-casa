@@ -65,6 +65,26 @@ export function resumoDoProduto(precos, nome) {
   };
 }
 
+// O aviso de uma linha da lista (23/12/2026, 1.58.0): o artigo está mais
+// barato noutra loja do que naquela onde a ida está marcada. «A app também
+// pode comparar preços de itens adicionados e alertar para onde estão mais
+// baratos.»
+//
+// ⚠ Só com o preço DESTA loja conhecido. Sem ele não se sabe se a outra é mais
+// barata — e um conselho errado sobre onde ir ao sábado custa uma viagem (é a
+// mesma prudência do `compararLojas`). Sem loja marcada, nada a dizer.
+// O limiar é o do aviso da fatura (`maisBaratoNoutraLoja`): 2 % e 0,05 €.
+export function maisBaratoNaLista(precos, rotulo, loja) {
+  if (!loja || !rotulo) return null;
+  const r = resumoDoProduto(precos, rotulo);
+  const aqui = r.porLoja.find(l => l.loja === loja);
+  const barato = r.porLoja[0];
+  if (!aqui || !barato || barato.loja === loja) return null;
+  const poupa = aqui.valor - barato.valor;
+  if (poupa < 0.05 || poupa / aqui.valor < 0.02) return null;
+  return { loja: barato.loja, valor: barato.valor, unidade: barato.unidade, poupanca: cent(poupa) };
+}
+
 // O catálogo: os produtos da casa (os ignorados não são produtos), com o
 // resumo de cada um, agrupados por corredor — pela ordem dos corredores da
 // casa, e «Sem corredor» no fim. `semCorredor` é o '-' de `src/data.js`.

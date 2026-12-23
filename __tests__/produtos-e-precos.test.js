@@ -2,7 +2,7 @@
 // `design/o-que-o-mercado-faz-dezembro-2.dc.html`).
 const fs = require('fs');
 const path = require('path');
-import { catalogo, resumoDoProduto, seriesDoProduto, fraseDoProduto, semAEscrita, escritasDe } from '../src/produtos-e-precos';
+import { maisBaratoNaLista, catalogo, resumoDoProduto, seriesDoProduto, fraseDoProduto, semAEscrita, escritasDe } from '../src/produtos-e-precos';
 import { observacao } from '../src/precos';
 
 const ler = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -75,4 +75,40 @@ test('soltar tira a escrita só desta loja', () => {
 test('a criança não vê preços: a folha só se abre nas Compras dos adultos', () => {
   expect(ler('src/KidApp.jsx')).not.toMatch(/ProdutosEPrecos/);
   expect(ler('src/screens/Compras.jsx')).toMatch(/<ProdutosEPrecos /);
+});
+
+// O aviso na linha da lista (1.58.0).
+describe('maisBaratoNaLista', () => {
+  test('diz a loja mais barata do que a da ida, com o preço de lá', () => {
+    expect(maisBaratoNaLista(precos, 'Iogurte natural', 'Continente'))
+      .toEqual({ loja: 'Lidl', valor: 0.99, unidade: null, poupanca: 0.3 });
+  });
+  test('compara ao quilo quando as compras têm quantidade', () => {
+    // 1,98 € por 2 kg no Intermarché é 0,99 €/kg — mais barato do que 1,19 €/kg.
+    expect(maisBaratoNaLista(precos, 'Banana', 'Continente'))
+      .toEqual({ loja: 'Intermarché', valor: 0.99, unidade: 'kg', poupanca: 0.2 });
+  });
+  test('cala-se na loja que já é a mais barata', () => {
+    expect(maisBaratoNaLista(precos, 'Iogurte natural', 'Lidl')).toBeNull();
+    expect(maisBaratoNaLista(precos, 'Banana', 'Intermarché')).toBeNull();
+  });
+  test('cala-se sem o preço da loja da ida, sem loja, ou com um produto de uma loja só', () => {
+    expect(maisBaratoNaLista(precos, 'Iogurte natural', 'Pingo Doce')).toBeNull();
+    expect(maisBaratoNaLista(precos, 'Iogurte natural', null)).toBeNull();
+    expect(maisBaratoNaLista(precos, 'Queijo flamengo', 'Continente')).toBeNull();
+  });
+  test('uma diferença abaixo de 0,05 € ou de 2 % não é notícia', () => {
+    const quase = [o('Pão', 'A', 1.00, '2026-12-01'), o('Pão', 'B', 0.96, '2026-12-02'),
+      o('Sal', 'A', 10.00, '2026-12-01'), o('Sal', 'B', 9.85, '2026-12-02')];
+    expect(maisBaratoNaLista(quase, 'Pão', 'A')).toBeNull();
+    expect(maisBaratoNaLista(quase, 'Sal', 'A')).toBeNull();
+  });
+  test('as Compras usam-no nas duas versões, e só nas linhas por apanhar', () => {
+    const tel = ler('src/screens/Compras.jsx');
+    const pc = ler('src/desktop/Desktop.jsx');
+    expect(tel).toMatch(/const barato = done \? null : maisBaratoNaLista\(st\.precos, i\.label, loja\)/);
+    expect(pc).toMatch(/const barato = feito \? null : maisBaratoNaLista\(st\.precos, i\.label, loja\)/);
+    expect(tel).toMatch(/<LerFatura t=\{t\} user=\{user\}/);
+    expect(pc).toMatch(/label="Ler fatura" icone="codigoQr" onPress=\{\(\) => pedir\('fatura'\)\}/);
+  });
 });

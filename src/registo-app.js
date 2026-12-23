@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.57.0';
+export const APP_VERSION = '1.58.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -90,6 +90,8 @@ export const AREAS = [
       'Um artigo que não é para esta ida adia-se para a próxima: fica na lista, em «Para a Próxima Ida», fora da estimativa e do Modo Compras, e um toque trá-lo de volta',
       'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual. E entram nela, sozinhos, os artigos cujo ritmo vence até ao dia da próxima ida',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
+      'Um artigo da lista que a casa já comprou mais barato noutra loja do que na da ida di-lo na própria linha, a verde, com a loja e o preço',
+      '«ler fatura», ao lado de «acrescentar artigo»: a mesma leitura de Dinheiro, que põe os produtos e os preços no catálogo, regista a despesa e tira da lista o que veio. Só os adultos',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
       'Uma fatura lida em PDF propõe para cada produto o artigo da lista com o mesmo nome, e ao registá-la saem da lista os que vieram — menos os habituais e os que se desmarcarem',
       '«Pôr na lista», no topo: ao escrever aparecem os artigos que a casa já comprou, com «Pôr»; só se cria um novo quando o nome não existe. Só os adultos',
@@ -198,6 +200,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Lê-se a fatura das compras nas próprias Compras: «ler fatura», ao lado de «acrescentar artigo» (no computador, o botão do código QR no cimo da lista). É a mesma leitura de Dinheiro — os produtos e os preços entram em «Produtos e preços», a despesa regista-se e os artigos que vieram saem da lista. Só os adultos' },
+  { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Um artigo da lista que a casa já comprou mais barato noutra loja di-lo na própria linha, a verde: «Mais barato em Lidl · 0,79 €» (ao quilo quando se compara ao quilo). Compara com a loja da ida, e só quando a casa sabe o preço nas duas; diferenças abaixo de 0,05 € ou de 2 % não contam' },
   { v: '1.57.0', d: '23/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'Uma despesa registada com «Dividir a meias» por engano já se desfaz: a folha «Acertar Contas» mostra as despesas partilhadas do mês, e «Não dividir» tira uma do acerto sem a tirar do envelope. E uma despesa anulada deixou de contar no gasto do mês, nos envelopes, nas contas fixas, no acerto e no extrato — contava, ao lado da que a corrigia' },
   { v: '1.56.1', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No telemóvel, os artigos sem corredor aparecem em «Sem corredor» em vez de «-»: na lista de compras, na lista das crianças, nas abas e no talão do modo compras, e na escolha do corredor ao acrescentar ou alterar um artigo' },
   { v: '1.56.0', d: '23/12/2026', k: 'alterado', a: 'Início', t: 'No Painel do computador, os círculos das sete áreas passam para cima, logo por baixo de «Mover entre envelopes» e «Registar despesa», e o pormenor da área escolhida fica por baixo deles. A faixa que dizia quantas áreas estavam urgentes saiu' },

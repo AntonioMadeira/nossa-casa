@@ -211,7 +211,13 @@ describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.
   });
   it('⚠ os dois botões tracejados das Compras não aparecem no desktop', () => {
     const c = fs.readFileSync(path.join(__dirname, '..', 'src/screens/Compras.jsx'), 'utf8');
-    expect(c).toMatch(/\{noEcra\(<>\n\s+<AddButton t=\{t\} label="acrescentar artigo"/);
+    // Desde a 1.58.0 o «acrescentar artigo» partilha uma `View` com o «ler
+    // fatura» — dentro do MESMO `noEcra(<> … </>)`, que é o que se guarda.
+    const bloco = c.match(/\{noEcra\(<>\n([\s\S]*?)\n\s+<\/>\)\}/g) || [];
+    const dos = bloco.find(b => b.includes('label="acrescentar artigo"')) || '';
+    expect(dos).toMatch(/<AddButton t=\{t\} label="acrescentar artigo"/);
+    expect(dos).toMatch(/label="ler fatura"/);
+    expect(dos).toMatch(/<AddButton t=\{t\} label="iniciar compras na loja"/);
   });
 });
 
