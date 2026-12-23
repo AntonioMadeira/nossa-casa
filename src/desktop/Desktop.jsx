@@ -56,6 +56,8 @@ import { prazoDoIrs } from '../fatura-qr';
 
 const R_INNER = RAIO_LINHA;
 const COLUNA_LATERAL = 320;
+// A coluna de leitura das Compras (desenho A, 1.54.0): uma linha que se lê.
+const LISTA_DAS_COMPRAS = 760;
 
 // ── Componentes base ─────────────────────────────────────────────────────────
 
@@ -130,17 +132,19 @@ const Calmo = ({ t, titulo, texto, children }) => (
 );
 // O botão principal do cabeçalho — o acento CHEIO (no máximo um por ecrã, o
 // último à direita). Ver `o-acento-e-reservado`.
-const BotaoPrincipal = ({ t, label, icone = 'plus', onPress }) => (
-  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-    style={({ pressed }) => ({ minHeight: VISIVEL, paddingHorizontal: S.lg, borderRadius: R_INNER, backgroundColor: t.accent,
-      flexDirection: 'row', alignItems: 'center', gap: S.sm, opacity: pressed ? 0.88 : 1 })}>
-    <Folga />
-    {icone ? <Icon name={icone} size={16} color="#FFFFFF" /> : null}
-    <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: '#FFFFFF' }}>{label}</Text>
+// `so`: só o ícone, num quadrado de 36 (o nome fica no `accessibilityLabel`
+// e no `title`, que o navegador mostra ao passar o rato).
+const BotaoPrincipal = ({ t, label, icone = 'plus', onPress, so }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} title={so ? label : undefined}
+    style={({ pressed }) => ({ minHeight: VISIVEL, minWidth: VISIVEL, paddingHorizontal: so ? 0 : S.lg, borderRadius: R_INNER, backgroundColor: t.accent,
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm, opacity: pressed ? 0.88 : 1 })}>
+    <Folga lados={so} />
+    {icone ? <Icon name={icone} size={so ? 18 : 16} color="#FFFFFF" /> : null}
+    {so ? null : <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: '#FFFFFF' }}>{label}</Text>}
   </Pressable>
 );
 const BotaoFantasma = ({ t, label, icone = 'plus', onPress, so }) => (
-  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} title={so ? label : undefined}
     style={({ pressed }) => ({ minHeight: VISIVEL, minWidth: VISIVEL, paddingHorizontal: so ? 0 : 14, borderRadius: R_INNER,
       backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'center', gap: S.sm, opacity: pressed ? 0.7 : 1 })}>
@@ -157,12 +161,19 @@ const BotaoFantasma = ({ t, label, icone = 'plus', onPress, so }) => (
 // baixo do contorno, invisível — é a `Folga` dos botões, feita pelo próprio
 // campo. Por isso a caixa não pode ter `overflow: 'hidden'`.
 // Guarda: `__tests__/a-mesma-linha-tem-a-mesma-altura.test.js`.
-const Pesquisa = ({ t, valor, onMudar, label, placeholder }) => (
-  <View style={{ width: 280, height: VISIVEL, borderRadius: R_INNER, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
+//
+// O mesmo campo serve o «Acrescentar» das Compras (1.54.0): `icone` e
+// `largura` mudam, `onEnviar` é o Enter, `onSair` o Esc ou o foco perdido
+// com o campo vazio, e `foco` abre-o já com o cursor lá dentro.
+const Pesquisa = ({ t, valor, onMudar, label, placeholder, icone = 'search', largura = 280, onEnviar, onSair, foco }) => (
+  <View style={{ width: largura, height: VISIVEL, borderRadius: R_INNER, borderWidth: 1, borderColor: foco ? t.actBrd : t.border, backgroundColor: t.surface,
     flexDirection: 'row', alignItems: 'center', gap: S.md, paddingLeft: S.md + S.xs }}>
-    <Icon name="search" size={16} color={t.text3} />
+    <Icon name={icone} size={16} color={foco ? t.titulo : t.text3} />
     <TextInput value={valor || ''} onChangeText={onMudar} accessibilityLabel={label}
-      placeholder={placeholder} placeholderTextColor={t.text3}
+      placeholder={placeholder} placeholderTextColor={t.text3} autoFocus={!!foco}
+      onSubmitEditing={onEnviar} blurOnSubmit={onEnviar ? false : undefined}
+      onKeyPress={onSair ? (e) => { if (e.nativeEvent.key === 'Escape') onSair(); } : undefined}
+      onBlur={onSair ? () => { if (!valor) onSair(); } : undefined}
       style={{ flex: 1, minWidth: 0, minHeight: 44, marginVertical: -(44 - (VISIVEL - 2)) / 2,  // -5: 34 por dentro do contorno, 44 de alvo
         paddingRight: S.md + S.xs, fontFamily: FONT.body, fontSize: 14, color: t.text1, outlineStyle: 'none' }} />
   </View>
@@ -1175,6 +1186,20 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   const [pedido, setPedidoLocal] = useState(null);
   const setPedido = pedirNoEcra || setPedidoLocal;
   const [entrada, setEntrada] = useState('');
+  const [aberto, setAberto] = useState(false);
+  // A tecla N abre o «Acrescentar» — fora de um campo, e sem Ctrl, Alt ou ⌘.
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const tecla = (e) => {
+      if ((e.key !== 'n' && e.key !== 'N') || e.ctrlKey || e.altKey || e.metaKey) return;
+      const alvo = document.activeElement;
+      if (alvo && (/^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName) || alvo.isContentEditable)) return;
+      e.preventDefault();
+      setAberto(true);
+    };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, []);
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
   // A ida, sem os adiados (23/12/2026); esses descem para «Para a próxima ida».
   const itens = allItems().filter(daIda(s.status));
@@ -1205,28 +1230,33 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   const por = (a) => { st.porNaLista(a, user); setEntrada(''); };
   const grupos = [...corredores.map(sec => [sec, itens.filter(i => i.s === sec)]),
     ['Sem corredor', itens.filter(i => !corredores.includes(i.s))]].filter(([, l]) => l.length);
+  // A estimativa diz o que sabe (1.54.0): sem preço nenhum não é «~ 0,00 €».
+  const porComprar = itens.filter(i => estado(i) !== 'done');
+  const semPreco = porComprar.filter(i => !(precoDe(i, loja).valor > 0)).length;
+  const textoDaEstimativa = !porComprar.length ? null
+    : semPreco === porComprar.length ? 'sem preços'
+      : `~ ${EUR(estimativa)}${semPreco ? ` · ${semPreco} sem preço` : ''}`;
+  // E o envelope sem valor no mês está «por definir» — não «resta 0,00 €».
+  const envelopeDefinido = !!(mercearia && mercearia.limit > 0);
   return (
-    <>
+    // ⚠ O DESENHO A (1.54.0, `design/compras-no-computador-cinco-desenhos.dc.html`):
+    // a lista com 760 e a coluna lateral logo a seguir — a linha deixou de
+    // atravessar o ecrã (o nome e o «sem preço» chegaram a 1900 px um do outro).
+    // O cabeçalho vive na mesma largura, e por isso os dois botões acabam onde
+    // acabam os cartões de baixo («o iniciar compras deve estar alinhado com o
+    // quadro de baixo»). Os botões são só ícone, e o «Acrescentar» abre-se num
+    // campo de 480 (forma 4 de `design/compras-a-campo-de-acrescentar.dc.html`).
+    <View style={{ width: '100%', maxWidth: LISTA_DAS_COMPRAS + S.xl * 2 + COLUNA_LATERAL, gap: S.xl }}>
       <Cabecalho t={t} sobre={`${semana.curta} · ${nAdultos === 1 ? 'só um adulto na casa' : `partilhada com ${plural(nAdultos, 'adulto', 'adultos')}`}`} titulo="Lista de Compras">
-        <BotaoFantasma t={t} label="Novo artigo" onPress={() => pedir('novo')} />
-        {itens.length - feitos.length ? <BotaoPrincipal t={t} label="Iniciar compras na loja" icone="fileDone" onPress={onModoCompras} /> : null}
+        {aberto
+          ? <Pesquisa t={t} valor={entrada} onMudar={setEntrada} icone="plus" largura={480} foco onEnviar={acrescentar}
+              onSair={() => { setEntrada(''); setAberto(false); }}
+              label="Acrescentar um artigo à lista" placeholder="Acrescentar — por exemplo: iogurtes lacticínios" />
+          : <BotaoFantasma t={t} so label="Acrescentar (tecla N)" onPress={() => setAberto(true)} />}
+        {porComprar.length ? <BotaoPrincipal t={t} so label="Iniciar compras na loja" icone="fileDone" onPress={onModoCompras} /> : null}
       </Cabecalho>
-      <Resumo t={t} itens={[
-        ['Por comprar', plural(itens.length - feitos.length, 'artigo', 'artigos')],
-        itens.length - feitos.length ? ['Estimativa', `~ ${EUR(estimativa)}`] : null,
-        mercearia ? ['Envelope Mercearia', EUR(mercearia.limit - mercearia.used)] : null,
-      ]} />
       <Pagina
         principal={<>
-          <View style={{ minHeight: 48, borderRadius: R_INNER, borderWidth: 1.5, borderColor: t.actBrd, backgroundColor: t.surface,
-            flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg }}>
-            <Icon name="plus" size={18} color={t.titulo} />
-            <TextInput value={entrada} onChangeText={setEntrada} onSubmitEditing={acrescentar} blurOnSubmit={false}
-              accessibilityLabel="Acrescentar um artigo à lista" placeholder="Acrescentar — por exemplo: iogurtes lacticínios"
-              placeholderTextColor={t.text3} returnKeyType="done"
-              style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 15, color: t.text1, outlineStyle: 'none' }} />
-            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>Enter</Text>
-          </View>
           {achados.length ? (
             <View>
               {achados.map(a => (
@@ -1282,7 +1312,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
               ))}
             </Seccao>
           ) : null}
-          {!itens.length && !adiados.length ? <Calmo t={t} titulo="A lista está vazia." texto="Escreva acima o que falta em casa, e carregue em Enter." /> : null}
+          {!itens.length && !adiados.length ? <Calmo t={t} titulo="A lista está vazia." texto="Toque em + (ou carregue em N), escreva o que falta em casa, e carregue em Enter." /> : null}
         </>}
         lateral={[
           <Seccao key="i" t={t} titulo="Ida às Compras" acao={<Ligacao t={t} label="Alterar" onPress={onIda} />}>
@@ -1293,21 +1323,33 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
               <Texto t={t} flex fraco={!loja}>{loja || 'Loja por escolher'}</Texto>
               {plano.who ? <Pessoa t={t} nome={plano.who} membros={membros} /> : null}
             </Linha>
+            {textoDaEstimativa ? (
+              <Linha t={t}>
+                <Texto t={t} flex fraco tamanho={14}>Estimativa</Texto>
+                <Text style={{ fontFamily: FONT.body, fontSize: 14, color: semPreco === porComprar.length ? t.text3 : t.text1 }}>{textoDaEstimativa}</Text>
+              </Linha>
+            ) : null}
           </Seccao>,
           mercearia ? (
             <Seccao key="m" t={t} titulo="Envelope Mercearia" acao={<Ligacao t={t} label="Ver" onPress={() => go('dinheiro')} />}>
-              <Linha t={t}>
-                <View style={{ flex: 1 }}>
-                  <Barra t={t} cor={t.accent} fracao={mercearia.limit > 0 ? mercearia.used / mercearia.limit : 0} />
-                </View>
-                <Nota t={t}>resta {EUR(mercearia.limit - mercearia.used)}</Nota>
-              </Linha>
+              {envelopeDefinido ? (
+                <Linha t={t}>
+                  <View style={{ flex: 1 }}>
+                    <Barra t={t} cor={t.accent} fracao={mercearia.used / mercearia.limit} />
+                  </View>
+                  <Nota t={t}>resta {EUR(mercearia.limit - mercearia.used)}</Nota>
+                </Linha>
+              ) : (
+                <Linha t={t}><Nota t={t}>Sem valor para este mês — por definir.</Nota></Linha>
+              )}
             </Seccao>
           ) : null,
-          adulto ? (
+          // Uma secção sem nada não aparece (o desenho calmo): «Nada a repor
+          // agora» ocupava 100 px para não dizer nada.
+          adulto && naAltura.length ? (
             <Seccao key="na" t={t} titulo="Está na Altura" contagem={naAltura.length}
               acao={naAltura.length > 1 ? <Ligacao t={t} label="Pôr todos" onPress={() => naAltura.forEach(a => st.porNaLista(a, user))} /> : null}>
-              {naAltura.length ? naAltura.map(a => (
+              {naAltura.map(a => (
                 <Linha key={a.chave} t={t}>
                   <View style={{ flex: 1, minWidth: 0, gap: 2, paddingVertical: S.xs }}>
                     <Texto t={t} tamanho={14}>{a.nome}</Texto>
@@ -1316,9 +1358,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
                   <Ligacao t={t} label="Ainda há" onPress={() => st.aindaHaDe(a.nome, a.corredor)} />
                   <Ligacao t={t} label="Pôr" onPress={() => st.porNaLista(a, user)} />
                 </Linha>
-              )) : (
-                <Linha t={t}><Nota t={t}>Nada a repor agora.</Nota></Linha>
-              )}
+              ))}
             </Seccao>
           ) : null,
           adulto && catalogo.length ? (
@@ -1345,7 +1385,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
           </Seccao>,
         ]} />
       {pedirNoEcra ? null : <ComprasMobile t={t} user={user} soFolhas pedido={pedido} onModoCompras={onModoCompras} onIda={onIda} />}
-    </>
+    </View>
   );
 }
 

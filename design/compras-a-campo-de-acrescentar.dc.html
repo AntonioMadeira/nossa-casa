@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — Compras no computador (desenho A): o campo de acrescentar, cinco formas (23/12/2026)</title>
+<style>
+  :root { --acento:#1890FF; --act-bg:#E8F3FF; --act-brd:#7DB8F5; --act-fg:#0B5CB3; --pagina:#F5F6FA; --borda:#E3E6EE; --divisor:#EEF0F4;
+          --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --slate:#606E90; }
+  * { box-sizing:border-box; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; font-size:14px; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 8px; max-width:1150px; line-height:1.5; font-size:14px; }
+  ul.prs { margin:0 0 16px; padding-left:18px; font-size:13.5px; color:var(--texto2); line-height:1.6; } ul.prs li.c { color:#8A3B12; }
+  .medida { display:inline-block; font-size:11.5px; color:#B0306A; border:1px dashed #E7A4C3; border-radius:4px; padding:1px 6px; margin-left:8px; font-weight:500; }
+  .moldura { overflow-x:auto; }
+  .pc { width:1280px; min-height:440px; border:1px solid var(--borda); border-radius:10px; background:var(--pagina); padding:20px 40px 28px; font-size:15px; }
+  .migalha { font-size:14px; color:var(--texto3); margin-bottom:16px; } .migalha b { color:var(--texto); font-weight:500; }
+  .topo { display:flex; align-items:flex-end; gap:16px; margin-bottom:20px; }
+  .topo small { display:block; font-size:13.5px; color:var(--slate); font-weight:500; margin-bottom:4px; }
+  .topo h3 { font-size:30px; margin:0; font-weight:600; letter-spacing:-.3px; }
+  .acoes { margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .bt { height:44px; padding:0 18px; border-radius:22px; border:1px solid var(--borda); background:#fff; color:var(--texto); font:inherit; font-size:14.5px; font-weight:500; display:inline-flex; align-items:center; gap:8px; cursor:pointer; white-space:nowrap; }
+  .bt.act { background:var(--act-bg); border-color:var(--act-brd); color:var(--act-fg); font-weight:600; }
+  .grelha { display:grid; grid-template-columns:760px 320px; gap:40px; }
+  /* o campo, comum */
+  .campo { height:44px; border:1.5px solid var(--borda); border-radius:22px; background:#fff; display:flex; align-items:center; gap:10px; padding:0 8px 0 16px; color:var(--texto3); }
+  .campo:focus-within { border-color:var(--act-brd); box-shadow:0 0 0 3px var(--act-bg); }
+  .campo input { flex:1; min-width:0; border:0; outline:0; font:inherit; font-size:15px; color:var(--texto); background:transparent; height:100%; }
+  .campo .mais { font-size:20px; line-height:1; color:var(--act-fg); }
+  .campo kbd { font:inherit; font-size:12px; border:1px solid var(--borda); border-radius:6px; padding:1px 6px; color:var(--texto3); white-space:nowrap; }
+  .campo .env { height:32px; padding:0 12px; border-radius:16px; border:1px solid var(--act-brd); background:var(--act-bg); color:var(--act-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .tit { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:var(--act-fg); margin:20px 0 4px; }
+  .tit::after { content:''; flex:1; height:1px; background:var(--borda); } .tit em { font-style:normal; color:var(--texto3); font-weight:500; }
+  .lin { display:flex; align-items:center; gap:12px; min-height:48px; border-bottom:1px solid var(--divisor); }
+  .cx { width:22px; height:22px; border:2px solid var(--slate); border-radius:6px; flex:none; margin:0 11px 0 4px; }
+  .quem { width:22px; height:22px; border-radius:50%; font-size:11px; font-weight:700; color:#fff; display:inline-flex; align-items:center; justify-content:center; background:#1890FF; }
+  .quem.b { background:#8E5BD9; }
+  .preco { margin-left:auto; color:var(--texto3); font-size:13.5px; }
+  .lin.novo { animation:pisca 1.2s ease-out; } @keyframes pisca { from { background:var(--act-bg); } to { background:transparent; } }
+  /* linha de acrescentar (C) */
+  .linadd { display:flex; align-items:center; gap:12px; min-height:48px; border-bottom:1px solid var(--divisor); color:var(--act-fg); }
+  .linadd .cx { border-style:dashed; border-color:var(--act-brd); }
+  .linadd input { flex:1; border:0; outline:0; font:inherit; font-size:15.5px; background:transparent; height:46px; color:var(--texto); }
+  .linadd input::placeholder { color:var(--act-fg); }
+  /* lateral */
+  .cartao { background:#fff; border:1px solid var(--divisor); border-radius:14px; padding:14px 16px; margin-bottom:12px; font-size:14px; }
+  .cartao h4 { font-size:13px; color:var(--act-fg); margin:0 0 8px; font-weight:600; }
+  .cartao .r { display:flex; justify-content:space-between; min-height:28px; align-items:center; } .cartao .r span { color:var(--texto3); }
+  /* D: o botão que se abre */
+  .abre { width:200px; transition:width .18s ease; } .abre.aberto { width:480px; }
+  .abre:not(.aberto) input::placeholder { color:var(--act-fg); font-weight:600; }
+  .regua { position:relative; height:14px; margin-top:4px; font-size:11px; color:#B0306A; }
+  .regua i { position:absolute; left:0; top:6px; height:1px; background:#E7A4C3; } .regua span { position:absolute; top:-2px; background:var(--pagina); padding:0 4px; }
+  .ib { width:44px; height:44px; border-radius:22px; padding:0; justify-content:center; }
+  .ib svg, .bt svg, .fecha6 svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .topo6 { display:grid; grid-template-columns:760px 320px; gap:40px; align-items:end; margin-bottom:20px; }
+  .acoes6 { display:flex; gap:8px; justify-content:flex-end; align-items:center; position:relative; }
+  .fecha6 { height:44px; border-radius:22px; border:1px solid var(--act-brd); background:#fff; display:flex; align-items:center; gap:10px; padding:0 8px 0 11px; width:44px; overflow:hidden; transition:width .18s ease; cursor:pointer; color:var(--act-fg); }
+  .fecha6.aberto { width:480px; cursor:text; box-shadow:0 0 0 3px var(--act-bg); }
+  .fecha6.comtexto:not(.aberto) { width:156px; }
+  .fecha6 input { flex:1; min-width:0; border:0; outline:0; font:inherit; font-size:15px; background:transparent; height:100%; color:var(--texto); }
+  .fecha6:not(.aberto) input { pointer-events:none; }
+  .fecha6:not(.aberto) input::placeholder { color:var(--act-fg); font-weight:600; }
+  .fecha6 kbd { font:inherit; font-size:12px; border:1px solid var(--borda); border-radius:6px; padding:1px 6px; color:var(--texto3); }
+  .fecha6:not(.aberto) kbd { display:none; }
+  .alinha { position:absolute; top:-6px; bottom:-400px; right:-1px; border-right:1px dashed #E7A4C3; pointer-events:none; }
+  section.esc { border:2px solid var(--act-brd); }
+  .grupo { display:flex; gap:4px; align-items:center; font-size:13px; color:var(--texto3); margin:0 0 12px; }
+  .grupo button { height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--borda); background:#fff; color:var(--texto2); font:inherit; font-size:13px; cursor:pointer; }
+  .grupo button.on { background:var(--act-bg); border-color:var(--act-brd); color:var(--act-fg); font-weight:600; }
+</style>
+</head>
+<body>
+<h1>Desenho A — o campo de acrescentar, cinco formas</h1>
+<p class="sub">Hoje o campo atravessa a lista toda (1910 px na captura; 760 no desenho A), com 52 px de altura, e o «+ Novo artigo» repete o que ele faz. Nas cinco formas o campo tem 44 px, a altura dos botões e das linhas, e o «+ Novo artigo» sai quando o campo já faz o mesmo. Os campos funcionam: escreva e carregue em Enter.</p>
+
+<section class="q esc">
+  <h2>4, afinada — os dois botões em cima, encostados ao quadro <span class="medida">44 × 44 · borda direita = borda dos cartões</span></h2>
+  <p>O «Acrescentar» passa para a linha do título, antes do «Iniciar compras», e os dois acabam onde acabam os cartões da direita (a linha tracejada). O «Acrescentar» abre-se para a esquerda num campo de 480 px, com um toque ou com a tecla <b>N</b>, e fecha com Esc ou ao perder o foco vazio. A lista começa logo no primeiro corredor. Ícones: <b>plus</b> e <b>fileDone</b>, os de hoje. Só com ícone, cada botão leva o nome no <i>title</i> e no <i>aria-label</i>.</p>
+  <div class="grupo">Botões:
+    <button data-modo="icone" class="on">só ícone</button><button data-modo="texto">ícone e texto</button>
+  </div>
+  <div class="moldura"><div class="pc" data-v="6"></div></div>
+</section>
+
+<section class="q">
+  <h2>1 — Curto, no início da lista <span class="medida">480 × 44</span></h2>
+  <p>O mesmo sítio, um pouco mais de metade da largura. Um nome de artigo raramente passa dos 30 caracteres; 480 px leva 50. O «+ Novo artigo» sai, porque é este campo.</p>
+  <ul class="prs"><li>A mudança mais pequena.</li><li class="c">À direita do campo ficam 280 px vazios por cima da lista.</li></ul>
+  <div class="moldura"><div class="pc" data-v="1"></div></div>
+</section>
+
+<section class="q">
+  <h2>2 — No cabeçalho, no lugar do «Novo artigo» <span class="medida">360 × 44, na linha dos botões</span></h2>
+  <p>O campo sobe para a linha do título, ao lado do «Iniciar compras». A lista começa logo no primeiro corredor e ganha 68 px.</p>
+  <ul class="prs"><li>Acrescentar fica sempre no mesmo sítio, como a pesquisa do Início.</li><li class="c">Fica longe da lista onde o artigo aparece — o olho tem de descer para confirmar.</li></ul>
+  <div class="moldura"><div class="pc" data-v="2"></div></div>
+</section>
+
+<section class="q">
+  <h2>3 — Uma linha da lista <span class="medida">760 × 48, sem caixa</span></h2>
+  <p>Acrescentar é a primeira linha da lista, com uma caixa tracejada no lugar da caixa de marcar. Não há moldura nem campo, só uma linha à espera de um nome, como nas Lembranças do iPhone.</p>
+  <ul class="prs"><li>Não há largura nenhuma a decidir: tem a largura das linhas, que é a certa.</li><li class="c">Discreta de mais para quem chega pela primeira vez.</li></ul>
+  <div class="moldura"><div class="pc" data-v="3"></div></div>
+</section>
+
+<section class="q">
+  <h2>4 — Botão que se abre em campo <span class="medida">200 → 480 × 44</span></h2>
+  <p>Em repouso é um botão «+ Acrescentar» de 200 px. Um toque, ou a tecla <b>N</b>, abre-o num campo de 480; sai com Esc ou perdendo o foco vazio.</p>
+  <ul class="prs"><li>Ocupa quase nada quando não se usa.</li><li class="c">Um passo a mais para cada artigo; e a animação não acrescenta informação.</li></ul>
+  <div class="moldura"><div class="pc" data-v="4"></div></div>
+</section>
+
+<section class="q">
+  <h2>5 — Curto, com o corredor ao lado <span class="medida">400 + 220 × 44</span></h2>
+  <p>O campo encolhe e ganha, à direita, o corredor para onde o artigo vai, adivinhado pelo nome e trocável antes do Enter. É o «Papel cozinha em Frutas &amp; Legumes» resolvido à entrada e não depois.</p>
+  <ul class="prs"><li>A largura que sobra ganha uma função.</li><li class="c">Mais uma coisa para ler a cada artigo, embora normalmente se ignore.</li></ul>
+  <div class="moldura"><div class="pc" data-v="5"></div></div>
+</section>
+
+<script>
+const SVG = { plus:'M12 5v14M5 12h14', fileDone:'M6 3h8l4 4v14H6z|M9 14l2.2 2.2L15 12' };
+const ico = n => `<svg viewBox="0 0 24 24">${SVG[n].split('|').map(d => `<path d="${d}"/>`).join('')}</svg>`;
+let modo = 'icone';
+const ITENS = { 1:[], 2:[], 3:[], 4:[], 5:[], 6:[] };
+const BASE = [['Papel cozinha', 'b', 'B'], ['Batatas', '', 'A']];
+const CORR = n => /papel|lix|deterg|sabão/i.test(n) ? 'Limpeza & Casa' : /leite|iog|queijo|mantei/i.test(n) ? 'Laticínios' : /pão|tosta/i.test(n) ? 'Padaria' : /arroz|massa|azeite|atum|caf/i.test(n) ? 'Mercearia' : 'Frutas & Legumes';
+const ph = 'Acrescentar — por exemplo: iogurtes';
+const campo = (v, w, extra = '') => `<div class="campo ${v == 4 ? 'abre' : ''}" style="${w ? 'width:' + w + 'px' : ''}"><span class="mais">+</span><input data-v="${v}" placeholder="${v == 4 ? 'Acrescentar' : ph}">${extra}</div>`;
+const regua = w => `<div class="regua"><i style="width:${w}px"></i><span style="left:${w / 2 - 20}px">${w} px</span></div>`;
+function linhas(v) {
+  const todos = [...ITENS[v].map(n => [n, '', 'A', true]), ...BASE];
+  const g = new Map(); todos.forEach(x => { const c = v == 5 ? (x[3] ? x[4] || CORR(x[0]) : 'Frutas & Legumes') : 'Frutas & Legumes'; if (!g.has(c)) g.set(c, []); g.get(c).push(x); });
+  let h = ''; for (const [c, xs] of g) h += `<div class="tit">${c} <em>${xs.length}</em></div>` + xs.map(([n, b, q, novo]) => `<div class="lin ${novo ? 'novo' : ''}"><span class="cx"></span><span>${n}</span><span class="quem ${b}">${q}</span><span class="preco">sem preço</span></div>`).join('');
+  return h;
+}
+const lateral = `<div class="cartao"><h4>Ida às compras</h4><div class="r">Domingo, 27/12 <a style="color:var(--act-fg)">Alterar</a></div><div class="r"><span>Loja por escolher</span></div></div>
+  <div class="cartao"><h4>Envelope Mercearia</h4><div class="r"><span>Estimativa</span>sem preços</div><div class="r"><span>Envelope</span><span>por definir</span></div></div>`;
+const topo = meio => `<div class="migalha">Início &nbsp;›&nbsp; <b>Compras</b></div><div class="topo"><div><small>Semana de 21/12 · partilhada com 3 adultos</small><h3>Lista de Compras</h3></div><div class="acoes">${meio}<button class="bt act">Iniciar compras na loja</button></div></div>`;
+const V = {
+  1: () => topo('') + `<div class="grelha"><div>${campo(1, 480, '<kbd>Enter</kbd>')}${regua(480)}${linhas(1)}</div><div>${lateral}</div></div>`,
+  2: () => topo(campo(2, 360, '<kbd>Enter</kbd>')) + `<div class="grelha"><div style="margin-top:-20px">${linhas(2)}</div><div>${lateral}</div></div>`,
+  3: () => topo('') + `<div class="grelha"><div><div class="linadd"><span class="cx"></span><input data-v="3" placeholder="Acrescentar um artigo"></div>${linhas(3).replace(/^<div class="tit">[^]*?<\/div>/, m => m)}</div><div>${lateral}</div></div>`,
+  4: () => topo('') + `<div class="grelha"><div>${campo(4, 0, '<kbd>N</kbd>')}${linhas(4)}</div><div>${lateral}</div></div>`,
+  5: () => topo('') + `<div class="grelha"><div style="display:flex;gap:8px;align-items:center">${campo(5, 400)}<div class="campo" style="width:220px;justify-content:space-between;cursor:pointer;color:var(--texto)"><span data-corr style="font-size:14px">Frutas &amp; Legumes</span><span style="color:var(--texto3);padding-right:8px">⌄</span></div><kbd style="font-size:12px;border:1px solid var(--borda);border-radius:6px;padding:1px 6px;color:var(--texto3)">Enter</kbd></div>${linhas(5)}</div><div>${lateral}</div></div>`,
+  6: () => `<div class="migalha">Início &nbsp;›&nbsp; <b>Compras</b></div><div class="topo6"><div><small style="display:block;font-size:13.5px;color:var(--slate);font-weight:500;margin-bottom:4px">Semana de 21/12 · partilhada com 3 adultos</small><h3 style="font-size:30px;margin:0;font-weight:600;letter-spacing:-.3px">Lista de Compras</h3></div>
+    <div class="acoes6"><span class="alinha"></span><label class="fecha6 ${modo === 'texto' ? 'comtexto' : ''}" title="Acrescentar (N)" aria-label="Acrescentar"><span style="display:flex">${ico('plus')}</span><input data-v="6" placeholder="${modo === 'texto' ? 'Acrescentar' : ''}"><kbd>Enter</kbd></label>
+    ${modo === 'texto' ? `<button class="bt act">${ico('fileDone')}Iniciar compras</button>` : `<button class="bt act ib" title="Iniciar compras na loja" aria-label="Iniciar compras na loja">${ico('fileDone')}</button>`}</div></div>
+    <div class="grelha"><div>${linhas(6)}</div><div>${lateral}</div></div>`,
+};
+function desenhar(v, foco) {
+  const pc = document.querySelector(`.pc[data-v="${v}"]`); pc.innerHTML = V[v]();
+  if (foco) { const i = pc.querySelector('input'); if (v == 4) i.closest('.campo').classList.add('aberto'); if (v == 6) i.closest('.fecha6').classList.add('aberto'); i.focus(); }
+}
+[1, 2, 3, 4, 5, 6].forEach(v => desenhar(v));
+document.addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (!b) return; modo = b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x === b)); desenhar(6); });
+document.addEventListener('keydown', e => {
+  const i = e.target.closest && e.target.closest('input[data-v]');
+  if (!i && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); return desenhar(6, true); }
+  if (!i) return; const v = i.dataset.v;
+  if (e.key === 'Enter' && i.value.trim()) { ITENS[v].unshift(i.value.trim()); desenhar(v, true); }
+  if (e.key === 'Escape') { i.value = ''; i.blur(); }
+});
+document.addEventListener('input', e => { const i = e.target; if (i.dataset.v == 5) { const s = i.closest('.pc').querySelector('[data-corr]'); s.textContent = i.value.trim() ? CORR(i.value) : 'Frutas & Legumes'; } });
+document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.v == 6) e.target.closest('.fecha6').classList.add('aberto'); if (e.target.dataset && e.target.dataset.v == 4) e.target.closest('.campo').classList.add('aberto'); });
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.v == 6 && !e.target.value) e.target.closest('.fecha6').classList.remove('aberto'); if (e.target.dataset && e.target.dataset.v == 4 && !e.target.value) e.target.closest('.campo').classList.remove('aberto'); });
+</script>
+</body>
+</html>

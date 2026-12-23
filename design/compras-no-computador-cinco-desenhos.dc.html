@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — a Lista de Compras no computador, cinco desenhos (23/12/2026)</title>
+<style>
+  :root { --acento:#1890FF; --act-bg:#E8F3FF; --act-brd:#7DB8F5; --act-fg:#0B5CB3; --pagina:#F5F6FA; --borda:#E3E6EE; --divisor:#EEF0F4;
+          --surf:#fff; --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --slate:#606E90; --ok:#2E7D32; --warn:#B26A00; }
+  * { box-sizing:border-box; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; font-size:14px; }
+  .barra { position:sticky; top:0; z-index:5; background:#ECEEF3; padding:8px 0 12px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .grupo { display:flex; gap:4px; align-items:center; font-size:13px; color:var(--texto3); }
+  .grupo button { height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--borda); background:#fff; color:var(--texto2); font:inherit; font-size:13px; cursor:pointer; }
+  .grupo button.on { background:var(--act-bg); border-color:var(--act-brd); color:var(--act-fg); font-weight:600; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 8px; max-width:1150px; line-height:1.5; font-size:14px; }
+  ul.prs { margin:0 0 16px; padding-left:18px; font-size:13.5px; color:var(--texto2); line-height:1.6; max-width:1150px; }
+  ul.prs li.c { color:#8A3B12; }
+  .diag { background:#FFF8EC; border:1px solid #F1D9A8; border-radius:12px; padding:16px 20px; margin-bottom:24px; font-size:14px; line-height:1.55; max-width:1280px; }
+  .diag b { color:#7A4A00; } .diag ol { margin:6px 0 0; padding-left:20px; }
+  .moldura { overflow-x:auto; }
+  /* o ecrã, à largura real do conteúdo no computador (sem o menu lateral) */
+  .pc { width:1280px; min-height:560px; border:1px solid var(--borda); border-radius:10px; background:var(--pagina); padding:20px 40px 32px; font-size:15px; position:relative; }
+  .migalha { font-size:14px; color:var(--texto3); margin-bottom:16px; } .migalha b { color:var(--texto); font-weight:500; }
+  .topo { display:flex; align-items:flex-end; gap:16px; margin-bottom:16px; }
+  .topo .t small { display:block; font-size:13.5px; color:var(--slate); font-weight:500; margin-bottom:4px; }
+  .topo .t h3 { font-size:30px; margin:0; font-weight:600; letter-spacing:-.3px; }
+  .topo .acoes { margin-left:auto; display:flex; gap:8px; }
+  .bt { height:44px; padding:0 18px; border-radius:22px; border:1px solid var(--borda); background:#fff; color:var(--texto); font:inherit; font-size:14.5px; font-weight:500; display:inline-flex; align-items:center; gap:8px; cursor:pointer; white-space:nowrap; }
+  .bt.act { background:var(--act-bg); border-color:var(--act-brd); color:var(--act-fg); font-weight:600; }
+  .bt.peq { height:36px; padding:0 14px; font-size:13.5px; }
+  .campo { height:52px; border:1.5px solid var(--borda); border-radius:14px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 18px; color:var(--texto3); font-size:15.5px; }
+  .campo kbd { margin-left:auto; font:inherit; font-size:12.5px; border:1px solid var(--borda); border-radius:6px; padding:2px 6px; }
+  .tit { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:var(--act-fg); margin:20px 0 4px; }
+  .tit::after { content:''; flex:1; height:1px; background:var(--borda); } .tit em { font-style:normal; color:var(--texto3); font-weight:500; }
+  .tit.sl { color:var(--slate); }
+  .lin { display:flex; align-items:center; gap:12px; min-height:48px; border-bottom:1px solid var(--divisor); cursor:pointer; }
+  .cx { width:22px; height:22px; border:2px solid var(--slate); border-radius:6px; flex:none; margin:0 11px 0 4px; }
+  .lin.feito .cx { background:var(--act-fg); border-color:var(--act-fg); box-shadow:inset 0 0 0 3px #fff; }
+  .lin.feito .nome { text-decoration:line-through; color:var(--texto3); }
+  .nome { font-size:15.5px; } .qt { font-size:13px; color:var(--texto3); }
+  .quem { width:22px; height:22px; border-radius:50%; font-size:11px; font-weight:700; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .q-A { background:#1890FF; } .q-B { background:#8E5BD9; } .q-T { background:#13A39A; }
+  .preco { margin-left:auto; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .preco.sem { color:var(--texto3); font-size:13.5px; }
+  .vazio { color:var(--texto3); font-size:14px; padding:12px 0; }
+  .nota { position:absolute; right:12px; bottom:8px; font-size:11.5px; color:var(--texto3); }
+  .medida { display:inline-block; font-size:11.5px; color:#B0306A; border:1px dashed #E7A4C3; border-radius:4px; padding:1px 6px; margin-left:8px; font-weight:500; }
+  /* cartões laterais compactos */
+  .cartao { background:#fff; border:1px solid var(--divisor); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+  .cartao .r { display:flex; justify-content:space-between; align-items:center; font-size:14px; min-height:28px; }
+  .cartao .r span { color:var(--texto3); } .cartao h4 { font-size:13px; color:var(--act-fg); margin:0 0 8px; font-weight:600; }
+  .bar { height:8px; border-radius:4px; background:var(--divisor); overflow:hidden; margin:8px 0 4px; } .bar i { display:block; height:100%; background:var(--acento); }
+  .bar .est { background:repeating-linear-gradient(45deg, #7DB8F5 0 4px, #B9D8F8 4px 8px); }
+  .ligacao { display:flex; justify-content:space-between; align-items:center; min-height:44px; font-size:14px; border-top:1px solid var(--divisor); color:var(--texto2); cursor:pointer; }
+  .ligacao:first-of-type { border-top:0; }
+  .chip { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:18px; border:1px dashed var(--act-brd); color:var(--act-fg); font-size:13.5px; background:#fff; margin:0 6px 6px 0; }
+  .stat { display:flex; gap:28px; font-size:14.5px; color:var(--texto3); margin:-4px 0 16px; } .stat b { color:var(--texto); font-weight:600; }
+  /* tabela */
+  table.tb { width:100%; border-collapse:collapse; font-size:14.5px; background:#fff; border:1px solid var(--divisor); border-radius:14px; overflow:hidden; }
+  .tb th { text-align:left; font-size:12.5px; color:var(--slate); font-weight:600; padding:10px 12px; border-bottom:1px solid var(--borda); background:#FAFBFD; }
+  .tb td { padding:0 12px; height:48px; border-bottom:1px solid var(--divisor); }
+  .tb td.n { text-align:right; font-variant-numeric:tabular-nums; } .tb th.n { text-align:right; }
+  .tb tr.grp td { height:36px; background:#F7F8FB; font-size:12.5px; font-weight:600; color:var(--act-fg); }
+  .tb tr.feito td.nm { text-decoration:line-through; color:var(--texto3); }
+  .tb tr.foot td { font-weight:600; height:44px; background:#FAFBFD; }
+  /* colunas */
+  .colunas { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px; align-items:start; }
+  .col { background:#fff; border:1px solid var(--divisor); border-radius:14px; padding:4px 14px 8px; }
+  .col .tit { margin-top:10px; }
+  /* painel */
+  .painel { background:#fff; border:1px solid var(--divisor); border-radius:14px; padding:18px 20px; position:sticky; top:0; }
+  .painel h4 { font-size:22px; margin:2px 0 12px; font-weight:600; }
+  .painel .f { margin-bottom:12px; } .painel .f label { display:block; font-size:12.5px; color:var(--slate); font-weight:600; margin-bottom:4px; }
+  .painel .f .v { height:44px; border:1px solid var(--borda); border-radius:10px; display:flex; align-items:center; padding:0 12px; font-size:14.5px; justify-content:space-between; }
+  .lin.sel { background:var(--act-bg); border-radius:10px; border-bottom-color:transparent; }
+  /* plano */
+  .plano { display:grid; grid-template-columns:1.2fr 1fr 1fr auto; gap:0; background:#fff; border:1px solid var(--divisor); border-radius:16px; margin-bottom:16px; }
+  .plano > div { padding:16px 20px; border-left:1px solid var(--divisor); } .plano > div:first-child { border-left:0; }
+  .plano small { display:block; font-size:12.5px; color:var(--slate); font-weight:600; margin-bottom:4px; }
+  .plano .g { font-size:20px; font-weight:600; } .plano .p { font-size:13px; color:var(--texto3); margin-top:2px; }
+  .plano .fim { display:flex; align-items:center; }
+  .bt.cheio { background:var(--acento); border-color:var(--acento); color:#fff; }
+</style>
+</head>
+<body>
+<h1>A Lista de Compras no computador — cinco desenhos</h1>
+<p class="sub">À largura real do conteúdo num ecrã de 1440 (1280 px, sem o menu lateral). Os tamanhos de letra e os alvos são os da app. Mude o número de artigos em cima: com dois artigos tudo parece vazio, e um desenho que só funciona com dois — ou só com vinte — não serve. Toque nos artigos para os marcar; no desenho D toque para os abrir.</p>
+
+<div class="diag">
+  <b>O que se vê no ecrã de hoje</b> (captura de 23/12):
+  <ol>
+    <li><b>A linha mede 1900 px</b>: o nome está à esquerda e o «sem preço» do outro lado do ecrã. O olho não liga um ao outro.</li>
+    <li><b>Metade do ecrã é a casa de fundo</b> — o desenho do estado vazio aparece com a lista cheia.</li>
+    <li><b>O envelope aparece duas vezes</b> (na faixa de cima e na coluna) e diz «resta 0,00 €» com a barra vazia — mas o envelope não está definido. Zero e «por definir» não são a mesma coisa.</li>
+    <li><b>«Estimativa ~ 0,00 €»</b> com os dois artigos sem preço: devia dizer «sem preços», não um zero.</li>
+    <li><b>A coluna da direita são cinco secções com o mesmo peso</b>, incluindo «Está na Altura 0 — Nada a repor agora», que ocupa 100 px para dizer nada.</li>
+    <li><b>«Adicionado por Bruna Moreira»</b> a negrito compete com o nome do artigo, e repete-se em cada linha.</li>
+    <li>O <b>Papel de cozinha está em Frutas &amp; Legumes</b> — o corredor por omissão apanhou-o. Não é do desenho, mas vê-se.</li>
+  </ol>
+</div>
+
+<div class="barra">
+  <div class="grupo">Artigos:
+    <button data-d="poucos" class="on">2 (como hoje)</button>
+    <button data-d="muitos">17 em 5 corredores</button>
+    <button data-d="zero">lista vazia</button>
+  </div>
+  <div class="grupo">Ir para:
+    <button data-ir="A">A</button><button data-ir="B">B</button><button data-ir="C">C</button><button data-ir="D">D</button><button data-ir="E">E</button>
+  </div>
+</div>
+
+<section class="q" id="A">
+  <h2>A — Coluna de leitura <span class="medida">lista 760 px · coluna 320 px</span></h2>
+  <p>A mesma estrutura de hoje, corrigida: a lista deixa de atravessar o ecrã e fica numa coluna que se lê (preço a 760 px do nome, não a 1900). Quem acrescentou passa a uma bola com a inicial. A coluna da direita encolhe a cartões e esconde o que está vazio. O espaço que sobra à direita da coluna fica vazio, de propósito.</p>
+  <ul class="prs"><li>A mudança mais pequena: a mesma árvore, outras medidas.</li><li>Não usa a largura do computador — num ecrã de 1920 fica muito branco.</li></ul>
+  <div class="moldura"><div class="pc" data-r="A"></div></div>
+</section>
+
+<section class="q" id="B">
+  <h2>B — Corredores em colunas <span class="medida">colunas de 280 px, quantas couberem</span></h2>
+  <p>Cada corredor é uma coluna, pela ordem da loja. Num ecrã largo vêem-se quatro corredores de uma vez, como um quadro. O resumo da ida (dia, loja, estimativa, envelope) sobe para uma faixa por baixo do título; «Artigos da Casa» e «Partilhar» passam a botões.</p>
+  <ul class="prs"><li>Usa a largura toda e cresce bem com muitos artigos.</li><li class="c">Com dois artigos é uma coluna solitária. E a ordem da loja lê-se da esquerda para a direita e depois para baixo — menos óbvia que uma lista.</li></ul>
+  <div class="moldura"><div class="pc" data-r="B"></div></div>
+</section>
+
+<section class="q" id="C">
+  <h2>C — Tabela <span class="medida">linhas de 48 · seis colunas</span></h2>
+  <p>No computador a lista é o que é: uma tabela. Artigo, quantidade, corredor, quem, último preço, total. Os corredores são linhas de grupo; o total fecha em baixo. O resumo vai para a faixa de números por cima.</p>
+  <ul class="prs"><li>Cada coluna justifica a largura; o preço fica alinhado e soma-se de olhos.</li><li class="c">É o desenho mais «de escritório» — e na loja ninguém usa o computador, por isso é só para planear.</li></ul>
+  <div class="moldura"><div class="pc" data-r="C"></div></div>
+</section>
+
+<section class="q" id="D">
+  <h2>D — Lista e pormenor <span class="medida">lista 1fr · painel 380 px</span></h2>
+  <p>A coluna da direita passa a ser o artigo escolhido: quantidade, corredor, preço, adiar para a próxima ida, apagar — sem abrir folha. Sem artigo escolhido, o painel mostra o resumo da ida. Como o Correio ou o Finder: um toque escolhe, a caixa marca.</p>
+  <ul class="prs"><li>Editar um artigo deixa de ser uma folha por cima — é o padrão do computador.</li><li class="c">Duas zonas tocáveis por linha (caixa e nome). Respeita «uma linha, um destino» só porque a caixa é um alvo de 44 à parte.</li></ul>
+  <div class="moldura"><div class="pc" data-r="D"></div></div>
+</section>
+
+<section class="q" id="E">
+  <h2>E — A ida primeiro <span class="medida">faixa da ida 88 px · lista 880 px</span></h2>
+  <p>O ecrã começa pela pergunta que importa: quando, onde, quanto vai custar e se cabe no envelope — numa faixa só, com o «Iniciar compras» no fim dela. Sem coluna lateral. «Está na altura» aparece como sugestões em cima da lista, e só quando as há.</p>
+  <ul class="prs"><li>Uma leitura só, de cima para baixo; a barra mostra a estimativa sobre o que resta do envelope.</li><li class="c">Perde a coluna lateral — «Artigos da Casa» e «Partilhar» vão para o menu ⋯ do título.</li></ul>
+  <div class="moldura"><div class="pc" data-r="E"></div></div>
+</section>
+
+<script>
+const NB = '\u00A0';
+const eur = v => v.toFixed(2).replace('.', ',') + NB + '€';
+const PESSOAS = { A:'António', B:'Bruna Moreira', T:'Teresa' };
+const DADOS = {
+  zero: { itens: [], envelope: null, gasto: 0, sugestoes: [] },
+  poucos: { envelope: null, gasto: 0, sugestoes: [], itens: [
+    { n:'Papel cozinha', c:'Frutas & Legumes', q:'B', p:null, qt:'1' },
+    { n:'Batatas', c:'Frutas & Legumes', q:'A', p:null, qt:'1' } ] },
+  muitos: { envelope: 320, gasto: 212.4, sugestoes: ['Leite meio-gordo', 'Ovos (12)', 'Detergente loiça'], itens: [
+    { n:'Batatas', c:'Frutas & Legumes', q:'A', p:2.49, qt:'2 kg' },
+    { n:'Bananas', c:'Frutas & Legumes', q:'B', p:1.89, qt:'1 kg' },
+    { n:'Cebolas', c:'Frutas & Legumes', q:'A', p:1.29, qt:'1 kg' },
+    { n:'Tomate cereja', c:'Frutas & Legumes', q:'T', p:null, qt:'1' },
+    { n:'Iogurtes naturais', c:'Laticínios', q:'B', p:2.15, qt:'8' },
+    { n:'Queijo flamengo fatiado', c:'Laticínios', q:'A', p:3.49, qt:'1' },
+    { n:'Manteiga', c:'Laticínios', q:'B', p:2.79, qt:'1' },
+    { n:'Pão de forma', c:'Padaria', q:'A', p:1.65, qt:'1' },
+    { n:'Tostas', c:'Padaria', q:'T', p:null, qt:'1' },
+    { n:'Arroz carolino', c:'Mercearia', q:'A', p:1.39, qt:'2' },
+    { n:'Massa esparguete', c:'Mercearia', q:'B', p:0.99, qt:'2' },
+    { n:'Azeite virgem extra', c:'Mercearia', q:'A', p:8.99, qt:'1' },
+    { n:'Atum em lata', c:'Mercearia', q:'B', p:4.20, qt:'3' },
+    { n:'Café moído', c:'Mercearia', q:'A', p:3.89, qt:'1' },
+    { n:'Papel cozinha', c:'Limpeza & Casa', q:'B', p:2.59, qt:'1' },
+    { n:'Lixívia', c:'Limpeza & Casa', q:'A', p:null, qt:'1' },
+    { n:'Sacos do lixo 30 L', c:'Limpeza & Casa', q:'T', p:1.79, qt:'1' } ] },
+};
+let atual = 'poucos', feitos = new Set(), escolhido = null;
+
+const porCorredor = its => { const m = new Map(); its.forEach((it, i) => { if (!m.has(it.c)) m.set(it.c, []); m.get(it.c).push([it, i]); }); return m; };
+const bola = q => `<span class="quem q-${q}" title="Acrescentado por ${PESSOAS[q]}">${PESSOAS[q][0]}</span>`;
+const preco = it => it.p == null ? `<span class="preco sem">sem preço</span>` : `<span class="preco">${eur(it.p)}</span>`;
+const linha = (it, i, extra = '') => `<div class="lin ${feitos.has(i) ? 'feito' : ''} ${escolhido === i && extra ? 'sel' : ''}" data-i="${i}" ${extra}>
+  <span class="cx" data-cx="${i}"></span><span class="nome">${it.n}</span>${it.qt !== '1' ? `<span class="qt">${it.qt}</span>` : ''}${bola(it.q)}${preco(it)}</div>`;
+function contas(d) {
+  const por = d.itens.filter((_, i) => !feitos.has(i));
+  const comP = por.filter(i => i.p != null), sem = por.length - comP.length;
+  const est = comP.reduce((s, i) => s + i.p, 0);
+  return { n: por.length, est, sem, estTxt: comP.length ? '~' + NB + eur(est) + (sem ? ` · ${sem} sem preço` : '') : (por.length ? 'sem preços' : '—'),
+           resta: d.envelope == null ? null : d.envelope - d.gasto };
+}
+const envTxt = (d, c) => c.resta == null ? '<span style="color:var(--texto3)">por definir</span>' : `resta ${eur(c.resta)}`;
+const barraEnv = (d, c) => c.resta == null ? `<div class="vazio" style="padding:4px 0">Sem valor para este mês. <a style="color:var(--act-fg)">Definir</a></div>` :
+  `<div class="bar" style="display:flex"><i style="width:${d.gasto / d.envelope * 100}%"></i><i class="est" style="width:${Math.min(c.est, c.resta) / d.envelope * 100}%"></i></div>
+   <div style="font-size:12.5px;color:var(--texto3)">gasto ${eur(d.gasto)} · esta ida ${eur(c.est)} · de ${eur(d.envelope)}</div>`;
+const topo = (acoes = true, mais = '') => `<div class="migalha">Início &nbsp;›&nbsp; <b>Compras</b></div>
+  <div class="topo"><div class="t"><small>Semana de 21/12 · partilhada com 3 adultos</small><h3>Lista de Compras</h3></div>
+  ${acoes ? `<div class="acoes">${mais}<button class="bt">+ Novo artigo</button><button class="bt act">Iniciar compras na loja</button></div>` : ''}</div>`;
+const campo = `<div class="campo">+ &nbsp;Acrescentar — por exemplo: iogurtes lacticínios <kbd>Enter</kbd></div>`;
+const vazioLista = `<div class="vazio" style="padding:32px 0;text-align:center">A lista está vazia. Escreva em cima, ou veja o que <a style="color:var(--act-fg)">está na altura</a>.</div>`;
+function lista(d, extra) {
+  if (!d.itens.length) return vazioLista;
+  let h = ''; for (const [c, its] of porCorredor(d.itens)) h += `<div class="tit">${c} <em>${its.length}</em></div>` + its.map(([it, i]) => linha(it, i, extra)).join('');
+  return h;
+}
+
+const R = {
+  A(d) { const c = contas(d);
+    const side = `<div class="cartao"><h4>Ida às compras</h4><div class="r">Domingo, 27/12 <a style="color:var(--act-fg);font-size:13.5px">Alterar</a></div><div class="r"><span>Loja por escolher</span></div></div>
+      <div class="cartao"><h4>Envelope Mercearia</h4><div class="r"><span>Estimativa</span>${c.estTxt}</div><div class="r"><span>Envelope</span>${envTxt(d, c)}</div>${barraEnv(d, c)}</div>
+      ${d.sugestoes.length ? `<div class="cartao"><h4>Está na altura · ${d.sugestoes.length}</h4>${d.sugestoes.map(s => `<span class="chip">+ ${s}</span>`).join('')}</div>` : ''}
+      <div class="cartao" style="padding:4px 16px"><div class="ligacao">Artigos da Casa <span>›</span></div><div class="ligacao">Partilhar a lista, só leitura <span>›</span></div></div>`;
+    return topo() + `<div style="display:grid;grid-template-columns:760px 320px;gap:40px"><div>${campo}${lista(d)}</div><div style="padding-top:0">${side}</div></div>`; },
+
+  B(d) { const c = contas(d);
+    const faixa = `<div class="stat"><span>Domingo, 27/12 · <b>loja por escolher</b></span><span>Por comprar <b>${c.n}</b></span><span>Estimativa <b>${c.estTxt}</b></span><span>Envelope Mercearia <b>${envTxt(d, c)}</b></span></div>`;
+    let cols = ''; for (const [cr, its] of porCorredor(d.itens)) cols += `<div class="col"><div class="tit">${cr} <em>${its.length}</em></div>${its.map(([it, i]) => linha(it, i)).join('')}</div>`;
+    return topo(true, '<button class="bt peq" style="align-self:center">Artigos da Casa</button><button class="bt peq" style="align-self:center">Partilhar</button>') + faixa + campo + `<div style="height:16px"></div>` + (d.itens.length ? `<div class="colunas">${cols}</div>` : vazioLista); },
+
+  C(d) { const c = contas(d);
+    const faixa = `<div class="stat"><span>Por comprar <b>${c.n}</b></span><span>Estimativa <b>${c.estTxt}</b></span><span>Envelope Mercearia <b>${envTxt(d, c)}</b></span><span>Ida <b>Domingo, 27/12</b> · loja por escolher <a style="color:var(--act-fg)">Alterar</a></span></div>`;
+    if (!d.itens.length) return topo() + faixa + campo + vazioLista;
+    let rows = ''; for (const [cr, its] of porCorredor(d.itens)) { rows += `<tr class="grp"><td colspan="6">${cr} · ${its.length}</td></tr>`;
+      rows += its.map(([it, i]) => `<tr class="${feitos.has(i) ? 'feito' : ''}" data-i="${i}" style="cursor:pointer"><td style="width:56px"><span class="cx" style="display:block;margin:0 auto;${feitos.has(i) ? 'background:var(--act-fg);border-color:var(--act-fg);box-shadow:inset 0 0 0 3px #fff' : ''}"></span></td>
+        <td class="nm">${it.n}</td><td style="color:var(--texto3)">${it.qt}</td><td>${bola(it.q)} <span style="color:var(--texto3);font-size:13.5px">${PESSOAS[it.q].split(' ')[0]}</span></td>
+        <td class="n">${it.p == null ? '<span style="color:var(--texto3)">sem preço</span>' : eur(it.p)}</td><td style="width:40px;color:var(--texto3)">⋯</td></tr>`).join(''); }
+    rows += `<tr class="foot"><td></td><td>Estimativa</td><td></td><td></td><td class="n">${c.estTxt}</td><td></td></tr>`;
+    return topo() + faixa + campo + `<div style="height:16px"></div><table class="tb"><thead><tr><th></th><th>Artigo</th><th>Quantidade</th><th>Acrescentou</th><th class="n">Último preço</th><th></th></tr></thead><tbody>${rows}</tbody></table>`; },
+
+  D(d) { const c = contas(d); const it = escolhido != null ? d.itens[escolhido] : null;
+    const painel = it ? `<div class="painel"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12.5px;color:var(--slate);font-weight:600">${it.c.toUpperCase()}</span><button class="bt peq" data-fechar>Fechar</button></div>
+        <h4>${it.n}</h4>
+        <div class="f"><label>Quantidade</label><div class="v">${it.qt} <span style="color:var(--texto3)">− +</span></div></div>
+        <div class="f"><label>Corredor</label><div class="v">${it.c} <span>⌄</span></div></div>
+        <div class="f"><label>Último preço</label><div class="v">${it.p == null ? '<span style="color:var(--texto3)">sem preço — escreva um</span>' : eur(it.p)}</div></div>
+        <div style="font-size:13px;color:var(--texto3);margin:4px 0 16px">Acrescentado por ${PESSOAS[it.q]} · hoje</div>
+        <div style="display:flex;gap:8px"><button class="bt act">Adiar para a próxima ida</button><button class="bt">Apagar</button></div></div>`
+      : `<div class="painel"><div style="font-size:12.5px;color:var(--slate);font-weight:600">PRÓXIMA IDA</div><h4>Domingo, 27/12</h4>
+        <div class="cartao" style="border:0;padding:0"><div class="r"><span>Loja</span><a style="color:var(--act-fg)">Escolher</a></div><div class="r"><span>Por comprar</span>${c.n}</div><div class="r"><span>Estimativa</span>${c.estTxt}</div><div class="r"><span>Envelope Mercearia</span>${envTxt(d, c)}</div>${barraEnv(d, c)}</div>
+        <div style="margin-top:12px"><div class="ligacao">Artigos da Casa <span>›</span></div><div class="ligacao">Partilhar a lista, só leitura <span>›</span></div></div>
+        <div style="font-size:12.5px;color:var(--texto3);margin-top:8px">Toque num artigo para o editar aqui.</div></div>`;
+    return topo() + `<div style="display:grid;grid-template-columns:1fr 380px;gap:32px"><div>${campo}${lista(d, 'data-abre')}</div><div>${painel}</div></div>`; },
+
+  E(d) { const c = contas(d);
+    const pct = c.resta == null ? '' : `<div class="bar" style="display:flex;margin-top:10px"><i style="width:${d.gasto / d.envelope * 100}%;background:#C9CED8"></i><i style="width:${Math.min(c.est, c.resta) / d.envelope * 100}%"></i></div>`;
+    const plano = `<div class="plano">
+      <div><small>PRÓXIMA IDA</small><div class="g">Domingo, 27/12</div><div class="p">Loja por escolher · <a style="color:var(--act-fg)">Alterar</a></div></div>
+      <div><small>POR COMPRAR</small><div class="g">${c.n} ${c.n === 1 ? 'artigo' : 'artigos'}</div><div class="p">${c.estTxt}</div></div>
+      <div><small>ENVELOPE MERCEARIA</small><div class="g">${c.resta == null ? '<span style="color:var(--texto3);font-weight:500;font-size:16px">por definir</span>' : eur(c.resta)}</div>${c.resta == null ? '<div class="p"><a style="color:var(--act-fg)">Definir o valor do mês</a></div>' : pct}</div>
+      <div class="fim"><button class="bt act">Iniciar compras na loja</button></div></div>`;
+    const sug = d.sugestoes.length ? `<div style="margin:12px 0 0"><span style="font-size:13px;color:var(--slate);font-weight:600;margin-right:8px">Está na altura</span>${d.sugestoes.map(s => `<span class="chip">+ ${s}</span>`).join('')}</div>` : '';
+    return topo(true, '<button class="bt" title="Mais" style="width:44px;padding:0;justify-content:center">⋯</button>').replace('<button class="bt act">Iniciar compras na loja</button>', '') + plano
+      + `<div style="width:880px">${campo}${sug}${lista(d)}</div>`; },
+};
+
+function desenhar() { const d = DADOS[atual];
+  document.querySelectorAll('.pc').forEach(pc => { pc.innerHTML = R[pc.dataset.r](d) + `<span class="nota">1280 × conteúdo · ${d.itens.length} artigos</span>`; }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (b) { atual = b.dataset.d; feitos = new Set(); escolhido = null;
+    document.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x === b)); return desenhar(); }
+  const ir = e.target.closest('[data-ir]'); if (ir) return document.getElementById(ir.dataset.ir).scrollIntoView({ behavior:'smooth' });
+  if (e.target.closest('[data-fechar]')) { escolhido = null; return desenhar(); }
+  const l = e.target.closest('[data-i]'); if (!l) return; const i = +l.dataset.i;
+  if (l.hasAttribute('data-abre') && !e.target.closest('[data-cx]')) escolhido = escolhido === i ? null : i;
+  else feitos.has(i) ? feitos.delete(i) : feitos.add(i);
+  desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>
