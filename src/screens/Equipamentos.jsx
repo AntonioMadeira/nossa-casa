@@ -13,6 +13,7 @@ import NovoContrato from '../sheets/NovoContrato';
 import { estadoDoContrato, linhaDoContrato } from '../contratos';
 import { CATEGORIAS_DE_EQUIPAMENTO, categoriasDaCasa } from '../categorias-de-equipamento';
 import CampoDeEscolha from '../CampoDeEscolha';
+import { linhaDaManutencao, diaDaManutencao } from '../manutencao';
 
 // dd/mm/aaaa → milissegundos UTC. É o formato em que as datas são guardadas.
 const parseDMY = (s) => {
@@ -42,7 +43,7 @@ const warrantyLabel = (days) => {
 // E `contrato:<id>` abre a ficha de um contrato — é o que o aviso «Seguro do
 // carro · renova em 23 dias» do Início faz.
 export default function Equipamentos({ t, user = null, abrir }) {
-  const { s, allEquip, criarEquipamento, contratosDaCasa } = useStore();
+  const { s, allEquip, criarEquipamento, contratosDaCasa, manutencaoDe } = useStore();
   // ⚠ A lista da CASA (26/09/2026). Os dois ecrãs que escolhem categoria liam a
   // constante de quatro, e o `equipCats` — que o servidor enche e o `puxarCasa`
   // desce — não era lido por ecrã nenhum. Uma categoria escrita no servidor
@@ -108,9 +109,10 @@ export default function Equipamentos({ t, user = null, abrir }) {
   const valor = eq.reduce((a, e) => a + (e.price || 0), 0);
   const aExpirar = eq.filter(e => { const d = byWarranty(e); return d >= 0 && d <= 90; }).length;
   const expiradas = eq.filter(e => byWarranty(e) < 0).length;
-  // A manutenção mais próxima que ainda não passou.
-  const proxima = eq.map(e => e.maintDate).filter(Boolean)
-    .map(v => ({ v, dias: daysUntil(v) }))
+  // A manutenção mais próxima que ainda não passou — a do evento da Agenda
+  // ligado ao equipamento, ou a antiga «a fazer até» (`src/manutencao.js`).
+  const proxima = eq.map(e => manutencaoDe(e, user)).filter(Boolean)
+    .map(m => ({ v: m.naAgenda ? dmyDeChave(m.dia) : m.ate, dias: daysUntil(diaDaManutencao(m)) }))
     .filter(x => x.dias !== null && x.dias >= 0)
     .sort((a, b) => a.dias - b.dias)[0];
 
@@ -175,12 +177,12 @@ export default function Equipamentos({ t, user = null, abrir }) {
                     </View>
                     {/* A manutenção seguinte, com relógio, como na referência.
                         Estava nos dados desde sempre e não aparecia. */}
-                    {e.maint ? (
+                    {manutencaoDe(e, user) ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
                         borderTopWidth: 1, borderTopColor: t.divider, paddingTop: S.md }}>
                         <Icon name="clock" size={16} color={t.text3} />
                         <Text numberOfLines={1} style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
-                          {e.maint}{e.maintDate ? ` · ${e.maintDate}` : ''}
+                          {linhaDaManutencao(manutencaoDe(e, user))}
                         </Text>
                       </View>
                     ) : null}

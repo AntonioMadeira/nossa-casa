@@ -158,6 +158,9 @@ const CAMPOS = [
   // `contactos` nasce na lista `COLECOES` abaixo, que corre ANTES destes campos;
   // e a âncora à casa está na linha dos `equipamentos` da tabela `REGRAS`.
   ['equipamentos', 'contacto', { type: 'relation', alvo: 'contactos', maxSelect: 1, cascadeDelete: false }],
+  // A manutenção de um equipamento é um evento ligado a ele (23/12/2026), e sai
+  // com ele. A âncora à casa está na linha dos `eventos` da tabela `REGRAS`.
+  ['eventos', 'equipamento', { type: 'relation', alvo: 'equipamentos', maxSelect: 1, cascadeDelete: true }],
   // A lista que sugere (22/12/2026): de quanto em quanto tempo se compra um
   // produto, e o último «Ainda há». A última compra CALCULA-SE das idas.
   ['produtos', 'ritmo', { type: 'select', values: ['cada-ida', 'semanal', 'quinzenal', 'mensal', 'pedido'], maxSelect: 1 }],
@@ -721,6 +724,19 @@ const REGRAS = [
     createRule: `${DA_CASA} && ${ADULTO} && (contacto = "" || contacto.casa = @request.auth.casa)`,
     updateRule: `${DA_CASA} && ${ADULTO}`
       + ' && (@request.body.contacto:isset = false || @request.body.contacto = "" || @request.body.contacto.casa = @request.auth.casa)',
+  }],
+  // A manutenção de um equipamento na Agenda (23/12/2026): o `eventos.equipamento`
+  // ancorado à casa, ao criar pelo campo e ao alterar pelo CORPO. O resto das
+  // duas regras é o do `criar-colecoes.mjs`, letra a letra.
+  ['eventos', {
+    createRule: `${DA_CASA} && ${ADULTO} && autor = @request.auth.id`
+      + ' && (responsavel = "" || responsavel.casa = @request.auth.casa)'
+      + ' && (episodio = "" || episodio.casa = @request.auth.casa)'
+      + ' && (equipamento = "" || equipamento.casa = @request.auth.casa)',
+    updateRule: `${DA_CASA} && autor = @request.auth.id`
+      + ' && (responsavel = "" || responsavel.casa = @request.auth.casa)'
+      + ' && (episodio = "" || episodio.casa = @request.auth.casa)'
+      + ' && (@request.body.equipamento:isset = false || @request.body.equipamento = "" || @request.body.equipamento.casa = @request.auth.casa)',
   }],
 ];
 

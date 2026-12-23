@@ -382,7 +382,8 @@ describe('Equipamentos e Dinheiro — o que a referência mostra e faltava', () 
 
   it('cada linha mostra preço e manutenção', () => {
     expect(equip).toMatch(/EUR\(e\.price\)/);
-    expect(equip).toMatch(/\{e\.maint\}/);
+    // A manutenção é um evento da Agenda desde a 1.41.0: a linha lê-a pelo `manutencaoDe`.
+    expect(equip).toMatch(/\{linhaDaManutencao\(manutencaoDe\(e, user\)\)\}/);
   });
 
   it('o valor registado é o das sementes', () => {
@@ -855,7 +856,7 @@ describe('Ficha do equipamento — alinhada com 12-ficha-equipamento.png', () =>
   // Cada ação ou está ligada, ou está desativada com o motivo à vista.
   test('nenhuma ação é um botão morto', () => {
     expect(ficha).toMatch(/removeEquip\(equip\.id\)/);        // remover liga
-    expect(ficha).toMatch(/editEquip\(equip\.id, manut\)/);   // manutenção liga
+    expect(ficha).toMatch(/agendarManutencao\(equip\.id, manut, user\)/);   // manutenção liga (um evento, 1.41.0)
     expect(ficha).toMatch(/<FolhaDoDocumento/);               // fotografias ligam (a folha comum, 14/12/2026)
     expect(ficha).toMatch(/editEquip\(equip\.id, \{ \[a\.campo\]: uris\[0\], lerTexto \}\)/);
     // exportar não é possível sem fatura, e diz porquê em vez de não fazer nada

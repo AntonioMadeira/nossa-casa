@@ -597,6 +597,11 @@ const EVENTO_VISIVEL = `${DA_CASA} && (autor = @request.auth.id`
 // unknown field». A segunda metade entra com o campo.
 const RESPONSAVEL_DA_CASA = `(responsavel = "" || responsavel.casa = @request.auth.casa)`;
 const EPISODIO_DA_CASA = `(episodio = "" || episodio.casa = @request.auth.casa)`;
+// A manutenção de um equipamento é um evento ligado a ele (23/12/2026). Ao
+// criar pelo campo; ao ALTERAR pelo CORPO, porque numa `updateRule` os campos
+// simples são os da linha guardada e a âncora não veria o valor novo.
+const EQUIPAMENTO_DA_CASA = `(equipamento = "" || equipamento.casa = @request.auth.casa)`;
+const EQUIPAMENTO_DA_CASA_NO_CORPO = '(@request.body.equipamento:isset = false || @request.body.equipamento = "" || @request.body.equipamento.casa = @request.auth.casa)';
 
 await criar({
   name: 'eventos', type: 'base',
@@ -1921,14 +1926,18 @@ await criar({
   const ev = (await pb.collections.getFullList()).find(x => x.name === 'eventos');
   await pb.collections.update(ev.id, {
     fields: [...ev.fields,
-      rel('episodio', ids.episodios_saude, { cascadeDelete: true })],
+      rel('episodio', ids.episodios_saude, { cascadeDelete: true }),
+      // A manutenção de um equipamento (23/12/2026): o evento É a manutenção,
+      // e sai com o equipamento. Também em `acrescentar-campos.mjs` (CAMPOS e
+      // REGRAS) e na migração `1794200000`. Os `equipamentos` já existem aqui.
+      rel('equipamento', ids.equipamentos, { cascadeDelete: true })],
     // ⚠ E as regras de escrita ganham AGORA a segunda metade do guarda das
     // relações. Sem esta linha, o campo existia e ninguém verificava de que
     // casa era o episódio — que é precisamente o buraco que se está a fechar.
     createRule: `${DA_CASA} && ${ADULTO} && autor = @request.auth.id`
-      + ` && ${RESPONSAVEL_DA_CASA} && ${EPISODIO_DA_CASA}`,
+      + ` && ${RESPONSAVEL_DA_CASA} && ${EPISODIO_DA_CASA} && ${EQUIPAMENTO_DA_CASA}`,
     updateRule: `${DA_CASA} && autor = @request.auth.id`
-      + ` && ${RESPONSAVEL_DA_CASA} && ${EPISODIO_DA_CASA}`,
+      + ` && ${RESPONSAVEL_DA_CASA} && ${EPISODIO_DA_CASA} && ${EQUIPAMENTO_DA_CASA_NO_CORPO}`,
   });
 }
 

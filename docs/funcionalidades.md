@@ -235,6 +235,16 @@ e escreve uma linha no registo. Limite: o nome continua a ser a chave — dois n
 
 ## 2.5 Garantias
 
+**A manutenção de um equipamento é um evento** (1.41.0, opção B de
+`design/manutencao-na-agenda.dc.html`). «Agendar manutenção» cria um evento ligado ao equipamento
+(`equipId` na loja, `eventos.equipamento` no servidor) com o título «Revisão · Caldeira» — o tipo
+(`Revisão`, `Limpeza`, `Assistência técnica`), o dia, a hora e quem vê — e entra na Agenda e na
+Google Calendar como qualquer evento. A ficha LÊ a manutenção do evento (`src/manutencao.js`): o
+próximo ligado ao equipamento que quem olha pode ver. Agendar outra vez altera o que está à frente,
+em vez de pôr um segundo. As notas ficam em `maint` e o «a fazer até» antigo (`maintDate`) limpa-se;
+um equipamento com a data antiga continua a mostrá-la, como «até», até ser reagendado. Remover o
+equipamento leva o evento (servidor, Google e telemóvel).
+
 ```
 dias = warrantyEnd − hoje
 dias > 90   → Em Garantia        (verde)

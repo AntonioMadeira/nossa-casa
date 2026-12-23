@@ -331,4 +331,22 @@ await prova('⚠ nem atribui uma tarefa dela a uma criança desta casa', async (
     casa: outra.id, titulo: 'Arrumar o meu quarto', atribuido_a: leo.id, pontos: 5 }));
 });
 
+console.log('\n── a manutenção de um equipamento é um evento ligado a ele ──');
+
+// «Agendar manutenção» cria um evento com `equipamento` (23/12/2026). Na ficha
+// do equipamento a confirmação de remover diz que a manutenção sai com ele —
+// e sai mesmo, no servidor, e não só no telemóvel de quem removeu.
+await prova('a Rita agenda a revisão da caldeira, ligada a ela', async () => {
+  const caldeira = await cRita.collection('equipamentos').create({ casa: casa.id, nome: 'Caldeira' });
+  const revisao = await cRita.collection('eventos').create({
+    casa: casa.id, dia: '2027-01-14', hora: '10:00', titulo: 'Revisão · Caldeira',
+    autor: rita.id, visibilidade: 'adultos', equipamento: caldeira.id });
+  igual((await cTomas.collection('eventos').getOne(revisao.id)).equipamento, caldeira.id,
+    'o Tomás lê o evento com a ligação');
+  await cTomas.collection('equipamentos').delete(caldeira.id);
+  let ficou = true;
+  try { await admin.collection('eventos').getOne(revisao.id); } catch (e) { ficou = false; }
+  if (ficou) throw new Error('o equipamento saiu e a revisão ficou na agenda');
+});
+
 resumo();

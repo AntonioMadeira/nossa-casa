@@ -337,6 +337,8 @@ Seed equipment: Máquina de lavar roupa Bosch (Eletrodomésticos, 12/03/2025, Wo
 
 ### 24. Sheet: Agendar Manutenção
 
+**1.41.0 (23/12/2026)** — built as specified, option B of `design/manutencao-na-agenda.dc.html`: the three types as `Choice`s, *Dia* (`CampoData`, future only) and *Hora* in two columns, an optional *Notas* field (kept in the equipment's `maint`), *Quem vê* as three `Choice`s (*Toda a família* / *Só os adultos* / *Só eu*), a hint line, and *Agendar* in the fixed footer → `ConfirmShare` → an event linked to the equipment (`eventos.equipamento`). The equipment sheet shows the next linked event (`{tipo}` over `{dd/mm/aaaa} às {hh:mm} · na Agenda`, then the notes); the list line reads `{tipo} · {Qui 14/01} às {hh:mm}`.
+
 Header: `Agendar Manutenção` over the equipment name. **Tipo de intervenção** (`Revisão`, `Limpeza`, `Assistência técnica`), **Dia** and **Hora** columns, and the share block + toggle. CTA `Agendar` → the confirmation popup (kind: maintenance) → the event lands in the Agenda titled `{tipo} · {equipamento}`, marked `{nome} · manutenção agendada`.
 
 ### 25. Sheet: Perfil (from the navbar avatar)

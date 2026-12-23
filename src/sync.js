@@ -537,12 +537,18 @@ export async function puxarCasa() {
     day: chaveDeISO(e.dia),
     time: e.hora || '',
     title: e.titulo,
-    who: nomeDoMembro[e.responsavel] || '',
+    // ⚠ A frase da manutenção (23/12/2026) só existia no telemóvel que a
+    // agendou: o servidor guarda o `responsavel` e mais nada, e ao recarregar a
+    // linha da Agenda ficava sem segunda linha. Refaz-se aqui, do autor.
+    who: nomeDoMembro[e.responsavel]
+      || (e.equipamento && nomeDoMembro[e.autor] ? `${nomeDoMembro[e.autor]} · manutenção agendada` : ''),
     owner: nomeDoMembro[e.autor] || '',
     visibilidade: e.visibilidade || 'so-eu',
     tag: e.etiqueta || '',
     // A consulta a que pertence, quando é de saúde.
     ...(e.episodio ? { healthId: e.episodio } : {}),
+    // O equipamento, quando é a manutenção dele (`src/manutencao.js`).
+    ...(e.equipamento ? { equipId: e.equipamento } : {}),
   })).filter(e => e.day);
 
   // ── As tarefas ────────────────────────────────────────────────────────────
@@ -1480,7 +1486,7 @@ const criarOuEnfileirarCasa = async (colecao, linha) => {
 // ⚠ Os nomes são os das COLEÇÕES. `titulo` e não `title`, `atribuido_a` e não
 // `who`, `etiqueta` e não `tag`. O PocketBase ignora em silêncio o que não
 // conhece — foi assim que o `medico` e as `notas` de uma consulta caíram.
-export async function eventoDaCasa({ casa, dia, hora, titulo, responsavel, autor, visibilidade, etiqueta, episodio }) {
+export async function eventoDaCasa({ casa, dia, hora, titulo, responsavel, autor, visibilidade, etiqueta, episodio, equipamento }) {
   return criarOuEnfileirarCasa('eventos', {
     casa,
     dia: isoDeChave(dia),
@@ -1506,6 +1512,8 @@ export async function eventoDaCasa({ casa, dia, hora, titulo, responsavel, autor
     visibilidade: visibilidade || 'so-eu',
     etiqueta: etiqueta || '',
     episodio: episodio || null,
+    // A manutenção de um equipamento (23/12/2026).
+    equipamento: equipamento || null,
   });
 }
 

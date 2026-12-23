@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.40.3';
+export const APP_VERSION = '1.41.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -102,6 +102,7 @@ export const AREAS = [
     faz: [
       'Um evento é «Só eu», «Os adultos» ou «A casa toda» — e o que é privado não chega sequer ao telemóvel dos outros',
       'As consultas de saúde aparecem aqui como eventos, sem se escreverem duas vezes',
+      'As manutenções dos equipamentos também: «Revisão · Caldeira», com quem a agendou',
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
       'Uma data que já passou avisa, ao marcar',
@@ -132,7 +133,7 @@ export const AREAS = [
     faz: [
       'Data de compra, loja, preço e fim da garantia',
       'Avisa quando uma garantia está a acabar',
-      'Guarda a próxima manutenção de cada equipamento',
+      '«Agendar manutenção» marca-a na Agenda: o tipo (revisão, limpeza ou assistência técnica), o dia, a hora, notas e quem vê. Entra como «Revisão · Caldeira», vai para a agenda da Google como qualquer evento, e a ficha lê-a de lá — mudar a hora na Agenda muda-a na ficha. Remover o equipamento leva a manutenção',
       'Cada equipamento pode ter o contacto de assistência, um dos contactos da casa, com «Ligar» na ficha',
       'As fotografias em duas linhas: a fatura, e o equipamento — a chapa do n.º de série e até seis mais, empilhadas, que abrem uma galeria. Na galeria cada fotografia tem um nome, que se muda com o lápis, e a câmara substitui-a. Tocar numa abre-a em grande, com o caixote do lixo no canto para a tirar',
       'Os contratos — o seguro, a internet, a inspeção — com a data em que renovam, a fidelização, quem trata e o documento; avisa 30 dias antes',
@@ -192,6 +193,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.41.0', d: '23/12/2026', k: 'novo', a: 'Equipamentos', t: '«Agendar manutenção» marca a manutenção na Agenda, como um evento: o tipo (revisão, limpeza ou assistência técnica), o dia, a hora, notas e quem vê. Vai também para a agenda da Google, e a ficha do equipamento lê-a da Agenda — mudar a hora lá muda-a na ficha, e remover o equipamento leva-a. As antigas, «a fazer até», continuam na ficha até serem reagendadas' },
   { v: '1.40.3', d: '22/12/2026', k: 'alterado', a: 'Compras', t: 'A app deixa de descarregar todas as idas às compras de sempre, com os artigos de cada uma: pede ao servidor a lista aberta e as idas do último ano, e a leitura da casa não cresce com os anos' },
   { v: '1.40.2', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'Um artigo de que a casa ainda não sabe o preço diz «sem preço» na lista, no computador e nos «sem stock» do carrinho, em vez de «~ 0,00 €»' },
   { v: '1.40.1', d: '22/12/2026', k: 'corrigido', a: 'Compras', t: 'A app lembra-se das idas às compras do último ano, e não só das dez últimas: um artigo comprado de três em três meses já não aparece como «nunca comprado», nem um mensal entra na lista todas as semanas. O histórico no ecrã continua a mostrar as dez mais recentes' },

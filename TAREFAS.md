@@ -152,7 +152,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
-      secção abaixo): a manutenção de um equipamento entrar na Agenda; confirmar a mudança de papel;
+      secção abaixo): confirmar a mudança de papel;
       «adiar» um artigo; «Outra loja…» na folha das compras; o rendimento na folha do limite do
       envelope; a folha de arranque depois de «Começar de Zero»; os 46 `gap: 12` fora da escala.
       Na Saúde, duas que esperam decisão: tirar o selector de membro de «Marcar Consulta», e a
@@ -420,7 +420,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] Importar do Google — seleção, recorrentes desligados, visibilidade — `ImportarGoogle.jsx`
 - [x] Agendar Evento — partilhado ou só seu — três níveis em vez de um interruptor
 - [x] Saúde na Agenda — consulta é um evento com etiqueta Saúde
-- [ ] Agendar Manutenção (Equipamentos) — **falta**: a data fica no equipamento (`maintDate`) e nada na Agenda a lê
+- [x] Agendar Manutenção (Equipamentos) — entra na Agenda como evento ligado ao equipamento, e na Google (1.41.0)
 
 ## 8. SAÚDE
 
@@ -850,7 +850,7 @@ uma consulta a sério, porque não há onde escrever o nome.
         secção com o aviso de vazio e «acrescentar contrato». O subtítulo do cabeçalho
         cortava em «3 em garanti…» com as três contagens — ficou «4 equipamentos · 0
         contratos», como o desenho diz.
-- [ ] Agendar Manutenção — **falta** entrar na Agenda (ver a secção 7)
+- [x] Agendar Manutenção — entra na Agenda (1.41.0)
 
 ## 10. COFRE (Crianças)
 - [x] Cofre — nas Tarefas, saldo, movimentos

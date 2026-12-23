@@ -268,7 +268,8 @@ describe('⚠ a coerência do desenho — segunda revisão', () => {
     // O preço pago no Modo Compras fica em caixa simples de propósito: a linha
     // do artigo tem 64 px e o preço ao lado do nome, sem lugar para «−» e «+».
     // E a hora de um evento («HH:MM») é texto com dois pontos, não um número.
-    const FICAM = { 'src/screens/ModoCompras.jsx': 1, 'src/screens/Gestao.jsx': 2 /* os dois PIN */, 'src/sheets/NovoEvento.jsx': 1 /* a hora */ };
+    const FICAM = { 'src/screens/ModoCompras.jsx': 1, 'src/screens/Gestao.jsx': 2 /* os dois PIN */, 'src/sheets/NovoEvento.jsx': 1 /* a hora */,
+      'src/sheets/FichaEquipamento.jsx': 1 /* a hora da manutenção, que é um evento (1.41.0) */ };
     for (const f of ECRAS) {
       const txt = semComentarios(ler(f));
       const n = (txt.match(/keyboardType="(number-pad|decimal-pad|numeric)"/g) || []).length;

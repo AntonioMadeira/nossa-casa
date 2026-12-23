@@ -23,6 +23,7 @@ import { semanaDe, pedeRevisao } from './semana-da-crianca';
 import { GRUPOS_DE_CONTACTO } from './contactos';
 import { aniversariosNaAgenda, avisosDeAniversario, podeVerAniversario, proximo as proximoAniversario, chaveTratado, problemaDoAniversario } from './aniversarios';
 import { categoriasDaCasa } from './categorias-de-equipamento';
+import { manutencaoDoEquipamento, eventosDoEquipamento, tituloDaManutencao } from './manutencao';
 import { ficheiroDeEnvio } from './documentos';
 // As decisões sobre o que vai para a agenda da Google — puras, e num ficheiro
 // à parte porque o `pocketbase.js` traz um SDK que o Jest não importa.
@@ -2070,6 +2071,37 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const equipNoServidor = (id) =>
     (allEquip().find(e => e.id === id) || {}).idServidor || null;
 
+  // ── A manutenção de um equipamento (23/12/2026) ─────────────────────────
+  //
+  // Um EVENTO ligado ao equipamento: entra na Agenda e na Google Calendar, e a
+  // ficha lê-a dele. As decisões estão em `src/manutencao.js`; aqui só se
+  // escolhe que eventos quem olha pode ver, e se escreve.
+  const manutencaoDe = (equip, viewer) => manutencaoDoEquipamento({
+    equip, eventos: allEvents().filter(e => podeVerEvento(e, viewer, quadro)), hoje: TODAY_KEY });
+
+  // Agendar outra vez um equipamento que já tem uma manutenção à frente ALTERA
+  // esse evento, em vez de pôr um segundo na Agenda. Se o evento for de outra
+  // pessoa e quem agenda não o puder editar, nasce um novo.
+  //
+  // As notas ficam no `maint` do equipamento, e o «a fazer até» antigo limpa-se:
+  // a data passa a ser a do evento, e duas datas divergiam.
+  const agendarManutencao = (equipId, { tipo, day, time, visibilidade, notas }, viewer) => {
+    const equip = allEquip().find(e => e.id === equipId);
+    if (!equip || !tipo || !day) return null;
+    const title = tituloDaManutencao(tipo, equip.name);
+    const atual = manutencaoDe(equip, viewer);
+    let id;
+    if (atual && atual.naAgenda && podeEditarEvento(atual.evento, viewer, quadro)) {
+      id = atual.evento.id;
+      editarEvento(id, { title, day, time: time || '', visibilidade });
+    } else {
+      id = criarEvento({ day, time: time || '', title, who: `${viewer} · manutenção agendada`,
+        owner: viewer, visibilidade, equipId: equip.id });
+    }
+    editEquip(equip.id, { maint: String(notas || '').trim(), maintDate: '' });
+    return id;
+  };
+
   // ── Criar um equipamento ────────────────────────────────────────────────
   //
   // Isto vivia dentro do ecrã, que escrevia direto no `set`. A coleção
@@ -2325,6 +2357,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // `removerArtigo`. É a terceira vez que a mesma armadilha aparece.
   const removeEquip = (id) => {
     const noServidor = equipNoServidor(id);
+    // A manutenção sai com o equipamento — a confirmação di-lo. O servidor
+    // apaga-a em cascata, mas é o `removerEvento` que a tira também da agenda
+    // da Google e deste telemóvel; antes do `set`, enquanto o equipamento existe.
+    const equip = allEquip().find(e => e.id === id);
+    for (const ev of eventosDoEquipamento(equip, allEvents())) removerEvento(ev.id);
     if (sync && noServidor) sync.apagarEquipamento(noServidor).catch(() => {});
     set(x => ({ equipGone: { ...x.equipGone, [id]: true } }));
   };
@@ -4099,7 +4136,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   //
   // `semRegisto` é para quem escreve a sua própria linha. Trazer cinco eventos
   // da agenda escrevia cinco linhas no registo da casa a dizer a mesma coisa.
-  const criarEvento = ({ day, time, title, who, owner, visibilidade, tag, healthId, id,
+  const criarEvento = ({ day, time, title, who, owner, visibilidade, tag, healthId, equipId, id,
                          idGoogle, semRegisto, extra }) => {
     // ⚠ `Date.now()` E MAIS NADA não chega.
     //
@@ -4117,6 +4154,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         id: idLocal, day, time: time || '', title, who: who || '',
         owner, visibilidade: visibilidade || 'so-eu', tag: tag || '',
         ...(healthId ? { healthId } : {}),
+        // A manutenção de um equipamento (23/12/2026, `src/manutencao.js`).
+        ...(equipId ? { equipId } : {}),
         ...(extra || {}),
       }],
       // ⚠ Só o TÍTULO, e nem sempre. Um evento «Só eu» é privado por regra do
@@ -4147,6 +4186,8 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         // ⚠ O `healthId` local não serve: o servidor quer o id DELE. Só se
         // manda quando a consulta já subiu e aprendeu o seu.
         episodio: healthId ? episodioNoServidor(healthId) : null,
+        // O mesmo para o equipamento: o id do servidor, ou nada.
+        equipamento: equipId ? equipNoServidor(equipId) : null,
       })
         .then((r) => { if (r && r.id) set(x => ({
           added: (x.added || []).map(e => (e.id === idLocal ? { ...e, idServidor: r.id } : e)),
@@ -7754,7 +7795,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,
     criarPrato, alterarPrato, apagarPrato, marcarJantar, oQueFalta, porOQueFaltaNaLista,
-    contasDoMes, contasAVencer, contasNaAgenda, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, juntarArtigos, mudarNomeDoArtigo, tirarDosArtigos, ritmoDoArtigo, fraseDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
+    contasDoMes, contasAVencer, contasNaAgenda, manutencaoDe, agendarManutencao, camadasDe, diasDaCasaPara, anosLetivosDaCasa, anoLetivoQueFalta, guardarAnoLetivo, faturasDoAno, marcarNoEfatura, guardarNif, lojaConhecida, confirmarProdutos, produtoDaCasa, corredorDoProduto, soltarEscrita, catalogoDaCasa, juntarArtigos, mudarNomeDoArtigo, tirarDosArtigos, ritmoDoArtigo, fraseDoArtigo, aindaHaDe, porNaLista, listaParaAFatura, compradosNaFatura,
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,

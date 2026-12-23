@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Image, TextInput } from 'react-native';
 import CampoData from '../CampoData';
-import { useStore } from '../store';
+import { useStore, VISIBILIDADES } from '../store';
+import ConfirmShare from '../ConfirmShare';
+import { TIPOS_DE_MANUTENCAO, quandoDaManutencao, linhaDaManutencao } from '../manutencao';
 import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Label, Primary, NumField } from '../ui';
+import { Label, Primary, NumField, Choice } from '../ui';
 import { useCompacto } from '../densidade';
 import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
@@ -46,7 +48,11 @@ const MAX_FOTOS = 6;
 
 export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const { s: daCasa, editEquip, maisUmaFotoEquip, tirarFotoEquip, etiquetaDaFotoEquip, substituirFotoEquip,
-          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura, contactosDaCasa, contactoDaCasa } = useStore();
+          removeEquip, nomeDaCasa, pedirLeitura, esquecerLeitura, atualizarLeitura, contactosDaCasa, contactoDaCasa,
+          manutencaoDe, agendarManutencao } = useStore();
+  // A manutenção que se mostra: o próximo evento ligado a este equipamento que
+  // quem olha pode ver, ou a antiga «a fazer até» (`src/manutencao.js`).
+  const manutencao = manutencaoDe(equip, user);
   // A folha de escolher (14/12/2026): `{ campo }` para a fatura e a chapa,
   // `{ mais: true }` para acrescentar fotografias, `{ substituir: foto }`.
   const [aEscolher, setAEscolher] = useState(null);
@@ -64,7 +70,23 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   // A lista da CASA, com recuo para as sementes — ver `categoriasDaCasa`.
   const categorias = categoriasDaCasa(daCasa.equipCats);
   const [remover, setRemover] = useState(false);
-  const [manut, setManut] = useState(null);   // rascunho da manutenção
+  // O rascunho da manutenção (23/12/2026): `{ tipo, day, time, visibilidade, notas }`.
+  // Agendar cria um EVENTO ligado ao equipamento — entra na Agenda e na
+  // Google Calendar —, ou altera o que já está à frente.
+  const [manut, setManut] = useState(null);
+  const [confirmarManut, setConfirmarManut] = useState(false);
+  const abrirManutencao = () => {
+    const ev = manutencao && manutencao.naAgenda ? manutencao.evento : null;
+    const antiga = manutencao && !manutencao.naAgenda ? chaveDeDMY(manutencao.ate) : null;
+    setManut({
+      tipo: ev && TIPOS_DE_MANUTENCAO.includes(manutencao.tipo) ? manutencao.tipo : TIPOS_DE_MANUTENCAO[0],
+      day: ev ? ev.day : (antiga && antiga >= TODAY_KEY ? antiga : ''),
+      time: ev ? (ev.time || '') : '',
+      visibilidade: ev ? (ev.visibilidade || 'familia') : 'familia',
+      // A antiga trazia o que era preciso fazer num texto livre; passa a nota.
+      notas: ev ? (manutencao.notas || '') : (equip.maint || ''),
+    });
+  };
   // A exportação da fatura: `null` parada, `'a preparar'`, ou a frase do fim.
   const [exportacao, setExportacao] = useState(null);
   const compacto = useCompacto();
@@ -116,7 +138,8 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
     setExportacao('a preparar');
     try {
       const imagem = await lerComoDataURI(equip.fatura);
-      const html = documentoDaFatura({ equip, estado: e, imagem, casa: nomeDaCasa, hoje: TODAY_KEY, quemImprime: user, t });
+      const html = documentoDaFatura({ equip, estado: e, imagem, casa: nomeDaCasa, hoje: TODAY_KEY, quemImprime: user, t,
+        manutencao: manutencao ? linhaDaManutencao(manutencao) : '' });
       setExportacao(null);
       setAVer({ nome: nomeDoFicheiroDaFatura(equip, TODAY_KEY), html });
     } catch (err) {
@@ -303,7 +326,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                 exportar) em todos os ecrãs que tiverem estes dois». */}
             <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
               <Acao meio preenchido label="Agendar manutenção" icone="calendar"
-                onPress={() => setManut({ maint: equip.maint || '', maintDate: equip.maintDate || '' })} />
+                onPress={abrirManutencao} />
               <Acao meio label={exportacao === 'a preparar' ? 'A preparar…' : ehPDF(equip.fatura) ? 'Abrir fatura' : 'Exportar fatura'} icone="printer"
                 desativado={!equip.fatura || exportacao === 'a preparar'}
                 porque={!equip.fatura ? 'Ainda não há fatura para exportar.' : null}
@@ -508,15 +531,19 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           );
         })()}
 
-        {/* Manutenção marcada, se houver */}
-        {equip.maint ? (
+        {/* Manutenção marcada, se houver — lida do evento da Agenda, que é
+            onde ela vive (23/12/2026); ou a antiga, «a fazer até». */}
+        {manutencao ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon name="refresh" size={20} color={t.slate} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{equip.maint}</Text>
-              {equip.maintDate ? (
-                <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
-                  a fazer até {equip.maintDate}
+              <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{manutencao.tipo}</Text>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+                {quandoDaManutencao(manutencao)}
+              </Text>
+              {manutencao.naAgenda && manutencao.notas ? (
+                <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 17, color: t.text3 }}>
+                  {manutencao.notas}
                 </Text>
               ) : null}
             </View>
@@ -685,27 +712,77 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
           titulo={aVer.titulo || 'Fatura'} sub={equip.name} onFechar={() => setAVer(null)} />
       ) : null}
 
-      {/* Agendar manutenção */}
+      {/* Agendar manutenção (23/12/2026, ecrã 24 da especificação; opção B de
+          design/manutencao-na-agenda.dc.html). Cria um evento ligado ao
+          equipamento: entra na Agenda como «Revisão · Caldeira» e, como tudo
+          o que se agenda, na Google Calendar. */}
       {manut ? (
         <Sheet t={t} title="Agendar Manutenção" sub={equip.name} onClose={() => setManut(null)}
-          action={<Primary t={t} comum label="Guardar" disabled={!manut.maint.trim()}
-            onPress={() => { editEquip(equip.id, manut); setManut(null); }} />}>
+          action={<Primary t={t} comum label="Agendar" disabled={!manut.day}
+            onPress={() => setConfirmarManut(true)} />}>
           <View style={{ gap: S.sm }}>
-            <Label t={t}>O que é preciso fazer</Label>
-            <TextInput accessibilityLabel="O que é preciso fazer" value={manut.maint}
-              onChangeText={(v) => setManut(m => ({ ...m, maint: v }))}
-              placeholder="Ex: Revisão anual obrigatória" placeholderTextColor={t.text3}
+            <Label t={t}>Tipo de intervenção</Label>
+            <View style={{ flexDirection: 'row', gap: S.sm }}>
+              {TIPOS_DE_MANUTENCAO.map(tipo => (
+                <View key={tipo} style={{ flex: 1 }}>
+                  <Choice t={t} label={tipo} selected={manut.tipo === tipo}
+                    onPress={() => setManut(m => ({ ...m, tipo }))} />
+                </View>
+              ))}
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
+            <View style={{ flex: 2, minWidth: 0, gap: S.sm }}>
+              <Label t={t}>Dia</Label>
+              {/* Uma manutenção é no futuro. */}
+              <CampoData t={t} valor={manut.day} minimo={TODAY_KEY}
+                onChange={(k) => setManut(m => ({ ...m, day: k }))} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: S.sm }}>
+              <Label t={t}>Hora</Label>
+              <TextInput accessibilityLabel="Hora da manutenção" value={manut.time}
+                onChangeText={(v) => setManut(m => ({ ...m, time: v }))}
+                placeholder="HH:MM" placeholderTextColor={t.text3} keyboardType="decimal-pad"
+                style={{ minHeight: 44, paddingHorizontal: S.sm, fontFamily: FONT.body, textAlign: 'center',
+                  fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                  backgroundColor: t.card }} />
+            </View>
+          </View>
+          <View style={{ gap: S.sm }}>
+            <Label t={t}>Notas (opcional)</Label>
+            <TextInput accessibilityLabel="Notas da manutenção" value={manut.notas}
+              onChangeText={(v) => setManut(m => ({ ...m, notas: v }))}
+              placeholder="Ex: técnico da marca, trazer o livrete" placeholderTextColor={t.text3}
               style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15,
                 color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
                 backgroundColor: t.card }} />
           </View>
           <View style={{ gap: S.sm }}>
-            <Label t={t}>A fazer até</Label>
-            {/* Uma manutenção é no futuro. */}
-            <CampoData t={t} valor={chaveDeDMY(manut.maintDate)} minimo={TODAY_KEY}
-              onChange={(k) => setManut(m => ({ ...m, maintDate: dmyDeChave(k) }))} />
+            <Label t={t}>Quem vê</Label>
+            <View style={{ flexDirection: 'row', gap: S.sm }}>
+              {VISIBILIDADES.map(v => (
+                <View key={v.chave} style={{ flex: 1 }}>
+                  <Choice t={t} label={v.rotulo} selected={manut.visibilidade === v.chave}
+                    onPress={() => setManut(m => ({ ...m, visibilidade: v.chave }))} />
+                </View>
+              ))}
+            </View>
           </View>
+          <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+            Entra na Agenda como «{manut.tipo} · {equip.name}», e na agenda da Google de quem a tiver ligada.
+          </Text>
         </Sheet>
+      ) : null}
+
+      {/* A visibilidade INTEIRA, como em qualquer evento — e só depois grava. */}
+      {manut && confirmarManut ? (
+        <ConfirmShare t={t} visibilidade={manut.visibilidade}
+          onConfirm={() => {
+            agendarManutencao(equip.id, manut, user);
+            setConfirmarManut(false);
+            setManut(null);
+          }}
+          onCancel={() => setConfirmarManut(false)} />
       ) : null}
 
       {/* Remover — não se desfaz, portanto confirma-se */}

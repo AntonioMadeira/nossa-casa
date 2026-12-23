@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>A manutenção de um equipamento na Agenda — dois desenhos</title>
+<style>
+  :root{
+    --chrome:#241239; --accent:#722ED1; --actBg:#F1EAFB; --actBrd:#A47BE3; --actFg:#5B23B0;
+    --page:#F6F5F9; --surface:#FFFFFF; --subtle:#F1F0F5; --border:#D9D9D9; --divider:#ECEAF0;
+    --text1:#262626; --text2:#434343; --text3:#656C7C; --slate:#606E90;
+    --warnTexto:#8A5A00; --warnBg:#FFF6E0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9E7EE;font-family:Roboto,system-ui,sans-serif;color:var(--text1)}
+  header.topo{padding:28px 40px 8px}
+  header.topo h1{font:500 22px Roboto,system-ui;margin:0 0 6px}
+  header.topo p{margin:0 0 6px;color:var(--text2);font-size:14px;max-width:1100px;line-height:1.5}
+  .escolha{display:flex;gap:8px;padding:12px 40px 0;flex-wrap:wrap}
+  .escolha button{height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--actBrd);background:var(--surface);color:var(--actFg);font:600 14px system-ui;cursor:pointer}
+  .escolha button.on{background:var(--actBg)}
+  .palco{display:flex;gap:32px;padding:24px 40px 48px;align-items:flex-start;flex-wrap:wrap}
+  .opcao{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+  .opcao.on{display:flex}
+  .nota{max-width:360px;font-size:14px;line-height:1.55;color:var(--text2)}
+  .nota h2{font:500 17px Roboto,system-ui;color:var(--text1);margin:0 0 8px}
+  .nota ul{padding-left:18px;margin:8px 0}
+  .nota .rec{display:inline-block;background:var(--actBg);color:var(--actFg);font:600 12px system-ui;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+  .nota .contra{color:var(--warnTexto)}
+  .legenda{font:600 12px system-ui;color:var(--text3);margin:0 0 8px 8px}
+  .tel{width:402px;height:874px;background:var(--page);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(36,18,57,.25);position:relative;border:8px solid #111}
+  .cab{flex:0 0 auto;background:var(--chrome);color:#fff;padding:18px 20px 14px;display:flex;align-items:center;gap:12px}
+  .cab .t{font:500 21px Roboto,system-ui}
+  .cab .s{font:500 13px system-ui;color:rgba(255,255,255,.72);margin-top:2px}
+  .cab .av{margin-left:auto;width:40px;height:40px;border-radius:20px;background:#fff;color:var(--chrome);display:flex;align-items:center;justify-content:center;font:600 16px system-ui}
+  .meio{flex:1 1 auto;overflow-y:auto;padding:16px 16px 24px}
+  .rod{flex:0 0 auto;background:var(--chrome);display:flex;justify-content:space-around;padding:8px 0 14px;position:relative;z-index:9}
+  .rod div{width:64px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font:500 11px system-ui;gap:4px}
+  .rod div.on{color:#fff}
+  .rod i{width:20px;height:20px;border:1.75px solid currentColor;border-radius:5px;display:block}
+  .veu{position:absolute;inset:0 0 70px 0;background:rgba(20,10,35,.35);z-index:4}
+  .folha{position:absolute;left:0;right:0;bottom:70px;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);z-index:5;display:flex;flex-direction:column}
+  .folha .corpo{overflow-y:auto;padding:4px 18px 12px;display:flex;flex-direction:column;gap:16px}
+  .folha .topo{padding:18px 18px 8px;display:flex;align-items:flex-start;gap:8px}
+  .folha h3{font:500 20px Roboto,system-ui;margin:0}
+  .folha .s{font:500 12.5px system-ui;color:var(--text3);margin-top:2px}
+  .folha .fechar{margin-left:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:400 24px system-ui;color:var(--text3);margin-top:-10px;margin-right:-10px}
+  .folha .pe{padding:10px 18px 14px;border-top:1px solid var(--divider)}
+  .lab{font:600 12px system-ui;color:var(--slate);margin-bottom:8px}
+  .campo{min-height:44px;border:1px solid var(--border);border-radius:10px;padding:0 12px;display:flex;align-items:center;font:400 15px Roboto,system-ui;color:var(--text2);background:var(--surface)}
+  .campo.fraco{color:var(--text3)}
+  .duas{display:flex;gap:8px}.duas>div{flex:1}
+  .choices{display:flex;gap:8px}
+  .choices div{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;text-align:center;font:600 13px system-ui;color:var(--text2);padding:0 6px}
+  .choices div.on{background:var(--actBg);border-color:var(--actBrd);color:var(--actFg)}
+  .botao{min-height:52px;border-radius:12px;background:var(--actBg);border:1.5px solid var(--actBrd);color:var(--actFg);font:600 16px system-ui;display:flex;align-items:center;justify-content:center}
+  .ajuda{font:500 11.5px system-ui;color:var(--text3);line-height:1.5}
+  .sec{display:flex;align-items:center;gap:8px;min-height:40px;font:600 13px system-ui;color:var(--actFg)}
+  .sec::after{content:"";flex:1;height:1px;background:var(--border)}
+  .ev{display:flex;gap:12px;min-height:64px}
+  .ev .hora{width:44px;padding-top:12px;text-align:right;font:600 13px system-ui;color:var(--text3)}
+  .ev .bola{width:44px;display:flex;flex-direction:column;align-items:center}
+  .ev .bola b{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font:600 16px system-ui;color:#fff}
+  .ev .bola .fio{flex:1;width:2px;min-height:16px;margin:4px 0;background:var(--border)}
+  .ev .txt{flex:1;padding:12px 0 16px}
+  .ev .ti{font:600 16px Roboto,system-ui;color:var(--text1)}
+  .ev .su{font:500 12px system-ui;color:var(--text3);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .pastilha{display:inline-block;font:600 11px system-ui;padding:2px 8px;border-radius:10px;background:var(--actBg);color:var(--actFg)}
+  .pastilha.cinza{background:#EEEEF2;color:var(--text3)}
+  .sinal{background:var(--subtle)!important;color:var(--accent)!important}
+  .linha{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--divider);padding:4px 2px}
+  .linha .txt{flex:1}
+  .linha .nome{font:400 15px Roboto,system-ui;color:var(--text1)}
+  .linha .sub{font:500 11.5px system-ui;color:var(--text3);margin-top:2px}
+  svg{flex:0 0 auto}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>A manutenção de um equipamento na Agenda</h1>
+  <p>Hoje «Agendar manutenção» guarda um texto e uma data «a fazer até» na ficha do equipamento, e a Agenda não a vê.
+  A especificação (ecrã 24) pede um evento: tipo de intervenção, dia, hora e «Quem vê», que nasce na Agenda como «{tipo} · {equipamento}».
+  Dois caminhos. A diferença que importa: <b>o A não vai para a Google Calendar</b>, porque não é um evento.</p>
+</header>
+<div class="escolha">
+  <button id="bA" class="on" onclick="ver('A')">A — a Agenda lê o equipamento</button>
+  <button id="bB" onclick="ver('B')">B — agendar cria um evento</button>
+</div>
+
+<div class="palco">
+<!-- ═══════════════════════ A ═══════════════════════ -->
+<div class="opcao on" id="A">
+  <div>
+    <div class="legenda">A folha fica como está</div>
+    <div class="tel">
+      <div class="cab"><div><div class="t">Equipamentos</div><div class="s">7 equipamentos · 4 em garantia</div></div><div class="av">R</div></div>
+      <div class="meio"></div>
+      <div class="veu"></div>
+      <div class="folha">
+        <div class="topo"><div><h3>Agendar Manutenção</h3><div class="s">Caldeira Vaillant</div></div><div class="fechar">×</div></div>
+        <div class="corpo">
+          <div><div class="lab">O que é preciso fazer</div><div class="campo">Revisão anual obrigatória</div></div>
+          <div><div class="lab">A fazer até</div><div class="campo">Quinta, 14/01/2027</div></div>
+        </div>
+        <div class="pe"><div class="botao">Guardar</div></div>
+      </div>
+      <div class="rod"><div><i></i>Início</div><div class="on"><i></i>Dinheiro</div><div><i></i>Tarefas</div><div><i></i>Compras</div><div><i></i>Agenda</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="legenda">Na Agenda: uma linha de «dia todo», como as contas fixas</div>
+    <div class="tel">
+      <div class="cab"><div><div class="t">Agenda</div><div class="s">Família Bengui</div></div><div class="av">R</div></div>
+      <div class="meio">
+        <div class="sec">Quinta, 14/01</div>
+        <div class="ev">
+          <div class="hora"></div>
+          <div class="bola"><b class="sinal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg></b><div class="fio"></div></div>
+          <div class="txt"><div class="ti">Revisão anual obrigatória · Caldeira Vaillant</div><div class="su">manutenção · a fazer até este dia</div></div>
+        </div>
+        <div class="ev">
+          <div class="hora">18:30</div>
+          <div class="bola"><b style="background:#08979C">T</b></div>
+          <div class="txt"><div class="ti">Natação do Léo</div><div class="su">Tomás <span class="pastilha cinza">Casa</span></div></div>
+        </div>
+      </div>
+      <div class="rod"><div><i></i>Início</div><div><i></i>Dinheiro</div><div><i></i>Tarefas</div><div><i></i>Compras</div><div class="on"><i></i>Agenda</div></div>
+    </div>
+  </div>
+  <div class="nota">
+    <h2>A — a Agenda lê o equipamento</h2>
+    <ul>
+      <li>A data continua a viver <b>num sítio só</b>, a ficha do equipamento. Muda-se lá, e a Agenda acompanha.</li>
+      <li>Na Agenda é uma linha de «dia todo», com o sinal da manutenção no lugar da pessoa. Não se edita na Agenda, tal como as contas fixas.</li>
+      <li>Só os adultos a veem, como o resto dos equipamentos.</li>
+      <li>Sem mudanças no servidor.</li>
+    </ul>
+    <p class="contra">Contra: <b>não vai para a Google Calendar</b>, porque não é um evento (é a mesma razão por que as contas fixas não vão).
+    Também não tem hora nem «Quem vê», e não segue a especificação.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ B ═══════════════════════ -->
+<div class="opcao" id="B">
+  <div>
+    <div class="legenda">A folha do ecrã 24 da especificação</div>
+    <div class="tel">
+      <div class="cab"><div><div class="t">Equipamentos</div><div class="s">7 equipamentos · 4 em garantia</div></div><div class="av">R</div></div>
+      <div class="meio"></div>
+      <div class="veu"></div>
+      <div class="folha">
+        <div class="topo"><div><h3>Agendar Manutenção</h3><div class="s">Caldeira Vaillant</div></div><div class="fechar">×</div></div>
+        <div class="corpo">
+          <div><div class="lab">Tipo de intervenção</div>
+            <div class="choices"><div class="on">Revisão</div><div>Limpeza</div><div>Assistência técnica</div></div></div>
+          <div class="duas">
+            <div><div class="lab">Dia</div><div class="campo">Quinta, 14/01/2027</div></div>
+            <div><div class="lab">Hora</div><div class="campo">10:00</div></div>
+          </div>
+          <div><div class="lab">Notas (opcional)</div><div class="campo fraco">Ex: técnico da Vaillant, trazer o livrete</div></div>
+          <div><div class="lab">Quem vê</div>
+            <div class="choices"><div class="on">Casa</div><div>Só eu</div><div>Escolher</div></div></div>
+          <div class="ajuda">Entra na Agenda como «Revisão · Caldeira Vaillant», e na Google Calendar de quem a tiver ligada.</div>
+        </div>
+        <div class="pe"><div class="botao">Agendar</div></div>
+      </div>
+      <div class="rod"><div><i></i>Início</div><div class="on"><i></i>Dinheiro</div><div><i></i>Tarefas</div><div><i></i>Compras</div><div><i></i>Agenda</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="legenda">Na Agenda: um evento como os outros</div>
+    <div class="tel">
+      <div class="cab"><div><div class="t">Agenda</div><div class="s">Família Bengui</div></div><div class="av">R</div></div>
+      <div class="meio">
+        <div class="sec">Quinta, 14/01</div>
+        <div class="ev">
+          <div class="hora">10:00</div>
+          <div class="bola"><b style="background:#722ED1">R</b><div class="fio"></div></div>
+          <div class="txt"><div class="ti">Revisão · Caldeira Vaillant</div><div class="su">Rita · manutenção agendada <span class="pastilha cinza">Casa</span></div></div>
+        </div>
+        <div class="ev">
+          <div class="hora">18:30</div>
+          <div class="bola"><b style="background:#08979C">T</b></div>
+          <div class="txt"><div class="ti">Natação do Léo</div><div class="su">Tomás <span class="pastilha cinza">Casa</span></div></div>
+        </div>
+        <div class="sec" style="margin-top:24px">E na ficha do equipamento</div>
+        <div class="linha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#606E90" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>
+          <div class="txt"><div class="nome">Revisão</div><div class="sub">Quinta, 14/01/2027 às 10:00 · na Agenda</div></div></div>
+      </div>
+      <div class="rod"><div><i></i>Início</div><div><i></i>Dinheiro</div><div><i></i>Tarefas</div><div><i></i>Compras</div><div class="on"><i></i>Agenda</div></div>
+    </div>
+  </div>
+  <div class="nota">
+    <span class="rec">Recomendado</span>
+    <h2>B — agendar cria um evento</h2>
+    <ul>
+      <li>Segue a especificação e a sua regra de 06/09: <b>o que se agenda vai para a Google Calendar</b>.</li>
+      <li>Na Agenda é um evento normal: tem hora, tem «Quem vê» e edita-se ou apaga-se ali.</li>
+      <li>O evento fica <b>ligado ao equipamento</b>. A ficha mostra a manutenção a partir do evento, e por isso mudar a hora na Agenda muda-a também na ficha. Apagar o evento faz a ficha voltar a «Sem manutenção agendada». Há uma fonte só, sem duas datas que possam divergir.</li>
+      <li>As manutenções que já existem com «a fazer até» continuam a aparecer na ficha como hoje, até serem reagendadas.</li>
+    </ul>
+    <p class="contra">Custo: um campo novo no servidor (<code>eventos.equipamento</code>), com a migração, a regra que o prende à mesma casa e as provas.
+    Troca-se o texto livre «O que é preciso fazer» pelos três tipos da especificação, e o pormenor passa para as notas.</p>
+  </div>
+</div>
+</div>
+<script>
+function ver(x){for(const k of ['A','B']){document.getElementById(k).classList.toggle('on',k===x);document.getElementById('b'+k).classList.toggle('on',k===x);}}
+</script>
+</body>
+</html>

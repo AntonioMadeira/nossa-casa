@@ -237,6 +237,7 @@ deles.despesa = await admin.collection('despesas').create({
 // Os contactos (21/12/2026): o canalizador desta casa, para a vizinha tentar
 // pôr o equipamento dela a apontar-lhe.
 nosso.contacto = await admin.collection('contactos').create({ casa: casa.id, nome: 'Canalizador', grupo: 'Casa' });
+nosso.equipamento = await admin.collection('equipamentos').create({ casa: casa.id, nome: 'Caldeira' });
 
 // Uma tentativa por relação: os campos mínimos, com a relação a apontar para
 // DENTRO desta casa e o `casa` da linha na casa DELA.
@@ -357,6 +358,9 @@ const ATAQUES = [
   ['aniversarios', 'por', { nome: 'X', dia: 1, mes: 1, visibilidade: 'casa', por: () => rita.id }],
   ['contactos', 'por', { nome: 'X', por: () => rita.id }],
   ['equipamentos', 'contacto', { nome: 'Caldeira', contacto: () => nosso.contacto.id }],
+  // A manutenção de um equipamento é um evento ligado a ele (23/12/2026): a
+  // vizinha não marca na agenda dela uma «Revisão» da caldeira desta casa.
+  ['eventos', 'equipamento', { dia: '2026-09-20', titulo: 'Revisão · Caldeira', autor: '@eu', visibilidade: 'familia', equipamento: () => nosso.equipamento.id }],
 ];
 
 await prova('⚠ há um ataque por relação — nenhuma fica sem ser tentada', () => {
@@ -385,5 +389,20 @@ for (const [colecao, campo, base] of ATAQUES) {
     }
   });
 }
+
+// ⚠ E ao ALTERAR. A regra de alterar lê o CORPO do pedido (numa `updateRule` os
+// campos simples são os da linha guardada): sem isso, a vizinha criava o evento
+// limpo e depois apontava-o para cá. A criação de cima não o apanhava.
+await prova('⚠ a vizinha não aponta um evento seu, depois de criado, para um equipamento desta casa', async () => {
+  const dela = await cVizinha.collection('eventos').create({
+    casa: outra.id, dia: '2026-09-20', titulo: 'Revisão', autor: nela.id, visibilidade: 'familia' });
+  let passou = false;
+  try {
+    await cVizinha.collection('eventos').update(dela.id, { equipamento: nosso.equipamento.id });
+    passou = (await admin.collection('eventos').getOne(dela.id)).equipamento === nosso.equipamento.id;
+  } catch (e) { /* recusado, que é o que se quer */ }
+  await admin.collection('eventos').delete(dela.id).catch(() => {});
+  if (passou) throw new Error('PASSOU — o evento dela ficou ligado à caldeira desta casa');
+});
 
 resumo();
