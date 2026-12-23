@@ -410,7 +410,7 @@ export default function Gestao({ t, user, onClose }) {
       {!podeGerirCasa() ? (
         <Tile t={t} kind="info">
           Esta é a casa de demonstração. Ligue-se ao servidor da família para
-          mudar o nome da casa ou acrescentar e remover membros.
+          mudar o nome da casa, acrescentar e remover membros ou mudar o papel de cada um.
         </Tile>
       ) : null}
 

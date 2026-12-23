@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.41.3';
+export const APP_VERSION = '1.41.4';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -193,6 +193,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.41.4', d: '23/12/2026', k: 'corrigido', a: 'Gestão da Casa', t: 'Na casa de demonstração, a recusa diz o que se tentou — mudar o papel de um membro, o nome dele, o nome da casa, acrescentar ou tirar alguém. Era uma frase só, «para acrescentar ou remover membros», mesmo para quem mudava um papel' },
   { v: '1.41.3', d: '23/12/2026', k: 'alterado', a: 'A App', t: 'No computador, num ecrã maior, o conteúdo ocupa mais da janela: cresce com ela até 1680 px, em vez de ficar sempre nos 1120 ao centro. Até cerca de 1470 px de janela nada muda' },
   { v: '1.41.2', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, os diálogos de confirmação escurecem a janela toda, como as folhas. Até aqui o escurecido era uma faixa ao meio, da largura do telemóvel, e o resto da janela ficava por tapar' },
   { v: '1.41.1', d: '23/12/2026', k: 'alterado', a: 'Gestão da Casa', t: 'Mudar o papel de um membro pede confirmação: o diálogo diz o que muda — quem passa a administrar pode alterar o rendimento, os envelopes, a semanada, as lojas e os papéis dos outros; quem deixa de administrar continua a usar a app toda; e a criança que passa a adulto precisa de uma Conta Google e não volta a ser criança. Até aqui o papel mudava ao toque' },

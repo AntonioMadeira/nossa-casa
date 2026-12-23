@@ -215,6 +215,28 @@ describe('Gerir a casa sem servidor', () => {
     }
   });
 
+  // 1.41.3: era uma frase só para as cinco — «para acrescentar ou remover
+  // membros» —, e quem confirmava a mudança de um papel lia isso.
+  test('cada recusa diz o que se tentou', async () => {
+    const ler = nova();
+    const r = {};
+    await TestRenderer.act(async () => {
+      r.casa = await ler().renomearCasa('Ferreira');
+      r.novo = await ler().acrescentarMembro({
+        nome: 'Ana', papel: 'adulto', email: 'ana@exemplo.pt', segredo: 'palavra-passe' });
+      r.papel = await ler().editarMembro('Léo', { papel: 'adulto' });
+      r.dados = await ler().editarMembro('Tomás', { email: 'tomas@exemplo.pt' });
+      r.nome = await ler().renomearMembro('Mia', 'Maria');
+      r.tirar = await ler().removerMembro('Mia');
+    });
+    expect(r.casa).toMatch(/para mudar o nome da casa\.$/);
+    expect(r.novo).toMatch(/para acrescentar membros\.$/);
+    expect(r.papel).toMatch(/para mudar o papel de um membro\.$/);
+    expect(r.dados).toMatch(/para alterar os dados de um membro\.$/);
+    expect(r.nome).toMatch(/para mudar o nome de um membro\.$/);
+    expect(r.tirar).toMatch(/para tirar um membro da casa\.$/);
+  });
+
   test('e a casa fica exatamente como estava', async () => {
     const ler = nova();
     const antes = ler().membrosDaCasa.slice();

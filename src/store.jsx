@@ -6311,8 +6311,11 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // erro ou `null`, como o `setPin` já fazia.
   const podeGerirCasa = () => !!(sync && !s.deDemonstracao && mapaServidor.current.casa);
 
-  const SEM_SERVIDOR = 'Esta é a casa de demonstração. Ligue-se ao servidor da '
-    + 'família para acrescentar ou remover membros.';
+  // A recusa diz o que se TENTOU (1.41.3). Era uma frase só para as cinco, e
+  // quem confirmava a mudança de um papel lia «para acrescentar ou remover
+  // membros», que não era o que tinha feito.
+  const semServidor = (para) => 'Esta é a casa de demonstração. Ligue-se ao servidor da '
+    + `família para ${para}.`;
 
   // O PocketBase responde em inglês e com o vocabulário das coleções. Quem
   // está a tentar tirar alguém da casa não precisa de saber o que é uma
@@ -6355,7 +6358,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const renomearCasa = async (nome) => {
     const err = nomeDeCasaInvalido(nome);
     if (err) return err;
-    if (!podeGerirCasa()) return SEM_SERVIDOR;
+    if (!podeGerirCasa()) return semServidor('mudar o nome da casa');
     const n = String(nome).trim();
     try {
       await sync.renomearCasa(mapaServidor.current.casa, n);
@@ -6390,7 +6393,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const acrescentarMembro = async ({ nome, papel, email, fem, segredo }) => {
     const err = membroInvalido({ nome, papel, email, segredo });
     if (err) return err;
-    if (!podeGerirCasa()) return SEM_SERVIDOR;
+    if (!podeGerirCasa()) return semServidor('acrescentar membros');
     const n = String(nome).trim();
     let criado;
     try {
@@ -6438,7 +6441,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         return 'Essa mudança de papel não é permitida.';
       if (deixaCasaSemAdmin(nome, campos.papel)) return SEM_ADMIN;
     }
-    if (!podeGerirCasa()) return SEM_SERVIDOR;
+    if (!podeGerirCasa()) return semServidor(campos.papel ? 'mudar o papel de um membro' : 'alterar os dados de um membro');
     const id = mapaServidor.current.membros[nome];
     if (!id) return 'Esse membro ainda não existe no servidor.';
     try {
@@ -6476,7 +6479,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (n === antigo) return null;                  // nada a fazer
     if (n.length > 30) return 'O nome não pode passar de 30 caracteres.';
     if (quadro[n]) return `Já existe ${quadro[n].fem ? 'uma' : 'um'} ${n} nesta casa.`;
-    if (!podeGerirCasa()) return SEM_SERVIDOR;
+    if (!podeGerirCasa()) return semServidor('mudar o nome de um membro');
     const id = mapaServidor.current.membros[antigo];
     if (!id) return 'Esse membro ainda não existe no servidor.';
     try {
@@ -6499,7 +6502,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const removerMembro = async (nome) => {
     if (!quadro[nome]) return 'Esse membro não existe nesta casa.';
     if (deixaCasaSemAdmin(nome, null)) return SEM_ADMIN;
-    if (!podeGerirCasa()) return SEM_SERVIDOR;
+    if (!podeGerirCasa()) return semServidor('tirar um membro da casa');
     const id = mapaServidor.current.membros[nome];
     if (!id) return 'Esse membro ainda não existe no servidor.';
     try {

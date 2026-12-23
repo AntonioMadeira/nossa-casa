@@ -39,7 +39,7 @@ demonstração.
 ## Provar
 
 ```bash
-npx jest                # as provas da app — 3228 em 191 ficheiros a 23/12/2026
+npx jest                # as provas da app — 3231 em 191 ficheiros a 23/12/2026
 ```
 
 As provas do **servidor** (`npm run db:provar`, 901 em 46 ficheiros a 23/12/2026, todas verdes) e as histórias de aceitação
