@@ -153,7 +153,11 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       Dinheiro) monta-se uma vez, na raiz da app; no telemóvel entrega o conteúdo a um lugar dentro da
       área que rola (`src/LugarDoEcra.jsx`), no computador só desenha as folhas e a página pede-as.
       Guarda `a-folha-atravessa-os-1200`; medido no navegador nos dois sentidos.
-- [ ] **A app da criança no computador**: não tem versão desktop.
+- [x] **A app da criança no computador** (1.53.0, opção A de
+      `design/a-crianca-no-visual-novo-e-no-computador.dc.html`): menu lateral com Tarefas, Compras e
+      O Meu Cofre, «Procurar», «O meu perfil» e «Terminar sessão»; nas Tarefas, o cofre ao lado. A
+      árvore tem a mesma forma nos dois tamanhos, e uma folha aberta atravessa os 1200 px.
+      As peças do menu partilhadas vivem em `src/desktop/PecasDoMenu.jsx`.
 - [x] **O filtro de pessoa e o dia da Agenda atravessam os 1200 px** (1.50.0, opção A de
       `design/o-ecra-atravessa-os-1200.dc.html`): vivem na raiz da app, ao lado do separador. A
       página já ficava — esta linha dizia que se perdia, e não se perdia.
@@ -164,7 +168,9 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **O visual novo acompanha a pessoa entre aparelhos** (1.52.0): `preferencias.visual` — `novo`
       ou `sempre`; vazio é «ainda não escolheu», e o aparelho sobe o que tinha. Criar, acrescentar e
       migração 1794400000. Guarda `o-visual-acompanha-a-pessoa`.
-- [ ] **Visual novo — o que falta**: a app da criança não o tem.
+- [x] **O visual novo na app da criança** (1.53.0, opção A do mesmo desenho): liga-o ela, em «O meu
+      perfil», e guarda-se na linha dela em `preferencias.visual`. Cabeçalho claro, rodapé em pílula,
+      e os cantos da regra de dois. Guarda `a-crianca-no-visual-novo-e-no-computador`.
 - [x] **Os campos no visual novo têm o canto dos botões** (1.48.0, opção A de
       `design/cantos-dos-campos-no-visual-novo.dc.html`): `raioDoCampo(t)` em 77 campos de 32
       ficheiros; guarda `o-campo-tem-o-canto-do-botao`.

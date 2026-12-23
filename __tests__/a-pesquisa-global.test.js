@@ -210,7 +210,8 @@ describe('⚠ 3. a lupa no cabeçalho — adultos e criança', () => {
         expect(campo).not.toMatch(/backgroundColor: 'rgba\(255,255,255,0\.16\)'/);
       }
     }
-    expect(vistos).toBe(3);
+    // Cinco desde a 1.53.0: a criança ganhou o do visual novo e o do computador.
+    expect(vistos).toBe(5);
   });
 
   it('⚠ a criança tem a mesma lupa, e o índice dela não leva dinheiro da casa', () => {

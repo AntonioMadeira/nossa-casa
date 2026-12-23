@@ -24,7 +24,6 @@ const RAIZ = path.join(__dirname, '..');
 // Onde o visual novo nunca chega — e por isso o 6 é o canto certo.
 const SEM_VISUAL_NOVO = {
   'src/screens/Login.jsx': 'a entrada: ainda não se sabe quem é, e o visual novo é de cada pessoa',
-  'src/KidApp.jsx': 'a app da criança não tem o visual novo (TAREFAS, «Visual novo — o que falta»)',
 };
 // O computador desenha os seus tocáveis com `R_INNER` (16) em qualquer visual.
 const COMPUTADOR = /^src\/desktop\//;

@@ -25,7 +25,8 @@ const path = require('path');
 const RAIZ = path.join(__dirname, '..');
 
 // Onde o visual novo nunca chega: o 6 e o 8 são os cantos certos.
-const SEM_VISUAL_NOVO = ['src/screens/Login.jsx', 'src/KidApp.jsx'];
+// A app da criança saiu daqui na 1.53.0: tem o visual novo.
+const SEM_VISUAL_NOVO = ['src/screens/Login.jsx'];
 // Pequeno de mais para 16: ficaria quase um círculo, e é um quadrado.
 const PEQUENOS = [['src/sheets/RevisaoDaSemana.jsx', 'width: 24, height: 24, borderRadius: R.row']];
 

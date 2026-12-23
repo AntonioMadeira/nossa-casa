@@ -115,7 +115,8 @@ describe('INVARIANTE #1 — o cabeçalho e o rodapé cabem no que mostram', () =
   it('o KidApp tem a raiz de três caixas, como a app dos adultos', () => {
     const kid = semComentarios(read('src/KidApp.jsx'));
     const fixas = kid.match(/flexGrow:\s*0,\s*flexShrink:\s*0,\s*flexBasis:\s*'auto'/g) || [];
-    expect(fixas.length).toBe(2);   // cabeçalho e rodapé
+    // Cabeçalho e rodapé, nos dois visuais (1.53.0): o de sempre e o novo.
+    expect(fixas.length).toBe(4);
   });
 
   // `done` vive dentro de `s`. Desestruturá-lo à cabeça da loja dava

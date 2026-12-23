@@ -62,7 +62,8 @@ describe('⚠ a marca de água', () => {
       const txt = semComentarios(ler(f));
       // O primeiro elemento dentro da área de conteúdo é a marca.
       // (o `{}` é o que fica de um comentário JSX depois de os tirar)
-      expect(txt).toMatch(/<View style=\{\{ flex: 1, minHeight: 0 \}\}>\s*(\{\}\s*)?<MarcaDeAgua t=\{t\} \/>/);
+      // (na criança, desde a 1.53.0, maior no computador — como a dos adultos lá)
+      expect(txt).toMatch(/<View style=\{\{ flex: 1, minHeight: 0 \}\}>\s*(\{\}\s*)?<MarcaDeAgua t=\{t\}( tamanho=\{pc \? 440 : undefined\})? \/>/);
       // E só uma por ecrã.
       expect((txt.match(/<MarcaDeAgua/g) || []).length).toBe(1);
     }

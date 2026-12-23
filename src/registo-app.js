@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.52.1';
+export const APP_VERSION = '1.53.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,7 +161,7 @@ export const AREAS = [
     faz: [
       'O avatar: dezasseis figuras, a cor do perfil, ou a fotografia da conta Google',
       'O aspeto claro ou escuro e o esquema de cor — cada membro escolhe o seu',
-      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões, linhas, todos os botões e campos de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil, e acompanha cada um de aparelho em aparelho',
+      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões, linhas, todos os botões e campos de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil — as crianças em «O meu perfil» —, e acompanha cada um de aparelho em aparelho',
       'Os avisos das tarefas: 1 h, 2 h, 3 h, 6 h, 12 h ou 1 dia antes — chegam pela app do Google Calendar',
       'A preferência do resumo diário guarda-se, mas a app não o envia',
       'Repor os dados de demonstração ou começar de zero — com a confirmação de todos os administradores, que o servidor exige; no «Começar de Zero» cada um confirma no seu telemóvel, pelo «Precisa de Si»',
@@ -181,6 +181,7 @@ export const AREAS = [
       'No telemóvel e no tablet, o cabeçalho e o rodapé aparecem sempre, mesmo com folhas e diálogos abertos',
       'Num ecrã de 1200 px ou mais, no navegador, a app passa à versão desktop: um menu lateral fixo, o conteúdo ao centro, e os cinco ecrãs em listas calmas, com uma coluna de consulta à direita e o filtro «Quem» no menu — com os mesmos números e as mesmas ações do telemóvel',
       'No computador, o Painel mostra a casa toda num relance: um círculo por área na cor do seu estado, e por cima o pormenor de uma de cada vez — o dinheiro do mês com o ritmo do gasto, as tarefas por pessoa, a saúde dos próximos dias, a lista por corredor, o dia na agenda, as garantias e os cofres',
+      'A app das crianças também passa ao computador: um menu lateral com Tarefas, Compras e O Meu Cofre, e nas Tarefas o cofre ao lado',
       'Seis esquemas de cor e dois aspetos, por membro e não por casa',
       'Sem ligação, a app continua a funcionar: o que se escreve fica em fila e sobe depois',
     ] },
@@ -197,6 +198,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.53.0', d: '23/12/2026', k: 'novo', a: 'A App', t: 'A app das crianças no computador: um menu lateral com Tarefas, Compras e O Meu Cofre, como o dos adultos, e nas Tarefas o cofre ao lado — o que tem e os pontos por pagar. Uma folha aberta, como pedir um artigo, passa de um ecrã ao outro sem fechar' },
+  { v: '1.53.0', d: '23/12/2026', k: 'novo', a: 'Perfil', t: 'As crianças também podem ligar o visual novo, em «O meu perfil»: o cabeçalho claro com «Olá» grande e o rodapé em pílula. A escolha é de cada uma e acompanha-a entre aparelhos' },
   { v: '1.52.1', d: '23/12/2026', k: 'corrigido', a: 'Início', t: 'No computador, a pesquisa do Início tem a altura dos botões ao lado — era mais alta do que «Agendar evento» e «Nova tarefa», na mesma linha. Clicar em qualquer ponto da caixa põe o cursor lá dentro' },
   { v: '1.52.0', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'Uma folha aberta já não se fecha ao rodar o tablet ou ao estreitar a janela do navegador: a nova tarefa, o evento, a despesa ou o artigo que se estava a escrever passam do ecrã do computador ao do telemóvel, e de volta, abertos e com o que já lá estava escrito' },
   { v: '1.52.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'O visual novo acompanha cada um de aparelho em aparelho: ligado no telemóvel, aparece também no tablet e no computador. Quem já o tinha ligado num aparelho não precisa de fazer nada — a escolha sobe sozinha da primeira vez' },

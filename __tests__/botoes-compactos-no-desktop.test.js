@@ -43,7 +43,10 @@ describe('os botões compactos no desktop', () => {
       else if (/\.jsx?$/.test(e.name) && ler(f).includes('Compacto.Provider')) todos.push(f);
     });
     andar('src');
-    expect(todos).toEqual(['src/desktop/Desktop.jsx']);
+    // O App (1.52.0, as folhas do ecrã montadas na raiz) e a app da criança
+    // (1.53.0) ligam-na SÓ no computador: `value={isDesktop}` / `value={pc}`.
+    expect(todos.sort()).toEqual(['src/KidApp.jsx', 'src/desktop/Desktop.jsx']);
+    expect(ler('src/KidApp.jsx')).toMatch(/<Compacto\.Provider value=\{pc\}>/);
   });
 
   test('todo o componente que se desenha com VISIVEL tem a Folga', () => {

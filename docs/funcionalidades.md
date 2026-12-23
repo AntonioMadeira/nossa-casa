@@ -430,7 +430,14 @@ A bola do nome, no cabeçalho, abre **O meu perfil** (10/09/2026): o **avatar** 
 a mesma folha dos adultos sem a fotografia da Google — a criança não tem conta), a **cor do
 perfil** (os seis esquemas) e **O meu PIN** (muda-o sabendo o atual). O cabeçalho, o rodapé e o
 acento seguem o esquema escolhido, como nos adultos; a cor do membro fica na bola. As escolhas
-sobem ao servidor pela rota do próprio membro e pela linha de preferências da criança.
+sobem ao servidor pela rota do próprio membro e pela linha de preferências da criança. Desde a
+1.53.0, «O meu perfil» tem também o **visual novo**, que a criança liga ela.
+
+**No computador** (1.53.0, 1200 px ou mais): um menu lateral com o logotipo, Tarefas, Compras,
+O Meu Cofre e «Procurar», e em baixo «O meu perfil» e «Terminar sessão» — o esqueleto dos
+adultos, com menos. A página centra-se até 1120 px com o título por cima; nas Tarefas, o cofre
+fica ao lado (o que tem, os pontos por pagar e o objetivo). Os botões são os compactos do
+computador. Uma folha aberta atravessa os 1200 px, como nos adultos.
 
 ---
 
@@ -580,6 +587,8 @@ oferece o que ele recusaria.
   aparelhos** desde a 1.52.0: `preferencias.visual` — `novo` ou `sempre`. Vazio é «ainda não
   escolheu neste servidor», e aí o aparelho fica com o que tinha e sobe-o. Até à 1.51 ficava só
   no aparelho. O visual de sempre continua a ser o predefinido.
+- As crianças ligam-no em «O meu perfil» (1.53.0), na linha delas: o cabeçalho claro com «Olá,
+  Léo» a 28 px e o cofre por cima, o rodapé em pílula sem «+».
 - Ligado, o tema leva `t.novo`, e é por aí que a app toda muda — os ecrãs são o mesmo código.
 - **Início**: abre com o «Agora» — o evento de hoje a decorrer (até uma hora depois da hora de
   início, porque os eventos não têm fim) ou o próximo, com quanto falta — e dois números: o que

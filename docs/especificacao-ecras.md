@@ -802,6 +802,16 @@ O que se afasta dela, e porquê:
   telemóvel (`null` é «Todos»). O dia escolhido no telemóvel é o dia marcado no computador, que
   abre na semana e no mês dele; no telemóvel, um dia fora da semana de hoje abre o «Ver mês»
   nesse mês. As setas do computador limpam-no. Recomeçam a `null` quando muda quem entrou.
+- **A app da criança no computador e no visual novo** (1.53.0, opção A e A de
+  `design/a-crianca-no-visual-novo-e-no-computador.dc.html`): a raiz do `KidApp` tem a mesma forma
+  nos dois tamanhos — [cabeçalho ou menu, conteúdo, rodapé ou nada, folhas] —, e a vista é sempre
+  o primeiro filho da mesma linha, por isso as folhas das vistas atravessam os 1200 px. Menu de
+  248 px (`MarcaDoMenu`, `ItemDoMenu`, de `src/desktop/PecasDoMenu.jsx`, partilhadas com os
+  adultos); a página até 1120 com `Cabecalho` («Tarefas», «Compras», «O Meu Cofre», «Procurar»);
+  nas Tarefas, o `CofreAoLado` de 320 px. `Compacto` ligado só no computador. O visual novo: linha
+  «Visual novo» em «O meu perfil» (`Toggle`, a linha não é tocável); cabeçalho na cor da página
+  com o cofre em `actFg` 13 e «Olá, Léo» a 28/700; rodapé em pílula `RAIO` sem «+». Guarda:
+  `a-crianca-no-visual-novo-e-no-computador`.
 - **Uma folha aberta atravessa os 1200 px** (1.52.0, opção B do mesmo desenho): o ecrã do
   separador (Tarefas, Agenda, Compras, Dinheiro) monta-se UMA vez, na raiz da app, como segundo
   filho do fragmento que os dois ramos devolvem — por isso nunca desmonta ao trocar. No telemóvel

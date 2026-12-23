@@ -287,18 +287,25 @@ describe('o Dinheiro do desktop com o mês no cabeçalho (1.20.2, opção A)', (
 });
 
 describe('o logotipo no menu lateral (1.20.2)', () => {
-  const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
+  // Desde a 1.53.0 o logotipo vive em `PecasDoMenu.jsx` (`MarcaDoMenu`), que o
+  // menu dos adultos e o da criança partilham.
+  const fonte = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/PecasDoMenu.jsx'), 'utf8');
+  const casca = require('fs').readFileSync(require('path').join(__dirname, '../src/desktop/Desktop.jsx'), 'utf8');
+  it('o menu dos adultos desenha-o', () => {
+    const menu = casca.slice(casca.indexOf('function MenuLateral'), casca.indexOf('{NAV.map'));
+    expect(menu).toMatch(/<MarcaDoMenu t=\{t\} nomeDaCasa=\{nomeDaCasa\} \/>/);
+  });
   it('é o ícone da app, no fundo do ícone e não na cor do esquema', () => {
     const app = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../app.json'), 'utf8'));
     const fundo = fonte.match(/const FUNDO_DO_ICONE = '([^']+)';/);
     expect(fundo).toBeTruthy();
     expect(fundo[1].toLowerCase()).toBe(String(app.expo.backgroundColor || app.expo.splash.backgroundColor).toLowerCase());
-    const menu = fonte.slice(fonte.indexOf('function MenuLateral'), fonte.indexOf('{NAV.map'));
+    const menu = fonte.slice(fonte.indexOf('export const MarcaDoMenu'));
     expect(menu).toMatch(/backgroundColor: FUNDO_DO_ICONE/);
     expect(menu).toMatch(/<Logotipo size=\{32\} \/>/);
   });
   it('o canto é o do ícone de app (≈ 22 % do lado), não o raio das linhas (1.33.5)', () => {
-    const menu = fonte.slice(fonte.indexOf('function MenuLateral'), fonte.indexOf('{NAV.map'));
+    const menu = fonte.slice(fonte.indexOf('export const MarcaDoMenu'));
     expect(menu).toMatch(/borderRadius: RAIO_DO_LOGOTIPO, backgroundColor: FUNDO_DO_ICONE/);
     expect(fonte).toMatch(/const RAIO_DO_LOGOTIPO = Math\.round\(LADO_DO_LOGOTIPO \* 0\.22\);/);
     expect(Math.round(40 * 0.22)).toBe(9);

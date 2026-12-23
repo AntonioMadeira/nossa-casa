@@ -91,6 +91,8 @@ describe('⚠ o cabeçalho da criança lê-se em todas as cores da paleta', () =
   it('e vive na MESMA coluna que a app dos adultos', () => {
     // Ia de ponta a ponta do monitor: 731 px onde a app dos adultos tem 460.
     const raiz = kidApp.slice(kidApp.indexOf('export default function KidApp'));
-    expect(raiz).toMatch(/maxWidth: LARGURA_APP, marginHorizontal: 'auto'/);
+    // No computador (1.53.0) passa ao menu lateral e usa a largura, como os
+    // adultos; abaixo dos 1200, a coluna de sempre.
+    expect(raiz).toMatch(/maxWidth: pc \? undefined : LARGURA_APP, marginHorizontal: 'auto'/);
   });
 });

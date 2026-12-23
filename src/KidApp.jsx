@@ -6,7 +6,11 @@ import { buildTheme, onChrome, S, R, FONT, SCHEMES, corDoMembro, chromeDaCrianca
 import { EUR, parseKey, pad2, plural, legendaDaTarefa, TODAY_KEY, dayLabel } from './format';
 import { fazAnos } from './aniversarios';
 import Icon from './Icon';
-import { MarcaDeAgua, raioDoCampo } from './ui';
+import { MarcaDeAgua, raioDoCampo, raioDaPeca, Toggle } from './ui';
+import { useIsDesktop } from './desktop/useIsDesktop';
+import { Compacto } from './densidade';
+import { ItemDoMenu, Cabecalho as CabecalhoDaPagina, MarcaDoMenu } from './desktop/PecasDoMenu';
+import { RAIO } from './visual-novo';
 import { Card, SectionTitle, Pill, Empty, Label, Primary, Tile, Row, Avatar, avatarDe, Linha, BotaoCompacto, NumField, MarcaDeEstado, MARCA_DA_CRIANCA } from './ui';
 import Sheet from './Sheet';
 import Confirm from './Confirm';
@@ -47,7 +51,19 @@ function FolhaDoPerfil({ t, kid, onClose }) {
               <Avatar {...avatarDe(kid, MEMBROS[kid], t.text3)} size={28} />
               <Icon name="caretRight" size={18} color={t.text3} />
             </View>}
-            onPress={() => setAEscolherAvatar(true)} last />
+            onPress={() => setAEscolherAvatar(true)} />
+          {/* O visual novo (1.53.0, opção A de
+              design/a-crianca-no-visual-novo-e-no-computador.dc.html): a criança
+              liga-o ela, como os adultos no Perfil. Guarda-se na linha DELA em
+              `preferencias.visual` e acompanha-a entre aparelhos. A linha não é
+              tocável — o toque é o do interruptor (erro #6). */}
+          <Row t={t} icon="visual" title="Visual novo"
+            sub={s.visualByUser?.[kid]
+              ? 'Ligado em todos os meus aparelhos'
+              : 'Cabeçalho claro e rodapé em pílula'}
+            right={<Toggle t={t} on={!!s.visualByUser?.[kid]} label="Visual novo"
+              onPress={() => mudarPreferencia(kid, { visual: !s.visualByUser?.[kid] })} />}
+            last />
         </View>
 
         <View style={{ gap: S.md }}>
@@ -359,7 +375,7 @@ function KidTasksView({ t, kid, tasks }) {
       <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: S.md }}>
         <View style={{ flexDirection: 'row', gap: S.md }}>
           <View style={{
-            flex: 1, backgroundColor: t.card, borderRadius: R.card,
+            flex: 1, backgroundColor: t.card, borderRadius: raioDaPeca(t),
             borderWidth: 1, borderColor: t.border,
             paddingHorizontal: 16, paddingVertical: 14, gap: 8,
             alignItems: 'center', justifyContent: 'center',
@@ -376,7 +392,7 @@ function KidTasksView({ t, kid, tasks }) {
               largura toda — em vez de um número vazio ao lado dele. */}
           {st.pontosNasTarefas ? (
           <View style={{
-            flex: 1, backgroundColor: t.card, borderRadius: R.card,
+            flex: 1, backgroundColor: t.card, borderRadius: raioDaPeca(t),
             borderWidth: 1, borderColor: t.border,
             paddingHorizontal: 16, paddingVertical: 14, gap: 8,
             alignItems: 'center', justifyContent: 'center',
@@ -758,7 +774,7 @@ function KidVaultView({ t, kid }) {
         ) : (
           <Pressable onPress={() => setAMudarObjetivo(true)} accessibilityRole="button" accessibilityLabel="Escolher um objetivo"
             style={({ pressed }) => ({
-              minHeight: 52, borderRadius: R.row, borderWidth: 1.5, borderColor: t.accent, borderStyle: 'dashed',
+              minHeight: 52, borderRadius: raioDaPeca(t), borderWidth: 1.5, borderColor: t.accent, borderStyle: 'dashed',
               backgroundColor: pressed ? t.subtle : 'transparent',
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
             })}>
@@ -795,7 +811,7 @@ function KidVaultView({ t, kid }) {
           <Pressable onPress={() => setRequested(true)} accessibilityRole="button"
             accessibilityLabel="Pedir para usar o dinheiro"
             style={({ pressed }) => ({
-              minHeight: 52, borderRadius: R.row, borderWidth: 1.5, borderColor: t.accent,
+              minHeight: 52, borderRadius: raioDaPeca(t), borderWidth: 1.5, borderColor: t.accent,
               backgroundColor: pressed ? t.subtle : 'transparent',
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
             })}>
@@ -807,7 +823,7 @@ function KidVaultView({ t, kid }) {
           <>
             <Pressable accessibilityRole="button" disabled
               accessibilityLabel="Pedido a aguardar autorização" style={{
-              minHeight: 52, borderRadius: R.row, borderWidth: 1,
+              minHeight: 52, borderRadius: raioDaPeca(t), borderWidth: 1,
               borderColor: t.border, backgroundColor: t.subtle,
               alignItems: 'center', justifyContent: 'center',
             }}>
@@ -862,7 +878,14 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
   // título «As Minhas Tarefas» em Violeta com o servidor a dizer Cião.
   const mode = (s.themeByUser[kid]) || 'claro';
   const dark = mode === 'escuro' || (mode === 'sistema' && sysDark);
-  const t = buildTheme(s.schemeByUser[kid] ?? 0, dark);
+  const temaBase = buildTheme(s.schemeByUser[kid] ?? 0, dark);
+  // O visual novo da criança (1.53.0): o mesmo `t.novo` dos adultos, lido
+  // da escolha DELA. É o tema que o leva aos cartões, linhas e folhas.
+  const novo = !!(s.visualByUser || {})[kid];
+  const t = novo ? { ...temaBase, novo: true } : temaBase;
+  // No computador (1.53.0, opção A do mesmo desenho), um
+  // menu lateral com as três áreas, como o dos adultos.
+  const pc = useIsDesktop();
   const onC = onChrome(t.chrome);
   // As arquivadas não voltam à app da criança (02/12/2026).
   const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
@@ -889,11 +912,111 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
   // ⚠ A coluna vive na PRÓPRIA raiz, como no App.jsx — um <View> a mais em
   // volta dela é o erro #1 do CLAUDE.md. Sem isto a app da criança ia de ponta
   // a ponta do monitor enquanto a dos adultos vivia numa coluna de 460.
-  return (
-    <View style={{ flex: 1, backgroundColor: t.page,
-      width: '100%', maxWidth: LARGURA_APP, marginHorizontal: 'auto' }}>
+  const AREAS_DA_CRIANCA = [
+    { key: 'tarefas', label: 'Tarefas', icon: 'checkSquare', titulo: 'Tarefas' },
+    { key: 'compras', label: 'Compras', icon: 'storefront', titulo: 'Compras' },
+    { key: 'cofre', label: 'O Meu Cofre', icon: 'bank', titulo: 'O Meu Cofre' },
+  ];
+  const linhaDoCofre = (() => {
+    const noCofre = `${EUR(st.vaultOf(kid))} no cofre`;
+    if (!st.pontosNasTarefas) return noCofre;
+    const p = (st.kidPts[kid] ?? 0) - (s.paidPts[kid] ?? 0);
+    return `${plural(p, 'ponto', 'pontos')} por pagar · ${noCofre}`;
+  })();
+  const area = AREAS_DA_CRIANCA.find(x => x.key === kidTab) || AREAS_DA_CRIANCA[0];
 
-      {/* Cabeçalho */}
+  // ⚠ A árvore tem a MESMA forma nos dois tamanhos: [cabeçalho ou menu,
+  // conteúdo, rodapé ou nada, folhas]. O conteúdo é sempre o segundo filho, e a
+  // vista sempre o primeiro filho da mesma linha — por isso uma folha aberta
+  // dentro de uma vista (pedir um artigo, o objetivo, uma troca) atravessa os
+  // 1200 px sem fechar, como nos adultos (1.52.0).
+  return (
+    <Compacto.Provider value={pc}>
+    <View style={{ flex: 1, backgroundColor: t.page, flexDirection: pc ? 'row' : 'column',
+      width: '100%', maxWidth: pc ? undefined : LARGURA_APP, marginHorizontal: 'auto',
+      ...(pc ? { height: '100vh' } : {}) }}>
+
+      {pc ? (
+        // ── O menu lateral (1.53.0) ─────────────────────────────────────────
+        // O esqueleto dos adultos com menos: o logotipo, as três áreas, a
+        // pesquisa, e em baixo «O meu perfil» e «Terminar sessão». Faz as vezes
+        // do cabeçalho e do rodapé, como no computador dos adultos.
+        <ScrollView style={{ width: 248, flexGrow: 0, height: '100vh', backgroundColor: t.surface,
+          borderRightWidth: 1, borderRightColor: t.border }}
+          contentContainerStyle={{ flexGrow: 1, paddingVertical: S.xl, paddingHorizontal: S.lg, gap: 2 }}>
+          <MarcaDoMenu t={t} nomeDaCasa={st.nomeDaCasa} />
+          {AREAS_DA_CRIANCA.map(x => (
+            <ItemDoMenu key={x.key} t={t} on={pesquisa === null && kidTab === x.key} label={x.label}
+              onPress={() => { setPesquisa(null); setKidTab(x.key); }}>
+              <Icon name={x.icon} size={20} color={pesquisa === null && kidTab === x.key ? t.actFg : t.text2} />
+            </ItemDoMenu>
+          ))}
+          <ItemDoMenu t={t} papel="button" on={pesquisa !== null} label="Procurar"
+            onPress={() => setPesquisa(pesquisa === null ? '' : null)}>
+            <Icon name="search" size={20} color={pesquisa !== null ? t.actFg : t.text2} />
+          </ItemDoMenu>
+          <View style={{ flex: 1, minHeight: S.xl }} />
+          <Pressable onPress={() => setPerfil(true)} accessibilityRole="button"
+            accessibilityLabel="O meu perfil" accessibilityHint="O avatar, a cor do perfil e o PIN"
+            style={({ pressed }) => ({ minHeight: 52, borderRadius: raioDaPeca(t), paddingHorizontal: S.md + S.xs,
+              flexDirection: 'row', alignItems: 'center', gap: S.md + S.xs, backgroundColor: pressed ? t.page : 'transparent' })}>
+            <Avatar {...avatarDe(kid, st.membros[kid], t.text3)} size={32} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{kid}</Text>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>O meu perfil</Text>
+            </View>
+          </Pressable>
+          <ItemDoMenu t={t} papel="button" on={false} label="Terminar sessão" onPress={() => setASair(true)}>
+            <Icon name="logout" size={20} color={t.text2} />
+          </ItemDoMenu>
+        </ScrollView>
+      ) : novo ? (
+        // ── O cabeçalho do visual novo (1.53.0) ─────────────────────────────
+        // O dos adultos: claro, da cor da página, com o título grande. O
+        // subtítulo é o que a criança tem no cofre, como no de sempre.
+        <View style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', backgroundColor: t.page,
+          paddingTop: insets.top + S.lg, paddingBottom: S.md, paddingHorizontal: S.lg,
+          flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+          {pesquisa !== null ? (
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 44,
+              borderBottomWidth: 2, borderBottomColor: pesquisaFocada ? t.actFg : t.border }}>
+              <Icon name="search" size={18} color={t.text3} />
+              <TextInput autoFocus value={pesquisa} onChangeText={setPesquisa}
+                onFocus={() => setPesquisaFocada(true)} onBlur={() => setPesquisaFocada(false)}
+                placeholder="Procurar" placeholderTextColor={t.text3}
+                accessibilityLabel="Procurar na casa" returnKeyType="search" autoCorrect={false}
+                style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: t.text1, outlineStyle: 'none' }} />
+              <Pressable onPress={() => setPesquisa(null)} accessibilityRole="button" accessibilityLabel="Fechar a pesquisa"
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="close" size={22} color={t.text2} />
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <View style={{ flex: 1, gap: S.xs }}>
+                <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
+                  {linhaDoCofre}
+                </Text>
+                <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '700',
+                  color: t.text1, letterSpacing: -0.3 }}>Olá, {kid}</Text>
+              </View>
+              <Pressable onPress={() => setPesquisa('')} accessibilityRole="button" accessibilityLabel="Procurar na casa"
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="search" size={24} color={t.text2} />
+              </Pressable>
+              <Pressable onPress={() => setASair(true)} accessibilityRole="button" accessibilityLabel="Terminar sessão"
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="logout" size={22} color={t.text2} />
+              </Pressable>
+            </>
+          )}
+          <Pressable onPress={() => setPerfil(true)} accessibilityRole="button"
+            accessibilityLabel="O meu perfil" accessibilityHint="O avatar, a cor do perfil e o PIN"
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Avatar {...avatarDe(kid, st.membros[kid], t.text3)} size={44} />
+          </Pressable>
+        </View>
+      ) : (
       <View style={{
         flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
         backgroundColor: t.chrome, overflow: 'hidden',
@@ -985,11 +1108,33 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
           </>
         )}
       </View>
+      )}
 
       {/* Conteúdo */}
       <View style={{ flex: 1, minHeight: 0 }}>
         {/* A marca de água, como nos adultos: primeiro filho, absoluta, atrás. */}
-        <MarcaDeAgua t={t} />
+        <MarcaDeAgua t={t} tamanho={pc ? 440 : undefined} />
+        {/* A coluna da página. No telemóvel não se nota (largura toda, sem
+            margem); no computador centra-se até 1120 e leva o título. */}
+        <View style={{ flex: 1, minHeight: 0, width: '100%', alignSelf: 'center',
+          ...(pc ? { maxWidth: 1120, paddingHorizontal: S.xl, paddingTop: S.xl, gap: S.lg } : {}) }}>
+        {pc ? (
+          <CabecalhoDaPagina t={t} sobre={pesquisa !== null ? 'Procurar' : dayLabel(TODAY_KEY).replace('Hoje · ', '')}
+            titulo={pesquisa !== null ? 'Procurar' : area.titulo}>
+            {pesquisa !== null ? (
+              <View style={{ width: 320, flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 44,
+                borderBottomWidth: 2, borderBottomColor: pesquisaFocada ? t.actFg : t.border }}>
+                <Icon name="search" size={18} color={t.text3} />
+                <TextInput autoFocus value={pesquisa} onChangeText={setPesquisa}
+                  onFocus={() => setPesquisaFocada(true)} onBlur={() => setPesquisaFocada(false)}
+                  placeholder="Procurar" placeholderTextColor={t.text3}
+                  accessibilityLabel="Procurar na casa" returnKeyType="search" autoCorrect={false}
+                  style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 16, color: t.text1, outlineStyle: 'none' }} />
+              </View>
+            ) : null}
+          </CabecalhoDaPagina>
+        ) : null}
+        <View style={{ flex: 1, minHeight: 0, flexDirection: 'row', gap: pc ? S.xl : 0 }}>
         {pesquisa !== null ? (
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: S.xl }}>
             <Resultados t={t} termo={pesquisa} itens={indice} areas={['Tarefas', 'Compras', 'Pessoas']}
@@ -1002,9 +1147,39 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
         ) : (
           <KidVaultView t={t} kid={kid} />
         )}
+        {/* No computador, as Tarefas levam o cofre ao lado: o que ganha ao
+            fazer (opção A do desenho). Nada do dinheiro da casa. */}
+        {pc && pesquisa === null && kidTab === 'tarefas' ? <CofreAoLado t={t} kid={kid} /> : null}
+        </View>
+        </View>
       </View>
 
       {/* Rodapé — três separadores (as Compras entraram em 11/09/2026) */}
+      {pc ? null : novo ? (
+        // ── O rodapé do visual novo (1.53.0) ─────────────────────────────────
+        // A pílula dos adultos, sem o «+»: a criança não acrescenta nada daqui.
+        // Continua a ser o último filho da coluna (INVARIANTE #1).
+        <View style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', backgroundColor: t.page, zIndex: 100,
+          paddingTop: S.md, paddingBottom: Math.max(insets.bottom, S.lg), paddingHorizontal: S.lg }}>
+          <View style={{ flexDirection: 'row', backgroundColor: t.surface, borderRadius: RAIO,
+            borderWidth: 1, borderColor: t.border, padding: S.sm, ...elev(3) }}>
+            {AREAS_DA_CRIANCA.map(x => {
+              const on = pesquisa === null && kidTab === x.key;
+              return (
+                <Pressable key={x.key} onPress={() => { setPesquisa(null); setKidTab(x.key); }}
+                  accessibilityRole="tab" accessibilityLabel={x.label}
+                  accessibilityState={{ selected: on }} aria-selected={on}
+                  style={{ flex: 1, minHeight: 52, borderRadius: RAIO, alignItems: 'center', justifyContent: 'center',
+                    gap: S.xs, backgroundColor: on ? t.actBg : 'transparent' }}>
+                  <Icon name={x.icon} size={22} color={on ? t.actFg : t.text3} />
+                  <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '600',
+                    color: on ? t.actFg : t.text3 }}>{x.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : (
       <View style={{
         flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
         backgroundColor: t.chrome, flexDirection: 'row',
@@ -1031,6 +1206,8 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
         })}
       </View>
 
+      )}
+
       {/* A folha vive DENTRO da raiz, com o rodapé por baixo dela (INVARIANTE #1). */}
       {perfil ? <FolhaDoPerfil t={t} kid={kid} onClose={() => setPerfil(false)} /> : null}
       {aSair ? (
@@ -1042,5 +1219,39 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
           onConfirm={() => { setASair(false); onLogout(); }} />
       ) : null}
     </View>
+    </Compacto.Provider>
+  );
+}
+
+// O cofre ao lado das Tarefas, no computador (1.53.0, opção A de
+// design/a-crianca-no-visual-novo-e-no-computador.dc.html): o que tem, o que
+// tem por receber em pontos, e para que está a juntar. As MESMAS somas da
+// vista do cofre (`vaultOf`, `kidPts − paidPts`): nada escrito à parte.
+function CofreAoLado({ t, kid }) {
+  const st = useStore();
+  const { s } = st;
+  const balance = st.vaultOf(kid);
+  const pending = (st.kidPts[kid] ?? 0) - (s.paidPts[kid] ?? 0);
+  const objetivo = (s.objetivosCofre || {})[kid] || null;
+  return (
+    <ScrollView style={{ width: 320, flexGrow: 0 }} contentContainerStyle={{ paddingVertical: 16, gap: S.lg }}>
+      <View style={{ gap: S.md }}>
+        <SectionTitle t={t}>O Meu Cofre</SectionTitle>
+        <Card t={t} style={{ gap: S.sm, backgroundColor: t.state.okBg, borderColor: t.state.okBorder }}>
+          <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>Tenho</Text>
+          <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '400', color: t.text1 }}>{EUR(balance)}</Text>
+          {st.pontosNasTarefas ? (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, color: t.text3 }}>{plural(pending, 'ponto', 'pontos')} por pagar</Text>
+          ) : null}
+        </Card>
+      </View>
+      {objetivo ? (
+        <Card t={t} style={{ gap: S.xs }}>
+          <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text3 }}>A juntar para</Text>
+          <Text numberOfLines={2} style={{ fontFamily: FONT.display, fontSize: 16, fontWeight: '500', color: t.text1 }}>{objetivo.nome}</Text>
+          <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, color: t.text3 }}>{EUR(Math.max(0, balance))} de {EUR(objetivo.alvo)}</Text>
+        </Card>
+      ) : null}
+    </ScrollView>
   );
 }
