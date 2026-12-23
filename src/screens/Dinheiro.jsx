@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
 import { RAIO } from '../visual-novo';
 import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY, TODAY } from '../format';
-import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe, raioDoToque } from '../ui';
+import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe, raioDoToque, raioDoCartao } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import CampoDeEscolha from '../CampoDeEscolha';
 import Icon from '../Icon';
@@ -1028,7 +1028,7 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
               onEscolher={(v) => setExp(x => ({ ...x, payer: v }))} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.subtle,
-            borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
+            borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Dividir a meias</Text>
               <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>

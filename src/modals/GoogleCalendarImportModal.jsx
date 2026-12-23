@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { S, R, FONT, elev } from '../theme';
 import Icon, { GoogleG } from '../Icon';
 import { pad2, parseKey } from '../format';
-import { Label, Opcao, raioDoToque } from '../ui';
+import { Label, Opcao, raioDoToque, raioDoCartao } from '../ui';
 import { VISIBILIDADES } from '../store';
 
 // Helper para formatar data para display (dd/mm)
@@ -48,7 +48,7 @@ export default function GoogleCalendarImportModal({ t, events, onImportar, onIgn
       // ⚠ Era `borderRadius: 14`, um quinto canto que não está na escala. Os
       // cartões e as folhas desta app são todos `R.card`; esta modal era a
       // única a 14, e ninguém saberia dizer porquê.
-      backgroundColor: t.surface, borderRadius: R.card, overflow: 'hidden', ...elev(3),
+      backgroundColor: t.surface, borderRadius: raioDoCartao(t), overflow: 'hidden', ...elev(3),
     }}>
       {/* Cabeçalho */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.md,

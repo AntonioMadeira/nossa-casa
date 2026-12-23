@@ -3,7 +3,7 @@ import { View, Image, Pressable, Text } from 'react-native';
 import { R, S, FONT, comAlfa } from './theme';
 import Sheet from './Sheet';
 import Icon from './Icon';
-import { raioDoToque } from './ui';
+import { raioDoToque, raioDoCartao } from './ui';
 import { ehPDF } from './documentos';
 import { abrirDocumento } from './AnexarDocumento';
 
@@ -31,7 +31,7 @@ export default function VerFotografia({ t, uri, titulo, sub, acao, onTirar, onFe
   const pdf = ehPDF(uri);
   return (
     <Sheet t={t} title={titulo} sub={sub} onClose={onFechar} action={acao}>
-      <View style={{ height: pdf ? 180 : ALTURA_DA_FOTOGRAFIA, borderRadius: R.card, overflow: 'hidden',
+      <View style={{ height: pdf ? 180 : ALTURA_DA_FOTOGRAFIA, borderRadius: raioDoCartao(t), overflow: 'hidden',
         backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border }}>
         {pdf ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.md }}>

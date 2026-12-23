@@ -591,6 +591,8 @@ oferece o que ele recusaria.
 - **Todos os botões** (1.49.0): os que tinham ficado com os cantos de sempre — as confirmações, os
   botões pequenos das listas, as setas, o «−/+» dos números e os dias do «Ver mês» — têm os cantos
   largos dos outros.
+- **Os cantos** (1.51.0): dois, em toda a app — o das peças e o dos cartões. As confirmações têm o
+  canto das folhas.
 - Contas em `src/visual-novo.js`; guarda em `__tests__/o-visual-novo.test.js`.
 
 ## 9.2 As fotografias de um equipamento (1.16.0)

@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, mesComAno, mesSeguinte, dmyDeChave } from '../format';
-import { Card, SectionTitle, Linha, Label, Primary, AddButton, Row, Tap, Avatar, Tile, Segmented, Toggle, Pill, Choice, Empty, avatarDe, NumField, BotaoCompacto, raioDoCampo } from '../ui';
+import { Card, SectionTitle, Linha, Label, Primary, AddButton, Row, Tap, Avatar, Tile, Segmented, Toggle, Pill, Choice, Empty, avatarDe, NumField, BotaoCompacto, raioDoCampo, raioDoCartao } from '../ui';
 import ContactosDaCasa from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -210,7 +210,7 @@ export default function Gestao({ t, user, onClose, abaInicial }) {
             um interruptor sem nome, e foi uma prova que o apanhou. É o mesmo
             arranjo do «Dividir a meias», mais abaixo neste ficheiro. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.subtle,
-          borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
+          borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Atribuir pontos às tarefas</Text>
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
@@ -263,7 +263,7 @@ export default function Gestao({ t, user, onClose, abaInicial }) {
       <View style={{ gap: S.md }}>
         <SectionTitle t={t}>Divisão das Despesas</SectionTitle>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.subtle,
-          borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
+          borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Dividir a meias</Text>
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
@@ -702,7 +702,7 @@ export default function Gestao({ t, user, onClose, abaInicial }) {
             {/* A concordância não é um pormenor: é o que faz a app dizer «a
                 Ana deve» e não «o Ana deve» em cada frase que a nomeia. */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.subtle,
-              borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
+              borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14 }}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Tratar no feminino</Text>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>

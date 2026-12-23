@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { S, R, FONT } from './theme';
 import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel, pad2 } from './format';
-import { Tap, raioDoCampo, raioDoToque } from './ui';
+import { Tap, raioDoCampo, raioDoToque, raioDoCartao } from './ui';
 import Icon from './Icon';
 
 // Um campo de data: escreve-se, ou escolhe-se no calendário.
@@ -232,7 +232,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
 
       {aberto ? (
         <View style={{ gap: S.md, borderWidth: 1, borderColor: t.border,
-          borderRadius: R.card, backgroundColor: t.card, padding: 14 }}>
+          borderRadius: raioDoCartao(t), backgroundColor: t.card, padding: 14 }}>
           {/* O cabeçalho: mês e ano ao centro, setas nas pontas com 44 de alvo.
               Tinham 4 de raio e liam-se como duas caixas soltas. */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

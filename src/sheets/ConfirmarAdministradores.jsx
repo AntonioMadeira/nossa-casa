@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Tile, Avatar, avatarDe, raioDoCampo, raioDoToque } from '../ui';
+import { Label, Primary, Tile, Avatar, avatarDe, raioDoCampo, raioDoToque, raioDoCartao } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import * as servidor from '../pocketbase';
@@ -114,7 +114,7 @@ export default function ConfirmarAdministradores({
           {administradores.map(nome => {
             const feito = confirmados.includes(nome);
             return (
-              <View key={nome} style={{ gap: S.md, padding: 14, borderRadius: R.card,
+              <View key={nome} style={{ gap: S.md, padding: 14, borderRadius: raioDoCartao(t),
                 borderWidth: 1, borderColor: feito ? t.state.okBorder : t.border,
                 backgroundColor: feito ? t.state.okBg : t.card }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>

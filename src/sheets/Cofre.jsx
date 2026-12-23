@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, WD, plural } from '../format';
-import { SectionTitle, Avatar, Empty, avatarDe, NumField, Primary, Label, raioDoToque } from '../ui';
+import { SectionTitle, Avatar, Empty, avatarDe, NumField, Primary, Label, raioDoToque, raioDoCartao } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 
@@ -127,7 +127,7 @@ export default function Cofre({ t, kid, onClose }) {
       }>
 
       {/* Saldo */}
-      <View style={{ borderRadius: R.card, borderWidth: 1, borderColor: t.state.okBorder,
+      <View style={{ borderRadius: raioDoCartao(t), borderWidth: 1, borderColor: t.state.okBorder,
         backgroundColor: t.state.okBg, padding: 16, gap: S.sm }}>
         <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.slate }}>
           Saldo no cofre

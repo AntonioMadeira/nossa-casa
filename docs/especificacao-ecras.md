@@ -656,6 +656,12 @@ direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
   `raioDoCampo` é o mesmo valor) — o `BotaoCompacto`, a `PastilhaTocavel`, o `Pager`, o «−/+» dos
   números, os botões do `Confirm`, as setas e os dias do «Ver mês». Ficam a 6 a entrada e a app da
   criança, onde este visual não chega. Guarda: `o-que-se-toca-tem-um-canto-so`.
+- **Os cantos são dois** (1.51.0): toda a peça — o que se toca, um campo, uma caixa dentro de um
+  cartão, uma miniatura — tem `raioDaPeca(t)` (16 / 6); todo o cartão ou diálogo, `raioDoCartao(t)`
+  (24 / 8). O `Confirm` e o `ConfirmShare` têm 24 também no computador, como a folha por baixo; a
+  Agenda do computador usa `R_INNER` (16). Ficam de fora o redondo por forma, as marcas pequenas
+  (`R.sm`), um quadrado de 24 × 24 na revisão da semana, a entrada e a app da criança. Guarda:
+  `os-cantos-sao-dois`, que recusa um `R.row` ou um `R.card` escrito como canto.
 - **Início**: o «Agora» num cartão `chrome` de raio 24 (rótulo «AGORA»/«A SEGUIR», título de 22,
   barra de progresso quando decorre); por baixo, dois mosaicos de 112 de altura mínima — «Pode
   gastar hoje» em `actBg`/`actFg` e «Tarefas hoje» em `surface`.

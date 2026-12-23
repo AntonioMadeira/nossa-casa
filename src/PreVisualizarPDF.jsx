@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Platform } from 'react-native';
 import { S, FONT, R } from './theme';
-import { Primary, Tile } from './ui';
+import { Primary, Tile, raioDoCartao } from './ui';
 import Sheet from './Sheet';
 import { guardarPDF } from './guardar-ficheiro';
 
@@ -95,7 +95,7 @@ export default function PreVisualizarPDF({ t, nome, html, titulo, sub, acento, o
 
         {Platform.OS === 'web' ? (
           <View onLayout={(ev) => setLargura(ev.nativeEvent.layout.width)}
-            style={{ height: ALTURA_DA_CAIXA, borderRadius: R.card, borderWidth: 1,
+            style={{ height: ALTURA_DA_CAIXA, borderRadius: raioDoCartao(t), borderWidth: 1,
               borderColor: t.divider, backgroundColor: t.subtle, overflow: 'hidden' }}>
             {escala > 0 ? React.createElement('iframe', {
               // ⚠ `sandbox=""` sem permissão nenhuma: o documento é nosso, não

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Pill, raioDoToque } from '../ui';
+import { Label, Primary, Pill, raioDoToque, raioDaPeca, raioDoCartao } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
@@ -94,7 +94,7 @@ export default function FichaContrato({ t, contrato, user = null, onClose }) {
         }>
 
         {/* ── A renovação ─────────────────────────────────────────────── */}
-        <View style={{ borderRadius: R.card, borderWidth: 1, borderColor: caixa.cor,
+        <View style={{ borderRadius: raioDoCartao(t), borderWidth: 1, borderColor: caixa.cor,
           backgroundColor: caixa.fundo, padding: 16, gap: S.sm }}>
           <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.slate }}>
             Renovação
@@ -116,7 +116,7 @@ export default function FichaContrato({ t, contrato, user = null, onClose }) {
               «Substituir» ESCOLHE. A linha em si não se toca (erro #6). */}
           <View style={{
               flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, marginTop: S.sm,
-              paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs, borderRadius: R.row, borderWidth: 1,
+              paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs, borderRadius: raioDaPeca(t), borderWidth: 1,
               borderColor: t.border, backgroundColor: t.card,
             }}>
             <Pressable onPress={() => (imagem ? setAVer(true) : escolherDocumento())} accessibilityRole="button"

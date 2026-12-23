@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY, ddmm } from '../format';
 
-import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA, raioDoCampo, raioDoToque } from '../ui';
+import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA, raioDoCampo, raioDoToque, raioDoCartao } from '../ui';
 import Icon from '../Icon';
 import CampoData from '../CampoData';
 import Sheet from '../Sheet';
@@ -533,7 +533,7 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.subtle,
-            borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
+            borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14 }}>
             {/* ⚠  e não : a cor do CABEÇALHO sobre o cartão mede
                 1,01:1 no Violeta escuro — um ícone invisível. O  é
                 fundo, não tinta; um ícone em cor de ação leva . */}

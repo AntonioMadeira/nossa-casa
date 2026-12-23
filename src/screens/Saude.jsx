@@ -4,7 +4,7 @@ import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
 import { DE } from '../data';
-import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField, raioDoCampo, raioDoToque } from '../ui';
+import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField, raioDoCampo, raioDoToque, raioDaPeca } from '../ui';
 import { BotaoLigar } from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -417,7 +417,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     const isExpired = daysLeft < 0;
 
                     return (
-                      <View key={recipe.id} style={{ gap: S.sm, padding: S.md, backgroundColor: t.subtle, borderRadius: R.row }}>
+                      <View key={recipe.id} style={{ gap: S.sm, padding: S.md, backgroundColor: t.subtle, borderRadius: raioDaPeca(t) }}>
                         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.md }}>
                           <View style={{ flex: 1, gap: 4 }}>
                             <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>
@@ -526,7 +526,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   ) : null}
 
                   {expandedNote === `rx-${record.id}` && (
-                    <View style={{ gap: S.md, padding: S.md, backgroundColor: t.card, borderRadius: R.row }}>
+                    <View style={{ gap: S.md, padding: S.md, backgroundColor: t.card, borderRadius: raioDaPeca(t) }}>
                       <TextInput accessibilityLabel="Nome da receita"
                         value={recipeForm.name}
                         onChangeText={(v) => setRecipeForm(f => ({ ...f, name: v }))}
@@ -655,7 +655,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   const minha = note.author === user;
                   return (
                     <View key={note.id} style={{ gap: 4, padding: S.md,
-                      backgroundColor: t.subtle, borderRadius: R.row,
+                      backgroundColor: t.subtle, borderRadius: raioDaPeca(t),
                       borderWidth: aEditar ? 1 : 0, borderColor: t.accent }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
                         {/* ⚠ Três defeitos numa linha só, e todos visíveis:
@@ -782,7 +782,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
 
               {/* Decisão/Ação necessária */}
               {needsDec && (
-                <View style={{ gap: S.md, padding: S.md, backgroundColor: t.card, borderRadius: R.row, borderLeftWidth: 3, borderLeftColor: t.state.warn }}>
+                <View style={{ gap: S.md, padding: S.md, backgroundColor: t.card, borderRadius: raioDaPeca(t), borderLeftWidth: 3, borderLeftColor: t.state.warn }}>
                   <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.state.warnTexto }}>
                     Precisa de ação
                   </Text>
@@ -878,7 +878,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   // (erro #6). Quem só lê a ficha não os tem.
                   return (
                     <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center',
-                      backgroundColor: t.subtle, borderRadius: R.row }}>
+                      backgroundColor: t.subtle, borderRadius: raioDaPeca(t) }}>
                       {corpo}
                       {!soLeitura ? (
                         <>
@@ -1677,7 +1677,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
                 dizia «só eu» ao marcar ao Léo, quando o outro adulto a vê —
                 metade das vezes seria mentira. */}
             <View style={{ flexDirection: 'row', gap: S.md, padding: S.md,
-              borderRadius: R.row, backgroundColor: t.state.errBg,
+              borderRadius: raioDaPeca(t), backgroundColor: t.state.errBg,
               borderWidth: 1, borderColor: t.state.err }}>
               <Icon name="lock" size={19} color={t.state.err} />
               <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 13,
@@ -1775,7 +1775,7 @@ function GerirEspecialidades({ t, user, form, setForm, onClose }) {
               // ações, com 44 cada uma, e nenhuma linha a competir com elas.
               <View key={esp} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
                 paddingHorizontal: S.md, paddingVertical: S.sm, minHeight: 56,
-                borderRadius: R.row, borderWidth: 1,
+                borderRadius: raioDaPeca(t), borderWidth: 1,
                 borderColor: aEditar ? t.accent : t.border }}>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 14, color: t.text2 }}>

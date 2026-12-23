@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, BotaoCompacto, NumField, Bar, Linha, Row, Avatar, avatarDe, raioDoCampo } from '../ui';
+import { Label, Primary, BotaoCompacto, NumField, Bar, Linha, Row, Avatar, avatarDe, raioDoCampo, raioDaPeca } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import { plural, dayLabel, TODAY_KEY, chaveDeDMY, dmyDeChave, daysUntil } from '../format';
@@ -163,7 +163,7 @@ export default function TomasDaReceita({ t, user, record, recipe }) {
             que se lê sobre ele. */}
         {p && p.aviso ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, padding: S.md,
-            borderRadius: R.row, backgroundColor: t.state.warnBg, borderWidth: 1, borderColor: t.state.warn }}>
+            borderRadius: raioDaPeca(t), backgroundColor: t.state.warnBg, borderWidth: 1, borderColor: t.state.warn }}>
             <Icon name="warning" size={18} color={t.state.warnDeep} />
             <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 18, color: t.state.warnDeep }}>{p.aviso}</Text>
           </View>

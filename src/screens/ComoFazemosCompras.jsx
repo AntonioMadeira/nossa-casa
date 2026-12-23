@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { dayLabel, parseKey, chaveDeDMY, dmyDeChave } from '../format';
 import { Card, SectionTitle, Label, Row, Tap, Avatar, avatarDe, Tile, Empty,
-         BotaoCompacto, AddButton, Linha, Toggle, raioDoCampo } from '../ui';
+         BotaoCompacto, AddButton, Linha, Toggle, raioDoCampo, raioDaPeca, raioDoCartao } from '../ui';
 import { ListaDeEscolha } from '../CampoDeEscolha';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import Icon from '../Icon';
@@ -162,7 +162,7 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
             uma casa onde um adulto vê ícones e o outro não tinha duas leituras
             do mesmo corredor. Sobe pelo `mudarRegraDaCasa`. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.subtle,
-          borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14,
+          borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14,
           marginBottom: S.md }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>Sem ícones</Text>
@@ -392,7 +392,7 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
                           tem excepções. O rótulo vai POR BAIXO, fora do
                           quadrado: enfiá-lo lá dentro deixava o ícone a 12 px,
                           que é menos do que um pictograma precisa para se ler. */}
-                      <View style={{ width: 44, height: 44, borderRadius: R.row, borderWidth: 1,
+                      <View style={{ width: 44, height: 44, borderRadius: raioDaPeca(t), borderWidth: 1,
                         alignItems: 'center', justifyContent: 'center',
                         borderColor: on ? t.actBrd : t.border,
                         backgroundColor: on ? t.actBg : t.subtle }}>

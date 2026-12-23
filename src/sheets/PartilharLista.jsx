@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Platform, Share } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Pill, Primary, BotaoCompacto, Tile, Linha } from '../ui';
+import { Pill, Primary, BotaoCompacto, Tile, Linha, raioDaPeca } from '../ui';
 import Sheet from '../Sheet';
 
 /**
@@ -75,7 +75,7 @@ export default function PartilharLista({ t, user, onClose }) {
                 <Pill label="1 hora" fg={t.state.warnDeep} bg={t.state.warnBg} border={t.state.warn} />
               </View>
             </Linha>
-            <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row, backgroundColor: t.card, padding: S.md }}>
+            <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDaPeca(t), backgroundColor: t.card, padding: S.md }}>
               <Text selectable style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text1 }}
                 accessibilityLabel="O endereço da lista">{partilha.url}</Text>
             </View>

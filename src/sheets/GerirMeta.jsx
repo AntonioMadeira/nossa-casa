@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, NumField, Primary, Bar, SectionTitle, raioDoCampo, raioDoToque } from '../ui';
+import { Label, NumField, Primary, Bar, SectionTitle, raioDoCampo, raioDoToque, raioDoCartao } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import { EUR, dayLabel } from '../format';
@@ -114,7 +114,7 @@ export default function GerirMeta({ t, meta, user, onApagar, onClose }) {
       {movs.length ? (
         <View style={{ gap: S.sm }}>
           <Label t={t}>De onde veio</Label>
-          <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.card }}>
+          <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t) }}>
             {movs.slice(0, 6).map((mv, i, arr) => (
               <View key={mv.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
                 minHeight: 44, paddingHorizontal: 14,

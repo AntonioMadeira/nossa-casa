@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { plural, dayLabel, TODAY_KEY } from '../format';
-import { Label, Primary, Opcao, Tile, raioDoToque } from '../ui';
+import { Label, Primary, Opcao, Tile, raioDoToque, raioDoCartao } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import Sheet from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
@@ -230,7 +230,7 @@ export default function ExportarSaude({
 
         {/* O que vai sair, em números, antes de sair. */}
         <View style={{ backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
-          borderRadius: R.card, padding: 14, gap: 4 }}>
+          borderRadius: raioDoCartao(t), padding: 14, gap: 4 }}>
           <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
             {faltaEscolher ? (ambito === 'consulta' ? 'Escolha qual consulta.' : 'Escolha qual especialidade.')
               : nada ? 'Nada a exportar neste âmbito.'

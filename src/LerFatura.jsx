@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { useStore } from './store';
 import { S, R, FONT, corSobre } from './theme';
 import { EUR, plural } from './format';
-import { Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo } from './ui';
+import { Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo, raioDoCartao } from './ui';
 import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
@@ -287,14 +287,14 @@ export default function LerFatura({ t, user, onClose }) {
     onDragOver: (e) => { e.preventDefault(); setPorCima(true); },
     onDragLeave: () => setPorCima(false),
     onDrop: (e) => { e.preventDefault(); setPorCima(false); daImagem(e.dataTransfer.files && e.dataTransfer.files[0]); },
-    style: { height: ALTURA, borderRadius: R.card, border: `2px dashed ${t.actBrd}`, background: porCima ? t.actBg : t.subtle,
+    style: { height: ALTURA, borderRadius: raioDoCartao(t), border: `2px dashed ${t.actBrd}`, background: porCima ? t.actBg : t.subtle,
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: S.md, padding: S.xl, boxSizing: 'border-box' },
   },
   <Icon name="codigoQr" size={32} color={t.titulo} />,
   <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: t.text2, textAlign: 'center', maxWidth: 360 }}>{semCamara}</Text>,
   <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3, textAlign: 'center' }}>{aLerPdf ? 'A ler o PDF…' : 'O código lê-se neste aparelho — a fatura não sai daqui.'}</Text>,
   ) : (
-    <View style={{ height: ALTURA, borderRadius: R.card, overflow: 'hidden', backgroundColor: t.chrome }}>
+    <View style={{ height: ALTURA, borderRadius: raioDoCartao(t), overflow: 'hidden', backgroundColor: t.chrome }}>
       {React.createElement('video', { ref: video, playsInline: true, muted: true, autoPlay: true,
         style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' } })}
       <View pointerEvents="none" style={{ position: 'absolute', top: S.md, left: 0, right: 0, alignItems: 'center' }}>
@@ -304,7 +304,7 @@ export default function LerFatura({ t, user, onClose }) {
         </Text>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', width: 180, height: 180,
-        marginLeft: -90, marginTop: -90, borderWidth: 3, borderColor: sobreVisor, borderRadius: R.card, opacity: 0.85 }} />
+        marginLeft: -90, marginTop: -90, borderWidth: 3, borderColor: sobreVisor, borderRadius: raioDoCartao(t), opacity: 0.85 }} />
     </View>
   );
 
@@ -352,7 +352,7 @@ export default function LerFatura({ t, user, onClose }) {
           </View>
         </View>
       )}>
-      <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.card, backgroundColor: t.surface, padding: S.lg, gap: S.xs }}>
+      <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), backgroundColor: t.surface, padding: S.lg, gap: S.xs }}>
         <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{form.loja || 'Loja por identificar'}</Text>
         <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
           {`NIF ${formatarNif(f.nifEmitente)} · ${ddmmaaaa(f.data)}${f.numero ? ` · ${f.numero}` : ''}`}

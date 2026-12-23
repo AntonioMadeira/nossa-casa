@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, useWindowDimensions } from 'react-native';
 import { S, R, FONT, corSobre } from './theme';
-import { Primary, Segmented, raioDoToque } from './ui';
+import { Primary, Segmented, raioDoToque, raioDoCartao } from './ui';
 import Icon from './Icon';
 import Sheet from './Sheet';
 import { MAX_BYTES } from './documentos';
@@ -332,7 +332,7 @@ export default function Digitalizar({ t, onFeito, onClose }) {
 
   const quadro = (filhos) => (
     <View onLayout={(e) => setLargura(Math.round(e.nativeEvent.layout.width))}
-      style={{ height: ALTURA, borderRadius: R.card, overflow: 'hidden', backgroundColor: etapa === 'pronta' ? t.subtle : t.chrome }}>
+      style={{ height: ALTURA, borderRadius: raioDoCartao(t), overflow: 'hidden', backgroundColor: etapa === 'pronta' ? t.subtle : t.chrome }}>
       {React.createElement('div', { ref: visor, style: { position: 'relative', width: '100%', height: '100%', touchAction: 'none' } }, filhos)}
     </View>
   );

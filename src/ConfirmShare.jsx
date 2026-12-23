@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { S, R, FONT, LARGURA_APP } from './theme';
 import Icon from './Icon';
-import { raioDoToque } from './ui';
+import { RAIO } from './visual-novo';
+import { raioDoToque, raioDoCartao } from './ui';
 import { CaminhoDaPagina } from './desktop/Migalhas';
 
 // A confirmação de QUEM VAI VER um evento, antes de o guardar.
@@ -53,7 +54,7 @@ export default function ConfirmShare({ t, visibilidade = 'so-eu', onConfirm, onC
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
         width: '100%', maxWidth: desk ? undefined : LARGURA_APP, marginHorizontal: 'auto',
         alignItems: 'center', justifyContent: 'center', padding: S.lg }}>
-        <View style={{ backgroundColor: t.surface, borderRadius: R.card, padding: S.xl, gap: S.lg, maxWidth: 320 }}>
+        <View style={{ backgroundColor: t.surface, borderRadius: desk ? RAIO : raioDoCartao(t), padding: S.xl, gap: S.lg, maxWidth: 320 }}>
           <View style={{ alignItems: 'center', gap: S.md }}>
             <Icon name={n.icone} size={32} color={t.titulo} />
             <Text style={{ fontFamily: FONT.display, fontSize: 18, fontWeight: '500', color: t.text1, textAlign: 'center' }}>

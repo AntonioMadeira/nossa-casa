@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore, VISIBILIDADES } from '../store';
 import CampoData from '../CampoData';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Opcao, Tile, SectionTitle, Toggle, raioDoCampo } from '../ui';
+import { Label, Primary, Opcao, Tile, SectionTitle, Toggle, raioDoCampo, raioDoCartao } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import { eTeste, disciplinaDe, etiquetaDeTeste, tituloDoTeste } from '../testes-escolares';
 import { EscolherPessoa } from '../FiltroDeMembros';
@@ -366,7 +366,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
           acontecer. */}
       {servidor.google.disponivel() ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14,
-          borderWidth: 1, borderColor: t.border, borderRadius: R.card, padding: 14 }}>
+          borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), padding: 14 }}>
           <Icon name="calendar" size={22} color={t.slate} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>

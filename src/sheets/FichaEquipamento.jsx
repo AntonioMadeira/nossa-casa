@@ -6,7 +6,7 @@ import ConfirmShare from '../ConfirmShare';
 import { TIPOS_DE_MANUTENCAO, quandoDaManutencao, linhaDaManutencao } from '../manutencao';
 import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Label, Primary, NumField, Choice, raioDoCampo, raioDoToque } from '../ui';
+import { Label, Primary, NumField, Choice, raioDoCampo, raioDoToque, raioDaPeca, raioDoCartao } from '../ui';
 import { useCompacto } from '../densidade';
 import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
@@ -184,9 +184,9 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   const linhaDaFoto = {
     flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60,
     paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs,
-    borderRadius: R.card, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
+    borderRadius: raioDoCartao(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
   };
-  const miniatura = { width: 48, height: 48, borderRadius: R.row, overflow: 'hidden',
+  const miniatura = { width: 48, height: 48, borderRadius: raioDaPeca(t), overflow: 'hidden',
     backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
     alignItems: 'center', justifyContent: 'center' };
   const acaoDaLinha = { minHeight: 44, minWidth: 44, paddingHorizontal: S.md, justifyContent: 'center' };
@@ -198,7 +198,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   // A barra e a fotografia são IRMÃS dentro da casa, e não uma dentro da outra:
   // tocar na fotografia abre-a em grande, tocar num ícone faz o dele (erro #6).
   // Tirar a fotografia faz-se na fotografia em grande, com o lixo do canto.
-  const casa = { width: '48%', aspectRatio: 1, borderRadius: R.card, overflow: 'hidden' };
+  const casa = { width: '48%', aspectRatio: 1, borderRadius: raioDoCartao(t), overflow: 'hidden' };
   // O nome da chapa: o que lhe deram, ou «N.º de série» até lhe darem outro.
   const chapaNome = equip.etiquetaDaChapa !== undefined ? equip.etiquetaDaChapa
     : ((equip.etiquetas || {}).foto !== undefined ? equip.etiquetas.foto : 'N.º de série');
@@ -347,7 +347,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
         }>
 
         {/* Garantia */}
-        <View style={{ borderRadius: R.card, borderWidth: 1, borderColor: e.cor,
+        <View style={{ borderRadius: raioDoCartao(t), borderWidth: 1, borderColor: e.cor,
           backgroundColor: e.fundo, padding: 16, gap: S.sm }}>
           <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.slate }}>
             Garantia
@@ -413,13 +413,13 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                 {nDoEquip ? (
                   <>
                     {doEquip.slice(0, 2).map((f, k) => (
-                      <View key={k} style={{ width: 40, height: 40, borderRadius: R.row, overflow: 'hidden',
+                      <View key={k} style={{ width: 40, height: 40, borderRadius: raioDaPeca(t), overflow: 'hidden',
                         marginLeft: k ? -14 : 0, borderWidth: 2, borderColor: t.surface, backgroundColor: t.subtle }}>
                         <Image source={{ uri: f.uri }} style={{ width: '100%', height: '100%' }} />
                       </View>
                     ))}
                     {nDoEquip > 2 ? (
-                      <View style={{ width: 40, height: 40, borderRadius: R.row, marginLeft: -14,
+                      <View style={{ width: 40, height: 40, borderRadius: raioDaPeca(t), marginLeft: -14,
                         borderWidth: 2, borderColor: t.surface, backgroundColor: t.subtle,
                         alignItems: 'center', justifyContent: 'center' }}>
                         <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '700', color: t.text1 }}>

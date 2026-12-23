@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { SCHEMES, S, R, FONT, buildTheme } from '../theme';
 import { plural } from '../format';
 import { FEM } from '../data';
-import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice, Regua, Folga, raioDoToque } from '../ui';
+import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice, Regua, Folga, raioDoToque, raioDoCartao } from '../ui';
 import { VISIVEL } from '../densidade';
 import Icon from '../Icon';
 import { nomeDaFigura } from '../Avatares';
@@ -141,7 +141,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
   // sobre ele o texto do escuro não se lia.
   const apagarBotao = comoPagina ? { minHeight: VISIVEL, paddingHorizontal: S.lg } : { flex: 1, minHeight: 44 };
   const caixaDePerigo = (style, filhos) => (comoPagina
-    ? <View style={[style, { borderWidth: 1, borderColor: t.state.err, borderRadius: R.card,
+    ? <View style={[style, { borderWidth: 1, borderColor: t.state.err, borderRadius: raioDoCartao(t),
         backgroundColor: t.surface, padding: S.lg }]}>{filhos}</View>
     : <Card t={t} style={style}>{filhos}</Card>);
 

@@ -163,6 +163,9 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **Tudo o que se toca, no visual novo, tem o canto de 16** (1.49.0, opção A de
       `design/botoes-a-6-no-visual-novo.dc.html`): 69 tocáveis que tinham o 6 escrito à mão passam a
       `raioDoToque(t)`; guarda `o-que-se-toca-tem-um-canto-so`. A entrada e a app da criança ficam a 6.
+- [x] **Os cantos são dois, em toda a app** (1.51.0, «normaliza tudo de uma vez»): peça 16 / 6,
+      cartão e diálogo 24 / 8; no computador 16 e 24. Os 53 que restavam passaram a `raioDaPeca`,
+      `raioDoCartao` e `R_INNER`; guarda `os-cantos-sao-dois`.
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [x] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada

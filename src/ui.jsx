@@ -25,6 +25,12 @@ export const raioDoToque = (t) => (novo(t) ? RAIO_LINHA : R.row);
 // design/cantos-dos-campos-no-visual-novo.dc.html) — é o mesmo: um campo
 // também se toca. Guarda: `o-campo-tem-o-canto-do-botao`.
 export const raioDoCampo = raioDoToque;
+// E o resto, de uma vez (23/12/2026, «normaliza tudo de uma vez»): uma peça
+// que não se toca — a caixa de um aviso, uma miniatura, uma lista dentro de um
+// cartão — tem o canto das linhas; um cartão ou um diálogo, o dos cartões.
+// 16 e 24 no visual novo, 6 e 8 no de sempre. Guarda: `os-cantos-sao-dois`.
+export const raioDaPeca = raioDoToque;
+export const raioDoCartao = (t) => (novo(t) ? RAIO : R.card);
 
 // ── A marca de água ──────────────────────────────────────────────────────────
 //
@@ -984,7 +990,7 @@ const TILE = {
 export const Tile = ({ t, kind = 'info', icon, children }) => {
   const k = TILE[kind] || TILE.info;
   return (
-    <View style={{ flexDirection: 'row', gap: S.md, padding: 14, borderRadius: R.card, borderWidth: 1,
+    <View style={{ flexDirection: 'row', gap: S.md, padding: 14, borderRadius: raioDoCartao(t), borderWidth: 1,
       borderColor: k.border(t), backgroundColor: k.bg(t) }}>
       <Icon name={icon || k.icon} size={20} color={k.border(t)} />
       <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.text2 }}>{children}</Text>
@@ -1009,7 +1015,7 @@ export const Tile = ({ t, kind = 'info', icon, children }) => {
 // A API não muda — `icon`, `title`, `hint` — para os quinze sítios que o
 // chamam não precisarem de saber disto.
 export const Empty = ({ t, icon, title, hint }) => (
-  <View style={{ flexDirection: 'row', gap: S.md, padding: 14, borderRadius: R.card,
+  <View style={{ flexDirection: 'row', gap: S.md, padding: 14, borderRadius: raioDoCartao(t),
     borderWidth: 1, borderColor: t.accent, backgroundColor: comAlfa(t.accent, t.dark ? 0.18 : 0.09) }}>
     <Icon name={icon || 'infoCircle'} size={20} color={t.titulo} />
     <View style={{ flex: 1, gap: 2 }}>

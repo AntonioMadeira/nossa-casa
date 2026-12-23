@@ -5,7 +5,7 @@ import Sheet from '../Sheet';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, plural } from '../format';
-import { SectionTitle, Empty, raioDoCampo } from '../ui';
+import { SectionTitle, Empty, raioDoCampo, raioDaPeca } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
 import { chaveDoArtigo } from '../precos';
@@ -232,7 +232,7 @@ function Grafico({ t, series, unidade }) {
     <View style={{ gap: S.sm }}>
       <View onLayout={(e) => setLargura(e.nativeEvent.layout.width)} accessible
         accessibilityLabel={`Gráfico do preço${sufixo ? ' por unidade' : ''}, ${plural(lojas.length, 'loja', 'lojas')}, de ${diaCurto(series.de)} a ${diaCurto(series.ate)}`}
-        style={{ height: ALTURA, borderRadius: R.row, borderWidth: 1, borderColor: t.divider, backgroundColor: t.surface }}>
+        style={{ height: ALTURA, borderRadius: raioDaPeca(t), borderWidth: 1, borderColor: t.divider, backgroundColor: t.surface }}>
         {largura > 0 ? (
           <Svg width={largura} height={ALTURA}>
             {marcas.map(v => (

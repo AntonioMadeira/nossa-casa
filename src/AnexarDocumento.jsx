@@ -3,7 +3,7 @@ import { View, Text, Pressable, Image, ScrollView, Platform, Linking } from 'rea
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { S, R, FONT } from './theme';
-import { Label, Toggle, raioDoToque } from './ui';
+import { Label, Toggle, raioDoToque, raioDaPeca, raioDoCartao } from './ui';
 import Icon from './Icon';
 import Sheet from './Sheet';
 import Digitalizar from './Digitalizar';
@@ -88,7 +88,7 @@ export function descarregarDocumento(uri) {
 
 // ── A miniatura: a imagem, ou a etiqueta «PDF» ───────────────────────────────
 export function MiniaturaDoDocumento({ t, uri, tamanho = 48, vazio = 'fileText' }) {
-  const caixa = { width: tamanho, height: tamanho, borderRadius: R.row, overflow: 'hidden',
+  const caixa = { width: tamanho, height: tamanho, borderRadius: raioDaPeca(t), overflow: 'hidden',
     backgroundColor: t.subtle, borderWidth: 1, borderColor: t.border,
     alignItems: 'center', justifyContent: 'center' };
   if (!uri) return <View style={caixa}><Icon name={vazio} size={20} color={t.text3} /></View>;
@@ -119,7 +119,7 @@ export function InterruptorDeLeitura({ t, ligado, onMudar, desativado, porque })
         <Toggle t={t} on={!!ligado && !desativado} label="Ler o texto do documento"
           onPress={() => { if (desativado) return; ultimaEscolha = !ligado; onMudar(!ligado); }} />
       </View>
-      <View style={{ flexDirection: 'row', gap: S.md, padding: S.md, borderRadius: R.row, backgroundColor: t.subtle }}>
+      <View style={{ flexDirection: 'row', gap: S.md, padding: S.md, borderRadius: raioDaPeca(t), backgroundColor: t.subtle }}>
         <Icon name="lock" size={16} color={t.text3} />
         <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.text2 }}>
           A leitura é feita no servidor da casa — o documento não sai de casa. O texto lido fica com as
@@ -172,7 +172,7 @@ export function BotoesDasFontes({ t, aceitaPDF = true, onFonte, ocupado, onDigit
 export function LinhaDoEscolhido({ t, uri, onTirar, guardado = false }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60,
-      paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs, borderRadius: R.card,
+      paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs, borderRadius: raioDoCartao(t),
       borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
       <MiniaturaDoDocumento t={t} uri={uri} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -297,7 +297,7 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
             : estado === 'lido' ? (
               <>
                 {leitura.texto ? (
-                  <ScrollView nestedScrollEnabled style={{ maxHeight: 240, borderRadius: R.row, borderWidth: 1,
+                  <ScrollView nestedScrollEnabled style={{ maxHeight: 240, borderRadius: raioDaPeca(t), borderWidth: 1,
                     borderColor: t.border, backgroundColor: t.surface }}
                     contentContainerStyle={{ padding: S.md }}>
                     <Text selectable style={{ fontFamily: FONT.body, fontSize: 13, lineHeight: 20, color: t.text2 }}>

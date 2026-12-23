@@ -1463,7 +1463,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
     <View key={e.id} style={{ flex: f - i + 1, paddingHorizontal: MEIO_INTERVALO }}>
       <View accessibilityLabel={`${e.title}${e.who ? ` · ${e.who}` : ''}`}
         style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md,
-          borderRadius: R.row, backgroundColor: t.surface, borderWidth: 1, borderColor: t.divider }}>
+          borderRadius: R_INNER, backgroundColor: t.surface, borderWidth: 1, borderColor: t.divider }}>
         <Icon name={e.diaDaCasa === 'escola' ? 'escola' : e.diaDaCasa === 'aniversario' ? 'bolo' : 'feriado'} size={16} color={t.titulo} />
         <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>
           {e.title}
@@ -1482,7 +1482,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
   };
   const evento = (e) => (
     <Pressable key={e.id} onPress={() => abrirEvento(e.id)} accessibilityRole="button" accessibilityLabel={`Abrir ${e.title}`}
-      style={({ pressed, hovered }) => ({ minHeight: 44, padding: S.md, gap: S.xs, borderRadius: R.row,
+      style={({ pressed, hovered }) => ({ minHeight: 44, padding: S.md, gap: S.xs, borderRadius: R_INNER,
         backgroundColor: hovered || pressed ? t.page : t.surface, borderWidth: 1, borderColor: t.divider,
         borderLeftWidth: 4, borderLeftColor: corDoMembro(e.owner, membros[e.owner]?.cor) })}>
       <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
@@ -1561,7 +1561,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
                   <Pressable onPress={() => abrirSemanaDe(d)} accessibilityRole="button"
                     accessibilityLabel={`${d.getDate()} de ${MESES[mes]}${evs.length ? ` · ${plural(evs.length, 'evento', 'eventos')}` : ''} — abrir a semana`}
                     style={({ pressed, hovered }) => ({ height: ALTURA_DO_DIA, padding: S.md, gap: S.xs, overflow: 'hidden',
-                      borderRadius: R.row, backgroundColor: t.surface, opacity: pressed ? 0.8 : 1,
+                      borderRadius: R_INNER, backgroundColor: t.surface, opacity: pressed ? 0.8 : 1,
                       borderWidth: ehHoje ? 2 : 1, borderColor: ehHoje ? t.titulo : hovered ? t.actBrd : t.divider })}>
                     <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: ehHoje ? t.actFg : t.text1 }}>{d.getDate()}</Text>
                     {faixasDoDia.map(e => (
@@ -1595,7 +1595,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
             return (
               <View key={chaves[i]} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm, paddingBottom: S.md,
-                  ...(ehMarcado ? { backgroundColor: t.actBg, borderTopLeftRadius: R.row, borderTopRightRadius: R.row,
+                  ...(ehMarcado ? { backgroundColor: t.actBg, borderTopLeftRadius: R_INNER, borderTopRightRadius: R_INNER,
                     marginHorizontal: -S.xs, paddingHorizontal: S.xs, marginTop: -S.md, paddingTop: S.md } : {}),
                   borderBottomWidth: 2, borderBottomColor: ehHoje ? t.titulo : ehMarcado ? t.actBrd : t.border }}>
                   <Text style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '500', color: ehHoje || ehMarcado ? t.actFg : t.text1 }}>{d.getDate()}</Text>
@@ -1618,7 +1618,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
                 {doK.length ? null : <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3, paddingTop: S.sm }}>Livre</Text>}
                 <Pressable onPress={() => setPedido(pedidoDe('novo', { dia: k }))} accessibilityRole="button" accessibilityLabel={`Agendar ${nomeDoDia(d)}`}
                   style={({ pressed, hovered }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
-                    borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed', borderColor: hovered ? t.actBrd : t.border, opacity: pressed ? 0.7 : 1 })}>
+                    borderRadius: R_INNER, borderWidth: 1, borderStyle: 'dashed', borderColor: hovered ? t.actBrd : t.border, opacity: pressed ? 0.7 : 1 })}>
                   <Icon name="plus" size={14} color={t.actFg} />
                   <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>Agendar</Text>
                 </Pressable>
