@@ -1617,7 +1617,10 @@ describe('As modais correm dentro da coluna da app', () => {
   for (const f of COM_MODAL) {
     test(`${f} limita a modal à largura da app`, () => {
       const c = read(f);
-      expect(c).toMatch(/maxWidth: LARGURA_APP/);
+      // No telemóvel. No computador (1.41.2) o `Confirm` e o `ConfirmShare`
+      // soltam-se da coluna, como a `Sheet` — `desk ? undefined : LARGURA_APP`;
+      // essa metade é do guarda `o-escurecido-cobre-a-janela-no-computador`.
+      expect(c).toMatch(/maxWidth: (desk \? undefined : )?LARGURA_APP/);
       expect(c).toMatch(/LARGURA_APP.*from '.*theme'/s);
     });
   }

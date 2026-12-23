@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.41.1';
+export const APP_VERSION = '1.41.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -193,6 +193,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.41.2', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, os diálogos de confirmação escurecem a janela toda, como as folhas. Até aqui o escurecido era uma faixa ao meio, da largura do telemóvel, e o resto da janela ficava por tapar' },
   { v: '1.41.1', d: '23/12/2026', k: 'alterado', a: 'Gestão da Casa', t: 'Mudar o papel de um membro pede confirmação: o diálogo diz o que muda — quem passa a administrar pode alterar o rendimento, os envelopes, a semanada, as lojas e os papéis dos outros; quem deixa de administrar continua a usar a app toda; e a criança que passa a adulto precisa de uma Conta Google e não volta a ser criança. Até aqui o papel mudava ao toque' },
   { v: '1.41.0', d: '23/12/2026', k: 'novo', a: 'Equipamentos', t: '«Agendar manutenção» marca a manutenção na Agenda, como um evento: o tipo (revisão, limpeza ou assistência técnica), o dia, a hora, notas e quem vê. Vai também para a agenda da Google, e a ficha do equipamento lê-a da Agenda — mudar a hora lá muda-a na ficha, e remover o equipamento leva-a. As antigas, «a fazer até», continuam na ficha até serem reagendadas' },
   { v: '1.40.3', d: '22/12/2026', k: 'alterado', a: 'Compras', t: 'A app deixa de descarregar todas as idas às compras de sempre, com os artigos de cada uma: pede ao servidor a lista aberta e as idas do último ano, e a leitura da casa não cresce com os anos' },

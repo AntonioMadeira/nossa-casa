@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { S, R, FONT, elev, LARGURA_APP } from './theme';
 import Icon from './Icon';
+import { CaminhoDaPagina } from './desktop/Migalhas';
 
 // Diálogo de confirmação.
 //
@@ -31,12 +32,16 @@ export default function Confirm({
   const tone = destructive ? t.state.err : t.accent;
   // E o tom do PREENCHIMENTO, que tem de aguentar branco por cima.
   const cheio = destructive ? t.state.errDeep : t.accent;
+  // No computador (1.41.2) o escurecido cobre a janela toda, como o da `Sheet`:
+  // preso à coluna de 460 deixava uma faixa escura ao meio e o resto por tapar.
+  // Quem diz que é o computador é o contexto das migalhas — só o `DesktopShell`.
+  const desk = !!React.useContext(CaminhoDaPagina);
   return (
     <Modal transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
       {/* Dentro da coluna da app: o <Modal> escapa à raiz no
           react-native-web, e o escurecido apanhava a janela toda. */}
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
-        width: '100%', maxWidth: LARGURA_APP, marginHorizontal: 'auto', alignItems: 'center', justifyContent: 'center', padding: S.xl }}>
+        width: '100%', maxWidth: desk ? undefined : LARGURA_APP, marginHorizontal: 'auto', alignItems: 'center', justifyContent: 'center', padding: S.xl }}>
         <View style={{ width: '100%', maxWidth: 360, backgroundColor: t.surface,
           borderRadius: R.card, padding: S.xl, gap: S.lg, ...elev(3) }}>
 

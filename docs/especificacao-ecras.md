@@ -857,6 +857,9 @@ O que se afasta dela, e porquê:
   e a fila de ações de um Painel encolhe e parte (`flexShrink: 1`, `minWidth: 0`).
 - **Folhas** (1.19.4): diálogo centrado, largura até 640, altura até 88 %, canto `RAIO` nos
   quatro cantos, enchimento de 24; o escurecido cobre a janela toda.
+- **Diálogos de confirmação** (1.41.2): o `Confirm` e o `ConfirmShare` escurecem a janela toda,
+  como as folhas; até aqui o escurecido ficava preso à coluna de 460 e era uma faixa ao meio.
+  Guarda `o-escurecido-cobre-a-janela-no-computador`.
 - **Perfil** (1.19.5): vista larga (até 1120), duas colunas `flex: 1` com 24 entre elas — à
   esquerda A Casa, A App, Sessão, Apagar Dados; à direita Aparência, o cartão do aspeto e Avisos.
 - **Documentação** (1.19.5): vista larga; menu de abas de 220 px (linhas de 44, canto
