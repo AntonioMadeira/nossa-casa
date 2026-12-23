@@ -1160,6 +1160,36 @@ export async function despesa({ casa, envelope, valor, pagador, descricao, data,
 // Direto e sem fila, como a confirmação do e-Fatura: é uma correção que o ecrã
 // mostra feita, e a fila não devolve se correu.
 export async function deixarDeDividir({ linha, idem }) {
+  return substituirDespesa({ linha, idem, mudancas: { divide_meias: false }, chave: 'sem-meias',
+    falhou: 'Não foi possível desfazer.' });
+}
+
+// ── Corrigir ou apagar uma despesa (23/12/2026, 1.58.0) ──────────────────────
+//
+// O mesmo anular-e-recriar do «Deixar de dividir», aberto a todos os campos que
+// a pessoa vê na folha «Despesa»: o valor, a descrição, o envelope, quem pagou e
+// a divisão. Apagar é só a MARCA, sem cópia — a despesa deixa de contar em
+// todas as somas, e a linha original fica no servidor como prova do que houve.
+//
+// `mudancas` vem com os nomes da COLEÇÃO e os ids do servidor (`envelope`,
+// `pagador`), já traduzidos pela loja. Os campos da fatura (NIF, ATCUD, IVA,
+// categoria, pessoa) passam iguais para a cópia: a folha não os mexe.
+export async function corrigirDespesa({ linha, mudancas }) {
+  return substituirDespesa({ linha, mudancas, chave: 'corrige', falhou: 'Não foi possível guardar a correção.' });
+}
+
+export async function apagarDespesa({ linha }) {
+  return substituirDespesa({ linha, mudancas: null, falhou: 'Não foi possível apagar a despesa.' });
+}
+
+// O que os três têm em comum. `mudancas` nulo = só anular (apagar).
+//
+// ⚠ A cópia de uma CORREÇÃO tem a chave `corrige:<id>`. Dois telemóveis a
+// corrigir a mesma despesa ao mesmo tempo, com valores diferentes, colidem
+// nela — e o segundo NÃO pode dizer «guardado» com a correção do primeiro lá
+// dentro. Por isso a linha que já existe é comparada com a que se queria
+// escrever, e a diferença é um erro dito, não um sucesso calado.
+async function substituirDespesa({ linha, idem, mudancas, chave, falhou }) {
   if (!ligado()) return { erro: 'Sem ligação ao servidor da casa.' };
   const pb = servidor.pb;
   let d = linha || null;
@@ -1169,35 +1199,42 @@ export async function deixarDeDividir({ linha, idem }) {
       .catch(() => null);
   }
   if (!d) return { erro: 'A despesa ainda não chegou ao servidor. Tente daqui a pouco.' };
-  const copia = {
+  const copia = mudancas ? {
     casa: d.casa, envelope: d.envelope, valor: d.valor, pagador: d.pagador,
-    descricao: d.descricao || '', data: d.data, divide_meias: false,
-    conta_fixa: d.conta_fixa || null, idem_key: `sem-meias:${d.id}`,
+    descricao: d.descricao || '', data: d.data, divide_meias: !!d.divide_meias,
+    conta_fixa: d.conta_fixa || null,
     nif_emitente: d.nif_emitente || '', nif_adquirente: d.nif_adquirente || '',
     atcud: d.atcud || '', iva: Number(d.iva) || 0, data_fatura: d.data_fatura || null,
     ...(d.categoria_irs ? { categoria_irs: d.categoria_irs } : {}),
     pessoa_irs: d.pessoa_irs || null,
-  };
+    ...mudancas,
+    idem_key: `${chave}:${d.id}`,
+  } : null;
   // ⚠ Um 400 tanto é a chave repetida (outro toque, ou o outro telemóvel,
   // chegou primeiro) como uma regra a recusar. Não se adivinha: procura-se a
-  // linha pela chave, e só segue se ela lá estiver.
+  // linha pela chave, e só segue se ela lá estiver. Devolve a linha que ficou.
   const criarOuJaExiste = async (dados) => {
     try {
-      await pb.collection('despesas').create(dados);
-      return true;
+      return await pb.collection('despesas').create(dados);
     } catch (e) {
       const ja = await pb.collection('despesas')
         .getFirstListItem(pb.filter('idem_key = {:k}', { k: dados.idem_key }))
         .catch(() => null);
-      if (ja) return true;
+      if (ja) return ja;
       throw e;
     }
   };
   try {
     await criarOuJaExiste(marcaQueAnula(d));
-    await criarOuJaExiste(copia);
+    if (copia) {
+      const ficou = await criarOuJaExiste(copia);
+      const difere = ['envelope', 'pagador', 'descricao', 'divide_meias'].some(k => (ficou[k] || '') !== (copia[k] || ''))
+        || Math.abs((Number(ficou.valor) || 0) - (Number(copia.valor) || 0)) > 0.004;
+      if (difere) return { erro: 'Outro aparelho corrigiu esta despesa ao mesmo tempo. Veja o extrato e corrija outra vez, se for preciso.' };
+      return { ok: true, id: d.id, nova: ficou };
+    }
   } catch (e) {
-    return { erro: (e && e.message) || 'Não foi possível desfazer.' };
+    return { erro: (e && e.message) || falhou };
   }
   return { ok: true, id: d.id };
 }

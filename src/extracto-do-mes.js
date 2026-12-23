@@ -147,6 +147,10 @@ export function extractosDe(casa, nomeDoMembro = {}) {
         aMeias: !!d.divide_meias,
         contaFixa: !!d.conta_fixa,
         valor: comSinal(-1, d.valor),
+        // A linha crua (1.58.0): tocar numa despesa do extracto abre a folha
+        // «Despesa», e corrigir ou apagar é anular e recriar ESTA linha — a
+        // cópia leva os mesmos campos, incluindo os da fatura que não se veem.
+        linha: d,
       });
     }
 

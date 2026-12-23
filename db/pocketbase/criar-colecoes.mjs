@@ -2158,14 +2158,21 @@ await vista('v_cofre_saldo',
   "SELECT m.id AS id, m.id AS membro, m.casa AS casa, COALESCE((SELECT SUM(cm.valor) FROM cofre_movimentos cm WHERE cm.membro = m.id), 0) AS saldo FROM membros m WHERE m.papel = 'crianca'",
   `${DA_CASA} && (${ADULTO} || membro = @request.auth.id)`);
 
-// Gasto por envelope, excluindo as despesas anuladas.
+// Gasto por envelope, excluindo as despesas anuladas — as DUAS metades: a
+// marca (`anula_id` preenchido) e a que ela anula (1.58.0, 23/12/2026; até aí
+// só a marca saía, e uma despesa corrigida contava duas vezes). ⚠ A marca só
+// anula dentro da MESMA casa (`x.casa = d.casa`): o `anula_id` é texto, não
+// uma relação, e uma adulta de outra casa podia escrever uma marca na casa
+// dela a apontar para uma despesa desta. A mesma consulta está na migração
+// 1794500000 — os dois sítios.
 await vista('v_envelope_gasto',
-  "SELECT e.id AS id, e.id AS envelope, e.casa AS casa, e.nome AS nome, COALESCE((SELECT SUM(d.valor) FROM despesas d WHERE d.envelope = e.id AND (d.anula_id IS NULL OR d.anula_id = '')), 0) AS gasto FROM envelopes e",
+  "SELECT e.id AS id, e.id AS envelope, e.casa AS casa, e.nome AS nome, COALESCE((SELECT SUM(d.valor) FROM despesas d WHERE d.envelope = e.id AND (d.anula_id IS NULL OR d.anula_id = '') AND NOT EXISTS (SELECT 1 FROM despesas x WHERE x.anula_id = d.id AND x.casa = d.casa)), 0) AS gasto FROM envelopes e",
   `${DA_CASA} && ${ADULTO}`);
 
-// Positivo = tem a receber. Negativo = deve.
+// Positivo = tem a receber. Negativo = deve. A despesa anulada sai, como no
+// gasto por envelope acima (1.58.0).
 await vista('v_acerto_saldo',
-  "SELECT m.id AS id, m.id AS membro, m.casa AS casa, (COALESCE((SELECT SUM(d.valor / 2) FROM despesas d WHERE d.pagador = m.id AND d.divide_meias = TRUE AND (d.anula_id IS NULL OR d.anula_id = '')), 0) + COALESCE((SELECT SUM(a.valor) FROM acertos a WHERE a.de_membro = m.id), 0) - COALESCE((SELECT SUM(a2.valor) FROM acertos a2 WHERE a2.para_membro = m.id), 0)) AS saldo FROM membros m WHERE m.papel != 'crianca'",
+  "SELECT m.id AS id, m.id AS membro, m.casa AS casa, (COALESCE((SELECT SUM(d.valor / 2) FROM despesas d WHERE d.pagador = m.id AND d.divide_meias = TRUE AND (d.anula_id IS NULL OR d.anula_id = '') AND NOT EXISTS (SELECT 1 FROM despesas x WHERE x.anula_id = d.id AND x.casa = d.casa)), 0) + COALESCE((SELECT SUM(a.valor) FROM acertos a WHERE a.de_membro = m.id), 0) - COALESCE((SELECT SUM(a2.valor) FROM acertos a2 WHERE a2.para_membro = m.id), 0)) AS saldo FROM membros m WHERE m.papel != 'crianca'",
   `${DA_CASA} && ${ADULTO}`);
 
 // Pontos ganhos menos pontos pagos. Duas somas, e é o que a app mostra.

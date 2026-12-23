@@ -216,11 +216,19 @@ palavra-passe; por isso esta regra vive num hook.
 `despesas` não tem `updateRule` nem `deleteRule`. Corrigir é escrever uma MARCA
 (`anula_id` = o id da despesa, `idem_key` = `anula:<id>`) e, se for o caso, uma
 cópia corrigida (o «Não dividir» da 1.57.0: `sem-meias:<id>`, igual mas sem
-`divide_meias`). Contam as linhas que não são marca **nem** foram anuladas — o
+`divide_meias`; a folha «Despesa» da 1.59.0: `corrige:<id>`, com os campos que a
+pessoa mudou). Apagar é só a marca. Contam as linhas que não são marca **nem** foram anuladas — o
 esquema PostgreSQL de referência já o dizia (`not exists (… x.anula_id = d.id)`),
 e o cliente só tirava as marcas até 23/12/2026. No cliente a regra vive em
-`src/despesas-que-contam.js`. ⚠ As vistas `v_envelope_gasto` e `v_acerto_saldo`
-ainda só tiram as marcas; a app não as lê, mas quem as ler conta as anuladas.
+`src/despesas-que-contam.js`. As vistas `v_envelope_gasto` e `v_acerto_saldo`
+tiram as duas metades desde a 1.59.0 (`criar-colecoes.mjs` e a migração
+`1794500000_vistas_sem_anuladas.js`, os dois sítios) — ⚠ e só por uma marca da
+MESMA casa (`x.casa = d.casa`): o `anula_id` é texto e não uma relação, e uma
+adulta de outra casa podia escrever na casa dela uma marca a apontar para uma
+despesa desta. No cliente isto não acontece porque a leitura só traz linhas da
+casa. Dois telemóveis a corrigir a mesma despesa com valores diferentes colidem
+na chave `corrige:<id>`, e o segundo recebe um erro dito, não um «guardado»
+com a correção do primeiro. Provas: `provar-corrigir-despesas.mjs` (13).
 
 ## O que ficou de fora
 

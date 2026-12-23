@@ -3258,6 +3258,10 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       categoria: d.categoria_irs || 'gerais',
       pessoa: d.pessoa_irs ? nomeDoId(d.pessoa_irs) : pessoaDoNif(d.nif_adquirente, nifs),
       confirmada: !!confirmada[d.id], idConfirmacao: confirmada[d.id] || null,
+      // A linha crua (1.58.0): tocar na fatura abre a folha «Despesa», que a
+      // corrige ou apaga anulando-a. Só as do servidor a têm — as locais não
+      // se corrigem, porque sem servidor não há linhas, só somas.
+      linha: d,
     }));
   };
 
@@ -5019,6 +5023,59 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         registo: maisRegisto(x, `Despesa de ${EUR(dp.valor)}${dp.envelope ? ` em ${dp.envelope}` : ''} deixou de ser dividida a meias`, 'Dinheiro'),
       };
     });
+    return null;
+  };
+
+  // ── Corrigir ou apagar uma despesa (23/12/2026, 1.58.0) ─────────────────
+  //
+  // Pedido dele: «podem editar-se ou apagar-se despesas». A coleção continua a
+  // não editar nem apagar (sem `updateRule`, sem `deleteRule`): corrigir é
+  // ANULAR e recriar (`sync.corrigirDespesa`), apagar é só anular
+  // (`sync.apagarDespesa`). Nenhum total se escreve — INVARIANTE #2: o gasto, o
+  // envelope e o acerto voltam a ser somados das linhas pela releitura da casa,
+  // que se faz logo a seguir.
+  //
+  // `linha` é a linha crua do servidor (vem no movimento do extracto e na
+  // fatura do IRS). Sem servidor não há linhas, e a folha não abre.
+  // `novos` vem na forma da folha: `{ valor, descricao, envelope, pagador,
+  // divideMeias }`, com o envelope e o pagador pelo NOME.
+  // Devolvem null, ou a frase do erro para a folha dizer.
+  const corrigirDespesa = async (linha, novos) => {
+    if (!linha || !sync || !sync.sessao()) return 'Sem ligação ao servidor da casa.';
+    const v = Math.round(Number(novos.valor) * 100) / 100;
+    if (!(v > 0)) return 'Escreva um valor maior do que zero.';
+    const envelope = envelopeNoServidor(novos.envelope);
+    const pagador = idDoMembro(novos.pagador);
+    if (!envelope || !pagador) return 'O envelope ou quem pagou já não existe na casa.';
+    const r = await sync.corrigirDespesa({ linha, mudancas: {
+      valor: v, descricao: String(novos.descricao || '').trim(), envelope, pagador, divide_meias: !!novos.divideMeias,
+    } });
+    if (!r || r.erro) return (r && r.erro) || 'Não foi possível guardar a correção.';
+    set(x => ({ registo: maisRegisto(x, `Despesa corrigida: ${EUR(Number(linha.valor) || 0)} passou a ${EUR(v)} em ${novos.envelope}`, 'Dinheiro') }));
+    await lerDoServidor();
+    return null;
+  };
+
+  // A linha crua na forma da folha: o envelope e quem pagou pelo NOME, e se é
+  // uma fatura lida pelo código (tem NIF do emitente) — é essa que vai ao
+  // e-Fatura, e só nessa a folha pergunta antes de mexer.
+  const despesaParaAFolha = (linha) => (!linha ? null : {
+    valor: Number(linha.valor) || 0,
+    descricao: linha.descricao || '',
+    envelope: envelopeDoId(linha.envelope),
+    pagador: nomeDoId(linha.pagador),
+    divideMeias: !!linha.divide_meias,
+    eFatura: !!linha.nif_emitente,
+    contaFixa: !!linha.conta_fixa,
+  });
+
+  const apagarDespesa = async (linha) => {
+    if (!linha || !sync || !sync.sessao()) return 'Sem ligação ao servidor da casa.';
+    const r = await sync.apagarDespesa({ linha });
+    if (!r || r.erro) return (r && r.erro) || 'Não foi possível apagar a despesa.';
+    const env = envelopeDoId(linha.envelope);
+    set(x => ({ registo: maisRegisto(x, `Despesa de ${EUR(Number(linha.valor) || 0)}${env ? ` em ${env}` : ''} apagada`, 'Dinheiro') }));
+    await lerDoServidor();
     return null;
   };
 
@@ -7907,7 +7964,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     trocasDeHoje, trocasDe, tarefasParaTrocar, proporTroca, aceitarTroca, desfazerTroca,
     extractosDaCasa, extractoDoMesAberto,
     partilharLista, desfazerPartilha,
-    moverEntreEnvelopes, criarEnvelope, alterarEnvelope, apagarEnvelope, registarDespesa, deixarDeDividir,
+    moverEntreEnvelopes, criarEnvelope, alterarEnvelope, apagarEnvelope, registarDespesa, deixarDeDividir, corrigirDespesa, apagarDespesa, despesaParaAFolha,
     criarEvento, alterarEventoDaCasa, eventoNoServidor, escoarFilaGoogle,
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,

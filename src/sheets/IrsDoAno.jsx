@@ -7,6 +7,7 @@ import { Label, Linha, Avatar, avatarDe, Segmented, raioDoCampo, raioDoToque } f
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { useIsDesktop } from '../desktop/useIsDesktop';
+import EditarDespesa from './EditarDespesa';
 import { resumoDoIrs, nomeDaCategoria, CATEGORIAS_IRS, SEM_NIF, formatarNif, nifValido, prazoDoIrs } from '../fatura-qr';
 
 /**
@@ -30,6 +31,9 @@ import { resumoDoIrs, nomeDaCategoria, CATEGORIAS_IRS, SEM_NIF, formatarNif, nif
 // o que está a correr.
 export const anoDoIrs = (hoje = TODAY) => (hoje.m <= 5 ? hoje.y - 1 : hoje.y);
 
+// O aviso que está sempre no topo da folha (1.58.0).
+export const AVISO_DOS_VALORES = 'Estes valores podem não estar corretos: confirme-os no e-Fatura, que é onde contam.';
+
 const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 export default function IrsDoAno({ t, onClose, anoInicial }) {
@@ -39,6 +43,7 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
   const [lista, setLista] = useState(null);
   const [aberta, setAberta] = useState(null);       // a pessoa aberta
   const [aEditar, setAEditar] = useState(null);     // { nome, nif }
+  const [aCorrigir, setACorrigir] = useState(null); // a linha crua da fatura (1.58.0)
 
   useEffect(() => {
     let vivo = true;
@@ -57,7 +62,14 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
     if (nova) setLista(l => l.map(x => (x.id === f.id ? nova : x)));
   };
 
+  const reler = () => faturasDoAno(ano).then(setLista).catch(() => {});
+
   // ── Uma fatura, com a caixa do e-Fatura ───────────────────────────────────
+  //
+  // ⚠ Dois alvos LADO A LADO, nunca um dentro do outro (erro 6): a caixa
+  // marca o e-Fatura, e o resto da linha abre a folha «Despesa» para a corrigir
+  // ou apagar (1.58.0). Só as faturas do servidor têm linha crua — as locais
+  // não se corrigem, e não se tocam.
   const linhaDaFatura = (f, comCaixa, last) => (
     <Linha key={f.id} t={t} last={last}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
@@ -72,13 +84,17 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
             </View>
           </Pressable>
         ) : null}
-        <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-          <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{f.loja || `NIF ${formatarNif(f.nifEmitente)}`}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
-            {`${ddmm(f.data)} · ${nomeDaCategoria(f.categoria)}${f.categoria === 'saude' && comCaixa && !f.confirmada ? ' · receita até 15/02' : ''}`}
-          </Text>
-        </View>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text2 }}>{EUR(f.valor)}</Text>
+        <Pressable onPress={() => setACorrigir(f.linha)} disabled={!f.linha}
+          accessibilityRole="button" accessibilityLabel={`${f.loja || 'Fatura'} de ${ddmm(f.data)}, ${EUR(f.valor)}. Corrigir ou apagar`}
+          style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md, opacity: pressed ? 0.6 : 1 })}>
+          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+            <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{f.loja || `NIF ${formatarNif(f.nifEmitente)}`}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+              {`${ddmm(f.data)} · ${nomeDaCategoria(f.categoria)}${f.categoria === 'saude' && comCaixa && !f.confirmada ? ' · receita até 15/02' : ''}`}
+            </Text>
+          </View>
+          <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text2 }}>{EUR(f.valor)}</Text>
+        </Pressable>
       </View>
     </Linha>
   );
@@ -153,6 +169,18 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
 
   return (
     <Sheet t={t} title={`IRS de ${ano}`} sub="Faturas com o NIF de cada pessoa · a declarar no ano seguinte" onClose={onClose}>
+      {/* ⚠ O AVISO FIXO (1.58.0). Pedido dele: «avisar sempre que se
+          consultarem os valores, podem não estar corretos». A app não fala com
+          a AT, e uma despesa pode ter sido corrigida ou apagada aqui sem o ter
+          sido lá. Está sempre, no topo, antes de qualquer número — também
+          enquanto a lista carrega. Escolheu este sítio (e só este) a 23/12/2026. */}
+      <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
+        <Icon name="warning" size={20} color={t.state.warnTexto} />
+        <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, lineHeight: 20, color: t.text2 }}>
+          {AVISO_DOS_VALORES}
+        </Text>
+      </View>
+
       <Segmented t={t} value={ano} onChange={setAno} options={anos.map(a => ({ value: a, label: String(a) }))} />
 
       {!r ? (
@@ -214,7 +242,7 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
                     {/* Um botão de linha, e não o principal: o rodapé da folha
                         é do IRS, e isto guarda um campo só. */}
                     <Pressable disabled={!!aEditar.nif && !nifValido(aEditar.nif)}
-                      onPress={() => { guardarNif(nome, aEditar.nif); setAEditar(null); faturasDoAno(ano).then(setLista).catch(() => {}); }}
+                      onPress={() => { guardarNif(nome, aEditar.nif); setAEditar(null); reler(); }}
                       accessibilityRole="button" accessibilityLabel={aEditar.nif ? `Guardar o NIF de ${nome}` : `Apagar o NIF de ${nome}`}
                       style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.actBrd,
                         backgroundColor: t.actBg, alignItems: 'center', justifyContent: 'center',
@@ -246,6 +274,10 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
           </Text>
         </>
       )}
+
+      {aCorrigir ? (
+        <EditarDespesa t={t} linha={aCorrigir} onClose={() => setACorrigir(null)} onFeito={reler} />
+      ) : null}
     </Sheet>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, FONT, R } from '../theme';
 import { SectionTitle, Linha, Primary, Empty, Label, Choice, Avatar, avatarDe } from '../ui';
@@ -7,6 +7,7 @@ import Sheet from '../Sheet';
 import { EUR, plural, TODAY_KEY, dmyDeChave } from '../format';
 import { documentoDoExtracto, nomeDoFicheiroDoExtracto, diaCurto } from '../extracto-do-mes';
 import PreVisualizarPDF from '../PreVisualizarPDF';
+import EditarDespesa from './EditarDespesa';
 
 /**
  * O EXTRACTO DO MÊS — cada movimento de dinheiro da casa, por ordem do tempo.
@@ -40,6 +41,8 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
   // MOSTRA-O primeiro (17/09/2026) — quem exporta o dinheiro da casa vê o que
   // vai sair antes de o mandar para fora, e ainda pode fechar a folha.
   const [aVer, setAVer] = useState(null);
+  // A despesa aberta na folha «Despesa» (1.58.0): a linha crua do servidor.
+  const [aCorrigir, setACorrigir] = useState(null);
   const e = lista[qual] || null;
 
   const preVisualizar = () => setAVer({
@@ -85,11 +88,23 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
   // envelopes — mostra um traço em vez do saldo. O dinheiro mudou de mão ou de
   // gaveta e a casa ficou com o mesmo; repetir o saldo anterior dava a entender
   // que a linha o tinha mudado.
+  //
+  // ⚠ Uma DESPESA toca-se (1.58.0): abre a folha «Despesa», onde se corrige ou
+  // apaga. É a linha inteira, um destino só; os outros movimentos — cofres,
+  // metas, acertos, o rendimento — não se corrigem aqui, e não se tocam.
   const movimento = (m, ultimo) => {
     const entra = !m.neutro && m.valor >= 0;
+    const corrigivel = m.especie === 'despesa' && !!m.linha;
+    const Caixa = corrigivel ? Pressable : View;
+    const daCaixa = corrigivel ? {
+      onPress: () => setACorrigir(m.linha),
+      accessibilityRole: 'button',
+      accessibilityLabel: `${m.titulo}, ${EUR(Math.abs(m.valor))}. Corrigir ou apagar`,
+      style: ({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44, opacity: pressed ? 0.6 : 1 }),
+    } : { style: { flexDirection: 'row', alignItems: 'center', gap: S.md } };
     return (
       <Linha key={m.chave} t={t} last={ultimo} style={{ paddingVertical: S.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+        <Caixa {...daCaixa}>
           {/* ⚠ 42, e não 34. Medido no navegador com a letra da app: «02/09»
               a 11,5 px ocupa 32,8 px no Inter — um píxel e dois décimos de
               folga numa coluna de 34, e a data partia em duas linhas («02/0» /
@@ -122,7 +137,7 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
               {m.neutro ? '—' : EUR(m.saldo)}
             </Text>
           </View>
-        </View>
+        </Caixa>
       </Linha>
     );
   };
@@ -174,10 +189,19 @@ export default function ExtractoDoMes({ t, extractos, inicial, user, onClose }) 
             </Text>}>
             Movimentos
           </SectionTitle>
+          {e.movimentos.some(m => m.especie === 'despesa' && m.linha) ? (
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3, paddingBottom: S.sm }}>
+              Toque numa despesa para a corrigir ou apagar.
+            </Text>
+          ) : null}
           {e.movimentos.length > 0
             ? e.movimentos.map((m, i) => movimento(m, i === e.movimentos.length - 1))
             : <Empty t={t} icon="wallet" title="Nenhum movimento neste mês" />}
         </View>
+
+        {aCorrigir ? (
+          <EditarDespesa t={t} linha={aCorrigir} onClose={() => setACorrigir(null)} />
+        ) : null}
 
         {aVer ? (
           <PreVisualizarPDF t={t} nome={aVer.nome} html={aVer.html}

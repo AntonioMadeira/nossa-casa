@@ -103,13 +103,28 @@ Metade, ou valor à escolha) e o resto continua a dever-se. Casa nova começa a 
 
 **Deixar de dividir (1.57.0).** A folha *Acertar Contas* lista as despesas partilhadas do mês
 (descrição ou envelope · valor; dia · quem pagou), cada uma com *Não dividir*. Depois de confirmar,
-a despesa continua no envelope e no gasto do mês, e sai do acerto. Uma despesa não se edita: o
-servidor ANULA a linha (uma marca com `anula_id`, chave `anula:<id>`) e recria-a sem
+a despesa continua no envelope e no gasto do mês, e sai do acerto. Uma despesa não se edita no
+servidor: ANULA a linha (uma marca com `anula_id`, chave `anula:<id>`) e recria-a sem
 `divide_meias` (chave `sem-meias:<id>`). Uma despesa acabada de registar procura-se pela chave que o
 aparelho lhe deu; se ainda não subiu, a folha diz «A despesa ainda não chegou ao servidor». O
 botão *Acertar Contas* abre também com tudo acertado quando há despesas partilhadas. E a anulação
 passou a valer inteira: as anuladas saem do gasto, dos envelopes, das contas fixas, do acerto, do
 extrato e do IRS (`src/despesas-que-contam.js`, o único ficheiro que lê o `anula_id`).
+
+**Corrigir e apagar uma despesa (1.59.0).** Toca-se numa despesa no *Extrato do mês* (só as
+despesas; cofres, metas, acertos e o rendimento não se tocam) ou numa fatura no *IRS do ano* (a
+linha ao lado da caixa do e-Fatura; só as que vieram do servidor). Abre a folha *Despesa*: valor,
+descrição, envelope, quem pagou e *Dividir a meias*, com *Guardar alterações* no rodapé e *Apagar
+despesa* em baixo. Guardar anula a linha e recria-a com os valores novos, no mesmo dia e com os
+campos da fatura iguais (chave `corrige:<id>`); apagar escreve só a anulação. Nenhum total se
+escreve: a casa relê-se a seguir. **A pergunta do e-Fatura**, só nas faturas lidas pelo código
+(com NIF do emitente): antes de guardar ou de apagar, *Já registou no e-Fatura?* — «Verifique se
+já registou esta fatura no e-Fatura. Caso contrário, os valores apresentados poderão não estar
+corretos.» Uma despesa lançada à mão corrige-se sem pergunta; apagá-la pede *Apagar a despesa?*,
+que diz o que sai (o envelope, o gasto do mês e, se for a meias, a conta entre os dois). **O aviso
+fixo**, no topo do *IRS do ano*, antes do ano e de qualquer número: «Estes valores podem não
+estar corretos: confirme-os no e-Fatura, que é onde contam.» Sem servidor não há linhas, e nada
+se corrige.
 
 ## 2.2 Semanada
 

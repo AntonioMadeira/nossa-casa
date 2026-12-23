@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.58.0';
+export const APP_VERSION = '1.59.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -46,6 +46,7 @@ export const AREAS = [
     faz: [
       'Divide o rendimento por envelopes — Mercearia, Casa & contas, e os que a casa criar',
       'Regista despesas, com a opção de as dividir a meias entre os adultos',
+      'Corrige ou apaga uma despesa já lançada: toca-se nela no extrato do mês ou no IRS do ano, e a folha «Despesa» muda o valor, a descrição, o envelope, quem pagou e a divisão. Numa fatura lida pelo código, antes de guardar ou apagar, a app pergunta se já se registou no e-Fatura — os valores podem deixar de coincidir. Nada se reescreve: a despesa antiga fica anulada e deixa de contar',
       'Move dinheiro de um envelope para outro sem mexer no total',
       'Acerta contas entre os dois adultos: quem pagou mais recebe a diferença. A folha «Acertar Contas» lista as despesas partilhadas do mês, e uma dividida por engano deixa de se dividir com «Não dividir» — continua no envelope e sai do acerto',
       'Abre e fecha o mês. Fechar não apaga nada — o mês seguinte é outra contagem, e o saldo pode ir para uma meta',
@@ -57,7 +58,7 @@ export const AREAS = [
       'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
       'O PDF de uma fatura de supermercado traz também os produtos: os novos ligam-se a um artigo da casa ou arrumam-se num corredor, os conhecidos mostram a diferença para a última vez, e a fatura avisa quando outra loja vendeu o mesmo mais barato',
       'Registar uma fatura tira da lista de compras os artigos que vieram nela — os que a fatura mostra em «Da lista desta ida», menos os desmarcados e os habituais',
-      'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. Em fevereiro, o Início conta os dias até 25/02',
+      'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. No topo, um aviso fixo lembra que os valores podem não estar corretos e que contam os do e-Fatura. Em fevereiro, o Início conta os dias até 25/02',
     ] },
 
   { area: 'Tarefas', icon: 'checkSquare',
@@ -200,6 +201,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.59.0', d: '23/12/2026', k: 'novo', a: 'Dinheiro', t: 'As despesas já se corrigem e apagam. Toque numa despesa no extrato do mês ou numa fatura no IRS do ano: a folha «Despesa» muda o valor, a descrição, o envelope, quem pagou e a divisão a meias, e tem «Apagar despesa» em baixo. Numa fatura lida pelo código, a app pergunta primeiro «Já registou no e-Fatura?» — caso contrário, os valores apresentados poderão não estar corretos. E o IRS do ano avisa sempre, no topo, que os valores podem não estar corretos e que contam os do e-Fatura' },
   { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Lê-se a fatura das compras nas próprias Compras: «ler fatura», ao lado de «acrescentar artigo» (no computador, o botão do código QR no cimo da lista). É a mesma leitura de Dinheiro — os produtos e os preços entram em «Produtos e preços», a despesa regista-se e os artigos que vieram saem da lista. Só os adultos' },
   { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Um artigo da lista que a casa já comprou mais barato noutra loja di-lo na própria linha, a verde: «Mais barato em Lidl · 0,79 €» (ao quilo quando se compara ao quilo). Compara com a loja da ida, e só quando a casa sabe o preço nas duas; diferenças abaixo de 0,05 € ou de 2 % não contam' },
   { v: '1.57.0', d: '23/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'Uma despesa registada com «Dividir a meias» por engano já se desfaz: a folha «Acertar Contas» mostra as despesas partilhadas do mês, e «Não dividir» tira uma do acerto sem a tirar do envelope. E uma despesa anulada deixou de contar no gasto do mês, nos envelopes, nas contas fixas, no acerto e no extrato — contava, ao lado da que a corrigia' },
