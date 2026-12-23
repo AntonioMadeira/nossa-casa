@@ -550,11 +550,20 @@ oferece o que ele recusaria.
   continua local (`healthArchived`, `o-que-sobe.js`).
 - **Compras**: acrescentar um artigo sem ida aberta abre-a; sem corredor, o artigo fica no «-».
 - **Envelopes**: zero é um limite; editar ou criar sobe para o servidor os envelopes que lá faltam.
+  A folha do envelope (1.44.0) abre com o limite de BASE — o reforço do mês já está no `envMove`, e
+  contá-lo na caixa somava-o duas vezes — e diz «Rendimento · atribuído · sobra para as metas».
+  Uma subida que passe do rendimento não se guarda; uma descida guarda-se sempre.
+- **Loja da ida**: «outra loja…» na folha «Onde» (1.44.0) cria a loja na lista da casa e marca-a
+  para esta ida, com o id do servidor quando chega. Escolher pelo nome mandava `loja: null` e
+  apagava a loja da ida no servidor; corrigido na mesma versão.
 - **Agenda**: um dia vazio mostra os próximos cinco; a importação não traz o que já cá está (mesmo
   dia, hora e título, sem maiúsculas nem acentos).
 - **Datas**: consultas, eventos e prazos avisam quando a data já passou — aviso, não bloqueio.
 - **Entrada**: dez PINs errados seguidos bloqueiam essa conta quinze minutos.
 - **«Começar de Zero»**: o servidor só apaga com a confirmação de todos os administradores.
+  Depois de apagar (1.44.0), a folha *Vamos Preparar a Casa* mostra os quatro passos — nome,
+  outro adulto, crianças, envelopes —, marca os feitos e leva aos envelopes. A marca é
+  `arranquePorFazer`, local; fecha-se de vez ao concluir ou ao adiar.
 
 ---
 

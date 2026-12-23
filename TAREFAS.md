@@ -152,10 +152,11 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
-      secção abaixo): «Outra loja…» na folha das compras; o rendimento na folha do limite do
-      envelope; a folha de arranque depois de «Começar de Zero»; os 46 `gap: 12` fora da escala.
-      Na Saúde, duas que esperam decisão: tirar o selector de membro de «Marcar Consulta», e a
-      folha «Gerir consulta».
+      secção abaixo). Feitas na 1.44.0: «Outra loja…», o rendimento na folha do envelope e a folha
+      de arranque depois de «Começar de Zero». Esperam decisão (desenhos em
+      `design/o-que-falta-decidir.dc.html`): os 51 `gap: 12` fora da escala; a linha do envelope
+      no Dinheiro tocável ao lado do «Reforçar»; na Saúde, tirar o selector de membro de «Marcar
+      Consulta», e a folha «Gerir consulta».
 
 ## 1. NAVEGAÇÃO & LAYOUT ✅
 - [x] Navbar Storm Blue com linhas de largura total
@@ -171,7 +172,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 ## 3. DINHEIRO & FINANÇAS
 - [x] Registar Despesa — valor, envelope, quem pagou
 - [x] Acertar Contas — pagamento parcial (Tudo, Metade, Valor)
-- [ ] Limite de um envelope — muda-se na Gestão («Editar Envelope»); **falta** ver o rendimento nessa folha, e a linha do envelope no Dinheiro não é tocável
+- [ ] Limite de um envelope — muda-se na Gestão («Editar Envelope»), que mostra o rendimento, o atribuído e a sobra desde a 1.44.0; **falta** decidir a linha do envelope no Dinheiro tocável (choca com o «Reforçar» dentro da linha)
 - [x] Mover Dinheiro — botão «mover dinheiro entre envelopes» e «Reforçar» nos envelopes no limite
 - [x] **O ORÇAMENTO vive na base de dados** (05/09/2026), com **13 provas** em
       `provar-orcamento.mjs`.
@@ -390,7 +391,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] Ordem do corredor — passos por corredor com o preço costumado — `ModoCompras.jsx`
 - [x] Últimas compras — data, loja, quem, total, repetir — o ecrã mostra 10; o histórico guarda um ano desde a 1.40.1 (`idasQueFicam`)
 - [x] Quem vai às compras — quem, quando e onde — «A Próxima Ida»
-- [ ] Lojas — **falta** «Outra loja…» na folha «Onde» das compras (hoje só lista as que existem)
+- [x] Lojas — «outra loja…» na folha «Onde» cria a loja e marca-a para a ida (1.44.0)
 
 - [x] **A ementa da semana é opcional** (12/09/2026). O dono da casa viu sete linhas de «Sem
       jantar marcado» e pediu opções (`design/ementa-opcional.dc.html`); escolheu A e C.
@@ -865,7 +866,7 @@ uma consulta a sério, porque não há onde escrever o nome.
 - [x] Repor Dados de Demonstração — com confirmação dos administradores; os dados vivem no servidor desde a 1.9.0
 - [x] Terminar sessão — ícone no cabeçalho do perfil — `Perfil.jsx`
 - [x] Começar de zero — pede confirmação — `ConfirmarAdministradores`
-- [ ] Casa nova — **falta** a folha de arranque depois de «Começar de Zero» (hoje mantém membros e papéis e fecha o perfil)
+- [x] Casa nova — a folha *Vamos Preparar a Casa* depois de «Começar de Zero» (1.44.0, `src/sheets/ArranqueDaCasa.jsx`)
 
 ## 12. UI/UX DETALHES
 - [x] Confirmação ao remover tarefa, artigo, evento, equipamento e ao repor a demonstração — `Confirm` em todos

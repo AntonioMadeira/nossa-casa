@@ -61,7 +61,7 @@ function CartaoDoMes({ t, nome, aberto, desde, gasto, orcamento, onAbrir, onFech
   );
 }
 
-export default function Gestao({ t, user, onClose }) {
+export default function Gestao({ t, user, onClose, abaInicial }) {
   const { s, set, isAdmin, budget, spent, mesAberto, mesAbertoDesde, envelopes, pinError, setPin, temPin, canChangeRole, setRole,
           kidPts, pontosNasTarefas, mudarRegraDaCasa, mudarListaDaCasa,
           criarEnvelope, alterarEnvelope, apagarEnvelope, membros: MEMBERS, nomeDaCasa, podeGerirCasa,
@@ -71,7 +71,7 @@ export default function Gestao({ t, user, onClose }) {
           apagarCategoriaDeEquipamento } = useStore();
   // A categoria de equipamento aberta na folha de editar (06/12/2026).
   const [catSel, setCatSel] = useState(null);
-  const [tab, setTab] = useState('orcamento');
+  const [tab, setTab] = useState(abaInicial || 'orcamento');
   const [sheetOpen, setSheetOpen] = useState(null);
   const [modal, setModal] = useState(null);
   const [input, setInput] = useState('');
@@ -102,6 +102,21 @@ export default function Gestao({ t, user, onClose }) {
   // Estas quatro vão ao servidor e devolvem uma frase de recusa ou null. O
   // ecrã só fecha quando passou — fechar antes de saber mostrava a alteração
   // feita e deixava a casa como estava.
+  // A conta do rendimento na folha do envelope (23/12/2026): o que fica
+  // atribuído aos envelopes com o limite que se está a escrever. O limite de
+  // um envelope é o base MAIS o que se moveu este mês, e é assim que conta.
+  const contaDoRendimento = (() => {
+    if (sheetOpen !== 'editEnvelope' || !selectedEnvelope) return null;
+    const rendimento = Number(s.rendimento) || 0;
+    if (rendimento <= 0) return null;
+    const atual = envelopes.find(e => e.name === selectedEnvelope);
+    const movido = (s.envMove || {})[selectedEnvelope] || 0;
+    const rascunho = parseFloat(String(limitInput).replace(',', '.'));
+    const novo = (Number.isFinite(rascunho) ? rascunho : 0) + movido;
+    const atribuido = budget - (atual ? atual.limit : 0) + novo;
+    return { rendimento, atribuido, sobra: rendimento - atribuido, sobe: atual ? novo > atual.limit : true };
+  })();
+
   const executar = async (accao, aoPassar) => {
     setAGuardar(true);
     setErro(null);
@@ -476,7 +491,11 @@ export default function Gestao({ t, user, onClose }) {
           <Tap label={`Editar ${env.name}`} onPress={() => {
             setSelectedEnvelope(env.name);
             setInput(env.name);
-            setLimitInput(String(env.limit));
+            // ⚠ O limite BASE, sem o que se moveu este mês (23/12/2026). O
+            // `env.limit` já traz o `envMove`, e o «Guardar» grava o campo
+            // como base: abrir e guardar sem mexer em nada somava o movimento
+            // uma segunda vez — 500 € com 50 € movidos passavam a 600 €.
+            setLimitInput(String(env.limit - ((s.envMove || {})[env.name] || 0)));
             setSheetOpen('editEnvelope');
           }} style={{ paddingVertical: S.sm, alignItems: 'stretch' }}>
             {/* ⚠ O `Tap` centra os filhos — é um alvo de ícone, não uma linha.
@@ -883,6 +902,12 @@ export default function Gestao({ t, user, onClose }) {
               // E o que ainda se recusa diz porquê, em vez de não fazer nada.
               if (!input.trim()) { setErro('O envelope precisa de um nome.'); return; }
               if (!limitInput.trim()) { setErro('Escreva o limite mensal, em euros — pode ser 0,00 €.'); return; }
+              // Subir um envelope para lá do rendimento não se grava (o
+              // «Guardar Limite» do protótipo fica desligado); baixá-lo grava-se
+              // sempre, mesmo que a casa continue acima — é o caminho de volta.
+              if (contaDoRendimento && contaDoRendimento.sobra < 0 && contaDoRendimento.sobe) {
+                setErro('O limite passa do rendimento da casa. Reduza outro envelope primeiro.'); return;
+              }
               {
                 const newLimit = parseFloat(limitInput.replace(',', '.'));
                 if (isNaN(newLimit) || newLimit < 0) { setErro('O limite não pode ser negativo.'); return; }
@@ -937,6 +962,22 @@ export default function Gestao({ t, user, onClose }) {
                   onChange={(v) => setLimitInput(v == null ? '' : String(v))} />
               </View>
             </View>
+            {/* ── O rendimento (23/12/2026; no protótipo, `envLeftLine`) ──────
+                Quanto entra, quanto fica atribuído com este limite, e quanto
+                sobra para as metas — ou quanto passa do rendimento. Sem
+                rendimento escrito na casa não há com que comparar, e não se diz
+                nada. */}
+            {contaDoRendimento ? (
+              contaDoRendimento.sobra < 0 ? (
+                <Tile t={t} kind="warn">
+                  {`Fica ${EUR(-contaDoRendimento.sobra)} acima do rendimento de ${EUR(contaDoRendimento.rendimento)}. Reduza outro envelope antes de subir este.`}
+                </Tile>
+              ) : (
+                <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 19, color: t.text3 }}>
+                  {`Rendimento ${EUR(contaDoRendimento.rendimento)} · atribuído ${EUR(contaDoRendimento.atribuido)} · sobra ${EUR(contaDoRendimento.sobra)} para as metas.`}
+                </Text>
+              )
+            ) : null}
             {erro ? <Tile t={t} kind="warn">{erro}</Tile> : null}
           </View>
         </Sheet>

@@ -33,7 +33,7 @@ import ListaArrastavel from '../ListaArrastavel';
 export default function ComoFazemosCompras({ t, user, onClose }) {
   const st = useStore();
   const {
-    s, membros: MEMBERS, adultos, mudarPlanoDeCompras, mudarListaDaCasa,
+    s, membros: MEMBERS, adultos, mudarPlanoDeCompras, mudarListaDaCasa, escolherLojaNova,
     lojaDoPlano, diaDoPlano, seccoes, criarSeccao, alterarSeccao, apagarSeccao,
     reordenarSeccoes, allItems, escolherIconeDaSeccao, iconesNosCorredores,
     mudarRegraDaCasa,
@@ -48,6 +48,9 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
   const [escolhaDoIcone, setEscolhaDoIcone] = useState(null);
   const [erro, setErro] = useState(null);
   const [aApagar, setAApagar] = useState(null);  // { tipo, nome }
+  // A loja nova vem do «Outra loja…» da folha «Onde»: ao guardar, fica a loja
+  // desta ida (23/12/2026).
+  const [lojaParaAIda, setLojaParaAIda] = useState(false);
 
   const plano = s.shopPlan || {};
   const quem = MEMBERS[plano.who] ? plano.who : null;
@@ -63,7 +66,8 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
   // ⚠ O `escolhaDoIcone` limpa-se aqui com o resto. Sem isto, abrir o
   // corredor seguinte trazia o ícone tocado no anterior já marcado — e
   // guardava-o sem ninguém ter escolhido nada.
-  const fechar = () => { setFolha(null); setTexto(''); setAEditar(null); setErro(null); setEscolhaDoIcone(null); };
+  const fechar = () => { setFolha(null); setTexto(''); setAEditar(null); setErro(null); setEscolhaDoIcone(null); setLojaParaAIda(false); };
+  const outraLoja = () => { setAEditar(null); setTexto(''); setErro(null); setLojaParaAIda(true); setFolha('loja'); };
 
   // O ícone que a folha está a mostrar, e de quem é cada um dos doze.
   // ⚠ O `donos` é calculado com a casa COMO ESTÁ — sem o corredor que se
@@ -256,7 +260,7 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
         <Sheet t={t} title="Onde" sub="A loja desta ida" onClose={fechar}>
           {lojas.length === 0 ? (
             <Tile t={t} kind="info">
-              Esta casa ainda não tem lojas. Acrescente uma primeiro.
+              Esta casa ainda não tem lojas. Escreva a primeira em «outra loja…».
             </Tile>
           ) : (
             // ⚠ A LISTA, e não pastilhas em fila (25/09/2026, opção B de
@@ -274,6 +278,11 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
               opcoes={lojas.map(nome => ({ valor: nome, titulo: nome, icone: 'storefront' }))}
               aoEscolher={(nome) => { mudarPlanoDeCompras({ store: nome }); fechar(); }} />
           )}
+          {/* «Outra loja…» (23/12/2026; no protótipo, a linha tracejada no fim
+              das lojas): a loja que ainda não está na lista cria-se daqui, e
+              fica já a desta ida. Abre a folha «Nova Loja» — a mesma de criar. */}
+          <View style={{ height: S.md }} />
+          <AddButton t={t} label="outra loja…" onPress={outraLoja} />
         </Sheet>
       ) : null}
 
@@ -291,6 +300,8 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
                   // posição para distinguir renomear de apagar-e-criar, e uma
                   // loja apagada leva atrás as listas que a referem.
                   mudarListaDaCasa('stores', lojas.map(v => (v === aEditar ? n : v)));
+                } else if (lojaParaAIda) {
+                  escolherLojaNova(n);
                 } else if (!lojas.includes(n)) {
                   mudarListaDaCasa('stores', [...lojas, n]);
                 }

@@ -140,6 +140,7 @@ export const O_QUE_SOBE = {
   visualByUser: ['local', 'Se cada um tem o visual novo ligado — o cabeçalho claro, o rodapé em pílula e o Início com o «Agora». É uma experiência que se liga no Perfil, e fica neste aparelho: a coleção `preferencias` não tem campo para ela, e o servidor ignoraria em silêncio um que não conhece.'],
   clearedSeeds: ['local', 'Se as sementes de demonstração já saíram deste dispositivo. É um facto sobre este telefone, não sobre a casa.'],
   deDemonstracao: ['local', 'Se a app está a correr com a família de demonstração. É o oposto de ter servidor — por definição não sobe.'],
+  arranquePorFazer: ['local', 'Se a folha «Vamos Preparar a Casa» ainda está por ver NESTE aparelho, depois de Começar de Zero. É a folha de quem recomeçou a casa, aqui — não um dado da casa: noutro telemóvel quem lá entra já não tem nada a preparar que a Gestão não diga.'],
   casaDoServidor: ['local', 'O `id` da casa do servidor que a cópia local deste aparelho reflete. Serve para quem entrar de OUTRA casa no mesmo telemóvel não ver a anterior: se o id mudar, o estado volta a vazio antes da leitura. É o aparelho a saber de quem é a cópia, não dado da casa.'],
   registo: ['linhas', 'A coleção `registo`, que só se apende. Não há repetidas para juntar: a linha nasce no momento da ação, escrita por quem a fez. E traz o `quem`, que é a única coisa que um registo local nunca podia ter.', 'registoDaCasa'],
 };

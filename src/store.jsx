@@ -362,6 +362,7 @@ const DATA_KEYS = [
   'filaGoogle',             // o que falta empurrar para a agenda da Google
   'membros', 'nomeDaCasa', 'deDemonstracao',
   'casaDoServidor',         // a casa cuja leitura está guardada neste aparelho
+  'arranquePorFazer',       // a folha «Vamos Preparar a Casa», depois de Começar de Zero
 ];
 
 // Versão do formato gravado. Sobe sempre que a forma de um campo persistido
@@ -826,6 +827,10 @@ export const DEMO = () => ({
   // como dinheiro — «cinco pontos» sem euros por trás.
   pointValue: 0.10, payDay: 0, splitHalf: true,
   rendimento: 3200,              // o que entra por mês; os envelopes saem daqui
+  // A folha de arranque (23/12/2026): só uma casa acabada de começar de zero
+  // a mostra. ⚠ No `DEMO()` e não só no `BLANK()` — uma chave nas `DATA_KEYS`
+  // sem omissão no `DEMO()` já partiu a leitura uma vez (o `healthArchived`).
+  arranquePorFazer: false,
   stores: ['Continente de Belém', 'Pingo Doce da Ajuda', 'Mercado de Alcântara'],
   shopPlan: {
     who: Object.keys(MEMBERS).filter(n => !MEMBERS[n].kid)[1] || Object.keys(MEMBERS)[0],
@@ -940,6 +945,7 @@ export const BLANK = () => ({
   healthNotes: {}, healthRecipes: {}, healthDecisions: {}, healthTomas: {}, healthAlergias: {}, googleCalendarImported: {},
   healthDocs: [], healthGone: {}, healthDocsGone: {}, healthArchived: {}, healthContactos: {}, filaGoogle: [],
   faturas: [], nifs: {}, anosLetivos: [], produtos: [], aniversarios: [], aniversariosTratados: {}, contactos: [],
+  arranquePorFazer: true,
   ...SEM_DINHEIRO_SEMEADO(),
 });
 
@@ -4685,7 +4691,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // Uma `listas_compras` sem `fechada_em` é a lista ABERTA. Fechar a conta põe
   // a data e abre outra: é assim que o histórico fica, e que a lista seguinte
   // nasce vazia sem ninguém apagar nada.
-  const mudarPlanoDeCompras = (campos) => {
+  const mudarPlanoDeCompras = (campos, { lojaNoServidor } = {}) => {
     set(x => ({ shopPlan: { ...x.shopPlan, ...campos } }));
     if (!sync) return;
     const ses = sync.sessao();
@@ -4693,8 +4699,16 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
 
     const lista = listaAberta();
     const daLoja = (nome) => ((s.listasIds || {}).stores || {})[nome] || null;
+    // ⚠ A loja chega pelo NOME (23/12/2026). Todos os ecrãs a mandam assim
+    // desde que o índice deixou de sobreviver a uma loja apagada — a folha
+    // «Onde», o «Fazer as compras em…» —, e aqui lia-se `stores[campos.store]`
+    // como se fosse um índice: `stores['Continente']` é `undefined`, e a ida
+    // subia com `loja: null`. Escolher a loja APAGAVA-A no servidor, e a
+    // leitura seguinte trazia a ida sem loja. O índice continua a ler-se, para
+    // um plano antigo que ainda o tenha.
+    const nomeDaLoja = typeof campos.store === 'number' ? (s.stores || [])[campos.store] : campos.store;
     const linha = {
-      ...(campos.store !== undefined ? { loja: daLoja((s.stores || [])[campos.store]) } : {}),
+      ...(campos.store !== undefined ? { loja: lojaNoServidor || daLoja(nomeDaLoja) } : {}),
       ...(campos.who !== undefined ? { comprador: idDoMembro(campos.who) } : {}),
       // ⚠ O dia e a hora vão sempre JUNTOS: uma hora sem dia não é um
       // instante, e o servidor guarda os dois no mesmo campo. Mudar só a hora
@@ -5407,12 +5421,14 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (!n) return;
     if (sync) {
       const ses = sync.sessao();
-      if (ses) sync.acrescentarNaLista(chave, { casa: ses.casa, nome: n })
+      // Devolve a promessa do id: quem acabou de criar uma loja e a quer
+      // escolher já (o «Outra loja…» da folha «Onde») precisa dele.
+      if (ses) return sync.acrescentarNaLista(chave, { casa: ses.casa, nome: n })
         // O id guarda-se para que renomear e apagar tenham para onde ir.
         .then((r) => { if (r && r.id) set(x => ({
           listasIds: { ...x.listasIds, [chave]: { ...(x.listasIds || {})[chave], [n]: r.id } },
-        })); })
-        .catch(() => {});
+        })); return (r && r.id) || null; })
+        .catch(() => null);
     }
   };
 
@@ -5472,11 +5488,29 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (entraram.length === 1 && sairam.length === 1
         && proxima.indexOf(entraram[0]) === antes.indexOf(sairam[0])) {
       listaRenomeia(chave, sairam[0], entraram[0]);
-      return;
+      return Promise.resolve([]);
     }
 
-    for (const nome of entraram) listaAcrescenta(chave, nome);
+    const ids = entraram.map(nome => listaAcrescenta(chave, nome));
     for (const nome of sairam) listaApaga(chave, nome);
+    return Promise.all(ids);
+  };
+
+  // «Outra loja…» na folha «Onde» (23/12/2026; no protótipo é a linha
+  // tracejada no fim das lojas). Cria a loja da casa e escolhe-a para esta ida.
+  // ⚠ A ida só sobe com a loja DEPOIS de a loja ter id no servidor: escolhê-la
+  // antes mandava `loja: null`, que é o defeito que o `mudarPlanoDeCompras`
+  // acabou de deixar de ter.
+  const escolherLojaNova = (nome) => {
+    const n = String(nome || '').trim();
+    if (!n) return;
+    const lojas = s.stores || [];
+    if (lojas.includes(n)) { mudarPlanoDeCompras({ store: n }); return; }
+    const criada = mudarListaDaCasa('stores', [...lojas, n]);
+    set(x => ({ shopPlan: { ...(x.shopPlan || {}), store: n } }));
+    Promise.resolve(criada).then(([id] = []) => {
+      if (id) mudarPlanoDeCompras({ store: n }, { lojaNoServidor: id });
+    }).catch(() => {});
   };
 
   // ── Mudar uma regra da casa ─────────────────────────────────────────────
@@ -7810,7 +7844,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
-    marcarArtigo, adiarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
+    marcarArtigo, adiarArtigo, escolherLojaNova, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
     seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,
     iconeDaSeccao, escolherIconeDaSeccao, donoDosIcones, corredoresSemIcone,
     // Pela positiva, como o `ementaNaCasa`. A grelha de escolher e os títulos

@@ -37,6 +37,7 @@ import * as servidor from './src/pocketbase';
 import Resultados from './src/screens/Resultados';
 import { indexar } from './src/pesquisa';
 import { podeVerEvento } from './src/store';
+import ArranqueDaCasa from './src/sheets/ArranqueDaCasa';
 
 // A imagem do ecrã de entrada, reaproveitada como fundo à volta da coluna no
 // monitor. É a mesma que o `Login.jsx` usa — uma só imagem, um só sítio de onde
@@ -673,7 +674,7 @@ function Shell() {
     gestao: {
       icon: 'sliders', titulo: 'Gestão da Casa', fechar: () => setGestao(false),
       sub: () => `${user} · ${s.roles[user] === 'admin' ? (FEM(user) ? 'administradora' : 'administrador') : 'adulto'}`,
-      render: () => <Gestao t={t} user={user} onClose={() => setGestao(false)} />,
+      render: () => <Gestao t={t} user={user} abaInicial={typeof gestao === 'string' ? gestao : undefined} onClose={() => setGestao(false)} />,
     },
     doc: {
       icon: 'fileText', titulo: 'Documentação', fechar: () => setDoc(false),
@@ -855,6 +856,17 @@ function Shell() {
         onSaude={() => { fecharVistas(); setSaude(true); }}
         onDoc={() => { fecharVistas(); setDoc(true); }}
         onGestao={() => { fecharVistas(); setGestao(true); }} /> : null}
+
+      {/* «Vamos Preparar a Casa» (23/12/2026): a folha de arranque depois de
+          Começar de Zero, a quem administra. Fecha-se de uma vez — o
+          `arranquePorFazer` só volta com outro Começar de Zero. «Definir os
+          envelopes agora» abre a Gestão na aba dos envelopes (o `gestao` passa
+          a levar o nome da aba, e `true` continua a ser a de sempre). */}
+      {s.arranquePorFazer && user && isAdmin(user) ? (
+        <ArranqueDaCasa t={t}
+          onFechar={() => set({ arranquePorFazer: false })}
+          onEnvelopes={() => { set({ arranquePorFazer: false }); fecharVistas(); setGestao('envelopes'); }} />
+      ) : null}
 
       {signOut ? (
         <Confirm t={t} destructive icon="warning"

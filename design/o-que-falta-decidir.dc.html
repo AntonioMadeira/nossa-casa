@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — o que falta decidir (23/12/2026)</title>
+<style>
+  :root { --acento:#722ED1; --act-bg:#F3ECFB; --act-brd:#B48BE6; --act-fg:#5B1FAD; --slate:#606E90;
+          --pagina:#F5F6FA; --cartao:#FFFFFF; --borda:#E3E6EE; --texto:#1F2433; --texto3:#656C7C;
+          --warn:#FFF4E0; --warn-brd:#E8A23A; --cab:#1A0F2E; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--texto3); margin:0 0 24px; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; }
+  section.q > p { color:var(--texto3); margin:0 0 16px; max-width:900px; line-height:1.45; }
+  .ops { display:flex; gap:24px; flex-wrap:wrap; }
+  .op { width:402px; }
+  .op h3 { font-size:14px; margin:0 0 8px; }
+  .op h3 .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; }
+  .fone { background:var(--pagina); border:1px solid var(--borda); border-radius:16px; overflow:hidden; }
+  .cab { background:var(--cab); color:#fff; padding:16px; font-weight:700; }
+  .corpo { padding:16px 24px; }
+  .tit { color:var(--acento); font-size:13px; font-weight:700; border-bottom:1px solid var(--borda); padding:8px 0; margin-top:8px; }
+  .linha { display:flex; align-items:center; gap:8px; min-height:48px; border-bottom:1px solid var(--borda); }
+  .linha .n { flex:1; } .linha .n small { display:block; color:var(--texto3); font-size:12px; }
+  .chev { color:var(--texto3); }
+  .reforcar { color:var(--act-fg); font-weight:700; font-size:13px; padding:12px 0 12px 8px; }
+  .bar { height:6px; background:var(--borda); border-radius:3px; margin-top:4px; } .bar i { display:block; height:6px; background:var(--acento); border-radius:3px; }
+  .add { border:1.5px dashed var(--act-brd); border-radius:8px; text-align:center; padding:12px; color:var(--act-fg); font-weight:600; margin-top:16px; }
+  .btn { background:var(--act-bg); border:1px solid var(--act-brd); color:var(--act-fg); border-radius:8px; text-align:center; padding:12px; font-weight:700; margin-top:8px; }
+  .folha { background:#fff; border-radius:16px 16px 0 0; padding:16px 24px; border-top:1px solid var(--borda); }
+  .folha b { font-size:18px; display:block; }
+  .campo { border:1px solid var(--borda); background:#fff; border-radius:8px; min-height:44px; display:flex; align-items:center; padding:0 12px; margin:4px 0 8px; }
+  .lbl { color:var(--slate); font-size:12px; font-weight:600; margin-top:8px; }
+  .pastilhas span { display:inline-block; border:1px solid var(--borda); border-radius:999px; padding:10px 14px; margin:4px 4px 0 0; font-size:13px; }
+  .pastilhas span.sel { background:var(--act-bg); border-color:var(--act-brd); color:var(--act-fg); font-weight:700; }
+  .nota { background:var(--pagina); border-radius:8px; padding:8px 12px; font-size:13px; margin:4px 0; }
+  .nota small { color:var(--texto3); display:block; }
+  .porque { font-size:13px; color:var(--texto3); line-height:1.45; margin-top:8px; }
+  .medida { display:flex; align-items:flex-start; gap:var(--g); background:var(--pagina); padding:8px; border-radius:8px; margin:4px 0; }
+  .medida i { width:20px; height:20px; border-radius:4px; background:var(--act-brd); flex:none; }
+  .medida span { background:#fff; border:1px solid var(--borda); border-radius:6px; padding:4px 8px; font-size:13px; }
+</style>
+</head>
+<body>
+<h1>O que falta decidir</h1>
+<p class="sub">As quatro tarefas da lista que têm mais do que um resultado à vista. As três outras («outra loja…», o rendimento no envelope, a folha de arranque) estão feitas na 1.44.0.</p>
+
+<!-- ─────────────────────────────────────────────── 1 ── -->
+<section class="q">
+  <h2>1 · Os 51 <code>gap: 12</code> fora da escala</h2>
+  <p>A escala é 2 / 4 / 8 / 16 / 24. Há 51 <code>gap: 12</code> em 26 ficheiros; o protótipo não tem nenhum. Cada um tem de descer a 8 ou subir a 16. Os alvos de toque não mudam: o gap é o espaço ENTRE alvos, nunca o alvo.</p>
+  <div class="ops">
+    <div class="op"><h3>A · Todos a 8</h3>
+      <div class="medida" style="--g:8px"><i></i><span>ícone e texto</span></div>
+      <div class="medida" style="--g:8px;flex-direction:column"><span>bloco</span><span>bloco</span></div>
+      <p class="porque">Uma regra só. Os blocos de uma folha ficam mais juntos do que o protótipo os põe.</p></div>
+    <div class="op"><h3>B · Todos a 16</h3>
+      <div class="medida" style="--g:16px"><i></i><span>ícone e texto</span></div>
+      <div class="medida" style="--g:16px;flex-direction:column"><span>bloco</span><span>bloco</span></div>
+      <p class="porque">Uma regra só. O ícone afasta-se do texto que nomeia, e há linhas de 355 px que partem em duas.</p></div>
+    <div class="op"><h3>C · Caso a caso <span class="rec">recomendado</span></h3>
+      <div class="medida" style="--g:8px"><i></i><span>dentro de uma linha → 8</span></div>
+      <div class="medida" style="--g:16px;flex-direction:column"><span>entre blocos →</span><span>16</span></div>
+      <p class="porque">Dentro de uma linha (ícone, texto, valor) passa a 8; entre blocos de uma folha ou de um ecrã passa a 16 — é o que o protótipo faz. Um guarda proíbe <code>gap: 12</code> daqui em diante, e mede-se o rodapé e os alvos nos ecrãs tocados.</p></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────── 2 ── -->
+<section class="q">
+  <h2>2 · A linha do envelope no Dinheiro</h2>
+  <p>O TAREFAS diz «a linha do envelope no Dinheiro não é tocável». Tornar a linha um alvo choca com o «Reforçar», que já é um alvo DENTRO dela (erro #6: uma linha, um destino). O limite só o administrador o muda.</p>
+  <div class="ops">
+    <div class="op"><h3>A · A linha abre o envelope; o «Reforçar» vai lá para dentro</h3>
+      <div class="fone"><div class="corpo">
+        <div class="tit">Envelopes</div>
+        <div class="linha"><div class="n">Sair &amp; lazer<small>restam 9,00 € de 180,00 €</small><div class="bar"><i style="width:95%"></i></div></div><span class="chev">›</span></div>
+        <div class="linha"><div class="n">Mercearia<small>restam 138,00 € de 550,00 €</small><div class="bar"><i style="width:75%"></i></div></div><span class="chev">›</span></div>
+      </div>
+      <div class="folha"><b>Sair &amp; Lazer</b><span class="lbl">Limite mensal</span><div class="campo">180,00 €</div><div class="btn">Reforçar</div></div></div>
+      <p class="porque">Um alvo por linha. Reforçar custa um toque a mais. Para o outro adulto, a folha mostra o limite sem o poder mudar.</p></div>
+    <div class="op"><h3>B · A linha fica como está; uma porta no fim <span class="rec">recomendado</span></h3>
+      <div class="fone"><div class="corpo">
+        <div class="tit">Envelopes</div>
+        <div class="linha"><div class="n">Sair &amp; lazer<small>restam 9,00 € de 180,00 €</small><div class="bar"><i style="width:95%"></i></div></div><span class="reforcar">Reforçar</span></div>
+        <div class="linha"><div class="n">Mercearia<small>restam 138,00 € de 550,00 €</small><div class="bar"><i style="width:75%"></i></div></div></div>
+        <div class="add">+ alterar os limites</div>
+      </div></div>
+      <p class="porque">O «Reforçar» continua a um toque. «alterar os limites» só aparece ao administrador e abre a Gestão no separador Envelopes, onde já está a linha do rendimento. Nada muda para quem só gasta.</p></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────── 3 ── -->
+<section class="q">
+  <h2>3 · Saúde — o selector de membro em «Marcar Consulta»</h2>
+  <p>No protótipo a folha não o tem: marca-se de dentro da ficha de alguém. Aqui há um «marcar consulta» geral na lista e pastilhas com os membros na folha. A frase de quem vê a consulta muda com o membro (adulto: «Só eu»; criança: os adultos).</p>
+  <div class="ops">
+    <div class="op"><h3>A · Como está</h3>
+      <div class="fone"><div class="folha"><b>Marcar Consulta</b><span class="lbl">Para quem</span>
+        <div class="pastilhas"><span>Rita</span><span>Tomás</span><span class="sel">Léo</span><span>Mia</span></div>
+        <span class="lbl">Especialidade</span><div class="campo">Pediatria ▾</div></div></div>
+      <p class="porque">Uma fila de pastilhas que cresce com a casa — a regra de 25/09 diz que isso é um campo.</p></div>
+    <div class="op"><h3>B · Sem selector, como o protótipo</h3>
+      <div class="fone"><div class="folha"><b>Marcar Consulta</b><span class="lbl" style="display:block">Léo</span>
+        <span class="lbl">Especialidade</span><div class="campo">Pediatria ▾</div></div></div>
+      <p class="porque">O «marcar consulta» geral sai da lista; marca-se de dentro de cada ficha. Uma consulta para outro membro obriga a sair e entrar noutra ficha.</p></div>
+    <div class="op"><h3>C · Um campo, já preenchido <span class="rec">recomendado</span></h3>
+      <div class="fone"><div class="folha"><b>Marcar Consulta</b><span class="lbl">Para quem</span>
+        <div class="campo" style="justify-content:space-between">Léo <span class="chev">▾</span></div>
+        <span class="lbl">Especialidade</span><div class="campo">Pediatria ▾</div></div></div>
+      <p class="porque">O <code>CampoDeEscolha</code>: uma linha de 44 com o membro da ficha de onde se veio, que abre a lista se for preciso trocar. A navegação da Saúde não muda.</p></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────────── 4 ── -->
+<section class="q">
+  <h2>4 · Saúde — a folha «Gerir consulta»</h2>
+  <p>No protótipo a linha da consulta abre uma folha com os anexos e o arquivar. Aqui a linha abre um acordeão com as notas, os anexos e o arquivar. Em 04/09 pediu que as notas estivessem «sempre à mão e alteráveis».</p>
+  <div class="ops">
+    <div class="op"><h3>A · Fica o acordeão <span class="rec">recomendado</span></h3>
+      <div class="fone"><div class="corpo">
+        <div class="linha"><div class="n">Pediatria · Léo<small>12/01/2027 · Dr.ª Neves</small></div><span class="chev">˄</span></div>
+        <div class="nota">Levar o boletim de vacinas.<small>Rita · 20/12/2026</small></div>
+        <div class="campo">Escrever uma nota…</div>
+        <div class="add">+ anexar</div>
+      </div></div>
+      <p class="porque">As notas ficam à vista na lista e escrevem-se sem abrir nada. Fecha-se o ponto como decidido.</p></div>
+    <div class="op"><h3>B · Folha, como o protótipo</h3>
+      <div class="fone"><div class="corpo">
+        <div class="linha"><div class="n">Pediatria · Léo<small>12/01/2027 · Dr.ª Neves</small></div><span class="chev">›</span></div></div>
+        <div class="folha"><b>Pediatria</b><div class="nota">Levar o boletim de vacinas.<small>Rita · 20/12/2026</small></div><div class="campo">Escrever uma nota…</div><div class="btn">Anexar</div><div class="btn">Arquivar</div></div></div>
+      <p class="porque">Igual ao protótipo. A nota fica um toque mais longe.</p></div>
+    <div class="op"><h3>C · Acordeão com as notas; folha para o resto</h3>
+      <div class="fone"><div class="corpo">
+        <div class="linha"><div class="n">Pediatria · Léo<small>12/01/2027 · Dr.ª Neves</small></div><span class="chev">˄</span></div>
+        <div class="nota">Levar o boletim de vacinas.<small>Rita · 20/12/2026</small></div>
+        <div class="campo">Escrever uma nota…</div>
+        <div class="btn">Gerir consulta</div>
+      </div></div>
+      <p class="porque">As notas ficam à mão; anexos, arquivar e apagar passam para uma folha «Gerir consulta». O cartão aberto encolhe.</p></div>
+  </div>
+</section>
+</body>
+</html>

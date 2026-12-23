@@ -131,6 +131,8 @@ const ECRAS = [
   // A semana de uma criança, para rever de uma vez (21/12/2026).
   // Produtos e Preços (21/12/2026).
   ['Produtos e Preços', '../src/sheets/ProdutosEPrecos', {}],
+  // A folha de arranque depois de Começar de Zero (23/12/2026).
+  ['Vamos Preparar a Casa', '../src/sheets/ArranqueDaCasa', { onEnvelopes: () => {}, onFechar: () => {} }],
   ['Semana da Criança',  '../src/sheets/RevisaoDaSemana', { kid: 'Léo' }],
   ['Ida às Compras',     '../src/sheets/IdaAsCompras', { ida: { at: Date.parse('2026-08-31T18:00:00Z'), store: 'Continente de Belém', who: 'António', items: 4, total: 62.4, artigos: [{ rotulo: 'Leite meio-gordo', corredor: 'Laticínios' }, { rotulo: 'Pão de forma', corredor: 'Padaria' }] } }],
 ];
