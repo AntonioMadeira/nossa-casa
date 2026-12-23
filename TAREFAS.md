@@ -198,8 +198,9 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
         `transferencias.de_envelope`/`para_envelope` e `despesas.envelope`. Uma
         adulta de outra casa movia dinheiro entre os envelopes desta, e lançava
         despesas contra eles — e o orçamento desta família mostrava-as gastas.
-      - **falta**: os limites do mês (`meses.limites`), o abrir e o fechar do
-        mês, e o apagar de um envelope pela interface.
+      - ~~falta: os limites do mês, o abrir e o fechar do mês, e o apagar de um
+        envelope~~ — feitos depois: `meses.limites`, `abrirMes` em `src/sync.js`
+        e `apagarEnvelope` (conferido no código a 23/12/2026).
 - [x] Dinheiro — ver envelope Mercearia após compras
 - [x] Marcar como Pago — acertar contas
 - [x] **Contas fixas com prazo** (12/09/2026, a quarta das dez funcionalidades de
@@ -881,7 +882,7 @@ uma consulta a sério, porque não há onde escrever o nome.
 - [x] Confirmação ao remover tarefa, artigo, evento, equipamento e ao repor a demonstração — `Confirm` em todos
 - [x] Precisa de Si — topo do Início — `Inicio.jsx`
 - [x] Resumo diário — a linha do perfil — o ENVIO continua por fazer (ver «Por fazer»)
-- [ ] Espaçamento — a escala e o enchimento 14/16 estão no `theme.js`; **falta** tirar os 46 `gap: 12` literais dos `.jsx`, e um guarda que o impeça
+- [x] Espaçamento — os 51 `gap: 12` passaram a 8 na 1.45.0, com o guarda `o-espacamento-e-da-escala` (que congela os 58 `gap` fora da escala que restam: 10, 14, 6, 5, 3, 1)
 - [x] Ícones — houseGear (Gestão), heartPulse (Saúde) — 1.4.1
 - [x] Cor por membro — `SEMENTES_DE_COR` em `theme.js`
 
