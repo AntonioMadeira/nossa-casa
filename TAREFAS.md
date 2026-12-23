@@ -84,7 +84,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - **1.31.1** — o cartão da Saúde do Painel (computador) conta a medicação a acabar: na cor (vermelho a dois dias ou menos), na frase (o mais urgente dos três) e na lista e linha do tempo. Visto nas fotografias da 1.31.0 no computador; guarda alargado em `a-caixa-de-medicacao-avisa`
 - **1.31.0** — o que faltava das propostas do mercado (`design/o-que-o-mercado-faz-dezembro.dc.html`; decisão de 21/12: «faz»). A fatura em PDF (`src/ler-pdf.js`, pdf.js em `public/pdfjs/`; guarda `a-fatura-le-se-de-um-pdf`, 9 provas); a medicação a acabar no «Precisa de Si» (`caixasAAcabarDe`; guarda `a-caixa-de-medicacao-avisa`, 9 provas); a rotação semanal no servidor (`tarefas.roda_desde` — criar, acrescentar, migração 1793700000; 9 provas em `provar-rotacao.mjs`; guarda `a-rotacao-e-semanal`, 11 provas); as datas de 2026/27 confirmadas no Diário da República e os 308 feriados municipais (`src/feriados-municipais.js`; 4 provas novas em `fatura-irs-escola`)
 - **1.30.0** — o calendário escolar escrito pela casa (`design/calendario-escolar-na-app.dc.html`; decisão de 21/12: «avança com o formulário do despacho» — desenho A). Coleção `anos_letivos` (criar, acrescentar, migração 1793600000, limpeza, âncora do `por`; 26 provas em `provar-anos-letivos.mjs`); `src/calendario-da-casa.js` ganha o formulário (`anoDoFormulario`, `formularioDoAno`, `problemaDoFormulario`, `calendarioEscolar`, `anoLetivoEmFalta`); a folha *Escola e Feriados* ganha os anos letivos e o formulário; o Início lembra o ano em falta a partir de 1 de julho. Guarda `o-calendario-escolar-escrito-pela-casa` (22 provas)
-  - [ ] **Na casa:** a migração 1793600000 (ou `acrescentar-campos.mjs` por túnel) antes de publicar a app
+  - [x] **Na casa:** a migração 1793600000 está no servidor, e o `acrescentar-campos.mjs` por túnel de 22/12/2026 conferiu os campos sem nada a fazer
 - **1.29.0** — fatura pelo código QR, IRS por pessoa e escola/feriados na Agenda (`design/fatura-irs-escola.dc.html`; decisão de 21/12: «avança com a mistura que recomendaste» — B, C com o prazo do D, A). `src/fatura-qr.js` e `src/calendario-da-casa.js` puros, com 32 provas em `__tests__/fatura-irs-escola.test.js`; `src/LerFatura.jsx` (o `jsqr` no navegador), `src/sheets/IrsDoAno.jsx`, `src/sheets/CamadasDaAgenda.jsx`. Servidor: sete campos em `despesas` (com a âncora do `pessoa_irs`), `nifs_membros`, `irs_confirmadas` e `preferencias.agenda_camadas` — criar, acrescentar e migração 1793500000 —, 34 provas em `provar-irs.mjs`, quatro ataques novos nas relações ancoradas, e os NIF no «Começar de Zero».
   - [x] **Na casa:** os 8 campos, 2 coleções e 1 regra — pela migração 1793500000, no reinício de 21/12; o `acrescentar-campos.mjs` por túnel conferiu e não teve nada a fazer
   - [ ] Confirmar as datas do calendário escolar 2026/27 no Diário da República (Despacho n.º 10430/2026); outras fontes dão o Natal até 31/12
@@ -108,7 +108,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   com as regras dela, e o cliente nunca o escreve. A pesquisa do Início procura também no texto
   lido. Campos `textos`/`ler_pendente` nos três sítios e migração 1793300000; 18 provas em
   `provar-texto-lido.mjs`.
-  - [ ] **PENDENTE na VPS:** instalar `tesseract-ocr`, `tesseract-ocr-por` e `poppler-utils`.
+  - [x] **Na VPS:** `tesseract` (eng, osd, por), `pdftotext` e `pdftoppm` instalados (conferido a 22/12/2026).
     Sem eles, um PDF com texto não se lê e uma fotografia fica com «A leitura de texto ainda não
     está instalada no servidor da casa.»
 - Provas: o módulo de sincronização passou a carregar no Jest; sem os avisos do React.
@@ -149,8 +149,14 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [ ] **Visual novo — o que falta**: os campos de texto continuam com os cantos de sempre; a app
       da criança não o tem; a escolha não acompanha a pessoa entre aparelhos (precisa de um campo
       em `preferencias`).
-- [ ] **Equipamentos**: a bateria completa de provas do servidor contra um descartável, que não
-      correu na 1.16.0 (só o ensaio da migração numa cópia da base).
+- [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
+      22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
+- [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
+      secção abaixo): a manutenção de um equipamento entrar na Agenda; confirmar a mudança de papel;
+      «adiar» um artigo; «Outra loja…» na folha das compras; o rendimento na folha do limite do
+      envelope; a folha de arranque depois de «Começar de Zero»; os 46 `gap: 12` fora da escala.
+      Na Saúde, duas que esperam decisão: tirar o selector de membro de «Marcar Consulta», e a
+      folha «Gerir consulta».
 
 ## 1. NAVEGAÇÃO & LAYOUT ✅
 - [x] Navbar Storm Blue com linhas de largura total
@@ -161,13 +167,13 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 ## 2. AUTENTICAÇÃO & ENTRADA
 - [x] Entrar — Continuar com Google
 - [x] Modo Criança — PIN de 6 dígitos (1.33.1: a entrada e «O Meu PIN» diziam 4)
-- [ ] **PENDENTE:** Ao entrar — popup do evento novo do Google Calendar (Adicionar, Adicionar Só para Mim, Ignorar)
+- [x] Ao entrar — os eventos novos do Google Calendar — feito noutra forma: «Adicionar N eventos», «Quem vê» em três níveis (inclui «Só eu») e «Agora não» (`GoogleCalendarImportModal`)
 
 ## 3. DINHEIRO & FINANÇAS
 - [x] Registar Despesa — valor, envelope, quem pagou
 - [x] Acertar Contas — pagamento parcial (Tudo, Metade, Valor)
-- [ ] **PENDENTE:** Limite de um envelope — toque para mudar contra rendimento
-- [ ] **PENDENTE:** Mover Dinheiro — toque no envelope ou botão Mover
+- [ ] Limite de um envelope — muda-se na Gestão («Editar Envelope»); **falta** ver o rendimento nessa folha, e a linha do envelope no Dinheiro não é tocável
+- [x] Mover Dinheiro — botão «mover dinheiro entre envelopes» e «Reforçar» nos envelopes no limite
 - [x] **O ORÇAMENTO vive na base de dados** (05/09/2026), com **13 provas** em
       `provar-orcamento.mjs`.
       - os envelopes eram **sementes no código** (`ENV_BASE`): a lista da casa
@@ -210,14 +216,14 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
         «acrescentar conta fixa», rodapé no sítio. ⚠ Só à segunda: o painel esteve a
         servir o bundle do checkout PRINCIPAL por causa de uma junção do `node_modules`
         no worktree — ver a classe 38 e seguintes na memória.
-- [ ] **PENDENTE:** Abrir o mês — distribuir rendimento e reiniciar
-- [ ] **PENDENTE:** Fecho do mês — arquivar e 30% para metas
+- [x] Abrir o mês — distribuir rendimento e reiniciar — folha «Abrir Mês»
+- [x] Fecho do mês — arquivar e levar para uma meta — os 30 % saíram (1.11.0): leva-se o valor em euros que quem administra escolher
 
 ## 4. GESTÃO DA CASA (Admin)
 - [x] Gestão da Casa — no avatar (rendimento, semanada, divisão, envelopes)
-- [ ] **PENDENTE:** Papéis — toque na pílula para mudar (Administração, confirmar mudança)
-- [ ] **PENDENTE:** Lojas — criar, renomear, apagar supermercados
-- [ ] **PENDENTE:** Membros e PIN — definir PIN das crianças (rejeita iguais, sequências)
+- [ ] Papéis — mudam-se na ficha do membro (tocar na pastilha foi recusado: erro #6); **falta** a confirmação, o papel aplica-se ao toque
+- [x] Lojas — criar, renomear, apagar supermercados — na Gestão e em «Como fazemos as compras»
+- [x] Membros e PIN — definir PIN das crianças — `pinError` recusa iguais, sequências e repetidos
 - [x] Especialidades — em Marcar Consulta, no «Gerir» ao lado do campo (secção 8)
 
 ## 5. TAREFAS & PONTOS
@@ -365,27 +371,27 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       - ⚠ e uma prova apanhou um defeito visual meu: o `Toggle` desenha **só** o
         interruptor (o `label` dele é o rótulo de acessibilidade), e eu tinha-o
         posto sem texto ao lado. Ficava um interruptor sem nome.
-- [ ] **PENDENTE:** Nova Tarefa — com toggle de partilha
-- [ ] **PENDENTE:** Lápis na tarefa — reatribuir, mudar pontos, remover
-- [ ] **PENDENTE:** Recorrência — "feita hoje · volta amanhã"
-- [ ] **PENDENTE:** Prazo — data/hora, 2.ª linha mostra prazo (hoje às 18:00, atrasada 1 dia, vermelha)
-- [ ] **PENDENTE:** Urgência — cores (vermelho cheio urgente, âmbar normal, cinza sem pressa)
-- [ ] **PENDENTE:** Ordem — renumeração automática 1,2,3 e arrastar dentro do grupo
-- [ ] **PENDENTE:** Paginação — 10 itens, total à esquerda, setas à direita
-- [ ] **PENDENTE:** Confirmação de tarefas — criança marca, pais confirmam
+- [x] Nova Tarefa — partilha — «Quem vê» em três níveis
+- [x] Lápis na tarefa — reatribuir, mudar pontos, remover — remover com confirmação
+- [x] Recorrência — «feita hoje · volta amanhã» — `format.js`
+- [x] Prazo — «hoje às 18:00», «atrasada 1 dia» a vermelho — `format.js`
+- [x] Urgência — cores por grupo — `URG` em `Tarefas.jsx`
+- [x] Ordem — renumeração 1, 2, 3 e arrastar dentro do grupo — `ListaArrastavel` com `grupoDe`
+- [x] Paginação — total à esquerda, setas à direita — a página tem 12 itens, não 10 (`PAGINA` em `ui.jsx`)
+- [x] Confirmação de tarefas — criança marca, pais confirmam — estado «aguarda» e «Confirmar»
 
 ## 6. COMPRAS & LOJA
 - [x] Compras — Iniciar Compras abre modo de loja
 - [x] Fechar conta — despesa entra no envelope Mercearia
-- [ ] **PENDENTE:** Adicionar Artigo — escolhe secção e se é habitual
-- [ ] **PENDENTE:** Lápis do artigo — adia ou remove
-- [ ] **PENDENTE:** Artigos ordenáveis à mão (no lápis)
-- [ ] **PENDENTE:** Todos — primeira aba, lista inteira na ordem do corredor
-- [ ] **PENDENTE:** Carrinho — o que está dentro (preço), sem stock, validação
-- [ ] **PENDENTE:** Ordem do corredor — stepper segue sequência, mostra preço costumado
-- [ ] **PENDENTE:** Últimas 10 compras — data, loja, quem, total, Repetir (11.ª empurra a mais antiga)
-- [ ] **PENDENTE:** Quem vai às compras — Alterar dia, hora, loja (modo compras mostra dados)
-- [ ] **PENDENTE:** Lojas — Outra loja… também na folha das compras
+- [x] Adicionar Artigo — corredor e se é habitual — o «habitual» passou a ritmo (1.37.0)
+- [ ] Lápis do artigo — remove com confirmação; **falta** «adiar» (não existe em lado nenhum)
+- [x] Artigos ordenáveis à mão — arrastando na lista, por corredor, e não no lápis
+- [x] Todos — primeira aba, na ordem do corredor — `ModoCompras.jsx`
+- [x] Carrinho — preço, sem stock, validação — `Carrinho.jsx`
+- [x] Ordem do corredor — passos por corredor com o preço costumado — `ModoCompras.jsx`
+- [x] Últimas compras — data, loja, quem, total, repetir — o ecrã mostra 10; o histórico guarda um ano desde a 1.40.1 (`idasQueFicam`)
+- [x] Quem vai às compras — quem, quando e onde — «A Próxima Ida»
+- [ ] Lojas — **falta** «Outra loja…» na folha «Onde» das compras (hoje só lista as que existem)
 
 - [x] **A ementa da semana é opcional** (12/09/2026). O dono da casa viu sete linhas de «Sem
       jantar marcado» e pediu opções (`design/ementa-opcional.dc.html`); escolheu A e C.
@@ -410,11 +416,11 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 
 ## 7. AGENDA & EVENTOS
 - [x] Agendar — campo de texto + popup (calendário em cima, roller hora/minuto em baixo)
-- [ ] **PENDENTE:** Calendário — Ver mês expande grelha, toque num dia para agendar
-- [ ] **PENDENTE:** Importar do Google — lista eventos novos com seleção, recorrentes desligados, toggle visibilidade
-- [ ] **PENDENTE:** Agendar Evento — toggle partilhado/só seu calendário
+- [x] Calendário — «Ver mês» no telemóvel — tocar escolhe o dia, pressão longa agenda; no desktop falta (ver «Por fazer»)
+- [x] Importar do Google — seleção, recorrentes desligados, visibilidade — `ImportarGoogle.jsx`
+- [x] Agendar Evento — partilhado ou só seu — três níveis em vez de um interruptor
 - [x] Saúde na Agenda — consulta é um evento com etiqueta Saúde
-- [ ] **PENDENTE:** Agendar Manutenção (Equipamentos) — entra na Agenda
+- [ ] Agendar Manutenção (Equipamentos) — **falta**: a data fica no equipamento (`maintDate`) e nada na Agenda a lê
 
 ## 8. SAÚDE
 
@@ -844,41 +850,41 @@ uma consulta a sério, porque não há onde escrever o nome.
         secção com o aviso de vazio e «acrescentar contrato». O subtítulo do cabeçalho
         cortava em «3 em garanti…» com as três contagens — ficou «4 equipamentos · 0
         contratos», como o desenho diz.
-- [ ] **PENDENTE:** Agendar Manutenção — entra na Agenda
+- [ ] Agendar Manutenção — **falta** entrar na Agenda (ver a secção 7)
 
 ## 10. COFRE (Crianças)
 - [x] Cofre — nas Tarefas, saldo, movimentos
 - [x] Pagar Semanada e bónus
-- [ ] **PENDENTE:** Semanada — campo escrevível com −/+ de 0,05 € (0,01 a 5,00 €)
-- [ ] **PENDENTE:** Semanada — pode ser paga em qualquer dia (tira de abreviaturas)
-- [ ] **PENDENTE:** Metas — recebem o que sobra do rendimento: +50 € por toque (só admin)
+- [x] Semanada — campo com −/+ de 0,05 € — de 0 a 5,00 €; o mínimo passou a 0 por decisão
+- [x] Semanada — pode ser paga em qualquer dia — tira «Pagar às»
+- [x] Metas — +50 € por toque (só admin) — `reforcarMeta`
 
 ## 11. PERFIL & DADOS
 - [x] Aspeto — sol, lua ou dispositivo
 - [x] Esquema de cor — apenas no avatar navbar, apenas para perfil ligado
-- [ ] **PENDENTE:** Modo criança — reduzido a tarefas e cofre, sem orçamento
-- [ ] **PENDENTE:** Dados — guardados no dispositivo, Repor Dados de Demonstração
-- [ ] **PENDENTE:** Terminar sessão — ícone no cabeçalho da folha de perfil
-- [ ] **PENDENTE:** Começar de zero — ver estados vazios, pede confirmação
-- [ ] **PENDENTE:** Casa nova — depois de Começar de Zero, folha de arranque
+- [x] Modo criança — tarefas e cofre, sem orçamento — guarda em `smoke.test.js`
+- [x] Repor Dados de Demonstração — com confirmação dos administradores; os dados vivem no servidor desde a 1.9.0
+- [x] Terminar sessão — ícone no cabeçalho do perfil — `Perfil.jsx`
+- [x] Começar de zero — pede confirmação — `ConfirmarAdministradores`
+- [ ] Casa nova — **falta** a folha de arranque depois de «Começar de Zero» (hoje mantém membros e papéis e fecha o perfil)
 
 ## 12. UI/UX DETALHES
-- [ ] **PENDENTE:** Confirmação — remover tarefa/artigo/evento/equipamento, repor demo
-- [ ] **PENDENTE:** Precisa de si — topo do Início, só o que exige decisão
-- [ ] **PENDENTE:** Resumo diário — no perfil, regra como frase, desligado fica uma linha
-- [ ] **PENDENTE:** Espaçamento — escala 2/4/8/16/24 px, enchimento 14/16 nos cartões
-- [ ] **PENDENTE:** Ícones — houseGear (Gestão), heartPulse (Saúde)
-- [ ] **PENDENTE:** Cor por membro — Rita violeta, Tomás cião, Léo azul, Mia azul-meia-noite
+- [x] Confirmação ao remover tarefa, artigo, evento, equipamento e ao repor a demonstração — `Confirm` em todos
+- [x] Precisa de Si — topo do Início — `Inicio.jsx`
+- [x] Resumo diário — a linha do perfil — o ENVIO continua por fazer (ver «Por fazer»)
+- [ ] Espaçamento — a escala e o enchimento 14/16 estão no `theme.js`; **falta** tirar os 46 `gap: 12` literais dos `.jsx`, e um guarda que o impeça
+- [x] Ícones — houseGear (Gestão), heartPulse (Saúde) — 1.4.1
+- [x] Cor por membro — `SEMENTES_DE_COR` em `theme.js`
 
 ## 13. SEGURANÇA & PAPÉIS
-- [ ] **PENDENTE:** PIN crianças — sem valor de fábrica, 5 tentativas = 1 min bloqueio
-- [ ] **PENDENTE:** Papéis — mudança pede confirmação, criança sobe a adulto, adulto nunca volta criança
-- [ ] **PENDENTE:** Ficha do membro — Membros e PIN, abre ficha com PIN e papel como linhas
+- [x] PIN das crianças — sem valor de fábrica, e bloqueio — dez PINs errados bloqueiam quinze minutos (1.14.0), no servidor
+- [ ] Papéis — as transições estão certas (`canChangeRole`); **falta** a confirmação da mudança (o mesmo da secção 4)
+- [x] Ficha do membro — PIN e papel como linhas — 1.4.2
 
 ## PRIORIDADE DE IMPLEMENTAÇÃO
 1. **Crítica (INVARIANTE #1):** ✅ Já feito — Navbar, separadores, header/footer
 2. **Alta (Funcionalidade Core):**
-   - [ ] Popup evento Google ao entrar
+   - [x] Eventos do Google ao entrar (noutra forma — ver secção 2)
    - [x] Papéis & Membros (admin pode mudar)
    - [x] Lojas
    - [x] Limite de envelope
