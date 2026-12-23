@@ -853,8 +853,8 @@ O que se afasta dela, e porquê:
   `design/painel-rotativo.dc.html`; era o desenho D de 1.21.0, só o dinheiro): item do menu
   entre Início e Dinheiro, ícone `painel`. `Cabecalho` «{dia}» / «Painel», com «Mover entre
   envelopes» (fantasma) e «Registar despesa» (principal). Por baixo, de cima para baixo:
-  - a **faixa geral**, 44 de altura, fundo do estado mais grave a 12 % e o texto em `xTexto`:
-    «N áreas urgentes · M a pedir atenção», ou «Está tudo bem na casa.»;
+  - os **sete círculos** (1.56.0: subiram para aqui, logo por baixo dos botões, e a faixa geral
+    «N áreas urgentes · M a pedir atenção» saiu), descritos mais abaixo;
   - o **palco**, `surface` com borda `divider`, raio `R.card`, altura mínima 600 (os círculos
     não saltam): uma linha de título (luz de 40, nome a 20/500, pastilha do estado e a frase a
     14/`text3`) e o pormenor da área — Dinheiro: o disponível a 40/500, o `GraficoDoRitmo` (220,

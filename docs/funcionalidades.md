@@ -669,7 +669,7 @@ oferece o que ele recusaria.
   extrato, metas, equipamentos).
 - O Painel (1.22.0) é uma página só do desktop, entre o Início e o Dinheiro: a casa toda num
   relance. Sete círculos, um por área, na cor do seu estado (urgente, atenção, tudo bem) e
-  ordenados por ela; por cima, à largura toda, o pormenor de UMA área de cada vez, que as setas,
+  ordenados por ela, logo por baixo dos botões (1.56.0); por baixo deles, à largura toda, o pormenor de UMA área de cada vez, que as setas,
   as teclas ← → ou um toque no círculo mudam. O Dinheiro é o que o Painel era em 1.21.0: o
   disponível, o ritmo do gasto (`GraficoDoRitmo`, só com as despesas datadas do servidor) e os
   envelopes com o total. Abaixo de 1200 px o separador cai no Dinheiro.

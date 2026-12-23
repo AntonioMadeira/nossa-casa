@@ -582,13 +582,14 @@ function DinheiroDesktop({ t, user, onEquip, onGestao, pedirNoEcra }) {
 // `design/painel-cinco-visuais.dc.html`, com o PALCO de
 // `design/painel-rotativo.dc.html`. Era (1.21.0) só o dinheiro do mês.
 //
-// Três andares, de cima para baixo:
-//   1. a faixa geral — quantas áreas estão urgentes e quantas pedem atenção;
+// Três andares, de cima para baixo (1.56.0: a faixa geral, que só dizia
+// quantas áreas estavam urgentes, saiu, e os círculos subiram para o cimo):
+//   1. os sete CÍRCULOS, um por área, na cor do estado, logo por baixo dos
+//      botões. Tocar num círculo leva-o ao palco;
 //   2. o PALCO, à largura toda, com UMA área de cada vez (o Dinheiro é o
 //      disponível, o ritmo do gasto e os envelopes com o total — o que era o
 //      Painel 1.21.0 inteiro);
-//   3. as setas (← →, e as teclas), e por baixo os sete CÍRCULOS, um por área,
-//      na cor do estado. Tocar num círculo leva-o ao palco.
+//   3. as setas (← →, e as teclas).
 //
 // A ordem dos círculos é a da urgência (vermelho, âmbar, verde), e o palco
 // abre no primeiro: abre no que precisa de si. A escolha guarda-se pela CHAVE
@@ -1065,9 +1066,6 @@ function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude, on
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
   });
-  const nErr = areas.filter(x => x.est === 'err').length;
-  const nWarn = areas.filter(x => x.est === 'warn').length;
-  const geral = corDoEstado(t, nErr ? 'err' : nWarn ? 'warn' : 'ok');
   const Palco = PALCOS[a.k];
   return (
     <>
@@ -1075,11 +1073,21 @@ function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude, on
         <BotaoFantasma t={t} label="Mover entre envelopes" icone="swap" onPress={() => pedir('mover')} />
         <BotaoPrincipal t={t} label="Registar despesa" onPress={() => pedir('despesa')} />
       </Cabecalho>
-      <View accessibilityRole="summary" style={{ minHeight: 44, borderRadius: R_INNER, backgroundColor: geral.fundo, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.lg }}>
-        <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: geral.texto }}>
-          {!nErr && !nWarn ? 'Está tudo bem na casa.'
-            : [nErr ? plural(nErr, 'área urgente', 'áreas urgentes') : '', nWarn ? `${nWarn} a pedir atenção` : ''].filter(Boolean).join(' · ')}
-        </Text>
+      {/* As áreas logo por baixo dos botões (1.56.0, «passa para baixo dos botões
+          Mover e Registar; remove a parte que diz 1 área urgente»): os sete
+          cartões contam e escolhem, e a faixa que só dizia quantas saiu. */}
+      <View style={{ flexDirection: 'row', gap: S.md }}>
+        {areas.map((x, n) => (
+          <Pressable key={x.k} onPress={() => setEscolha(x.k)} accessibilityRole="tab" accessibilityLabel={`${x.n}, ${PALAVRA_DO_ESTADO[x.est]}`}
+            accessibilityState={{ selected: n === i }} aria-selected={n === i}
+            style={({ hovered }) => ({ flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', gap: S.sm, paddingVertical: S.lg, paddingHorizontal: S.xs,
+              borderRadius: R_INNER, backgroundColor: t.surface, borderWidth: 2,
+              borderColor: n === i ? t.accent : hovered ? t.border : t.divider })}>
+            <Luz t={t} est={x.est} icone={x.icone} />
+            <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: n === i ? '600' : '500', color: t.text1 }}>{x.n}</Text>
+            <Pastilha t={t} est={x.est} />
+          </Pressable>
+        ))}
       </View>
       <View>
         <View style={{ minHeight: ALTURA_DO_PALCO, backgroundColor: t.surface, borderRadius: R_INNER, borderWidth: 1, borderColor: t.divider,
@@ -1104,19 +1112,6 @@ function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude, on
           </View>
           <Seta t={t} icone="caretRight" label="Área seguinte" onPress={() => mover(1)} />
         </View>
-      </View>
-      <View style={{ flexDirection: 'row', gap: S.md }}>
-        {areas.map((x, n) => (
-          <Pressable key={x.k} onPress={() => setEscolha(x.k)} accessibilityRole="tab" accessibilityLabel={`${x.n}, ${PALAVRA_DO_ESTADO[x.est]}`}
-            accessibilityState={{ selected: n === i }} aria-selected={n === i}
-            style={({ hovered }) => ({ flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', gap: S.sm, paddingVertical: S.lg, paddingHorizontal: S.xs,
-              borderRadius: R_INNER, backgroundColor: t.surface, borderWidth: 2,
-              borderColor: n === i ? t.accent : hovered ? t.border : t.divider })}>
-            <Luz t={t} est={x.est} icone={x.icone} />
-            <Text numberOfLines={1} style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: n === i ? '600' : '500', color: t.text1 }}>{x.n}</Text>
-            <Pastilha t={t} est={x.est} />
-          </Pressable>
-        ))}
       </View>
       <DinheiroMobile t={t} user={user} onGestao={onGestao} soFolhas pedido={pedido} />
     </>

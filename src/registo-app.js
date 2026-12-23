@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.55.0';
+export const APP_VERSION = '1.56.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -180,7 +180,7 @@ export const AREAS = [
     faz: [
       'No telemóvel e no tablet, o cabeçalho e o rodapé aparecem sempre, mesmo com folhas e diálogos abertos',
       'Num ecrã de 1200 px ou mais, no navegador, a app passa à versão desktop: um menu lateral fixo, o conteúdo ao centro, e os cinco ecrãs em listas calmas, com uma coluna de consulta à direita e o filtro «Quem» no menu — com os mesmos números e as mesmas ações do telemóvel',
-      'No computador, o Painel mostra a casa toda num relance: um círculo por área na cor do seu estado, e por cima o pormenor de uma de cada vez — o dinheiro do mês com o ritmo do gasto, as tarefas por pessoa, a saúde dos próximos dias, a lista por corredor, o dia na agenda, as garantias e os cofres',
+      'No computador, o Painel mostra a casa toda num relance: em cima um círculo por área na cor do seu estado, e por baixo o pormenor de uma de cada vez — o dinheiro do mês com o ritmo do gasto, as tarefas por pessoa, a saúde dos próximos dias, a lista por corredor, o dia na agenda, as garantias e os cofres',
       'A app das crianças também passa ao computador: um menu lateral com Tarefas, Compras e O Meu Cofre, e nas Tarefas o cofre ao lado',
       'Seis esquemas de cor e dois aspetos, por membro e não por casa',
       'Sem ligação, a app continua a funcionar: o que se escreve fica em fila e sobe depois',
@@ -198,6 +198,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.56.0', d: '23/12/2026', k: 'alterado', a: 'Início', t: 'No Painel do computador, os círculos das sete áreas passam para cima, logo por baixo de «Mover entre envelopes» e «Registar despesa», e o pormenor da área escolhida fica por baixo deles. A faixa que dizia quantas áreas estavam urgentes saiu' },
   { v: '1.55.0', d: '23/12/2026', k: 'alterado', a: 'Compras', t: 'No computador, o cimo da lista de compras tem dois botões só com ícone, alinhados com a coluna da direita: o «+» abre o campo de acrescentar (também com a tecla N; o Esc fecha-o) e o outro inicia as compras na loja. Quando se pára de escrever, o «+» do campo passa a um círculo cheio que acrescenta o artigo ao toque; o Enter continua a servir' },
   { v: '1.55.0', d: '23/12/2026', k: 'alterado', a: 'Compras', t: 'No computador, um artigo que a casa já comprou vai para o corredor onde estava, mesmo sem o escrever no fim do nome; um corredor escrito continua a mandar. E os artigos sem corredor aparecem num grupo «Sem corredor», na lista e no Painel, em vez de «-»' },
   { v: '1.55.0', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No computador, a estimativa diz «sem preços» quando a casa ainda não sabe o preço de nenhum artigo da lista, em vez de «~ 0,00 €», e conta os que faltam; o envelope sem valor no mês diz «por definir» em vez de «resta 0,00 €»; e «Está na altura» só aparece quando há alguma coisa a repor' },
