@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
 import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, dayLabel, evTime, plural, diaCurtoDaSemana } from '../format';
+import { dataDaChave, semanasEntre } from '../desktop/mesDaAgenda';
 
 import { Card, SectionTitle, Linha, Avatar, Empty, AddButton, Tap, usePaged, Pager, PastilhaVisibilidade, avatarDe, raioDoToque } from '../ui';
 import Icon from '../Icon';
@@ -13,14 +14,22 @@ import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
 
 // `abrir` é o id de um evento cuja folha de edição deve estar aberta à
 // chegada.
-export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, pedido = null }) {
+export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, pedido = null, dia = null, onDia = null }) {
   const { s, allEvents, membros: MEMBERS, podeVerEvento, podeEditarEvento, contasNaAgenda, diasDaCasaPara } = useStore();
   const [camadasAberta, setCamadasAberta] = useState(false);
   // O ano letivo a abrir já no formulário (o aviso do Painel, no computador).
   const [camadasAno, setCamadasAno] = useState(null);
-  const [open, setOpen] = useState(false);
-  const [ym, setYm] = useState({ y: TODAY.y, m: TODAY.m });
-  const [sel, setSel] = useState(null);
+  // O dia escolhido é comum ao telemóvel e ao computador (1.50.0, opção A de
+  // design/o-ecra-atravessa-os-1200.dc.html): vive na raiz da app, como o
+  // separador, e passa de um ecrã ao outro ao rodar o tablet ou estreitar a
+  // janela. Fora da semana de hoje, a Agenda abre já no «Ver mês» desse mês.
+  // Sem `onDia` (as folhas que o computador monta), é deste ecrã só.
+  const diaInicial = onDia ? dataDaChave(dia) : null;
+  const [open, setOpen] = useState(!!diaInicial && semanasEntre(new Date(TODAY.y, TODAY.m, TODAY.d), diaInicial) !== 0);
+  const [ym, setYm] = useState(diaInicial ? { y: diaInicial.getFullYear(), m: diaInicial.getMonth() } : { y: TODAY.y, m: TODAY.m });
+  const [selLocal, setSelLocal] = useState(null);
+  const sel = onDia ? dia : selLocal;
+  const setSel = onDia || setSelLocal;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [googleSheetOpen, setGoogleSheetOpen] = useState(false);
   const [preFillDay, setPreFillDay] = useState(null);

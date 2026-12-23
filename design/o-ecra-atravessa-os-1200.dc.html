@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — o estado do ecrã ao atravessar os 1200 px (23/12/2026)</title>
+<style>
+  :root { --acento:#722ED1; --act-bg:#F3ECFB; --act-brd:#B48BE6; --act-fg:#5B1FAD; --pagina:#F5F6FA; --borda:#E3E6EE; --divisor:#EEF0F4;
+          --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --rita:#722ED1; --tomas:#08979C; --leo:#1890FF; --mia:#011B58; --perde:#C62828; --fica:#2E7D32; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; font-size:14px; }
+  .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; vertical-align:middle; }
+  .cena { display:flex; gap:18px; align-items:center; }
+  .seta { font-size:13px; color:var(--texto3); text-align:center; width:110px; line-height:1.4; } .seta b { display:block; font-size:28px; color:var(--texto2); }
+  /* computador */
+  .pc { width:560px; height:330px; border:1px solid var(--borda); border-radius:10px; overflow:hidden; display:flex; background:var(--pagina); font-size:11px; }
+  .pc .menu { width:120px; background:#fff; border-right:1px solid var(--borda); padding:10px 8px; }
+  .pc .menu div { padding:5px 6px; border-radius:6px; } .pc .menu .on { background:var(--act-bg); color:var(--act-fg); font-weight:600; }
+  .pc .menu .q { margin-top:8px; color:var(--texto3); font-size:10px; padding-left:6px; }
+  .pc .menu .p { display:flex; align-items:center; gap:6px; } .pc .menu .p i { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .pc .menu .p.on { background:var(--act-bg); }
+  .pc .palco { flex:1; padding:10px 14px; }
+  .pc .sobre { color:var(--act-fg); font-size:10px; } .pc h3 { margin:2px 0 8px; font-size:16px; font-weight:500; }
+  .pc .sem { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .pc .sem > div { border-bottom:2px solid var(--borda); padding:2px 2px 4px; font-size:10px; color:var(--texto3); } .pc .sem b { font-size:14px; color:var(--texto); font-weight:500; }
+  .pc .sem .mk { background:var(--act-bg); border-bottom-color:var(--act-brd); border-radius:6px 6px 0 0; } .pc .sem .mk b { color:var(--act-fg); }
+  .pc .ev { margin-top:6px; background:#fff; border:1px solid var(--divisor); border-left:3px solid var(--leo); border-radius:6px; padding:3px 5px; font-size:10px; }
+  /* telemóvel */
+  .tel { width:200px; height:400px; border:6px solid #2B2F3A; border-radius:26px; overflow:hidden; background:var(--pagina); font-size:10px; display:flex; flex-direction:column; }
+  .tel .cab { background:#241239; color:#fff; padding:10px 10px 8px; } .tel .cab b { font-size:14px; display:block; } .tel .cab small { opacity:.75; }
+  .tel .corpo { flex:1; padding:8px; overflow:hidden; }
+  .tel .rod { height:34px; background:#fff; border-top:1px solid var(--borda); display:flex; justify-content:space-around; align-items:center; font-size:8px; color:var(--texto3); }
+  .tel .rod .on { color:var(--act-fg); font-weight:700; }
+  .bolas { display:flex; gap:5px; margin-bottom:8px; } .bolas span { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:9px; font-weight:700; }
+  .bolas .todos { width:auto; padding:0 6px; border-radius:11px; background:#DDD; color:var(--texto2); } .bolas .todos.on { background:var(--acento); color:#fff; }
+  .bolas .on { outline:2px solid var(--acento); outline-offset:1px; }
+  .lin { background:#fff; border:1px solid var(--divisor); border-radius:6px; padding:5px 6px; margin-bottom:4px; }
+  .lin small { color:var(--texto3); display:block; }
+  .tira { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; background:#fff; border-radius:8px; padding:6px 4px; margin-bottom:6px; text-align:center; }
+  .tira div { padding:3px 0; border-radius:5px; } .tira .on { background:var(--acento); color:#fff; font-weight:700; }
+  .mes { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; background:#fff; border-radius:8px; padding:6px 4px; margin-bottom:6px; text-align:center; font-size:9px; }
+  .mes div { padding:3px 0; border-radius:5px; } .mes .on { background:var(--acento); color:#fff; font-weight:700; } .mes .t { grid-column:span 7; font-weight:600; font-size:10px; margin-bottom:2px; }
+  .tit { font-weight:600; color:var(--act-fg); margin:6px 0 4px; }
+  .nota { font-size:12.5px; line-height:1.5; margin-top:12px; } .nota li { margin-bottom:3px; }
+  .perde { color:var(--perde); font-weight:600; } .fica { color:var(--fica); font-weight:600; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; margin-bottom:24px; } td, th { border:1px solid var(--borda); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--pagina); }
+</style>
+</head>
+<body>
+<h1>O estado do ecrã ao atravessar os 1200 px</h1>
+<p class="sub">Acontece quando se roda um tablet (um iPad tem 1366 deitado e 1024 de pé) ou se estreita a janela do navegador:
+a app troca o ecrã do computador pelo do telemóvel, ou o contrário. Medido no código, a 23/12/2026:</p>
+<table><tr><th>O quê</th><th>Hoje</th><th>Porquê</th></tr>
+<tr><td>A página (Início, Tarefas, Agenda…)</td><td class="fica">fica</td><td>o separador vive na raiz da app, comum aos dois. Só o Painel, que o telemóvel não tem, cai no Dinheiro.</td></tr>
+<tr><td>O filtro de pessoa</td><td class="perde">perde-se</td><td>são dois: o «Quem» do menu lateral (Tarefas e Agenda) e as bolas das Tarefas no telemóvel.</td></tr>
+<tr><td>O dia / a semana da Agenda</td><td class="perde">perde-se</td><td>o telemóvel guarda o dia tocado; o computador, a semana à vista e o dia marcado. Um não passa ao outro.</td></tr>
+<tr><td>Uma folha aberta, a meio de escrever</td><td class="perde">perde-se, com o texto</td><td>cada ecrã monta as suas folhas; ao trocar, a folha fecha e o que se escreveu vai com ela.</td></tr></table>
+
+<section class="q">
+  <h2>Hoje — no computador, o Léo escolhido e a semana de 28/12 com o dia 30 marcado; a janela estreita-se</h2>
+  <div class="cena">
+    <div class="pc"><div class="menu"><div>Início</div><div>Tarefas</div><div class="on">Agenda</div><div class="q">Quem</div>
+      <div class="p"><i style="background:var(--tomas)"></i>Tomás</div><div class="p on"><i style="background:var(--leo)"></i>Léo</div><div class="p"><i style="background:var(--mia)"></i>Mia</div></div>
+      <div class="palco"><div class="sobre">28/12/2026 – 03/01/2027</div><h3>Agenda · Léo</h3>
+        <div class="sem"><div><b>28</b> Seg</div><div><b>29</b> Ter</div><div class="mk"><b>30</b> Qua</div><div><b>31</b> Qui</div><div><b>1</b> Sex</div><div><b>2</b> Sáb</div><div><b>3</b> Dom</div>
+          <div></div><div></div><div><div class="ev">17:00 Natação do Léo</div></div><div></div><div></div><div></div><div></div></div></div></div>
+    <div class="seta"><b>→</b>a janela passa a 1000 px</div>
+    <div class="tel"><div class="cab"><b>Agenda</b><small>21 – 27 de dezembro</small></div><div class="corpo">
+      <div class="tira"><div>S<br>21</div><div>T<br>22</div><div class="on">Q<br>23</div><div>Q<br>24</div><div>S<br>25</div><div>S<br>26</div><div>D<br>27</div></div>
+      <div class="tit">Hoje · Quarta, 23/12</div><div class="lin">08:40 Levar o Léo<small>Tomás</small></div><div class="lin">15:30 Ballet da Mia<small>Rita</small></div><div class="lin">09:00 Reunião de pais<small>Rita e Tomás</small></div></div>
+      <div class="rod"><span>Início</span><span>Dinheiro</span><span>Tarefas</span><span>Compras</span><span class="on">Agenda</span></div></div>
+  </div>
+  <ul class="nota"><li><span class="perde">Volta a hoje</span> — o dia 30 e a semana de 28/12 desaparecem.</li>
+    <li><span class="perde">O Léo desaparece</span> — e nas Tarefas volta a «Todos».</li></ul>
+</section>
+
+<section class="q">
+  <h2>A — O filtro de pessoa e o dia passam de um ecrã ao outro <span class="rec">recomendada</span></h2>
+  <p>Os dois sobem para a raiz da app, como já está o separador: um «quem» só (o «Quem» do menu e as bolas das Tarefas
+  passam a ser o mesmo) e um «dia» só (o dia tocado no telemóvel é o dia marcado no computador, e a semana à vista é a
+  dele). Vivem enquanto a app está aberta — não se guardam, como hoje não se guardam. A escolha «Semana · Mês» do
+  computador continua a ser só dele.</p>
+  <div class="cena">
+    <div class="pc"><div class="menu"><div>Início</div><div>Tarefas</div><div class="on">Agenda</div><div class="q">Quem</div>
+      <div class="p"><i style="background:var(--tomas)"></i>Tomás</div><div class="p on"><i style="background:var(--leo)"></i>Léo</div><div class="p"><i style="background:var(--mia)"></i>Mia</div></div>
+      <div class="palco"><div class="sobre">28/12/2026 – 03/01/2027</div><h3>Agenda · Léo</h3>
+        <div class="sem"><div><b>28</b> Seg</div><div><b>29</b> Ter</div><div class="mk"><b>30</b> Qua</div><div><b>31</b> Qui</div><div><b>1</b> Sex</div><div><b>2</b> Sáb</div><div><b>3</b> Dom</div>
+          <div></div><div></div><div><div class="ev">17:00 Natação do Léo</div></div><div></div><div></div><div></div><div></div></div></div></div>
+    <div class="seta"><b>⇄</b>nos dois sentidos</div>
+    <div class="tel"><div class="cab"><b>Agenda</b><small>dezembro de 2026</small></div><div class="corpo">
+      <div class="mes"><div class="t">Dezembro de 2026</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div><div>27</div><div>28</div><div>29</div><div class="on">30</div><div>31</div><div></div><div></div><div></div></div>
+      <div class="tit">Quarta, 30/12</div><div class="lin">17:00 Natação do Léo<small>Rita · Léo</small></div></div>
+      <div class="rod"><span>Início</span><span>Dinheiro</span><span>Tarefas</span><span>Compras</span><span class="on">Agenda</span></div></div>
+    <div class="tel"><div class="cab"><b>Tarefas</b><small>semana de 21/12</small></div><div class="corpo">
+      <div class="bolas"><span class="todos">Todos</span><span style="background:var(--rita)">R</span><span style="background:var(--tomas)">T</span><span class="on" style="background:var(--leo)">L</span><span style="background:var(--mia)">M</span></div>
+      <div class="tit">Léo</div><div class="lin">Pôr o lixo na rua<small>hoje às 20:30</small></div><div class="lin">Arrumar a mochila<small>hoje às 21:00</small></div></div>
+      <div class="rod"><span>Início</span><span>Dinheiro</span><span class="on">Tarefas</span><span>Compras</span><span>Agenda</span></div></div>
+  </div>
+  <ul class="nota"><li><span class="fica">A Agenda abre no dia 30</span>: fora da semana de hoje, o «Ver mês» abre nesse mês com o dia escolhido.</li>
+    <li><span class="fica">As Tarefas continuam no Léo</span>, e ao voltar ao computador o «Quem» continua no Léo.</li>
+    <li>Ao contrário: o dia tocado no telemóvel vira a semana dele, com o dia marcado — o mesmo que o «Mês» faz hoje.</li>
+    <li><span class="perde">Uma folha aberta continua a fechar-se</span> ao trocar. Fica escrito no TAREFAS.</li></ul>
+</section>
+
+<section class="q">
+  <h2>B — A, e também a folha aberta, com o que se escreveu</h2>
+  <p>As folhas passam a ser montadas uma só vez, na raiz, e os dois ecrãs pedem-nas em vez de as terem cada um. É a única forma
+  de uma folha sobreviver à troca sem guardar o rascunho campo a campo. Mexe em todas as folhas que os ecrãs do computador
+  abrem através dos do telemóvel (as Tarefas, a Agenda, as Compras, o Dinheiro) e na forma como se pedem — o trabalho é de
+  outra ordem, e o risco também: é a árvore da app (INVARIANTE #1).</p>
+  <ul class="nota"><li>Resolve o caso pior — perder texto escrito —, que só acontece se se rodar o tablet a meio de escrever.</li>
+    <li>Pode fazer-se depois da A, sem a desfazer.</li></ul>
+</section>
+
+<section class="q">
+  <h2>C — Fica como está</h2>
+  <p>Nada muda; a linha do TAREFAS passa a «decidido», com o que se perde escrito.</p>
+</section>
+</body>
+</html>

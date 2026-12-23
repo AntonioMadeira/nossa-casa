@@ -23,3 +23,12 @@ export const grelhaDoMes = (ano, mes) => {
 // Quantas semanas vão da semana de `de` à semana de `ate`. Arredonda, porque
 // uma mudança de hora faz de uma semana 167 ou 169 horas.
 export const semanasEntre = (de, ate) => Math.round((segundaDe(ate) - segundaDe(de)) / (7 * 864e5));
+
+// A data de uma chave de dia (`d2026-12-30`), ou null.
+export const dataDaChave = (k) => {
+  const m = /^d(\d{4})-(\d{2})-(\d{2})$/.exec(k || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+};
+
+// Quantos meses vão do mês de `de` ao mês de `ate`.
+export const mesesEntre = (de, ate) => (ate.getFullYear() - de.getFullYear()) * 12 + ate.getMonth() - de.getMonth();

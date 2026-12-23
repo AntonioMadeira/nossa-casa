@@ -38,14 +38,18 @@ export const URG = [
 
 // `abrir` é o id de uma tarefa cuja folha de gestão deve estar aberta à
 // chegada — é o que faz uma tarefa tocada no Início levar àquela tarefa.
-export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = null }) {
+export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = null, quem = null, onQuem = null }) {
   const st = useStore();
   const { s, set, allTasks, dueOf, isRecurring, removerTarefa, membros: MEMBERS,
           membrosDaCasa, criancas, pontosNasTarefas, editarTarefa, mudarUrgencia, mudarPrazo,
           trocasDeHoje, desfazerTroca, deNome, estadoDaTarefa, arquivarTarefa, alternarRotacao } = st;
   // As trocas de tarefas entre as crianças, de hoje — um adulto vê e anula.
   const trocas = trocasDeHoje();
-  const [filter, setFilter] = useState('Todos');
+  // O filtro de pessoa é o «Quem» do menu lateral do computador (1.50.0): um
+  // só, na raiz da app, e passa de um ecrã ao outro. `null` lá é «Todos» cá.
+  const [filterLocal, setFilterLocal] = useState('Todos');
+  const filter = onQuem ? (quem || 'Todos') : filterLocal;
+  const setFilter = onQuem ? (v) => onQuem(v === 'Todos' ? null : v) : setFilterLocal;
   const [manage, setManage] = useState(abrir || null);
   React.useEffect(() => { if (abrir) { setManage(abrir); setRascunho({ title: null, pts: null, notas: null }); } }, [abrir]);
   const [sheetOpen, setSheetOpen] = useState(false);

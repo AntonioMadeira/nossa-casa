@@ -145,9 +145,12 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       não precisavam de credencial verdadeira — o `/ligar` só monta o endereço; a prova põe um
       cliente Google inventado quando o servidor não tem nenhum, e repõe-no no fim.
 - [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
-- [ ] **Desktop — o que ficou de fora**: o estado do ecrã (filtro de pessoa,
-      página, dia escolhido) perde-se ao atravessar os 1200 px, porque são dois ecrãs; a app da
-      criança não tem versão desktop.
+- [ ] **Desktop — o que ficou de fora**: uma folha aberta fecha-se ao atravessar os 1200 px, com o
+      que se escreveu (opção B de `design/o-ecra-atravessa-os-1200.dc.html`: as folhas montadas uma
+      vez, na raiz); a app da criança não tem versão desktop.
+- [x] **O filtro de pessoa e o dia da Agenda atravessam os 1200 px** (1.50.0, opção A de
+      `design/o-ecra-atravessa-os-1200.dc.html`): vivem na raiz da app, ao lado do separador. A
+      página já ficava — esta linha dizia que se perdia, e não se perdia.
 - [x] **Os botões do computador ficam com canto de 16, e não em pílula** — decidido a 23/12/2026
       com `design/botoes-em-pilula-no-computador.dc.html` (opção A). Não era uma falha: é a regra
       de 07/09/2026, uma forma só para tudo o que se toca, nos dois aparelhos. Num botão de 36 a

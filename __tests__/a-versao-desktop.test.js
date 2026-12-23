@@ -176,7 +176,8 @@ describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.
   it('o «Quem» do menu filtra as Tarefas e a Agenda', () => {
     expect(desk).toMatch(/const FILTRAM_POR_PESSOA = \['tarefas', 'agenda'\];/);
     expect(desk).toMatch(/<TarefasDesktop \{\.\.\.props\} quem=\{quem\} \/>/);
-    expect(desk).toMatch(/<AgendaDesktop \{\.\.\.props\} quem=\{quem\} \/>/);
+    // Desde a 1.50.0 leva também o dia escolhido, comum ao telemóvel.
+    expect(desk).toMatch(/<AgendaDesktop \{\.\.\.props\} quem=\{quem\} dia=\{props\.diaDaAgenda\} onDia=\{props\.onDiaDaAgenda\} \/>/);
   });
 
   const { lerEntradaRapida } = require('../src/desktop/entradaRapida');

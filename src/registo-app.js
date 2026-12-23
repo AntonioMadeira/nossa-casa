@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.49.0';
+export const APP_VERSION = '1.50.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -108,6 +108,7 @@ export const AREAS = [
       'Um dia sem nada mostra os próximos cinco eventos',
       'No computador, a semana é uma grelha de sete colunas; as férias da escola são uma faixa que atravessa os dias que ocupam',
       'No computador, «Semana · Mês» muda para o mês inteiro: os dias todos do mesmo tamanho, até três linhas em cada um e «+N» para o resto. Tocar num dia abre a semana dele. A escolha fica guardada neste computador',
+      'Ao rodar o tablet ou estreitar a janela, a pessoa escolhida e o dia passam do ecrã do computador ao do telemóvel, e ao contrário',
       'Uma data que já passou avisa, ao marcar',
       'Os feriados nacionais, o do concelho (qualquer um dos 308), as férias da escola e os aniversários aparecem como dias inteiros; cada um escolhe os seus em «escola, feriados e aniversários»',
       'O calendário escolar de cada ano escreve-o um adulto, em «escola, feriados e aniversários», com as datas do despacho; a partir de julho, o Início lembra o ano que falta',
@@ -196,6 +197,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.50.0', d: '23/12/2026', k: 'corrigido', a: 'Agenda', t: 'Ao rodar o tablet ou estreitar a janela do navegador, a app troca o ecrã do computador pelo do telemóvel — e perdia a pessoa escolhida e o dia da Agenda. Agora passam de um ecrã ao outro: o «Quem» do menu lateral é o filtro das Tarefas no telemóvel, e o dia escolhido abre na Agenda do outro lado. Uma folha aberta continua a fechar-se ao trocar' },
   { v: '1.49.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'No visual novo, os botões que tinham ficado com os cantos de sempre passaram a ter os cantos largos dos outros: o «Cancelar» e o «Apagar» das confirmações, os botões pequenos das listas («Reforçar», «Pagar»…), as setas do calendário e das páginas, o «−» e o «+» dos números e os dias do «Ver mês». O visual de sempre não muda' },
   { v: '1.48.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'No visual novo, os campos — de texto, de data, de escolha, a caixa das notas — passaram a ter os cantos largos dos botões e das linhas, em todas as folhas. Tinham ficado com os cantos de sempre, e a mesma folha mostrava as duas formas. O visual de sempre não muda' },
   { v: '1.47.0', d: '23/12/2026', k: 'novo', a: 'Agenda', t: 'No computador, a Agenda vê o mês: «Semana · Mês» no cabeçalho. Os dias têm todos o mesmo tamanho, e o texto encolhe-se em vez de os alargar — a hora e o título numa linha, as férias numa faixa, «+N» para o que não cabe. Tocar num dia abre a semana dele, com o dia marcado. A escolha fica guardada neste computador' },

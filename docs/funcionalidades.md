@@ -636,6 +636,8 @@ oferece o que ele recusaria.
 - E vê o mês (1.47.0): «Semana · Mês» no cabeçalho. Os dias têm todos o mesmo tamanho e o texto
   corta-se para caber; o que não cabe é «+N». Tocar num dia abre a semana dele. A escolha fica
   guardada no computador, não na casa.
+- Ao rodar o tablet ou estreitar a janela (1.50.0), a pessoa escolhida e o dia da Agenda passam de
+  um ecrã ao outro. Uma folha aberta ainda se fecha ao trocar.
 - Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações
   abrem as MESMAS folhas: cada ecrã do telemóvel monta-se com `soFolhas` (só as folhas) e o
   `pedido` diz qual abrir. O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.

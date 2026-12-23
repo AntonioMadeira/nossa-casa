@@ -14,7 +14,7 @@ import { lerEntradaRapida } from './entradaRapida';
 import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
 import { estadoDoArtigo, daIda, porApanhar } from '../compras-estado';
 import GraficoDoRitmo from './GraficoDoRitmo';
-import { grelhaDoMes, semanasEntre } from './mesDaAgenda';
+import { grelhaDoMes, semanasEntre, dataDaChave, mesesEntre } from './mesDaAgenda';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import { contaDosPassos } from '../sheets/PartesDaTarefa';
@@ -1396,13 +1396,20 @@ const MEIO_INTERVALO = S.sm;
 // Nenhum evento é alvo dentro dela (erro #6) — abrem-se na semana.
 const ALTURA_DO_DIA = 132;
 const LINHAS_DO_DIA = 3;   // faixa da casa + eventos, antes do «+N»
-function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem }) {
+function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem, dia = null, onDia = null }) {
   const st = useStore();
   const { allEvents, membros, s, set } = st;
   const emMes = !!s.agendaEmMes;
-  const [deslocamento, setDeslocamento] = useState(0);   // semanas a partir desta
-  const [mesDesloc, setMesDesloc] = useState(0);         // meses a partir deste
-  const [marcado, setMarcado] = useState(null);          // o dia de onde se veio, do mês
+  // O dia marcado é o dia escolhido do telemóvel (1.50.0, opção A de
+  // design/o-ecra-atravessa-os-1200.dc.html): comum aos dois, na raiz da app.
+  // Ao chegar, a semana e o mês à vista são os dele. As setas limpam-no.
+  const diaInicial = onDia ? dataDaChave(dia) : null;
+  const hojeD = new Date(TODAY.y, TODAY.m, TODAY.d);
+  const [deslocamento, setDeslocamento] = useState(diaInicial ? semanasEntre(hojeD, diaInicial) : 0);   // semanas a partir desta
+  const [mesDesloc, setMesDesloc] = useState(diaInicial ? mesesEntre(hojeD, diaInicial) : 0);          // meses a partir deste
+  const [marcadoLocal, setMarcadoLocal] = useState(null);
+  const marcado = onDia ? dia : marcadoLocal;             // o dia de onde se veio
+  const setMarcado = onDia || setMarcadoLocal;
   const [pedido, setPedido] = useState(null);
   const [abrir, setAbrir] = useState(null);
   const abrirEvento = (id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); };
@@ -1645,15 +1652,18 @@ export default function DesktopShell(props) {
   const { t, user, tab, irPara, vista, caminho, membros, nomeDaCasa, onPerfil, pesquisa, resultados, sobreposicoes } = props;
   const st = useStore();
   const largura = larguraDoConteudo(useWindowDimensions().width);
-  // O «Quem» do menu lateral: filtra as Tarefas e a Agenda.
-  const [quem, setQuem] = useState(null);
+  // O «Quem» do menu lateral: filtra as Tarefas e a Agenda. Desde a 1.50.0
+  // vive na raiz da app e é o mesmo filtro das Tarefas do telemóvel.
+  const [quemLocal, setQuemLocal] = useState(null);
+  const quem = props.setQuem ? props.quem : quemLocal;
+  const setQuem = props.setQuem || setQuemLocal;
   const ecras = {
     inicio: () => <InicioDesktop {...props} go={irPara} />,
     painel: () => <PainelDesktop {...props} />,
     dinheiro: () => <DinheiroDesktop {...props} />,
     tarefas: () => <TarefasDesktop {...props} quem={quem} />,
     compras: () => <ComprasDesktop {...props} go={irPara} />,
-    agenda: () => <AgendaDesktop {...props} quem={quem} />,
+    agenda: () => <AgendaDesktop {...props} quem={quem} dia={props.diaDaAgenda} onDia={props.onDiaDaAgenda} />,
   };
   // As contagens do menu — o que está por fazer em cada área, e mais nada.
   const ativas = st.allTasks().filter(x => !st.estadoDaTarefa(x).arquivada

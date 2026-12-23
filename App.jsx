@@ -114,6 +114,13 @@ function Shell() {
   const sysDark = useColorScheme() === 'dark';
   const [user, setUser] = useState(null);      // nome do membro ligado
   const [tab, setTab] = useState('inicio');
+  // O filtro de pessoa e o dia escolhido da Agenda (1.50.0, opção A de
+  // design/o-ecra-atravessa-os-1200.dc.html). Vivem aqui, como o separador,
+  // para passarem de um ecrã ao outro ao atravessar os 1200 px: eram estado
+  // de cada ecrã e perdiam-se ao rodar o tablet. Não se guardam.
+  const [quem, setQuem] = useState(null);
+  const [diaDaAgenda, setDiaDaAgenda] = useState(null);
+  useEffect(() => { setQuem(null); setDiaDaAgenda(null); }, [user]);
   // A pesquisa global (13/09/2026, opção A de design/pesquisa-global.dc.html):
   // `null` é «fechada»; uma string é o que está escrito no campo do cabeçalho
   // do Início, mesmo vazia. Enquanto estiver aberta, o conteúdo do Início são os
@@ -1001,6 +1008,7 @@ function Shell() {
   if (isDesktop) {
     return (
       <DesktopShell t={t} user={user} tab={tab} vista={V} caminho={caminhoDasVistas} membros={MEMBERS} nomeDaCasa={nomeDaCasa}
+        quem={quem} setQuem={setQuem} diaDaAgenda={diaDaAgenda} onDiaDaAgenda={setDiaDaAgenda}
         irPara={(k) => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(k); }}
         onPerfil={() => { setPesquisa(null); fecharVistas(); setPerfil(true); }}
         pesquisa={pesquisa} setPesquisa={(v) => setPesquisa(v || null)}
@@ -1359,7 +1367,8 @@ function Shell() {
                   onIda={() => setIda(true)}
                   abrir={abrirNoTab && abrirNoTab.tab === tab ? abrirNoTab.id : null}
                   abrirImportar={tab === 'agenda' && importarNaAgenda}
-                  onImportarAberto={() => setImportarNaAgenda(false)} />}
+                  onImportarAberto={() => setImportarNaAgenda(false)}
+                  quem={quem} onQuem={setQuem} dia={diaDaAgenda} onDia={setDiaDaAgenda} />}
         </AcaoDoEcra.Provider>
         </ScrollView>
         )}

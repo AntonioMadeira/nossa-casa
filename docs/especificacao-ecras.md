@@ -783,6 +783,13 @@ O que se afasta dela, e porquê:
   cabeça desse dia em `actBg` e régua `actBrd`. Os dias dos meses ao lado mostram só o número em
   `text3`, sem caixa nem alvo. A escolha guarda-se em `agendaEmMes` (local, neste aparelho).
   Medido: a 1440 cada célula tem 149,7 px, a 1920 tem 218,3 — iguais nas 31.
+- **Atravessar os 1200 px** (1.50.0, opção A de `design/o-ecra-atravessa-os-1200.dc.html`): o filtro
+  de pessoa (`quem`) e o dia escolhido da Agenda (`diaDaAgenda`) vivem na raiz da app, ao lado do
+  separador, e não se guardam. O «Quem» do menu lateral é o filtro das bolas das Tarefas do
+  telemóvel (`null` é «Todos»). O dia escolhido no telemóvel é o dia marcado no computador, que
+  abre na semana e no mês dele; no telemóvel, um dia fora da semana de hoje abre o «Ver mês»
+  nesse mês. As setas do computador limpam-no. Recomeçam a `null` quando muda quem entrou. Uma
+  folha aberta continua a fechar-se ao trocar de ecrã (opção B, por decidir).
 - **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto de 9 (desde a 1.33.5 — 22 % do lado,
   a proporção do ícone de app; era `RAIO_LINHA`, 16, e lia-se quase um círculo) e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
   «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.
