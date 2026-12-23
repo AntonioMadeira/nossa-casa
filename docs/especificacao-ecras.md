@@ -740,7 +740,7 @@ O que se afasta dela, e porquê:
 - **Marca de água no desktop** (1.20.5): a `MarcaDeAgua` do telemóvel (opacidade
   `OPACIDADE_DA_MARCA`, 0,05), com 440 px, primeiro filho de uma `View` à volta do scroll do
   conteúdo — fica parada ao centro, por trás, e não apanha toque.
-- **Agenda no desktop, a grelha da semana** (1.42.0, opção B de `design/agenda-grelha-semana.dc.html`;
+- **Agenda no desktop, a grelha da semana** (1.43.0, opção B de `design/agenda-grelha-semana.dc.html`;
   substitui a lista por dias e a coluna lateral): sete colunas `flex: 1`, sem `gap` — cada uma com
   4 de cada lado (8 entre duas). Cabeça de cada dia: o número a 22/500 (`text1`; hoje `actFg`), o
   dia a 13 em `text3` («Qua · hoje» a 600 em `actFg`) e uma régua de 2 em `border` (hoje `titulo`).

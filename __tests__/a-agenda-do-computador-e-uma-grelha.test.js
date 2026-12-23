@@ -1,5 +1,5 @@
 /**
- * A Agenda do computador é uma grelha da semana (1.42.0, 23/12/2026).
+ * A Agenda do computador é uma grelha da semana (1.43.0, 23/12/2026).
  *
  * Opção B de `design/agenda-grelha-semana.dc.html`. Com o conteúdo a crescer
  * até 1680 (1.41.3), a lista do telemóvel deixava 1200 px entre o nome do

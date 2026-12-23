@@ -115,7 +115,7 @@ export const CAMADAS_POR_OMISSAO = { nacionais: true, municipal: '', escola: tru
 // que encheriam a lista de grupos vazios. `criancas` são os nomes das crianças
 // da casa, para a linha dizer a quem diz respeito.
 //
-// `cobrir` (1.42.0, a grelha da semana no computador): uma interrupção aparece
+// `cobrir` (1.43.0, a grelha da semana no computador): uma interrupção aparece
 // UMA vez em qualquer intervalo que toque — no primeiro dia dela que lá cabe —,
 // e leva o `ate`, para a grelha a desenhar como uma faixa até ao fim. Sem ele,
 // a lista de sempre: o primeiro dia e hoje.

@@ -1343,7 +1343,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
 // ── Agenda ───────────────────────────────────────────────────────────────────
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const vaiAo = (e, quem) => !quem || e.owner === quem || String(e.who || '').split(/,\s*|\s+e\s+/).includes(quem);
-// ⚠ A GRELHA DA SEMANA (1.42.0, 23/12/2026, opção B de
+// ⚠ A GRELHA DA SEMANA (1.43.0, 23/12/2026, opção B de
 // `design/agenda-grelha-semana.dc.html`, «faz a grelha de 7 colunas na app»).
 // Era a lista do telemóvel, um dia por secção — e com o conteúdo a 1680 (1.41.3)
 // o nome do evento e os detalhes ficavam a 1200 px um do outro. Agora:

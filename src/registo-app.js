@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.42.0';
+export const APP_VERSION = '1.43.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -194,7 +194,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
-  { v: '1.42.0', d: '23/12/2026', k: 'alterado', a: 'Agenda', t: 'No computador, a semana é uma grelha de sete colunas, um dia em cada uma, com os eventos pela hora. Os feriados, as férias da escola e os aniversários vão numa faixa por cima, que atravessa os dias que ocupam: as férias do Natal são uma barra só, e aparecem em todas as semanas que tocam. Quem tem quantos eventos, os feriados e escola e a importação da Google passaram para uma linha por cima da grelha, e cada dia tem o seu «Agendar». No telemóvel e no tablet a Agenda continua uma lista' },
+  { v: '1.43.0', d: '23/12/2026', k: 'alterado', a: 'Agenda', t: 'No computador, a semana é uma grelha de sete colunas, um dia em cada uma, com os eventos pela hora. Os feriados, as férias da escola e os aniversários vão numa faixa por cima, que atravessa os dias que ocupam: as férias do Natal são uma barra só, e aparecem em todas as semanas que tocam. Quem tem quantos eventos, os feriados e escola e a importação da Google passaram para uma linha por cima da grelha, e cada dia tem o seu «Agendar». No telemóvel e no tablet a Agenda continua uma lista' },
   { v: '1.41.4', d: '23/12/2026', k: 'corrigido', a: 'Gestão da Casa', t: 'Na casa de demonstração, a recusa diz o que se tentou — mudar o papel de um membro, o nome dele, o nome da casa, acrescentar ou tirar alguém. Era uma frase só, «para acrescentar ou remover membros», mesmo para quem mudava um papel' },
   { v: '1.41.3', d: '23/12/2026', k: 'alterado', a: 'A App', t: 'No computador, num ecrã maior, o conteúdo ocupa mais da janela: cresce com ela até 1680 px, em vez de ficar sempre nos 1120 ao centro. Até cerca de 1470 px de janela nada muda' },
   { v: '1.41.2', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, os diálogos de confirmação escurecem a janela toda, como as folhas. Até aqui o escurecido era uma faixa ao meio, da largura do telemóvel, e o resto da janela ficava por tapar' },
