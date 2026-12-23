@@ -341,7 +341,10 @@ quem pôs. **É opcional** (12/09/2026, `design/ementa-opcional.dc.html`, A e C)
 Gestão da Casa desliga-a para toda a casa — a secção sai daqui e o «Jantar de hoje» sai da app da
 criança, os pratos ficam. Ligada, mostra só os dias com jantar; sem nenhum é uma linha só,
 «Planear a semana», que abre os sete dias. Secções com os artigos; o lápis abre *Gerir Artigo* (adiar,
-remover, ordem). **Artigos Habituais**. **Últimas 10 compras** com média. **Acrescentar artigo** e
+remover, ordem). **Adiar** (1.42.0): o artigo fica na lista, numa secção «Para a Próxima Ida»
+no fim, mas fora desta ida — sem estimativa, sem «Por comprar», fora do Modo Compras e da lista
+partilhada; tocar na linha trá-lo de volta, e o fecho da conta devolve-o por apanhar. É o estado
+`adiado` da linha do artigo no servidor. **Artigos Habituais**. **Últimas 10 compras** com média. **Acrescentar artigo** e
 **Iniciar Compras**, ambos a rolar com a lista.
 
 ## 3.8 Modo de loja (ecrã inteiro)

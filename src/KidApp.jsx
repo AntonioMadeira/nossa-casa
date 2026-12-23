@@ -17,6 +17,7 @@ import EscolhaDeEsquema from './EsquemaDeCor';
 import Figura from './Avatares';
 import Resultados from './screens/Resultados';
 import { indexar } from './pesquisa';
+import { estadoDoArtigo, daIda } from './compras-estado';
 
 // A folha «O meu perfil» — o que é da criança e só dela: o avatar (figura e
 // cor), o esquema de cor, e o PIN com que entra.
@@ -547,8 +548,9 @@ function KidComprasView({ t, kid }) {
   const st = useStore();
   const { s, allItems, corredores: seccoes } = st;
   const [aPedir, setAPedir] = useState(false);
-  const visiveis = allItems().filter(i => i.vis !== 'adultos');
-  const stateOf = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
+  // Só os desta ida (23/12/2026): o adiado não é para esta semana.
+  const visiveis = allItems().filter(i => i.vis !== 'adultos').filter(daIda(s.status));
+  const stateOf = (i) => estadoDoArtigo(s.status, i);
   // (O cartão «Jantar de hoje», da ementa da casa, viveu aqui de 11 a 13/09/2026.
   // A ementa saiu da interface por decisão do dono da casa — ver Compras.jsx.)
 

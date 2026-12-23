@@ -1394,7 +1394,9 @@ await criar({
     num('seccao', { min: 0, max: 3, onlyInt: true }),
     rel('corredor', ids.seccoes),
     rel('pedido_por', ids.membros),
-    sel('estado', ['por_comprar', 'confirmado', 'sem_stock']),
+    // `adiado` (23/12/2026, opção A de `design/adiar-um-artigo.dc.html`): o
+    // artigo fica na lista mas fora desta ida, e volta por comprar ao fechar.
+    sel('estado', ['por_comprar', 'confirmado', 'sem_stock', 'adiado']),
     num('estimativa', { min: 0 }), num('preco_real', { min: 0 }),
     bool('habitual'),
     // ⚠ A ordem em que o artigo aparece DENTRO do corredor, dada pela mão que

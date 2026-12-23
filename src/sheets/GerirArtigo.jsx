@@ -8,6 +8,7 @@ import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
 import Icon from '../Icon';
 import { EUR } from '../format';
+import { estadoDoArtigo } from '../compras-estado';
 
 /**
  * Alterar um artigo da lista de compras.
@@ -32,7 +33,8 @@ import { EUR } from '../format';
  * tecla era uma escrita no servidor por cada letra do nome.
  */
 export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
-  const { alterarArtigo, corredores: seccoes, iconeDaSeccao, produtoDaCasa, ritmoDoArtigo } = useStore();
+  const { s: casa, alterarArtigo, adiarArtigo, corredores: seccoes, iconeDaSeccao, produtoDaCasa, ritmoDoArtigo } = useStore();
+  const adiado = estadoDoArtigo(casa.status, artigo) === 'adiado';
   // O ritmo: o do produto da casa, ou o que o habitual já dizia (22/12/2026).
   const produto = produtoDaCasa(artigo.label || '');
   const ritmoAntes = (produto && produto.ritmo) || (artigo.staple ? 'cada-ida' : 'pedido');
@@ -164,6 +166,22 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
           aqui: com o lápis a chegar, a linha ficava com três alvos e o erro
           #6 do CLAUDE.md é exactamente esse. */}
       <View style={{ height: 1, backgroundColor: t.divider }} />
+
+      {/* ── Adiar para a próxima ida (23/12/2026) ───────────────────────────
+          Opção A de `design/adiar-um-artigo.dc.html`, acima do Apagar: o
+          artigo fica na lista, fora desta ida. Aplica-se já e fecha a folha —
+          não espera pelo «Guardar alterações», que é dos campos de cima. */}
+      <View style={{ gap: S.sm }}>
+        <Primary comum t={t} icon="clock"
+          label={adiado ? 'Trazer para esta ida' : 'Adiar para a próxima ida'}
+          onPress={() => { adiarArtigo(artigo.id); onClose && onClose(); }} />
+        <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+          {adiado
+            ? 'Volta aos corredores e à estimativa desta ida, por apanhar.'
+            : 'Fica na lista, mas fora desta ida: não conta na estimativa nem aparece na loja. Volta por apanhar quando se fechar a conta.'}
+        </Text>
+      </View>
+
       <Pressable onPress={onApagar}
         accessibilityRole="button" accessibilityLabel={`Apagar ${artigo.label}`}
         style={{ minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,

@@ -35,7 +35,23 @@ export const ESTADO_NO_SERVIDOR = {
   open: 'por_comprar',
   done: 'confirmado',
   'sem-stock': 'sem_stock',
+  // Adiado para a próxima ida (23/12/2026): fica na lista, fora desta ida.
+  adiado: 'adiado',
 };
+
+// O estado de um artigo, com a mesma omissão que os ecrãs sempre usaram: sem
+// marca, um artigo com preço pago está apanhado, e os outros por apanhar.
+export const estadoDoArtigo = (status, i) => (status || {})[i.id] || (i.real ? 'done' : 'open');
+
+// ⚠ Um artigo adiado está NA LISTA mas não é DESTA IDA: não conta na
+// estimativa nem no «por comprar», e não vai ao Modo Compras. Os ecrãs que
+// falam da ida filtram por isto, e não por `!== 'adiado'` à mão — era a
+// mesma expressão em oito sítios, e um deles ficava sempre para trás.
+export const daIda = (status) => (i) => estadoDoArtigo(status, i) !== 'adiado';
+
+// O que falta apanhar NESTA ida — por apanhar ou sem stock, sem os adiados.
+// É a contagem do Início, do Painel e do menu lateral do computador.
+export const porApanhar = (status) => (i) => !['done', 'adiado'].includes(estadoDoArtigo(status, i));
 
 export const ESTADO_NA_LOJA = Object.fromEntries(
   Object.entries(ESTADO_NO_SERVIDOR).map(([loja, servidor]) => [servidor, loja]));

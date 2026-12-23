@@ -4672,6 +4672,13 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     if (sync && noServidor) sync.marcarArtigo(noServidor, proximo, s.precoPago[id]).catch(() => {});
   };
 
+  // Adiar um artigo para a próxima ida (23/12/2026, opção A de
+  // `design/adiar-um-artigo.dc.html`), e trazê-lo de volta: o mesmo toque, como
+  // o `marcarArtigo` alterna. É um ESTADO da linha, e não um campo à parte —
+  // dois telemóveis veem o mesmo, e o fecho da ida, que limpa as marcas, já o
+  // devolve por apanhar sem mais código.
+  const adiarArtigo = (id) => marcarArtigo(id, 'adiado');
+
   // ── A ida às compras: abrir e fechar ────────────────────────────────────
   //
   // Uma `listas_compras` sem `fechada_em` é a lista ABERTA. Fechar a conta põe
@@ -7802,7 +7809,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     aniversariosDaCasa, avisosDeAniversarioPara, tratarAniversario, prendaNaLista, guardarAniversario, apagarAniversario,
     contactosDaCasa, contactoDaCasa, guardarContacto, apagarContacto, contactoDaConsulta, criarContaFixa, alterarContaFixa, apagarContaFixa, pagarContaFixa,
     contratosDaCasa, contratosARenovar, criarContrato, alterarContrato, apagarContrato,
-    marcarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
+    marcarArtigo, adiarArtigo, artigoNoServidor, mudarPlanoDeCompras, fecharIdaAsCompras,
     seccoes, corredores, criarSeccao, alterarSeccao, apagarSeccao, reordenarSeccoes,
     iconeDaSeccao, escolherIconeDaSeccao, donoDosIcones, corredoresSemIcone,
     // Pela positiva, como o `ementaNaCasa`. A grelha de escolher e os títulos

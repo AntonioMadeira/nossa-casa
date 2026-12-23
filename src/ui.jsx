@@ -425,6 +425,10 @@ export const MarcaDeEstado = ({ t, estado = 'por-marcar', size = MARCA }) => {
           justifyContent: 'center', backgroundColor: t.state.warnBg }}>
           <Icon name="clock" size={d * 0.74} color={t.state.warnDeep} />
         </View>
+      ) : estado === 'adiado' ? (
+        // Adiado para a próxima ida (23/12/2026): o relógio de «à espera», a
+        // cinzento — não é um aviso, e o âmbar fica para o «aguarda».
+        <Icon name="clock" size={size} color={t.text3} />
       ) : estado === 'sem' ? (
         // ⚠ `warnTexto` e não `warn`: o `#FAAD14` sobre a página clara dá 1,9,
         // e um ícone precisa de 3. Aqui o fundo é a página, não o tijolo.

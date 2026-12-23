@@ -238,7 +238,9 @@ describe('⚠ a coerência do desenho — segunda revisão', () => {
 
   it('11. o vazio de uma lista é o `Empty` (ícone, título, dica), não um aviso de uma linha', () => {
     const compras = semComentarios(ler('src/screens/Compras.jsx'));
-    expect(compras).toMatch(/items\.length === 0 \? \(\s*<Empty t=\{t\} icon="fileDone"/);
+    // `todos` desde 23/12/2026: a lista vazia é a LISTA, com os adiados — a
+    // ida (`items`) pode estar vazia com artigos à espera da próxima.
+    expect(compras).toMatch(/todos\.length === 0 \? \(\s*<Empty t=\{t\} icon="fileDone"/);
 
     // ⚠ 25/09/2026: as duas listas da folha de trocas passaram a ser
     // `CampoDeEscolha` (opção B de `design/escolher-corredor.dc.html`), e com

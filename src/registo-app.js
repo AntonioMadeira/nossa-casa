@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.41.4';
+export const APP_VERSION = '1.42.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -87,6 +87,7 @@ export const AREAS = [
       'Cada artigo altera-se e arrasta-se para o lugar certo dentro do corredor; sem corredor, fica no «-»',
       'Um artigo pode ser «Só os adultos» (uma prenda) ou «Só eu» — esse só o vê quem o pediu',
       'Cada artigo marca-se como apanhado ou sem stock, e os dois telemóveis veem o mesmo',
+      'Um artigo que não é para esta ida adia-se para a próxima: fica na lista, em «Para a Próxima Ida», fora da estimativa e do Modo Compras, e um toque trá-lo de volta',
       'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual. E entram nela, sozinhos, os artigos cujo ritmo vence até ao dia da próxima ida',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
@@ -193,6 +194,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.42.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: '«Adiar para a próxima ida», na folha de cada artigo: o artigo fica na lista, numa secção «Para a Próxima Ida» no fim, mas sai desta ida — não conta na estimativa nem no «Por comprar», não aparece no Modo Compras nem na lista partilhada. Tocar na linha trá-lo de volta, e ao fechar a conta volta por apanhar. Os dois telemóveis veem o mesmo' },
   { v: '1.41.4', d: '23/12/2026', k: 'corrigido', a: 'Gestão da Casa', t: 'Na casa de demonstração, a recusa diz o que se tentou — mudar o papel de um membro, o nome dele, o nome da casa, acrescentar ou tirar alguém. Era uma frase só, «para acrescentar ou remover membros», mesmo para quem mudava um papel' },
   { v: '1.41.3', d: '23/12/2026', k: 'alterado', a: 'A App', t: 'No computador, num ecrã maior, o conteúdo ocupa mais da janela: cresce com ela até 1680 px, em vez de ficar sempre nos 1120 ao centro. Até cerca de 1470 px de janela nada muda' },
   { v: '1.41.2', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'No computador, os diálogos de confirmação escurecem a janela toda, como as folhas. Até aqui o escurecido era uma faixa ao meio, da largura do telemóvel, e o resto da janela ficava por tapar' },

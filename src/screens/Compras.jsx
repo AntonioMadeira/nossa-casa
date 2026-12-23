@@ -15,6 +15,7 @@ import GerirArtigo from '../sheets/GerirArtigo';
 import IdaAsCompras from '../sheets/IdaAsCompras';
 import ProdutosEPrecos from '../sheets/ProdutosEPrecos';
 import { PorNaLista, EstaNaAltura, LinhaDosArtigos, ArtigosDaCasa } from '../ListaQueSugere';
+import { estadoDoArtigo, daIda } from '../compras-estado';
 
 // A lista partilhada. O modo de loja saiu daqui para ModoCompras.jsx: era um
 // <Modal>, que no react-native-web escapa à raiz da app e tapava o rodapé.
@@ -26,7 +27,7 @@ const diaDaSemana = (k) => {
 
 export default function Compras({ t, user, onModoCompras, onIda, soFolhas = false, pedido = null }) {
   const st = useStore();
-  const { s, set, allItems, envelopes, membros: MEMBERS, precoDe, compararLojas, removerArtigo, marcarArtigo, mudarPlanoDeCompras, corredores: seccoes } = st;
+  const { s, set, allItems, envelopes, membros: MEMBERS, precoDe, compararLojas, removerArtigo, marcarArtigo, adiarArtigo, mudarPlanoDeCompras, corredores: seccoes } = st;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [aApagar, setAApagar] = useState(null);
   // A ida às compras que se vai repetir, à espera de confirmação. Trinta
@@ -54,12 +55,18 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
     return () => st.seguirCompras(false);
   }, []);
 
-  const items = allItems();
-  const stateOf = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
+  // ⚠ A LISTA e a IDA não são o mesmo (23/12/2026). Um artigo adiado está na
+  // lista — conta em «Artigos na lista» e desce para «Para a próxima ida» —,
+  // mas não é desta ida: fica fora da estimativa, do «Por comprar», dos
+  // corredores e do Modo Compras. `items` é a ida; `todos` é a lista.
+  const todos = allItems();
+  const items = todos.filter(daIda(s.status));
+  const adiados = todos.filter(i => !daIda(s.status)(i));
+  const stateOf = (i) => estadoDoArtigo(s.status, i);
   // O artigo que está a ser apagado — a pergunta tem de continuar a saber de
   // qual fala depois de a lista já não o ter.
-  const aApagarArtigo = items.find(i => i.id === aApagar);
-  const aGerir = items.find(i => i.id === gerir);
+  const aApagarArtigo = todos.find(i => i.id === aApagar);
+  const aGerir = todos.find(i => i.id === gerir);
   const doneItems = items.filter(i => stateOf(i) === 'done');
   const loja = st.lojaDoPlano();
 
@@ -149,7 +156,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
 
           O plano volta assim que houver um artigo: ele existe, não se apagou —
           é o cartão que espera por ter o que anunciar. */}
-      {items.length === 0 ? (
+      {todos.length === 0 ? (
         // O vazio da app — ícone, título e o que fazer a seguir —, e não um
         // aviso de uma linha (revisão de 14/09/2026: o vazio tinha três caras).
         <Empty t={t} icon="fileDone" title="Não há nada na lista de compras desta casa."
@@ -159,7 +166,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           {/* O envelope da Mercearia só quando a casa o TEM: sem ele, lia-se
               «0,00 €» a verde — um número inventado com ar de dado. */}
-          {[['Artigos na lista', String(items.length)],
+          {[['Artigos na lista', String(todos.length)],
             ['Por comprar', String(items.filter(i => stateOf(i) === 'open').length)],
             ['Estimativa', EUR(estimate)],
             ...(mercearia ? [['Envelope Mercearia', EUR(merc)]] : [])].map(([k, v]) => (
@@ -396,6 +403,43 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
           </View>
         );
       })}
+
+      {/* ── Para a próxima ida (23/12/2026) ─────────────────────────────────
+          Opção A de `design/adiar-um-artigo.dc.html`: o artigo adiado fica na
+          lista, no fim, a cinzento e com o relógio no lugar do círculo. A
+          LINHA traz-o de volta a esta ida; o lápis abre a folha, como nas
+          outras. Ao fechar a conta volta por apanhar — o fecho limpa as marcas. */}
+      {!soFolhas && adiados.length ? (
+        <View>
+          <SectionTitle t={t} icone="clock" right={
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{plural(adiados.length, 'artigo', 'artigos')}</Text>
+          }>Para a Próxima Ida</SectionTitle>
+          {adiados.map((i) => (
+            <Linha key={i.id} t={t}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+                <Pressable onPress={() => adiarArtigo(i.id)} accessibilityRole="button"
+                  accessibilityLabel={`${i.label}, adiado`}
+                  accessibilityHint="Traz o artigo de volta a esta ida"
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+                  <MarcaDeEstado t={t} estado="adiado" size={MARCA} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text3 }}>{i.label}</Text>
+                    <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>
+                      Toque para o trazer de volta a esta ida
+                    </Text>
+                  </View>
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>
+                    {i.est > 0 ? `~ ${EUR(i.est)}` : 'sem preço'}
+                  </Text>
+                </Pressable>
+                <Tap onPress={() => setGerir(i.id)} label={`Gerir ${i.label}`} size={44}>
+                  <Icon name="edit" size={20} color={t.text3} />
+                </Tap>
+              </View>
+            </Linha>
+          ))}
+        </View>
+      ) : null}
 
       {/* ⚠ Um artigo apagado não desapaga o que a casa aprendeu sobre o preço
           dele: o histórico é indexado pelo RÓTULO e não pelo id. A pergunta

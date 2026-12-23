@@ -152,7 +152,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
-      secção abaixo): «adiar» um artigo; «Outra loja…» na folha das compras; o rendimento na folha do limite do
+      secção abaixo): «Outra loja…» na folha das compras; o rendimento na folha do limite do
       envelope; a folha de arranque depois de «Começar de Zero»; os 46 `gap: 12` fora da escala.
       Na Saúde, duas que esperam decisão: tirar o selector de membro de «Marcar Consulta», e a
       folha «Gerir consulta».
@@ -383,7 +383,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] Compras — Iniciar Compras abre modo de loja
 - [x] Fechar conta — despesa entra no envelope Mercearia
 - [x] Adicionar Artigo — corredor e se é habitual — o «habitual» passou a ritmo (1.37.0)
-- [ ] Lápis do artigo — remove com confirmação; **falta** «adiar» (não existe em lado nenhum)
+- [x] Lápis do artigo — remove com confirmação; «adiar» feito na 1.42.0 (estado `adiado`, secção «Para a Próxima Ida»)
 - [x] Artigos ordenáveis à mão — arrastando na lista, por corredor, e não no lápis
 - [x] Todos — primeira aba, na ordem do corredor — `ModoCompras.jsx`
 - [x] Carrinho — preço, sem stock, validação — `Carrinho.jsx`

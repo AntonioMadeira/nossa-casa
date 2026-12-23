@@ -77,6 +77,9 @@ const CAMPOS = [
   // Quem vê o artigo: `familia` (todos) ou `adultos` (a prenda que a criança
   // não pode ver). A quinta vez. (11/09/2026)
   ['artigos', 'visibilidade', { type: 'select', values: ['familia', 'adultos', 'so-eu'], maxSelect: 1 }],
+  // Adiar para a próxima ida (23/12/2026): um valor novo no `estado` que já lá
+  // estava. Só ACRESCENTA o valor — os outros três ficam como estão.
+  ['artigos', 'estado', { type: 'select', values: ['por_comprar', 'confirmado', 'sem_stock', 'adiado'], maxSelect: 1 }],
   // «Só eu» nas tarefas (02/12/2026): quem a criou, e quem a vê.
   ['tarefas', 'autor', { type: 'relation', alvo: 'membros', maxSelect: 1, cascadeDelete: false }],
   ['tarefas', 'visibilidade', { type: 'select', values: ['familia', 'so-eu', 'escolher'], maxSelect: 1 }],

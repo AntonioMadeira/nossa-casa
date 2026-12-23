@@ -29,6 +29,8 @@ const artigo = (rotulo, corredor, extra = {}) => admin.collection('artigos').cre
 await artigo('Arroz agulha', mercearia);
 await artigo('Leite meio-gordo', frescos, { estado: 'confirmado' });
 await artigo('Bicicleta da Mia', mercearia, { visibilidade: 'adultos' });
+// Adiado para a próxima ida (23/12/2026): está na lista, mas não é desta ida.
+await artigo('Azeite virgem', mercearia, { estado: 'adiado' });
 
 const telemovel = async (id, senha) => {
   const c = new PocketBase(URL);
@@ -91,6 +93,13 @@ await prova('⚠ e NÃO vê a prenda «só adultos», nem preços, nem quem pedi
   igual(r.texto.includes('Rita'), false);
   igual(r.texto.includes('<form'), false);
   igual(r.texto.includes('<script'), false);
+});
+
+await prova('⚠ e NÃO vê o artigo adiado para a próxima ida — não é para procurar nesta', async () => {
+  const r = await abrir(partilha.sinal);
+  igual(r.status, 200);
+  igual(r.texto.includes('Azeite'), false);
+  igual(r.texto.includes('Arroz agulha'), true);
 });
 
 await prova('⚠ o que a casa escreveu sai ESCAPADO — um rótulo com «<script>» é texto, não código', async () => {

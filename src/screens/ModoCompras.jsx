@@ -12,6 +12,7 @@ import { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import { ICONE_POR_ESCOLHER } from '../icone-do-corredor';
 import { SEM_CORREDOR } from '../data';
 import { idasQueFicam } from '../artigos-da-casa';
+import { estadoDoArtigo, daIda } from '../compras-estado';
 
 // Modo de loja. Vivia dentro do Compras.jsx e num `<Modal>` — que no
 // react-native-web sai da raiz da app e tapava o rodapé: `elementFromPoint`
@@ -42,11 +43,13 @@ export default function ModoCompras({ t, user, onClose }) {
   // abertos ao mesmo tempo são um formulário, e na loja ninguém preenche um.
   const [precoAberto, setPrecoAberto] = useState(null);
 
-  const items = allItems();
+  // ⚠ Só os desta ida (23/12/2026): o adiado fica em casa, e não se anda à
+  // procura dele na loja.
+  const items = allItems().filter(daIda(s.status));
   // O «-» só é aba na loja quando tem artigos: um separador vazio é um toque
   // perdido com o carrinho na mão, e não diz nada a quem está no corredor.
   const seccoes = corredores.filter(n => n !== SEM_CORREDOR || items.some(i => i.s === SEM_CORREDOR));
-  const stateOf = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
+  const stateOf = (i) => estadoDoArtigo(s.status, i);
   const doneItems = items.filter(i => stateOf(i) === 'done');
   const loja = lojaDoPlano();
 

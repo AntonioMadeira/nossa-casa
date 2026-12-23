@@ -12,6 +12,7 @@ import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
 import { lerEntradaRapida } from './entradaRapida';
 import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
+import { estadoDoArtigo, daIda, porApanhar } from '../compras-estado';
 import GraficoDoRitmo from './GraficoDoRitmo';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
@@ -327,7 +328,7 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
   const feita = (x) => !!s.done[x.id] || st.estadoDaTarefa(x).concluida;
   const porFazer = tarefas.filter(x => !feita(x));
   const itens = allItems();
-  const porComprar = itens.filter(i => (s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done').length;
+  const porComprar = itens.filter(porApanhar(s.status)).length;
   const dia = st.diaDoPlano();
   const loja = st.lojaDoPlano();
   const nada = !needs.length && !hoje.length && !tarefas.length && !porComprar;
@@ -641,7 +642,7 @@ function areasDoPainel(st, user) {
     ...receitas.slice(0, 1).map(d => ({ dias: d.dias, texto: `Receita ${artigoDe(st, d.member)} ${d.member} a expirar` })),
     ...caixas.slice(0, 1).map(c => ({ dias: c.dias, texto: `Medicação ${artigoDe(st, c.member)} ${c.member} a acabar` })),
   ].reduce((a, b) => (!a || b.dias < a.dias ? b : a), null);
-  const porComprar = allItems().filter(i => (s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done');
+  const porComprar = allItems().filter(porApanhar(s.status));
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros));
   const garantias = garantiasAExpirar();
   const renovar = contratosARenovar(30);
@@ -1188,8 +1189,10 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
   const [pedido, setPedido] = useState(null);
   const [entrada, setEntrada] = useState('');
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
-  const itens = allItems();
-  const estado = (i) => s.status[i.id] || (i.real ? 'done' : 'open');
+  // A ida, sem os adiados (23/12/2026); esses descem para «Para a próxima ida».
+  const itens = allItems().filter(daIda(s.status));
+  const adiados = allItems().filter(i => !daIda(s.status)(i));
+  const estado = (i) => estadoDoArtigo(s.status, i);
   const feitos = itens.filter(i => estado(i) === 'done');
   const loja = st.lojaDoPlano();
   const estimativa = itens.filter(i => estado(i) !== 'done').reduce((a, i) => a + precoDe(i, loja).valor, 0);
@@ -1273,7 +1276,26 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
               })}
             </Seccao>
           ))}
-          {!itens.length ? <Calmo t={t} titulo="A lista está vazia." texto="Escreva acima o que falta em casa, e carregue em Enter." /> : null}
+          {adiados.length ? (
+            <Seccao t={t} titulo="Para a Próxima Ida" contagem={adiados.length}>
+              {adiados.map(i => (
+                <Linha key={i.id} t={t}>
+                  {/* O relógio no lugar da marca: tocá-lo traz o artigo de volta. */}
+                  <Pressable onPress={() => st.adiarArtigo(i.id)} accessibilityRole="button" accessibilityLabel={`Trazer ${i.label} para esta ida`}
+                    style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginHorizontal: -S.md }}>
+                    <Icon name="clock" size={20} color={t.text3} />
+                  </Pressable>
+                  <Pressable onPress={() => pedir('gerir', { id: i.id })} accessibilityRole="button" accessibilityLabel={`Gerir ${i.label}`}
+                    style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md + S.xs, opacity: pressed ? 0.6 : 1 })}>
+                    <Texto t={t} fraco>{i.label}</Texto>
+                    <Nota t={t}>adiado</Nota>
+                  </Pressable>
+                  <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text3 }}>{i.est > 0 ? `~ ${EUR(i.est)}` : 'sem preço'}</Text>
+                </Linha>
+              ))}
+            </Seccao>
+          ) : null}
+          {!itens.length && !adiados.length ? <Calmo t={t} titulo="A lista está vazia." texto="Escreva acima o que falta em casa, e carregue em Enter." /> : null}
         </>}
         lateral={[
           <Seccao key="i" t={t} titulo="Ida às Compras" acao={<Ligacao t={t} label="Alterar" onPress={onIda} />}>
@@ -1475,7 +1497,7 @@ export default function DesktopShell(props) {
   const contagens = {
     inicio: needs.length || '',
     tarefas: (quem ? ativas.filter(x => x.who === quem) : ativas).length || '',
-    compras: st.allItems().filter(i => (st.s.status[i.id] || (i.real ? 'done' : 'open')) !== 'done').length || '',
+    compras: st.allItems().filter(porApanhar(st.s.status)).length || '',
     agenda: st.allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros) && vaiAo(e, quem)).length || '',
   };
   const pessoas = Object.keys(membros).map(nome => ({ nome, n: ativas.filter(x => x.who === nome).length }))

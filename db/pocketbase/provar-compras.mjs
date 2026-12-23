@@ -201,6 +201,19 @@ await prova('⚠ e as DUAS marcações ficam — cada um alterou a sua linha', a
   igual(lida.status[leite], SEM_STOCK, JSON.stringify(lida.status));
 });
 
+await prova('adiar para a próxima ida grava `adiado` na linha, e volta como `adiado`', async () => {
+  // 23/12/2026, opção A de `design/adiar-um-artigo.dc.html`. Um valor que o
+  // campo não conhecesse era recusado com um 400 — ou, pior, a tabela da loja
+  // não o traduzia e o `marcarArtigo` não escrevia nada, sem erro.
+  await sync.marcarArtigo(leite, 'adiado');
+  igual((await admin.collection('artigos').getOne(leite)).estado, 'adiado');
+  const lida = await sync.puxarCasa();
+  igual(lida.status[leite], 'adiado', JSON.stringify(lida.status));
+  // E o leite volta ao que era, para as provas seguintes.
+  await sync.marcarArtigo(leite, SEM_STOCK);
+  igual((await admin.collection('artigos').getOne(leite)).estado, 'sem_stock');
+});
+
 await prova('⚠ e o `puxarCasa` traduz os estados de volta para a forma da loja', async () => {
   // O servidor tem `por_comprar | confirmado | sem_stock`; a loja fala
   // `open | done | sem-stock`. Uma tabela só, nos dois sentidos, e num
