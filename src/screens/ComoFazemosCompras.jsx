@@ -195,7 +195,7 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
                     accessibilityLabel={`Corredor ${x.id}`}
                     accessibilityHint="Mantenha premido para mudar a ordem"
                     style={{ flex: 1, minHeight: 56, flexDirection: 'row',
-                      alignItems: 'center', gap: 12 }}>
+                      alignItems: 'center', gap: S.md }}>
                     <Icon name="grip" size={18} color={t.text3} />
                     {/* ⚠ O ícone do corredor, aqui e no título da lista de compras
                         (25/09/2026). É esta lista a «secção com todos os ícones»: cada

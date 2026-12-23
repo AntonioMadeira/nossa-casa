@@ -85,7 +85,7 @@ export default function Sheet({ t, title, sub, onClose, children, action, header
           maxHeight: '82%', paddingHorizontal: 16, paddingTop: 20, ...elev(2),
         }}>
           {migalhas ? <View style={{ marginTop: -S.md, marginBottom: S.xs }}><Migalhas t={t} passos={migalhas} /></View> : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: S.lg }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, marginBottom: S.lg }}>
             {leading}
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '500', color: t.text1 }}>{title}</Text>

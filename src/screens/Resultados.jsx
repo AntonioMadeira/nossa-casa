@@ -64,7 +64,7 @@ export default function Resultados({ t, termo, itens, onAbrir, onSugerir, areas 
             <Linha key={a} t={t} last={i === onde.length - 1}>
               <Pressable onPress={() => onAbrir(ONDE_SE_PROCURA[a].destino)} accessibilityRole="button"
                 accessibilityLabel={`Ir a ${a}`}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12,
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md,
                   minHeight: 44, opacity: pressed ? 0.6 : 1 })}>
                 <Icon name={ICONE[a] || 'search'} size={20} color={t.titulo} />
                 <View style={{ flex: 1, gap: 2 }}>
@@ -111,7 +111,7 @@ export default function Resultados({ t, termo, itens, onAbrir, onSugerir, areas 
             <Linha key={`${g.area}-${i}-${it.titulo}`} t={t} last={i === g.itens.length - 1}>
               <Pressable onPress={() => onAbrir(it.destino, it)} accessibilityRole="button"
                 accessibilityLabel={`Abrir ${it.titulo} — ${g.area}`}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12,
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md,
                   minHeight: 44, opacity: pressed ? 0.6 : 1 })}>
                 <Icon name={ICONE[g.area] || 'search'} size={20} color={t.titulo} />
                 <View style={{ flex: 1, gap: 2 }}>

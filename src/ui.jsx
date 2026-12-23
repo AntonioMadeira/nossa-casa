@@ -480,7 +480,7 @@ export const Row = ({ t, icon, iconColor, leading, title, sub, value, onPress, l
   <Pressable onPress={onPress} accessibilityRole={onPress ? 'button' : undefined}
     accessibilityLabel={onPress ? title : undefined}
     style={({ pressed }) => ({
-      minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12,
+      minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: S.md,
       borderBottomWidth: last ? 0 : 1, borderBottomColor: t.divider,
       opacity: pressed ? 0.7 : 1,
     })}>
@@ -974,7 +974,7 @@ const TILE = {
 export const Tile = ({ t, kind = 'info', icon, children }) => {
   const k = TILE[kind] || TILE.info;
   return (
-    <View style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.card, borderWidth: 1,
+    <View style={{ flexDirection: 'row', gap: S.md, padding: 14, borderRadius: R.card, borderWidth: 1,
       borderColor: k.border(t), backgroundColor: k.bg(t) }}>
       <Icon name={icon || k.icon} size={20} color={k.border(t)} />
       <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.text2 }}>{children}</Text>
@@ -999,7 +999,7 @@ export const Tile = ({ t, kind = 'info', icon, children }) => {
 // A API não muda — `icon`, `title`, `hint` — para os quinze sítios que o
 // chamam não precisarem de saber disto.
 export const Empty = ({ t, icon, title, hint }) => (
-  <View style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.card,
+  <View style={{ flexDirection: 'row', gap: S.md, padding: 14, borderRadius: R.card,
     borderWidth: 1, borderColor: t.accent, backgroundColor: comAlfa(t.accent, t.dark ? 0.18 : 0.09) }}>
     <Icon name={icon || 'infoCircle'} size={20} color={t.titulo} />
     <View style={{ flex: 1, gap: 2 }}>

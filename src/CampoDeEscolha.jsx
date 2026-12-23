@@ -60,7 +60,7 @@ function OpcaoDaFolha({ t, opcao, escolhida, grande, aoTocar, ultima }) {
         aria-pressed={escolhida}
         accessibilityLabel={opcao.rotulo || opcao.titulo}
         style={({ pressed }) => ({
-          flexDirection: 'row', alignItems: 'center', gap: 12,
+          flexDirection: 'row', alignItems: 'center', gap: S.md,
           minHeight: grande ? 52 : 44, opacity: pressed ? 0.6 : 1,
         })}>
         {opcao.leading || null}
@@ -153,7 +153,7 @@ export default function CampoDeEscolha({
           : `${rotulo || titulo || 'Escolher'} — por escolher`}
         accessibilityHint="Abre a lista para escolher"
         style={({ pressed }) => ({
-          minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12,
+          minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md,
           paddingHorizontal: 14, borderRadius: R.row, borderWidth: 1,
           borderColor: t.border, backgroundColor: t.card,
           opacity: pressed ? 0.7 : 1,

@@ -1020,7 +1020,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                 <Linha key={m} t={t} faixa={corDoMembro(m, MEMBERS[m]?.cor)} last={k === fichas.length - 1}>
                   <Pressable onPress={() => onAbrirFicha(m)} accessibilityRole="button"
                     accessibilityLabel={m === user ? 'A minha ficha' : `Saúde ${DE(m)} ${m}`}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 52 }}>
                     <Avatar {...avatarDe(m, MEMBERS[m], t.text3)} size={40} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
@@ -1057,7 +1057,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   <Linha key={m} t={t} faixa={corDoMembro(m, MEMBERS[m]?.cor)} last={k === partilhadas.length - 1}>
                     <Pressable onPress={() => onAbrirFicha(m)} accessibilityRole="button"
                       accessibilityLabel={`Ficha de ${m}, partilhada consigo, só leitura`}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 52 }}>
                       <Avatar {...avatarDe(m, MEMBERS[m], t.text3)} size={40} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{m}</Text>

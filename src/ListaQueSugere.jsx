@@ -144,7 +144,7 @@ export function LinhaDosArtigos({ t, onPress }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button"
       accessibilityLabel={`Artigos da casa · ${plural(n, 'artigo', 'artigos')}`}
-      style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12,
+      style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: S.md,
         paddingHorizontal: S.xs, opacity: pressed ? 0.6 : 1, borderBottomWidth: 1, borderBottomColor: t.divider })}>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>Artigos da casa</Text>

@@ -34,7 +34,7 @@ export { NumField } from '../ui';
 // Saiu com as outras duas formas de escolher um envelope.)
 
 
-export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = null }) {
+export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false, pedido = null }) {
   const st = useStore();
   const { s, set, envelopes, budget, spent, remaining, mesAberto, allEquip, isAdmin, membros: MEMBERS, adultos, criancas, acerto, acertado, pagarAcerto, oNome, aoNome, moverEntreEnvelopes, registarDespesa,
           abrirMes, fecharMes, metas, reforcarMeta, apagarMeta, kidPts, pontosNasTarefas,
@@ -261,7 +261,7 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
           linha da direita dizia só «de 1770,00 €»; falta-lhe o gasto, que é o
           número que explica o disponível. */}
       <Card t={t} style={{ gap: S.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: S.md }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Label t={t}>Disponível</Label>
             <Text style={{ fontFamily: FONT.display, fontSize: 28,
@@ -425,6 +425,11 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
           </View>
           <Pager t={t} pg={envPg} />
           <AddButton t={t} label="mover dinheiro entre envelopes" onPress={() => setSheet('mover')} />
+          {/* A linha do envelope não é tocável — o «Reforçar» já é o alvo
+              dentro dela (erro #6). Os limites mudam-se na Gestão, e a porta é
+              esta, só para o administrador (1.45.0, opção B de
+              design/o-que-falta-decidir.dc.html). */}
+          {admin && onGestao ? <AddButton t={t} label="alterar os limites" onPress={() => onGestao('envelopes')} /> : null}
         </View>
         ) : (
         <View>
@@ -474,6 +479,11 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
           })}
           <Pager t={t} pg={envPg} />
           <AddButton t={t} label="mover dinheiro entre envelopes" onPress={() => setSheet('mover')} />
+          {/* A linha do envelope não é tocável — o «Reforçar» já é o alvo
+              dentro dela (erro #6). Os limites mudam-se na Gestão, e a porta é
+              esta, só para o administrador (1.45.0, opção B de
+              design/o-que-falta-decidir.dc.html). */}
+          {admin && onGestao ? <View style={{ marginTop: S.sm }}><AddButton t={t} label="alterar os limites" onPress={() => onGestao('envelopes')} /></View> : null}
         </View>
         )}
       </View>
@@ -654,7 +664,7 @@ export default function Dinheiro({ t, user, onEquip, soFolhas = false, pedido = 
               <Linha key={k} t={t} last={i === criancas.length - 1}>
                 <Pressable onPress={() => setCofre(k)} accessibilityRole="button"
                   accessibilityLabel={`Cofre ${st.deNome(k)} ${k}`}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12,
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md,
                     minHeight: 44, opacity: pressed ? 0.7 : 1 })}>
                   <Avatar {...avatarDe(k, MEMBERS[k], t.text3)} />
                   <View style={{ flex: 1, gap: 2 }}>

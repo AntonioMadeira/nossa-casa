@@ -19,7 +19,7 @@ function Movimento({ t, m }) {
   const { icon, tone } = KIND[m.kind] || KIND.semanada;
   const up = m.delta >= 0;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52,
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 52,
       paddingVertical: S.md, borderBottomWidth: 1, borderBottomColor: t.divider }}>
       <Icon name={icon} size={22} color={up ? t.state.okTexto : t.state.errTexto} />
       <View style={{ flex: 1, gap: 2 }}>

@@ -115,7 +115,7 @@ export default function FichaContrato({ t, contrato, user = null, onClose }) {
               miniatura MOSTRA o documento (e o texto lido) e o «Adicionar»/
               «Substituir» ESCOLHE. A linha em si não se toca (erro #6). */}
           <View style={{
-              flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, marginTop: S.sm,
+              flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, marginTop: S.sm,
               paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs, borderRadius: R.row, borderWidth: 1,
               borderColor: t.border, backgroundColor: t.card,
             }}>

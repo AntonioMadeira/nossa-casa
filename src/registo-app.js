@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.44.0';
+export const APP_VERSION = '1.45.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -195,6 +195,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.45.0', d: '23/12/2026', k: 'novo', a: 'Dinheiro', t: '«alterar os limites», por baixo dos envelopes, leva o administrador à Gestão da Casa já nos Envelopes. A linha de cada envelope continua a não abrir nada, para o «Reforçar» dentro dela não se confundir com ela. No computador é a ação da secção Envelopes' },
+  { v: '1.45.0', d: '23/12/2026', k: 'alterado', a: 'A App', t: 'O espaço entre o ícone, o texto e o valor de uma linha passou de 12 a 8 px em toda a app, que é a medida da escala e a do protótipo. As linhas ficam um pouco mais compactas; os alvos de toque não mudaram' },
   { v: '1.44.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: '«outra loja…» no fim da folha «Onde» da próxima ida: escreve-se o nome, a loja entra na lista da casa e fica já marcada para esta ida' },
   { v: '1.44.0', d: '23/12/2026', k: 'novo', a: 'Perfil', t: 'Depois de «Começar de Zero», a folha «Vamos Preparar a Casa» mostra os quatro passos — o nome da casa, o outro adulto, as crianças e os envelopes do mês —, marca os que já estão feitos e leva diretamente aos envelopes. Pode fechar-se e fazer o resto mais tarde, na Gestão da Casa' },
   { v: '1.44.0', d: '23/12/2026', k: 'alterado', a: 'Gestão da Casa', t: 'Ao editar um envelope, uma linha diz o rendimento da casa, quanto fica atribuído aos envelopes e quanto sobra para as metas. Se o novo limite passar do rendimento, a folha avisa e não guarda a subida — reduz-se outro envelope primeiro' },

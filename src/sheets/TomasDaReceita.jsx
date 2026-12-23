@@ -127,7 +127,7 @@ export default function TomasDaReceita({ t, user, record, recipe }) {
   // Uma toma numa linha: hora · bola de quem · «tomado» · × (só a quem marcou).
   const linhaDaToma = (tm, i, arr, comDia) => (
     <Linha key={tm.id} t={t} last={i === arr.length - 1}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
         <Text style={{ width: 42, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{horaDoInstante(tm.quando)}</Text>
         <Avatar {...avatarDe(tm.por, MEMBROS[tm.por], t.text3)} size={28} />
         <View style={{ flex: 1, gap: 2 }}>

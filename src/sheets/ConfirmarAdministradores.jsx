@@ -117,7 +117,7 @@ export default function ConfirmarAdministradores({
               <View key={nome} style={{ gap: S.md, padding: 14, borderRadius: R.card,
                 borderWidth: 1, borderColor: feito ? t.state.okBorder : t.border,
                 backgroundColor: feito ? t.state.okBg : t.card }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
                   <Avatar {...avatarDe(nome, MEMBROS[nome], t.text3)} />
                   <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>
                     {nome}

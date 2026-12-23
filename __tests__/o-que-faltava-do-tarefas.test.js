@@ -98,3 +98,28 @@ describe('a folha de arranque depois de Começar de Zero', () => {
     expect(f).toContain("temNome ? 'Concluir e entrar' : 'Fazer isto depois'");
   });
 });
+
+// 1.45.0, opção B de design/o-que-falta-decidir.dc.html: a linha do envelope
+// continua NÃO tocável (o «Reforçar» é o alvo dentro dela, erro #6); a porta
+// para os limites é uma ação à parte, só para quem administra.
+describe('alterar os limites a partir do Dinheiro', () => {
+  test('no telemóvel: um AddButton por visual, só ao administrador, que abre a aba dos envelopes', () => {
+    const d = ler('src/screens/Dinheiro.jsx');
+    // Na lista sem mosaico o contentor não tem gap: os dois tracejados ficavam
+    // colados (medido a 402), e o segundo leva 8 por cima.
+    const portas = d.match(/\{admin && onGestao \? (?:<View style=\{\{ marginTop: S\.sm \}\}>)?<AddButton t=\{t\} label="alterar os limites" onPress=\{\(\) => onGestao\('envelopes'\)\} \/>(?:<\/View>)? : null\}/g) || [];
+    expect(portas).toHaveLength(2);
+  });
+
+  test('no computador: a ação da secção Envelopes', () => {
+    const d = ler('src/desktop/Desktop.jsx');
+    expect(d).toMatch(/function DinheiroDesktop\(\{ t, user, onEquip, onGestao \}\)/);
+    expect(d).toMatch(/acao=\{admin && onGestao \? <Ligacao t=\{t\} label="Alterar os limites" onPress=\{\(\) => onGestao\('envelopes'\)\} \/> : null\}/);
+  });
+
+  test('a App liga as duas portas à Gestão, fechando o que estiver aberto', () => {
+    const a = ler('App.jsx');
+    const ligacoes = a.match(/onGestao=\{\(aba\) => \{ fecharVistas\(\); setGestao\(aba \|\| true\); \}\}/g) || [];
+    expect(ligacoes).toHaveLength(2);
+  });
+});

@@ -242,7 +242,7 @@ function VaultTransaction({ t, entry }) {
 
   return (
     <View style={{
-      flexDirection: 'row', alignItems: 'center', gap: 12,
+      flexDirection: 'row', alignItems: 'center', gap: S.md,
       minHeight: 52, paddingHorizontal: 16, paddingVertical: 12,
       borderBottomWidth: 1, borderBottomColor: t.divider,
     }}>
@@ -299,7 +299,7 @@ function LinhaDeTroca({ t, tr, kid }) {
   return (
     <Linha t={t}>
       <View style={{ gap: S.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
           <Icon name="swap" size={24} color={aceite ? t.state.okTexto : t.state.infoTexto} />
           <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, lineHeight: 21, color: t.text2 }}>{frase}</Text>
           {aceite
@@ -576,7 +576,7 @@ function KidComprasView({ t, kid }) {
                   <Linha key={i.id} t={t}
                     faixa={done ? t.state.okBorder : undefined}
                     tinta={done ? t.state.okBg : undefined}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
                       {/* O mesmo marcador das compras dos adultos: círculo
                           vazio por apanhar, visto do acento apanhado. */}
                       <MarcaDeEstado t={t} estado={done ? 'marcado' : 'por-marcar'} size={MARCA_DA_CRIANCA} />
@@ -898,7 +898,7 @@ export default function KidApp({ kid, kidTab, setKidTab, onLogout }) {
         flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
         backgroundColor: t.chrome, overflow: 'hidden',
         paddingTop: insets.top + 10, paddingBottom: 14, paddingHorizontal: 16,
-        flexDirection: 'row', alignItems: 'center', gap: 12, ...elev(3),
+        flexDirection: 'row', alignItems: 'center', gap: S.md, ...elev(3),
       }}>
         {/* A bola leva a cor do MEMBRO escurecida e a inicial branca — é a
             única coisa no cabeçalho que diz quem entrou, agora que o fundo é o

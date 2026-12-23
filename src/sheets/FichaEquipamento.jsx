@@ -182,7 +182,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
   ];
   const nDoEquip = doEquip.length;
   const linhaDaFoto = {
-    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60,
+    flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60,
     paddingVertical: S.sm, paddingLeft: S.sm, paddingRight: S.xs,
     borderRadius: R.card, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
   };
@@ -534,7 +534,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
         {/* Manutenção marcada, se houver — lida do evento da Agenda, que é
             onde ela vive (23/12/2026); ou a antiga, «a fazer até». */}
         {manutencao ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             <Icon name="refresh" size={20} color={t.slate} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{manutencao.tipo}</Text>

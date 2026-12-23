@@ -390,7 +390,7 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
                   onPress={() => (e.contaFixa ? go('dinheiro') : onAbrir ? onAbrir('agenda', e.id) : go('agenda'))}
                   accessibilityRole="button"
                   accessibilityLabel={`Abrir ${e.title}`}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
                   <Text style={{ width: 42, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>
                     {evTime(e.time)}
                   </Text>
@@ -457,7 +457,7 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
       <View>
         <SectionTitle t={t}>Orçamento de {s.monthName}</SectionTitle>
         <Card t={t} style={{ gap: S.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: S.md }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Label t={t}>Disponível</Label>
               <Text style={{ fontFamily: FONT.display, fontSize: 28, color: t.text2 }}>{EUR(remaining)}</Text>

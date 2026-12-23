@@ -79,12 +79,12 @@ export function paginaDaApp({ titulo, origem, corpo, aviso, quemImprime, hoje, t
   h1 { font-size: 18pt; font-weight: 600; margin: 0; line-height: 1.25; }
   .origem { font-size: 9.5pt; color: rgba(255,255,255,.82); margin: 3px 0 0; }
   section { margin: 18px 0 0; break-inside: auto; }
-  h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
        font-size: 13px; font-weight: 600; letter-spacing: .2px; color: ${cores.actFg};
        border-bottom: 1px solid #D9D9D9; padding-bottom: 8px; margin: 0 0 2px; }
   h2 span { font-weight: 500; color: #656C7C; font-size: 11.5px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li, .lin { display: flex; align-items: center; gap: 12px; min-height: 30px; padding: 7px 4px;
+  li, .lin { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 7px 4px;
              border-bottom: 1px solid #E7E9EE; break-inside: avoid; }
   li:last-child, .lin:last-child { border-bottom: 0; }
   .dir { margin-left: auto; color: #656C7C; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11pt; }

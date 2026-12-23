@@ -490,7 +490,7 @@ export default function Documentacao({ t, onIr, podeGerir, user }) {
                 <Pressable key={o.value} onPress={() => setAba(o.value)} accessibilityRole="tab" accessibilityLabel={o.label}
                   accessibilityState={{ selected: on }} aria-selected={on}
                   style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: RAIO_LINHA, flexDirection: 'row',
-                    alignItems: 'center', gap: 12, backgroundColor: on ? t.actBg : pressed ? t.surface : 'transparent' })}>
+                    alignItems: 'center', gap: S.md, backgroundColor: on ? t.actBg : pressed ? t.surface : 'transparent' })}>
                   <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: on ? '500' : '400', color: on ? t.actFg : t.text2 }}>{o.label}</Text>
                 </Pressable>
               );

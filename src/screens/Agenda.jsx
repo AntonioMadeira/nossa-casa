@@ -101,7 +101,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
       onPress={() => editavel(e) && setEditar(e)}
       accessibilityRole={editavel(e) ? 'button' : undefined}
       accessibilityLabel={editavel(e) ? `Editar ${e.title}` : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, minHeight: 64, opacity: pressed ? 0.7 : 1 })}>
+      style={({ pressed }) => ({ flexDirection: 'row', gap: S.md, minHeight: 64, opacity: pressed ? 0.7 : 1 })}>
       <View style={{ width: comDia ? 64 : 44, paddingTop: S.md, alignItems: 'flex-end' }}>
         {comDia ? (
           <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>{diaCurto(e.day)}</Text>
@@ -133,7 +133,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
         accessibilityRole={editavel(e) ? 'button' : undefined}
         accessibilityLabel={editavel(e) ? `Editar ${e.title}` : undefined}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center',
-          gap: 12, minHeight: 44,
+          gap: S.md, minHeight: 44,
           opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: comDia ? 64 : 42 }}>
           {comDia ? (
@@ -413,7 +413,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
               {blocoDeProximos(proximosDepoisDe(sel))}
             </View>
           ) : selEvents.map(e => (
-            <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+            <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
               <Text style={{ width: 42, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text3 }}>{evTime(e.time)}</Text>
               {e.diaDaCasa ? sinalDoDia(e, 24) : <Avatar {...avatarDe(e.owner, MEMBERS[e.owner], t.text3)} />}
               <Text numberOfLines={2} style={{ flex: 1, fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>{e.title}</Text>

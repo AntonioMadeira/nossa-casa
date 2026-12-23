@@ -977,6 +977,7 @@ function Shell() {
         onSaude={() => setSaude(true)} onEquip={(id) => setEquip(id || true)} onFicha={(m) => setFicha(m)}
         agendaPorLigar={servidor.google.porLigar()} onLigarAgenda={ligarAgenda}
         onModoCompras={() => setLoja(true)} onIda={() => setIda(true)}
+        onGestao={(aba) => { fecharVistas(); setGestao(aba || true); }}
         abrirImportar={tab === 'agenda' && importarNaAgenda} onImportarAberto={() => setImportarNaAgenda(false)}
         sobreposicoes={sobreposicoes} />
     );
@@ -1055,7 +1056,7 @@ function Shell() {
         flexGrow: 0, flexShrink: 0, flexBasis: 'auto',
         minHeight: 80, backgroundColor: t.chrome, overflow: 'hidden',
         paddingTop: insets.top + 10, paddingBottom: 24, paddingHorizontal: 16,
-        flexDirection: 'row', alignItems: 'center', gap: 12, ...elev(3),
+        flexDirection: 'row', alignItems: 'center', gap: S.md, ...elev(3),
       }}>
         {/* A marca da casa, com as suas cores.
 
@@ -1150,7 +1151,7 @@ function Shell() {
                 </Tap>
               </View>
             ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
               {/* O avatar junto ao nome, e é ELE que abre o Perfil.
 
                   ⚠ Só ele. O bloco do nome e da data não é tocável: uma linha,
@@ -1317,6 +1318,7 @@ function Shell() {
                   onLigarAgenda={ligarAgenda}
                   visualNovo={novo} />
               : <Screen t={t} user={user} go={setTab} onEquip={() => setEquip(true)}
+                  onGestao={(aba) => { fecharVistas(); setGestao(aba || true); }}
                   onModoCompras={() => setLoja(true)}
                   onIda={() => setIda(true)}
                   abrir={abrirNoTab && abrirNoTab.tab === tab ? abrirNoTab.id : null}

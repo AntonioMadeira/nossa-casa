@@ -45,7 +45,7 @@ export default function Confirm({
         <View style={{ width: '100%', maxWidth: 360, backgroundColor: t.surface,
           borderRadius: R.card, padding: S.xl, gap: S.lg, ...elev(3) }}>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             <Icon name={icon} size={24} color={tone} />
             <Text style={{ flex: 1, fontFamily: FONT.display, fontSize: 18,
               fontWeight: '500', color: t.text1 }}>{title}</Text>

@@ -51,7 +51,7 @@ export default function GoogleCalendarImportModal({ t, events, onImportar, onIgn
       backgroundColor: t.surface, borderRadius: R.card, overflow: 'hidden', ...elev(3),
     }}>
       {/* Cabeçalho */}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12,
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.md,
         paddingHorizontal: 20, paddingTop: 20, paddingBottom: S.lg }}>
         <GoogleG size={22} style={{ marginTop: 2 }} />
         <View style={{ flex: 1, gap: S.xs }}>
@@ -74,7 +74,7 @@ export default function GoogleCalendarImportModal({ t, events, onImportar, onIgn
               accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on}
               accessibilityLabel={e.title}
               style={{
-                flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44,
+                flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44,
                 // `R.row`: é um tocável, e o canto de tudo o que se toca é 6.
                 paddingVertical: 12, paddingHorizontal: 12, borderRadius: R.row, borderWidth: 1,
                 // O preenchimento de informação é claro e fixo; no modo escuro

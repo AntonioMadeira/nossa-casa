@@ -311,8 +311,9 @@ Saudação com a data e a contagem viva de eventos e tarefas. Três números no 
 
 ## 3.5 Dinheiro
 
-**Envelopes** com barras, avisos aos 94 % e *Reforçar*; toque num envelope abre o limite
-(só admin). **Abrir mês seguinte** — distribuir o rendimento, reinicia os gastos.
+**Envelopes** com barras, avisos aos 94 % e *Reforçar*. A linha do envelope não é tocável (o
+*Reforçar* é o alvo dentro dela); o administrador muda os limites em *alterar os limites*, que
+abre a Gestão da Casa nos Envelopes (1.45.0; no computador, a ação da secção). **Abrir mês seguinte** — distribuir o rendimento, reinicia os gastos.
 **Contas entre Nós** com extrato e *Acertar Contas* (parcial). **Registar Despesa** — valor
 escrevível, envelope em acordeão, quem pagou, divisão, fotografia do recibo.
 **Contas Fixas** (12/09/2026) — a renda, a luz, a internet: uma linha por conta com o dia do

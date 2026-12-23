@@ -153,10 +153,14 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
       secção abaixo). Feitas na 1.44.0: «Outra loja…», o rendimento na folha do envelope e a folha
-      de arranque depois de «Começar de Zero». Esperam decisão (desenhos em
-      `design/o-que-falta-decidir.dc.html`): os 51 `gap: 12` fora da escala; a linha do envelope
-      no Dinheiro tocável ao lado do «Reforçar»; na Saúde, tirar o selector de membro de «Marcar
-      Consulta», e a folha «Gerir consulta».
+      de arranque depois de «Começar de Zero». Decididas a 23/12/2026 com
+      `design/o-que-falta-decidir.dc.html` («avança com as recomendadas nas quatro»), na 1.45.0:
+      os 51 `gap: 12` passaram a 8 (C; guarda `o-espacamento-e-da-escala`, que congela também os
+      58 `gap` fora da escala que restam — 10, 14, 6, 5, 3, 1); a linha do envelope não fica
+      tocável e há «alterar os limites» para o administrador (B); «Gerir consulta» fica o
+      acordeão (A). ⚠ A questão do selector de membro **volta a esperar**: o desenho descrevia-o
+      como pastilhas, e é o `EscolherPessoa` — as bolas que todas as folhas usam para escolher
+      uma pessoa; a pré-selecção pelo membro da ficha já existia.
 
 ## 1. NAVEGAÇÃO & LAYOUT ✅
 - [x] Navbar Storm Blue com linhas de largura total
@@ -172,7 +176,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 ## 3. DINHEIRO & FINANÇAS
 - [x] Registar Despesa — valor, envelope, quem pagou
 - [x] Acertar Contas — pagamento parcial (Tudo, Metade, Valor)
-- [ ] Limite de um envelope — muda-se na Gestão («Editar Envelope»), que mostra o rendimento, o atribuído e a sobra desde a 1.44.0; **falta** decidir a linha do envelope no Dinheiro tocável (choca com o «Reforçar» dentro da linha)
+- [x] Limite de um envelope — muda-se na Gestão («Editar Envelope»), que mostra o rendimento, o atribuído e a sobra desde a 1.44.0; no Dinheiro, «alterar os limites» leva lá o administrador (1.45.0); a linha não é tocável, por causa do «Reforçar» dentro dela
 - [x] Mover Dinheiro — botão «mover dinheiro entre envelopes» e «Reforçar» nos envelopes no limite
 - [x] **O ORÇAMENTO vive na base de dados** (05/09/2026), com **13 provas** em
       `provar-orcamento.mjs`.
@@ -744,7 +748,10 @@ uma consulta a sério, porque não há onde escrever o nome.
       `healthArchived` nas `DATA_KEYS` e o valor por omissão só no `BLANK()`,
       não no `DEMO()`. A mesma prova de fumo que o tinha apanhado antes
       apanhou-o outra vez.
-- [ ] **PENDENTE: a folha «Gerir consulta».** No protótipo os anexos e o
+- [x] **DECIDIDO (23/12/2026): fica o acordeão** — opção A de
+      `design/o-que-falta-decidir.dc.html`; as notas ficam à vista. A folha «Gerir consulta» do
+      protótipo não se faz. O que estava escrito:
+      No protótipo os anexos e o
       arquivar vivem numa folha que abre da consulta. Aqui vivem DENTRO do
       cartão expandido, onde as notas já estavam.
 

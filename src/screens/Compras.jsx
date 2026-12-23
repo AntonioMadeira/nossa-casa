@@ -186,7 +186,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         ) : null}
 
         <View style={{ height: 1, backgroundColor: t.divider }} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
           <Avatar {...avatarDe(planoDe, MEMBERS[planoDe], t.text3)} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>
@@ -260,7 +260,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
           Trocar a loja do plano é o passo que se dá a seguir a ler isto. */}
       {!soFolhas && comparacao ? (
         <Card t={t} style={{ gap: S.md, borderLeftWidth: 4, borderLeftColor: t.state.ok }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             <Icon name="storefront" size={22} color={t.state.okTexto} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
@@ -354,7 +354,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                         onLongPress={() => armar(i.id)} delayLongPress={ATRASO_PARA_PEGAR}
                         accessibilityLabel={i.label}
                         accessibilityHint="Mantenha premido para mudar a ordem dentro do corredor"
-                        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+                        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
                         {/* O círculo vazio de «por apanhar» e o visto do acento
                             do perfil, alinhados no mesmo diâmetro — ver
                             `MarcaDeEstado`. Era um «i» dentro de um círculo. */}
@@ -420,7 +420,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                 <Pressable onPress={() => adiarArtigo(i.id)} accessibilityRole="button"
                   accessibilityLabel={`${i.label}, adiado`}
                   accessibilityHint="Traz o artigo de volta a esta ida"
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44 }}>
                   <MarcaDeEstado t={t} estado="adiado" size={MARCA} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text3 }}>{i.label}</Text>
@@ -492,7 +492,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
       {!soFolhas && nProdutos ? (
         <Pressable onPress={() => setProdutosAbertos(true)} accessibilityRole="button"
           accessibilityLabel={`Produtos e preços · ${plural(nProdutos, 'produto', 'produtos')}`}
-          style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12,
+          style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: S.md,
             paddingHorizontal: S.xs, opacity: pressed ? 0.6 : 1, borderBottomWidth: 1, borderBottomColor: t.divider })}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text2 }}>Produtos e preços</Text>
@@ -532,7 +532,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                   accessibilityLabel={`Ida de ${new Date(h.at).toLocaleDateString('pt-PT')}`
                     + ` a ${h.store || 'compras'} · ${EUR(h.total)}`
                     + `${faltam > 0 ? ` · ${plural(faltam, 'artigo por repetir', 'artigos por repetir')}` : ''}`}
-                  style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12,
+                  style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: S.md,
                     opacity: pressed ? 0.6 : 1,
                     borderBottomWidth: i === Math.min(9, arr.length - 1) ? 0 : 1, borderBottomColor: t.divider })}>
                   <View style={{ flex: 1, gap: 2 }}>

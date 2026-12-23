@@ -71,7 +71,7 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
             // `tileInfo` (alfa, escurece no escuro), não o tijolo opaco
             // `infoBg`: o título leva `text1`, que no escuro é claro.
             backgroundColor: t.tileInfo }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
               <Icon name="calendar" size={22} color={t.state.info} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
@@ -148,7 +148,7 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
                     // `text1`/`text3` tem de escurecer no escuro; o `infoBg` é
                     // um tijolo opaco e claro, só para texto `infoDeep`.
                     tinta={futura ? t.tileInfo : undefined}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
                       <Icon name="calendar" size={20}
                         color={futura ? t.state.info : t.text3} />
                       <View style={{ flex: 1, gap: 2 }}>
@@ -191,7 +191,7 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
                 const ligada = !!partilhadaCom[n];
                 return (
                   <Linha key={n} t={t} last={i === outrosAdultos.length - 1}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 56 }}>
                       <Avatar {...avatarDe(n, MEMBERS[n], t.text3)} size={36} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{n}</Text>
@@ -235,7 +235,7 @@ export default function FichaSaude({ t, member, user, onBack, onMarcar }) {
                 const h = consultas.find(x => x.id === d.healthId);
                 return (
                   <Linha key={d.id} t={t} last={k === docs.length - 1}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
                       <Icon name="fileText" size={20} color={t.text3} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>{d.title}</Text>

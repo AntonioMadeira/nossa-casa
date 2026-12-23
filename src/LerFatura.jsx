@@ -433,7 +433,7 @@ export default function LerFatura({ t, user, onClose }) {
               {vieram.map((i, n) => {
                 const sai = !i.staple && !ficam[i.id];
                 const linha = (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 52 }}>
                     {i.staple ? <View style={{ width: MARCA }} /> : <MarcaDeEstado t={t} estado={sai ? 'marcado' : 'por-marcar'} size={MARCA} />}
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }} numberOfLines={2}>{i.label}</Text>

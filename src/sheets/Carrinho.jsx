@@ -48,7 +48,7 @@ export default function Carrinho({ t, doneItems, items, cart, pago, user, store,
         <View style={{ paddingHorizontal: S.xs }}>
           {doneItems.map((i, idx, arr) => (
             <View key={i.id} style={{
-              minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12,
+              minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md,
               borderBottomWidth: idx === arr.length - 1 ? 0 : 1, borderBottomColor: t.divider,
             }}>
               {/* ⚠ A marca partilhada, e não um visto verde escrito à mão.
@@ -91,7 +91,7 @@ export default function Carrinho({ t, doneItems, items, cart, pago, user, store,
           <View style={{ paddingHorizontal: S.xs }}>
             {noStock.slice(0, 5).map((i, idx, arr) => (
               <View key={i.id} style={{
-                minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12,
+                minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md,
                 borderBottomWidth: idx === Math.min(4, arr.length - 1) ? 0 : 1, borderBottomColor: t.divider,
               }}>
                 {/* Estes são os artigos SEM STOCK — a cruz âmbar, como no

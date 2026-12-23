@@ -163,7 +163,7 @@ export default function Equipamentos({ t, user = null, abrir }) {
                   <Pressable onPress={() => setFicha(e.id)} accessibilityRole="button"
                     accessibilityLabel={e.name}
                     style={{ gap: S.md, minHeight: 52, justifyContent: 'center' }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.md }}>
                       <View style={{ flex: 1, gap: 3 }}>
                         <Text style={{ fontFamily: FONT.body, fontSize: 15, fontWeight: '600', color: t.text2 }}>
                           {e.name}

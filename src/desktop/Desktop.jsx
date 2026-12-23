@@ -438,7 +438,7 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
 }
 
 // ── Dinheiro ─────────────────────────────────────────────────────────────────
-function DinheiroDesktop({ t, user, onEquip }) {
+function DinheiroDesktop({ t, user, onEquip, onGestao }) {
   const st = useStore();
   const { s, envelopes, budget, spent, remaining, acerto, acertado, oNome, aoNome, metas, contasDoMes,
           extractoDoMesAberto, allEquip, isAdmin, mesAberto } = st;
@@ -488,7 +488,11 @@ function DinheiroDesktop({ t, user, onEquip }) {
       ) : null}
       <Pagina
         principal={<>
-          <Seccao t={t} titulo="Envelopes" contagem={`dia ${TODAY.d} de ${diasDoMes()} · o traço é onde deviam estar hoje`}>
+          {/* Os limites mudam-se na Gestão (1.45.0, opção B de
+              design/o-que-falta-decidir.dc.html): a linha do envelope não é
+              tocável, e a porta é esta — só para quem os pode mudar. */}
+          <Seccao t={t} titulo="Envelopes" contagem={`dia ${TODAY.d} de ${diasDoMes()} · o traço é onde deviam estar hoje`}
+            acao={admin && onGestao ? <Ligacao t={t} label="Alterar os limites" onPress={() => onGestao('envelopes')} /> : null}>
             {envelopes.map(e => {
               const f = e.limit > 0 ? e.used / e.limit : 0;
               const resta = e.limit - e.used;
@@ -549,7 +553,7 @@ function DinheiroDesktop({ t, user, onEquip }) {
             ) : null}
           </Seccao>
         } />
-      <DinheiroMobile t={t} user={user} onEquip={onEquip} soFolhas pedido={pedido} />
+      <DinheiroMobile t={t} user={user} onEquip={onEquip} onGestao={onGestao} soFolhas pedido={pedido} />
     </>
   );
 }
@@ -1024,7 +1028,7 @@ const Seta = ({ t, icone, label, onPress }) => (
   </Pressable>
 );
 
-function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude }) {
+function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude, onGestao }) {
   const st = useStore();
   const [pedido, setPedido] = useState(null);
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
@@ -1098,7 +1102,7 @@ function PainelDesktop({ t, user, onAbrir, irPara, onEquip, onFicha, onSaude }) 
           </Pressable>
         ))}
       </View>
-      <DinheiroMobile t={t} user={user} soFolhas pedido={pedido} />
+      <DinheiroMobile t={t} user={user} onGestao={onGestao} soFolhas pedido={pedido} />
     </>
   );
 }
