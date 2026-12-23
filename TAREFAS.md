@@ -455,7 +455,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 
 ## 7. AGENDA & EVENTOS
 - [x] Agendar — campo de texto + popup (calendário em cima, roller hora/minuto em baixo)
-- [x] Calendário — «Ver mês» no telemóvel — tocar escolhe o dia, pressão longa agenda; no desktop desde a 1.47.0 («Semana · Mês», tocar num dia abre a semana)
+- [x] Calendário — «Ver mês» no telemóvel — tocar escolhe o dia, pressão longa agenda; no desktop desde a 1.47.0 («Semana · Mês»); desde a 1.54.0 o mês é de bolso com a lista ao lado (opção C de `design/agenda-do-computador-cinco-alternativas.dc.html`), e tocar num dia leva a lista até ele
 - [x] Importar do Google — seleção, recorrentes desligados, visibilidade — `ImportarGoogle.jsx`
 - [x] Agendar Evento — partilhado ou só seu — três níveis em vez de um interruptor
 - [x] Saúde na Agenda — consulta é um evento com etiqueta Saúde

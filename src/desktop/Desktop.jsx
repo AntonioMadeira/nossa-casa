@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, Pressable, ScrollView, TextInput, useWindowDimensions } from 'react-native';
 import { useStore, podeVerEvento } from '../store';
 import { FONT, R, S, corDoMembro } from '../theme';
@@ -15,7 +15,7 @@ import { lerEntradaRapida } from './entradaRapida';
 import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
 import { estadoDoArtigo, daIda, porApanhar } from '../compras-estado';
 import GraficoDoRitmo from './GraficoDoRitmo';
-import { grelhaDoMes, semanasEntre, dataDaChave, mesesEntre } from './mesDaAgenda';
+import { grelhaDoMes, semanasEntre, dataDaChave, mesesEntre, listaDoMes } from './mesDaAgenda';
 import DinheiroMobile from '../screens/Dinheiro';
 import TarefasMobile, { URG } from '../screens/Tarefas';
 import { contaDosPassos } from '../sheets/PartesDaTarefa';
@@ -1362,8 +1362,11 @@ const vaiAo = (e, quem) => !quem || e.owner === quem || String(e.who || '').spli
 //     cada uma na primeira pista onde não se sobrepõe a outra;
 //   · os calendários (quem tem quantos eventos) numa linha por cima, e as
 //     camadas e a importação como ligações — a grelha fica com a largura toda;
-//   · cada dia tem o seu «Agendar», sempre à vista (44 de alto), e um dia sem
-//     nada diz «Livre».
+//   · cada dia tem o seu «Agendar», que ocupa o resto da coluna (44 de alto, no
+//     mínimo) e só se DESENHA sob o rato ou o foco (1.54.0, como a opção A de
+//     design/agenda-do-computador-cinco-alternativas.dc.html): sete «Livre» e
+//     sete «+ Agendar» eram o que mais se lia numa semana vazia. No tablet,
+//     tocar no espaço vazio de um dia agenda nesse dia.
 // As colunas não levam `gap`: cada uma tem 4 de cada lado (8 entre duas), e a
 // faixa de N dias é uma View com `flex: N` e o mesmo 4 — assim a barra acaba
 // exatamente onde acaba a coluna, sem medir nada.
@@ -1372,15 +1375,22 @@ const MEIO_INTERVALO = S.sm;
 const ORDEM_DA_CASA = { feriado: 0, aniversario: 1, escola: 2 };
 const ICONE_DA_CASA = { escola: 'escola', aniversario: 'bolo', feriado: 'feriado' };
 
-// ── O mês (1.47.0, opção A de design/agenda-ver-mes-no-computador.dc.html) ──
-// «Semana · Mês» no cabeçalho. Em «Mês», sete colunas por cinco ou seis
-// semanas, e cada dia é uma célula de ALTURA FIXA e largura igual (`flex: 1`):
-// «os quadrados do dia devem ter o mesmo tamanho e o texto é que se deve
-// ajustar» — cada linha corta-se com reticências, e o que não cabe vira «+N».
-// A célula inteira é UM alvo: abre a semana desse dia, com o dia marcado.
-// Nenhum evento é alvo dentro dela (erro #6) — abrem-se na semana.
-const ALTURA_DO_DIA = 132;
-const LINHAS_DO_DIA = 3;   // faixa da casa + eventos, antes do «+N»
+// ── O mês (1.54.0, opção C de design/agenda-do-computador-cinco-alternativas.dc.html) ──
+// «Semana · Mês» no cabeçalho (1.47.0). Em «Mês», um calendário de BOLSO à
+// esquerda e a LISTA do mês à direita. Era uma grelha de quadrados de 132, e
+// numa casa com poucos eventos o mês dizia «Férias do Natal» dezasseis vezes.
+//   · cada dia continua a ser uma célula de altura fixa e largura igual
+//     (`flex: 1`): o número, os sinais da casa (bandeira, bolo, capelo) e um
+//     ponto por evento na cor de quem o marcou — três, e depois «+N»;
+//   · o que dura vários dias (as férias) é a célula em TINTA, e uma linha
+//     por baixo da grelha diz o que é a tinta;
+//   · a célula é UM alvo (erro #6): escolhe o dia, e a lista vai até ele;
+//   · a lista tem só os dias com alguma coisa, mais hoje e o dia escolhido;
+//     as férias são UMA linha, «16 – 31». Os eventos abrem-se lá.
+const ALTURA_DO_DIA = 56;
+const PONTOS_DO_DIA = 3;   // pontos de evento numa célula, antes do «+N»
+// A semana tem esta altura no mínimo: um dia vazio é um alvo largo, para agendar.
+const ALTURA_DA_SEMANA = 240;
 function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem, dia = null, onDia = null, pedirNoEcra, abrirNaFolha }) {
   const st = useStore();
   const { allEvents, membros, s, set } = st;
@@ -1440,6 +1450,18 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
   const daCasaNoDia = (k) => daCasaDoMes.filter(e => e.day === k || (e.ate && e.day < k && k <= e.ate));
   const doMes = chavesDoMes.filter((k, i) => celulas[i].getMonth() === mes).reduce((a, k) => a.concat(doDia(k)), []);
   const nomeDoMes = mesComAno(MONTHS[mes], anoDoMes);
+  const lista = emMes ? listaDoMes({ primeiro: dkey(anoDoMes, mes, 1), ultimo: dkey(anoDoMes, mes, new Date(anoDoMes, mes + 1, 0).getDate()),
+    doDia, casa: daCasaDoMes, hoje: TODAY_KEY, escolhido: marcado, ordem: ORDEM_DA_CASA }) : [];
+  const periodos = lista.filter(x => x.tipo === 'periodo');
+  const emPeriodo = (k) => periodos.some(p => p.k <= k && k <= p.ate);
+  // Escolher um dia no mês leva a lista até ele; e a semana, se se mudar
+  // para «Semana», é a desse dia.
+  const linhasDaLista = useRef({});
+  useEffect(() => {
+    if (emMes && marcado) linhasDaLista.current[marcado]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [emMes, marcado]);
+  const escolherDia = (d) => { setMarcado(chave(d)); setDeslocamento(semanasEntre(hoje, d)); };
+  const rotuloDoDia = (k) => { const d = dataDaChave(k); return `${WD_SHORT[(d.getDay() + 6) % 7]}, ${d.getDate()}`; };
   const abrirSemanaDe = (d) => {
     setDeslocamento(semanasEntre(hoje, d));
     setMarcado(chave(d));
@@ -1452,7 +1474,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
     <View key={e.id} style={{ flex: f - i + 1, paddingHorizontal: MEIO_INTERVALO }}>
       <View accessibilityLabel={`${e.title}${e.who ? ` · ${e.who}` : ''}`}
         style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md,
-          borderRadius: R_INNER, backgroundColor: t.surface, borderWidth: 1, borderColor: t.divider }}>
+          borderRadius: R_INNER, backgroundColor: e.ate && e.ate > e.day ? t.actBg : t.surface, borderWidth: 1, borderColor: t.divider }}>
         <Icon name={e.diaDaCasa === 'escola' ? 'escola' : e.diaDaCasa === 'aniversario' ? 'bolo' : 'feriado'} size={16} color={t.titulo} />
         <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>
           {e.title}
@@ -1490,7 +1512,7 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
       <Cabecalho t={t} sobre={emMes ? nomeDoMes : intervalo} titulo={`Agenda${quem ? ` · ${quem}` : ''}`}>
         <View style={{ width: 176 }}>
           <Segmented t={t} options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mês' }]}
-            value={emMes ? 'mes' : 'semana'} onChange={(v) => { setMarcado(null); set({ agendaEmMes: v === 'mes' }); }} />
+            value={emMes ? 'mes' : 'semana'} onChange={(v) => set({ agendaEmMes: v === 'mes' })} />
         </View>
         {emMes ? (<>
           <BotaoFantasma t={t} so label="Mês anterior" icone="caretLeft" onPress={() => setMesDesloc(m => m - 1)} />
@@ -1518,69 +1540,120 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
         <Ligacao t={t} label="Importar do Google" onPress={() => setPedido(pedidoDe('importar'))} />
       </View>
       {emMes ? (
-      <View style={{ marginHorizontal: -MEIO_INTERVALO, marginTop: -S.lg }}>
-        <View style={{ flexDirection: 'row' }}>
-          {WD_SHORT.map(w => (
-            <View key={w} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
-              <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3, paddingBottom: S.md,
-                borderBottomWidth: 1, borderBottomColor: t.border }}>{w}</Text>
-            </View>
-          ))}
-        </View>
-        {Array.from({ length: nSemanas }, (_, w) => (
-          <View key={w} style={{ flexDirection: 'row', marginTop: S.md }}>
-            {celulas.slice(w * 7, w * 7 + 7).map((d, j) => {
-              const k = chavesDoMes[w * 7 + j];
-              if (d.getMonth() !== mes) {
-                // Os dias dos meses ao lado: só o número, sem caixa nem alvo.
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: S.xl, marginTop: -S.lg }}>
+        {/* O mês de bolso. */}
+        <View style={{ flex: 6, minWidth: 0, marginHorizontal: -S.xs }}>
+          <View style={{ flexDirection: 'row' }}>
+            {WD_SHORT.map(w => (
+              <View key={w} style={{ flex: 1, minWidth: 0, paddingHorizontal: S.xs }}>
+                <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3, paddingBottom: S.md,
+                  borderBottomWidth: 1, borderBottomColor: t.border }}>{w}</Text>
+              </View>
+            ))}
+          </View>
+          {Array.from({ length: nSemanas }, (_, w) => (
+            <View key={w} style={{ flexDirection: 'row', marginTop: S.sm }}>
+              {celulas.slice(w * 7, w * 7 + 7).map((d, j) => {
+                const k = chavesDoMes[w * 7 + j];
+                if (d.getMonth() !== mes) {
+                  // Os dias dos meses ao lado: só o número, sem caixa nem alvo.
+                  return (
+                    <View key={k} style={{ flex: 1, minWidth: 0, height: ALTURA_DO_DIA, paddingHorizontal: S.xs }}>
+                      <Text style={{ padding: S.md, fontFamily: FONT.display, fontSize: 15, color: t.text3 }}>{d.getDate()}</Text>
+                    </View>
+                  );
+                }
+                const evs = doDia(k);
+                // Os sinais da casa de UM dia, o feriado à frente (1.51.1). O que
+                // dura vários dias não leva sinal: é a tinta da célula.
+                const casa = daCasaNoDia(k).filter(e => !(e.ate && e.ate > e.day))
+                  .sort((a, b) => ORDEM_DA_CASA[a.diaDaCasa] - ORDEM_DA_CASA[b.diaDaCasa]);
+                const tinta = emPeriodo(k);
+                const ehHoje = k === TODAY_KEY;
+                const ehEscolhido = k === marcado;
+                const resto = evs.length - PONTOS_DO_DIA;
                 return (
-                  <View key={k} style={{ flex: 1, minWidth: 0, height: ALTURA_DO_DIA, paddingHorizontal: MEIO_INTERVALO }}>
-                    <Text style={{ padding: S.md, fontFamily: FONT.display, fontSize: 15, color: t.text3 }}>{d.getDate()}</Text>
+                  <View key={k} style={{ flex: 1, minWidth: 0, paddingHorizontal: S.xs }}>
+                    <Pressable onPress={() => escolherDia(d)} accessibilityRole="button"
+                      accessibilityLabel={`${d.getDate()} de ${MESES[mes]}${periodos.filter(p => p.k <= k && k <= p.ate).map(p => ` · ${p.e.curto || p.e.title}`).join('')}${casa.map(e => ` · ${e.curto || e.title}`).join('')}${evs.length ? ` · ${plural(evs.length, 'evento', 'eventos')}` : ''} — ver na lista`}
+                      style={({ pressed, hovered }) => ({ height: ALTURA_DO_DIA, padding: S.md, gap: S.xs, overflow: 'hidden',
+                        borderRadius: R_INNER, backgroundColor: tinta ? t.actBg : t.surface, opacity: pressed ? 0.8 : 1,
+                        borderWidth: ehHoje || ehEscolhido ? 2 : 1,
+                        borderColor: ehHoje ? t.titulo : ehEscolhido || hovered ? t.actBrd : t.divider })}>
+                      <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: ehHoje || ehEscolhido ? t.actFg : t.text1 }}>{d.getDate()}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs, minWidth: 0 }}>
+                        {casa.map(e => <Icon key={e.id} name={ICONE_DA_CASA[e.diaDaCasa] || 'feriado'} size={12} color={t.titulo} />)}
+                        {evs.slice(0, PONTOS_DO_DIA).map(e => (
+                          <View key={e.id} style={{ width: 6, height: 6, borderRadius: R.pill, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
+                        ))}
+                        {resto > 0 ? <Text style={{ fontFamily: FONT.ui, fontSize: 11, fontWeight: '600', color: t.actFg }}>{`+${resto}`}</Text> : null}
+                      </View>
+                    </Pressable>
                   </View>
                 );
-              }
-              const evs = doDia(k);
-              // O feriado à frente das férias (23/12/2026): o 25/12 escondia o
-              // Natal atrás do «+1» porque as férias começaram antes. Cabem duas.
-              const casa = daCasaNoDia(k).sort((a, b) => ORDEM_DA_CASA[a.diaDaCasa] - ORDEM_DA_CASA[b.diaDaCasa]);
-              const ehHoje = k === TODAY_KEY;
-              const faixasDoDia = casa.slice(0, 2);
-              const vistos = evs.slice(0, LINHAS_DO_DIA - faixasDoDia.length);
-              const resto = evs.length - vistos.length + casa.length - faixasDoDia.length;
-              return (
-                <View key={k} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
-                  <Pressable onPress={() => abrirSemanaDe(d)} accessibilityRole="button"
-                    accessibilityLabel={`${d.getDate()} de ${MESES[mes]}${casa.map(e => ` · ${e.curto || e.title}`).join('')}${evs.length ? ` · ${plural(evs.length, 'evento', 'eventos')}` : ''} — abrir a semana`}
-                    style={({ pressed, hovered }) => ({ height: ALTURA_DO_DIA, padding: S.md, gap: S.xs, overflow: 'hidden',
-                      borderRadius: R_INNER, backgroundColor: t.surface, opacity: pressed ? 0.8 : 1,
-                      borderWidth: ehHoje ? 2 : 1, borderColor: ehHoje ? t.titulo : hovered ? t.actBrd : t.divider })}>
-                    <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: ehHoje ? t.actFg : t.text1 }}>{d.getDate()}</Text>
-                    {/* O sinal de cada uma (23/12/2026): o capelo da escola, a
-                        bandeira do feriado, o bolo — os da semana e do telemóvel.
-                        Sem ele, as férias liam-se como um feriado. */}
-                    {faixasDoDia.map(e => (
-                      <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs, minWidth: 0,
-                        backgroundColor: t.actBg, borderRadius: R.sm, paddingHorizontal: S.sm, overflow: 'hidden' }}>
-                        <Icon name={ICONE_DA_CASA[e.diaDaCasa] || 'feriado'} size={14} color={t.actFg} />
-                        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 12, color: t.actFg }}>{e.curto || e.title}</Text>
-                      </View>
-                    ))}
-                    {vistos.map(e => (
-                      <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minWidth: 0 }}>
-                        <View style={{ width: 3, height: 12, borderRadius: R.sm, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
-                        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 13, color: t.text1 }}>
-                          {e.time ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{`${evTime(e.time)} `}</Text> : null}
-                          {e.title}
-                        </Text>
-                      </View>
-                    ))}
-                    {resto > 0 ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.actFg }}>{`+${resto}`}</Text> : null}
-                  </Pressable>
+              })}
+            </View>
+          ))}
+          {periodos.length ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.md, paddingHorizontal: S.xs }}>
+              <View style={{ width: 14, height: 14, borderRadius: R.sm, backgroundColor: t.actBg, borderWidth: 1, borderColor: t.divider }} />
+              <Nota t={t}>{`Em tinta: ${[...new Set(periodos.map(p => p.e.curto || p.e.title))].join(', ')}`}</Nota>
+            </View>
+          ) : null}
+        </View>
+        {/* A lista do mês: só os dias com alguma coisa, hoje e o escolhido. */}
+        <View style={{ flex: 5, minWidth: 0 }}>
+          {lista.map(x => {
+            const ehPeriodo = x.tipo === 'periodo';
+            const ehHoje = !ehPeriodo && x.k === TODAY_KEY;
+            const ehEscolhido = !ehPeriodo && x.k === marcado;
+            const vazio = !ehPeriodo && !x.casa.length && !x.eventos.length;
+            return (
+              <View key={ehPeriodo ? `p${x.e.id}` : x.k} ref={ehPeriodo ? undefined : (n) => { linhasDaLista.current[x.k] = n; }}
+                style={{ flexDirection: 'row', gap: S.lg, padding: S.md, borderBottomWidth: 1, borderBottomColor: t.divider,
+                  ...(ehEscolhido ? { backgroundColor: t.actBg, borderRadius: R_INNER } : {}) }}>
+                {/* Quando o dia começa por um evento (um alvo de 44), o nome do dia
+                    desce até à linha dele. */}
+                <View style={{ width: 72, paddingTop: !ehPeriodo && !x.casa.length && x.eventos.length ? S.md : 0 }}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: ehHoje || ehEscolhido ? t.actFg : t.text1 }}>
+                    {ehPeriodo ? (x.k === x.ate ? `${dataDaChave(x.k).getDate()}` : `${dataDaChave(x.k).getDate()} – ${dataDaChave(x.ate).getDate()}`) : rotuloDoDia(x.k)}
+                  </Text>
+                  {ehHoje ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.actFg }}>hoje</Text> : null}
                 </View>
-              );
-            })}
-          </View>
-        ))}
+                <View style={{ flex: 1, minWidth: 0, gap: S.sm }}>
+                  {(ehPeriodo ? [x.e] : x.casa).map(e => (
+                    <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minWidth: 0 }}>
+                      <Icon name={ICONE_DA_CASA[e.diaDaCasa] || 'feriado'} size={16} color={t.titulo} />
+                      <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>
+                        {ehPeriodo ? e.curto || e.title : e.title}
+                        {e.who ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{` · ${e.who}`}</Text> : null}
+                      </Text>
+                    </View>
+                  ))}
+                  {ehPeriodo ? null : x.eventos.map(e => (
+                    <Pressable key={e.id} onPress={() => abrirEvento(e.id)} accessibilityRole="button" accessibilityLabel={`Abrir ${e.title}`}
+                      style={({ pressed, hovered }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md,
+                        marginHorizontal: -S.md, borderRadius: R_INNER, backgroundColor: hovered || pressed ? t.page : 'transparent' })}>
+                      <View style={{ width: 3, alignSelf: 'stretch', marginVertical: S.md, borderRadius: R.sm, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
+                      <Text style={{ width: 44, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia'}</Text>
+                      <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>
+                        {e.title}
+                        {e.who ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{` · ${e.who}`}</Text> : null}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  {vazio ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>Nada marcado</Text> : null}
+                  {ehEscolhido ? (
+                    <View style={{ flexDirection: 'row', columnGap: S.lg, flexWrap: 'wrap' }}>
+                      <Ligacao t={t} label="Agendar neste dia" onPress={() => setPedido(pedidoDe('novo', { dia: x.k }))} />
+                      <Ligacao t={t} label="Ver a semana" onPress={() => abrirSemanaDe(dataDaChave(x.k))} />
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            );
+          })}
+        </View>
       </View>
       ) : (
       <View style={{ marginHorizontal: -MEIO_INTERVALO, marginTop: -S.lg }}>
@@ -1605,19 +1678,22 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
           })}
         </View>
         {pistas.map(pista)}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: S.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'stretch', minHeight: ALTURA_DA_SEMANA, marginTop: S.md }}>
           {dias.map((d, i) => {
             const k = chaves[i];
             const doK = doDia(k);
+            const agendar = (o) => o.hovered || o.focused || o.pressed;
             return (
               <View key={k} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO, gap: S.md }}>
                 {doK.map(evento)}
-                {doK.length ? null : <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3, paddingTop: S.sm }}>Livre</Text>}
                 <Pressable onPress={() => setPedido(pedidoDe('novo', { dia: k }))} accessibilityRole="button" accessibilityLabel={`Agendar ${nomeDoDia(d)}`}
-                  style={({ pressed, hovered }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
-                    borderRadius: R_INNER, borderWidth: 1, borderStyle: 'dashed', borderColor: hovered ? t.actBrd : t.border, opacity: pressed ? 0.7 : 1 })}>
-                  <Icon name="plus" size={14} color={t.actFg} />
-                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>Agendar</Text>
+                  style={(o) => ({ minHeight: 44, flexGrow: 1, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: S.sm,
+                    paddingTop: S.md, borderRadius: R_INNER, borderWidth: 1, borderStyle: 'dashed',
+                    borderColor: agendar(o) ? t.actBrd : 'transparent', opacity: o.pressed ? 0.7 : 1 })}>
+                  {(o) => agendar(o) ? (<>
+                    <Icon name="plus" size={14} color={t.actFg} />
+                    <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>Agendar</Text>
+                  </>) : null}
                 </Pressable>
               </View>
             );

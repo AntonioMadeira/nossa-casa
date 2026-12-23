@@ -143,7 +143,9 @@ const FICAM_REDONDOS = {
     'a luz de uma área no Painel — um círculo de estado, desenho e não alvo (o alvo é o cartão)',
     'a seta do Painel — um alvo redondo de 44 × 44, igual em largura e altura',
     'o ponto de um prazo na linha do tempo da saúde — uma marca de 14, não um alvo',
-    'os pontos da posição por baixo do palco — indicadores de 6, escondidos do leitor de ecrã'],
+    'os pontos da posição por baixo do palco — indicadores de 6, escondidos do leitor de ecrã',
+    // O mês de bolso (1.54.0): um ponto por evento, na cor de quem o marcou.
+    'o ponto de um evento numa célula do mês — uma marca de 6, não um alvo (o alvo é a célula)'],
   'src/sheets/FichaEquipamento.jsx': ['círculo da câmara numa casa vazia da galeria — desenho, não um alvo (o alvo é a casa inteira)'],
   // O «Digitalizar» (15/12/2026): o disparo é redondo em todas as câmaras do
   // mundo, e a dica por cima do vídeo não se toca.

@@ -32,3 +32,33 @@ export const dataDaChave = (k) => {
 
 // Quantos meses vão do mês de `de` ao mês de `ate`.
 export const mesesEntre = (de, ate) => (ate.getFullYear() - de.getFullYear()) * 12 + ate.getMonth() - de.getMonth();
+
+// A lista ao lado do mês (1.54.0, opção C de
+// design/agenda-do-computador-cinco-alternativas.dc.html): só os dias que
+// têm alguma coisa, mais hoje e o dia escolhido, mesmo vazios — para o olho
+// ter onde se apoiar. O que dura vários dias (as férias da escola) é UMA
+// linha, «16 – 31», no dia em que começa DENTRO deste mês; não se repete em
+// cada dia. `primeiro` e `ultimo` são as chaves do mês; `doDia(k)` dá os
+// eventos de um dia; `casa` são os dias da casa da grelha (com `cobrir`).
+export const listaDoMes = ({ primeiro, ultimo, doDia, casa, hoje, escolhido, ordem = {} }) => {
+  const periodos = [], soltos = {};
+  casa.forEach(e => {
+    if (e.ate && e.ate > e.day) {
+      const de = e.day < primeiro ? primeiro : e.day;
+      const ate = e.ate > ultimo ? ultimo : e.ate;
+      if (de <= ate) periodos.push({ tipo: 'periodo', k: de, ate, e });
+    } else if (e.day >= primeiro && e.day <= ultimo) {
+      (soltos[e.day] = soltos[e.day] || []).push(e);
+    }
+  });
+  const dias = [];
+  const k0 = dataDaChave(primeiro), k1 = dataDaChave(ultimo);
+  for (const d = new Date(k0); d <= k1; d.setDate(d.getDate() + 1)) {
+    const k = `d${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const daCasa = (soltos[k] || []).sort((a, b) => (ordem[a.diaDaCasa] ?? 9) - (ordem[b.diaDaCasa] ?? 9));
+    const eventos = doDia(k);
+    if (daCasa.length || eventos.length || k === hoje || k === escolhido) dias.push({ tipo: 'dia', k, casa: daCasa, eventos });
+  }
+  // O período vem antes do dia em que começa: é o que o enquadra.
+  return [...periodos, ...dias].sort((a, b) => a.k.localeCompare(b.k) || (a.tipo === 'periodo' ? -1 : 1));
+};

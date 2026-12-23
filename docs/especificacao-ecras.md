@@ -776,26 +776,39 @@ O que se afasta dela, e porquê:
   longas primeiro). As férias aparecem em qualquer semana que toquem (`diasDaCasa({ cobrir })`).
   Em cada coluna, os eventos pela hora: blocos de 44 no mínimo, enchimento 8, `surface` com borda
   `divider` e um traço de 4 à esquerda na cor do membro; a hora a 13/`text3`, o título a 14 (até
-  duas linhas) e o avatar de 18 com quem a 13. Um dia sem eventos diz «Livre» (13/`text3`). Por
-  baixo de todos, «Agendar» (44, borda tracejada `border`, `actBrd` ao passar, ícone e texto em
-  `actFg`). Por cima da grelha, uma linha com os calendários (bola de 10, nome a 14, «N eventos» a
+  duas linhas) e o avatar de 18 com quem a 13. Por baixo de todos, «Agendar»: ocupa o resto da
+  coluna (44 no mínimo, `flexGrow: 1`; a linha das colunas tem 240 no mínimo) e só se **desenha**
+  sob o rato ou o foco — borda tracejada `actBrd`, ícone e texto em `actFg`; de resto é um alvo
+  transparente. Desde a 1.54.0 nenhum dia diz «Livre». As faixas que duram vários dias (as férias)
+  levam `actBg`, a tinta do mês. Por cima da grelha, uma linha com os calendários (bola de 10, nome a 14, «N eventos» a
   13) e, encostadas à direita, as ligações «Feriados e escola» e «Importar do Google».
 - **Agenda no desktop, o mês** (1.47.0, opção A de `design/agenda-ver-mes-no-computador.dc.html`):
   no cabeçalho, à esquerda das setas, um `Segmented` de 176 «Semana · Mês» (36 desenhado, 44 de
   alvo pela `Folga`). Em «Mês», o «sobre» diz «Dezembro de 2026», as setas são «Mês anterior» /
   «Mês seguinte» e aparece «Este mês» fora do mês de hoje. A grelha (`grelhaDoMes`,
   `src/desktop/mesDaAgenda.js`) vai da segunda antes do dia 1 ao domingo depois do último: 4 a 6
-  semanas. Cabeça: os dias da semana a 13/`text3` com régua de 1 em `border`. Cada dia é uma
-  célula de **largura igual** (`flex: 1, minWidth: 0`, 4 de cada lado) e **altura fixa de 132**
-  com `overflow: hidden` — o texto ajusta-se, a célula não: enchimento 8, `surface`, borda 1
-  `divider` (`actBrd` ao passar; hoje 2 em `titulo` e o número em `actFg`), canto `R.row`. Dentro:
-  o número a 15/500; até três linhas — uma faixa da casa (12 em `actFg` sobre `actBg`, o nome
-  sem «até») e os eventos pela hora (traço de 3×12 na cor do membro, a hora a 12/`text3`, o título
-  a 13), cada uma numa linha só com reticências; o resto em «+N» a 12/600 `actFg`. A célula
-  inteira é UM alvo («23 de dezembro · 2 eventos — abrir a semana»): abre a semana do dia, com a
-  cabeça desse dia em `actBg` e régua `actBrd`. Os dias dos meses ao lado mostram só o número em
-  `text3`, sem caixa nem alvo. A escolha guarda-se em `agendaEmMes` (local, neste aparelho).
-  Medido: a 1440 cada célula tem 149,7 px, a 1920 tem 218,3 — iguais nas 31.
+  semanas. **Desde a 1.54.0** (opção C de `design/agenda-do-computador-cinco-alternativas.dc.html`)
+  o mês é **de bolso, com a lista ao lado**: a grelha à esquerda (`flex: 6`) e a lista à direita
+  (`flex: 5`), 24 entre as duas. Cabeça: os dias da semana a 13/`text3` com régua de 1 em `border`.
+  Cada dia é uma célula de **largura igual** (`flex: 1, minWidth: 0`, 4 de cada lado) e **altura
+  fixa de 56** com `overflow: hidden`: enchimento 8, `surface` (`actBg` nos dias de um período de
+  vários dias — as férias), borda 1 `divider` (`actBrd` ao passar e no dia escolhido, a 2; hoje 2
+  em `titulo`), canto `R.row`. Dentro: o número a 15/500 (`actFg` hoje e no escolhido) e uma linha
+  de sinais — o ícone de 12 em `titulo` de cada «dia todo» de um só dia (bandeira, bolo, capelo; o
+  feriado à frente) e um ponto de 6 por evento na cor do membro, três e depois «+N» a 11/600
+  `actFg`. A célula inteira é UM alvo («10 de dezembro · Férias do Natal · 2 eventos — ver na
+  lista»): escolhe o dia (o `diaDaAgenda`, comum ao telemóvel), põe a semana nesse dia e leva a
+  lista até ele (`scrollIntoView`). Os dias dos meses ao lado mostram só o número em `text3`. Por
+  baixo da grelha, «Em tinta: Férias do Natal» (amostra de 14 em `actBg`, `Nota`).
+  A **lista** (`listaDoMes`, `src/desktop/mesDaAgenda.js`) tem só os dias com alguma coisa, mais
+  hoje e o dia escolhido, mesmo vazios («Nada marcado»). Cada linha: enchimento 8, régua de 1 em
+  `divider`; à esquerda, 72 com «Ter, 1» a 15/500 (e «hoje» a 12/600 `actFg`); à direita, os
+  «dia todo» (ícone de 16 em `titulo`, nome a 14, quem a 13/`text3`) e os eventos — alvos de 44 que
+  abrem o evento, com um traço de 3 na cor do membro, a hora a 13/`text3` e o título a 14 numa
+  linha. Um período de vários dias é UMA linha, «16 – 31», cortada aos limites do mês, antes da
+  linha do dia em que começa. O dia escolhido vai em `actBg` com canto `R.row` e leva duas
+  ligações: «Agendar neste dia» e «Ver a semana». A escolha «Semana · Mês» guarda-se em
+  `agendaEmMes` (local, neste aparelho). Medido a 1440: as 31 células com 79,8 × 56.
 - **Atravessar os 1200 px** (1.50.0, opção A de `design/o-ecra-atravessa-os-1200.dc.html`): o filtro
   de pessoa (`quem`) e o dia escolhido da Agenda (`diaDaAgenda`) vivem na raiz da app, ao lado do
   separador, e não se guardam. O «Quem» do menu lateral é o filtro das bolas das Tarefas do

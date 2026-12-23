@@ -89,27 +89,38 @@ describe('o ecrã', () => {
     expect(agenda).toMatch(/<Segmented t=\{t\} options=\{\[\{ value: 'semana', label: 'Semana' \}, \{ value: 'mes', label: 'Mês' \}\]\}/);
     expect(agenda).toMatch(/set\(\{ agendaEmMes: v === 'mes' \}\)/);
   });
+  // Desde 1.54.0 (opção C de design/agenda-do-computador-cinco-alternativas.dc.html)
+  // o mês é de BOLSO, com a lista ao lado. A regra dos quadrados iguais mantém-se.
+  const bolso = mes.slice(mes.indexOf('{/* O mês de bolso. */}'), mes.indexOf('{/* A lista do mês'));
+  const lista = mes.slice(mes.indexOf('{/* A lista do mês'));
   it('cada célula tem a mesma largura e a mesma altura, e corta o que não cabe', () => {
-    expect(mes.length).toBeGreaterThan(500);
-    expect(mes).toMatch(/flex: 1, minWidth: 0, height: ALTURA_DO_DIA/);
-    expect(mes).toMatch(/style=\{\(\{ pressed, hovered \}\) => \(\{ height: ALTURA_DO_DIA, padding: S\.md, gap: S\.xs, overflow: 'hidden'/);
-    expect(mes).not.toMatch(/minHeight: ALTURA_DO_DIA/);
-    // Cada texto de evento e de faixa cabe numa linha.
-    const textos = mes.match(/<Text [^>]*>\s*\{(?:e\.time|e\.curto)/g) || [];
-    const linhas = mes.match(/<Text key=\{e\.id\} numberOfLines=\{1\}|<Text numberOfLines=\{1\} style=\{\{ flex: 1, minWidth: 0/g) || [];
-    expect(linhas.length).toBe(2);
-    expect(textos.length).toBeLessThanOrEqual(linhas.length);
+    expect(bolso.length).toBeGreaterThan(500);
+    expect(bolso).toMatch(/flex: 1, minWidth: 0, height: ALTURA_DO_DIA/);
+    expect(bolso).toMatch(/style=\{\(\{ pressed, hovered \}\) => \(\{ height: ALTURA_DO_DIA, padding: S\.md, gap: S\.xs, overflow: 'hidden'/);
+    expect(bolso).not.toMatch(/minHeight: ALTURA_DO_DIA/);
+    // E a célula é um alvo de 44, pelo menos (INVARIANTE #5).
+    expect(Number(agenda.length && fonte.match(/const ALTURA_DO_DIA = (\d+);/)[1])).toBeGreaterThanOrEqual(44);
   });
-  it('o dia é UM alvo, que abre a semana: nenhum evento é tocável dentro dele (erro #6)', () => {
-    expect((mes.match(/<Pressable /g) || []).length).toBe(1);
-    expect(mes).toMatch(/onPress=\{\(\) => abrirSemanaDe\(d\)\}/);
-    expect(mes).toMatch(/abrir a semana`\}/);
-    expect(mes).not.toMatch(/abrirEvento/);
+  it('o dia é UM alvo, que o escolhe e leva a lista até ele: nenhum evento é tocável dentro dele (erro #6)', () => {
+    expect((bolso.match(/<Pressable /g) || []).length).toBe(1);
+    expect(bolso).toMatch(/onPress=\{\(\) => escolherDia\(d\)\}/);
+    expect(bolso).toMatch(/ — ver na lista`\}/);
+    expect(bolso).not.toMatch(/abrirEvento/);
+    expect(agenda).toMatch(/linhasDaLista\.current\[marcado\]\?\.scrollIntoView\?\.\(/);
   });
-  it('o que não cabe vira «+N», e a conta inclui as faixas a mais', () => {
-    // Desde 1.51.1 cabem DUAS da casa (o feriado e as férias), e o resto conta as que sobram.
-    expect(mes).toMatch(/const resto = evs\.length - vistos\.length \+ casa\.length - faixasDoDia\.length;/);
-    expect(mes).toMatch(/`\+\$\{resto\}`/);
+  it('o que não cabe vira «+N»: três pontos e o resto em número', () => {
+    expect(fonte).toMatch(/const PONTOS_DO_DIA = 3;/);
+    expect(bolso).toMatch(/const resto = evs\.length - PONTOS_DO_DIA;/);
+    expect(bolso).toMatch(/`\+\$\{resto\}`/);
+  });
+  it('as férias são a tinta da célula, e uma linha diz o que é a tinta', () => {
+    expect(bolso).toMatch(/backgroundColor: tinta \? t\.actBg : t\.surface/);
+    expect(bolso).toMatch(/`Em tinta: \$\{/);
+  });
+  it('na lista, cada evento é um alvo de 44 que o abre; o dia escolhido agenda e vai à semana', () => {
+    expect(lista).toMatch(/onPress=\{\(\) => abrirEvento\(e\.id\)\} accessibilityRole="button" accessibilityLabel=\{`Abrir \$\{e\.title\}`\}\s+style=\{\(\{ pressed, hovered \}\) => \(\{ minHeight: 44,/);
+    expect(lista).toMatch(/label="Agendar neste dia"/);
+    expect(lista).toMatch(/label="Ver a semana" onPress=\{\(\) => abrirSemanaDe\(/);
   });
   it('sem cores inventadas: só tokens do tema e a cor do membro', () => {
     expect(mes).not.toMatch(/#[0-9A-Fa-f]{3,8}\b/);

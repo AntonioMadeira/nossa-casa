@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.53.0';
+export const APP_VERSION = '1.54.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -106,8 +106,8 @@ export const AREAS = [
       'As manutenções dos equipamentos também: «Revisão · Caldeira», com quem a agendou',
       'A agenda da Google pode ser importada, evento a evento — e o que já cá está (o mesmo dia, hora e título) não entra duas vezes',
       'Um dia sem nada mostra os próximos cinco eventos',
-      'No computador, a semana é uma grelha de sete colunas; as férias da escola são uma faixa que atravessa os dias que ocupam',
-      'No computador, «Semana · Mês» muda para o mês inteiro: os dias todos do mesmo tamanho, até três linhas em cada um e «+N» para o resto. Tocar num dia abre a semana dele. A escolha fica guardada neste computador',
+      'No computador, a semana é uma grelha de sete colunas; as férias da escola são uma faixa que atravessa os dias que ocupam. Para agendar num dia, passa-se o rato por ele (ou toca-se no espaço vazio, no tablet)',
+      'No computador, «Semana · Mês» muda para o mês: um calendário pequeno, com a bandeira dos feriados, um ponto por evento e as férias em tinta, e ao lado a lista dos dias que têm alguma coisa. Tocar num dia leva a lista até ele. A escolha fica guardada neste computador',
       'Ao rodar o tablet ou estreitar a janela, a pessoa escolhida e o dia passam do ecrã do computador ao do telemóvel, e ao contrário',
       'Uma data que já passou avisa, ao marcar',
       'Os feriados nacionais, o do concelho (qualquer um dos 308), as férias da escola e os aniversários aparecem como dias inteiros; cada um escolhe os seus em «escola, feriados e aniversários»',
@@ -198,6 +198,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.54.0', d: '23/12/2026', k: 'alterado', a: 'Agenda', t: 'No computador, o mês da Agenda passa a um calendário pequeno com a lista do mês ao lado. Na grelha, cada dia tem o número, a bandeira do feriado e um ponto por evento na cor de quem o marcou; as férias da escola são os dias em tinta. A lista mostra só os dias com alguma coisa, mais hoje, e as férias numa linha só («16 – 31»). Tocar num dia leva a lista até ele, com «Agendar neste dia» e «Ver a semana»' },
+  { v: '1.54.0', d: '23/12/2026', k: 'alterado', a: 'Agenda', t: 'Na semana do computador, os dias vazios já não dizem «Livre» nem mostram sete «Agendar»: o «Agendar» aparece no dia por onde passa o rato, e no tablet basta tocar no espaço vazio de um dia. As férias da escola ficam na mesma tinta do mês' },
   { v: '1.53.0', d: '23/12/2026', k: 'novo', a: 'A App', t: 'A app das crianças no computador: um menu lateral com Tarefas, Compras e O Meu Cofre, como o dos adultos, e nas Tarefas o cofre ao lado — o que tem e os pontos por pagar. Uma folha aberta, como pedir um artigo, passa de um ecrã ao outro sem fechar' },
   { v: '1.53.0', d: '23/12/2026', k: 'novo', a: 'Perfil', t: 'As crianças também podem ligar o visual novo, em «O meu perfil»: o cabeçalho claro com «Olá» grande e o rodapé em pílula. A escolha é de cada uma e acompanha-a entre aparelhos' },
   { v: '1.52.1', d: '23/12/2026', k: 'corrigido', a: 'Início', t: 'No computador, a pesquisa do Início tem a altura dos botões ao lado — era mais alta do que «Agendar evento» e «Nova tarefa», na mesma linha. Clicar em qualquer ponto da caixa põe o cursor lá dentro' },

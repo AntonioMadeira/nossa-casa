@@ -646,9 +646,13 @@ oferece o que ele recusaria.
   a página lisa, sem a fotografia de entrada. Abaixo de 1200 nada muda.
 - A Agenda do computador é uma grelha da semana (1.43.0): sete colunas, os eventos pela hora em
   cada dia, e os feriados, as férias da escola e os aniversários numa faixa que atravessa os dias.
-- E vê o mês (1.47.0): «Semana · Mês» no cabeçalho. Os dias têm todos o mesmo tamanho e o texto
-  corta-se para caber; o que não cabe é «+N». Tocar num dia abre a semana dele. A escolha fica
-  guardada no computador, não na casa.
+- E vê o mês (1.47.0): «Semana · Mês» no cabeçalho. Desde a 1.54.0 é um calendário pequeno — o
+  número, a bandeira dos feriados, um ponto por evento, as férias em tinta — com a lista do mês ao
+  lado: só os dias que têm alguma coisa, mais hoje, e as férias numa linha («16 – 31»). Tocar num
+  dia leva a lista até ele, com «Agendar neste dia» e «Ver a semana». A escolha fica guardada no
+  computador, não na casa.
+- Na semana (1.54.0), nenhum dia diz «Livre»: o «Agendar» de um dia aparece sob o rato, e no
+  tablet toca-se no espaço vazio do dia.
 - Ao rodar o tablet ou estreitar a janela (1.50.0), a pessoa escolhida e o dia da Agenda passam de
   um ecrã ao outro. E desde a 1.52.0 uma folha aberta também, com o que se escreveu nela.
 - Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações

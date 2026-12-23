@@ -60,9 +60,15 @@ describe('o ecrã desenha a grelha', () => {
     expect(agenda).toMatch(/flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO/);
     expect(agenda).toMatch(/marginHorizontal: -MEIO_INTERVALO/);
   });
-  it('cada dia tem o seu «Agendar», com 44 (INVARIANTE #5), e um dia vazio diz «Livre»', () => {
-    expect(agenda).toMatch(/accessibilityLabel=\{`Agendar \$\{nomeDoDia\(d\)\}`\}\s+style=\{\(\{ pressed, hovered \}\) => \(\{ minHeight: 44,/);
-    expect(agenda).toMatch(/>Livre<\/Text>/);
+  // Desde 1.54.0 (opção C, com a semana da A): sem «Livre», e o «Agendar»
+  // só se desenha sob o rato ou o foco — mas o ALVO está sempre lá, e ocupa o
+  // resto da coluna, para o tablet tocar no espaço vazio de um dia.
+  it('cada dia tem o seu «Agendar», com 44 (INVARIANTE #5), que enche a coluna; e nada diz «Livre»', () => {
+    expect(agenda).toMatch(/accessibilityLabel=\{`Agendar \$\{nomeDoDia\(d\)\}`\}\s+style=\{\(o\) => \(\{ minHeight: 44, flexGrow: 1,/);
+    expect(agenda).toMatch(/const agendar = \(o\) => o\.hovered \|\| o\.focused \|\| o\.pressed;/);
+    expect(agenda).toMatch(/\{\(o\) => agendar\(o\) \? \(<>/);
+    expect(agenda).toMatch(/flexDirection: 'row', alignItems: 'stretch', minHeight: ALTURA_DA_SEMANA/);
+    expect(agenda).not.toMatch(/>Livre<\/Text>/);
   });
   it('cada evento é um alvo de 44, que abre o evento — uma linha, um destino', () => {
     expect(agenda).toMatch(/onPress=\{\(\) => abrirEvento\(e\.id\)\} accessibilityRole="button" accessibilityLabel=\{`Abrir \$\{e\.title\}`\}\s+style=\{\(\{ pressed, hovered \}\) => \(\{ minHeight: 44,/);

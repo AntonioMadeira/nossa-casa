@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — a Agenda do computador, cinco alternativas (23/12/2026)</title>
+<style>
+  :root { --acento:#4A5568; --act-bg:#EEF0F4; --act-brd:#A0A9BA; --act-fg:#2D3748; --pagina:#F5F6FA; --borda:#E3E6EE; --divisor:#EEF0F4;
+          --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --rita:#722ED1; --tomas:#08979C; --leo:#1890FF; --mia:#011B58;
+          --escola:#E9EEF7; --escola-fg:#3B5B8C; --feriado:#FBEDEA; --feriado-fg:#A4402B; }
+  * { box-sizing:border-box; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 14px; max-width:1150px; line-height:1.5; font-size:14px; }
+  .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; vertical-align:middle; }
+  .par { display:grid; grid-template-columns: 1fr 1fr; gap:18px; align-items:start; }
+  .ecra { background:var(--pagina); border:1px solid var(--borda); border-radius:10px; padding:14px; font-size:11px; }
+  .ecra .topo { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:8px; }
+  .ecra .topo small { color:var(--act-fg); font-size:10px; font-weight:600; display:block; } .ecra .topo b { font-size:18px; font-weight:500; }
+  .ecra .bts { display:flex; gap:4px; } .ecra .bts span { border:1px solid var(--act-brd); background:var(--act-bg); color:var(--act-fg); border-radius:12px; padding:3px 8px; font-size:9.5px; }
+  .ecra .bts span.on { background:var(--acento); color:#fff; border-color:var(--acento); }
+  .leg { font-size:12px; color:var(--texto3); text-align:center; margin-top:6px; }
+  .cab7 { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; color:var(--texto3); font-size:9.5px; margin-bottom:3px; }
+  /* grelha do mês */
+  .mes { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; position:relative; }
+  .d { background:#fff; border-radius:8px; height:62px; padding:4px 5px; position:relative; overflow:hidden; }
+  .d.fora { background:transparent; color:var(--texto3); }
+  .d .n { font-size:11px; font-weight:500; } .d.hoje { outline:2px solid var(--acento); }
+  .chip { display:block; margin-top:2px; font-size:8.5px; border-radius:4px; padding:1px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chip.f { background:var(--feriado); color:var(--feriado-fg); } .chip.e { background:var(--escola); color:var(--escola-fg); }
+  .chip.ev { background:transparent; color:var(--texto); border-left:2px solid var(--rita); border-radius:0; }
+  .faixa { position:absolute; height:13px; background:var(--escola); color:var(--escola-fg); font-size:8.5px; border-radius:6px; padding:1px 6px; white-space:nowrap; overflow:hidden; }
+  .d.tinta { background:#E3ECF8; } .d .num-f { color:var(--feriado-fg); }
+  .d .nomef { font-size:8px; color:var(--feriado-fg); display:block; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pontos { display:flex; gap:2px; margin-top:3px; } .pontos i { width:5px; height:5px; border-radius:50%; display:inline-block; }
+  /* semana */
+  .sem { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .sem .h { border-bottom:2px solid var(--borda); padding-bottom:3px; } .sem .h b { font-size:14px; font-weight:500; } .sem .h small { color:var(--texto3); font-size:9px; }
+  .sem .h.hoje { border-bottom-color:var(--acento); }
+  .livre { color:var(--texto3); font-size:9.5px; margin-top:6px; }
+  .agendar { border:1px dashed var(--borda); border-radius:8px; text-align:center; padding:6px 0; color:var(--texto2); font-size:9.5px; margin-top:3px; }
+  .bloco { background:#fff; border:1px solid var(--divisor); border-left:3px solid var(--rita); border-radius:6px; padding:3px 5px; font-size:9.5px; margin-top:5px; }
+  .faixaS { background:#fff; border-radius:8px; padding:4px 8px; font-size:10px; margin-top:6px; color:var(--texto2); }
+  .lista .dia { display:grid; grid-template-columns:90px 1fr; gap:10px; padding:6px 0; border-bottom:1px solid var(--divisor); }
+  .lista .dia b { font-size:12px; font-weight:500; } .lista .dia small { color:var(--texto3); display:block; font-size:9.5px; }
+  .lista .vazio { color:var(--texto3); font-size:10px; padding:6px 0; border-bottom:1px solid var(--divisor); font-style:italic; }
+  .horas { display:grid; grid-template-columns:34px repeat(7,1fr); gap:0 4px; position:relative; }
+  .horas .hh { color:var(--texto3); font-size:8.5px; height:22px; border-top:1px solid var(--divisor); }
+  .horas .cel { height:22px; border-top:1px solid var(--divisor); }
+  .nota { font-size:12.5px; line-height:1.5; margin-top:12px; max-width:1150px; } .nota li { margin-bottom:3px; }
+  .lado { display:grid; grid-template-columns: 1.2fr 1fr; gap:10px; }
+</style>
+</head>
+<body>
+<h1>A Agenda do computador — cinco alternativas</h1>
+<p class="sub">Das duas capturas de 23/12/2026 (o «Mês» de dezembro e a semana de 14 a 20). O que se lê nelas: as <b>férias da escola
+repetem «Férias do Natal» em dezasseis quadrados</b>, e numa casa com poucos eventos o mês é quase só isso; os feriados e as férias são
+etiquetas cinzentas iguais; na semana, <b>«Livre» e «+ Agendar» repetem-se sete vezes</b>, e a faixa das férias é a única coisa com
+conteúdo. Cada alternativa mostra o mês e a semana. Nomes da demonstração; o esquema é o Cinza, como nas capturas.</p>
+
+<div id="alts"></div>
+
+<script>
+// Dezembro de 2026: o dia 1 é uma terça. Feriados 1, 8, 25; férias 16–31; hoje 23; uma consulta da Rita a 3.
+const SEMANAS = [[30,1,2,3,4,5,6],[7,8,9,10,11,12,13],[14,15,16,17,18,19,20],[21,22,23,24,25,26,27],[28,29,30,31,1,2,3]];
+const FERIADO = { 1: 'Restauração da Independência', 8: 'Imaculada Conceição', 25: 'Natal' };
+const fora = (w, i) => (w === 0 && i === 0) || (w === 4 && i >= 4);
+const ferias = (d, f) => !f && d >= 16;
+const evento = (d, f) => !f && d === 3;
+const CAB = '<div class="cab7">' + ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x => `<div>${x}</div>`).join('') + '</div>';
+
+function mes(estilo) {
+  let h = CAB + '<div class="mes">';
+  SEMANAS.forEach((sem, w) => sem.forEach((d, i) => {
+    const f = fora(w, i); const hoje = !f && d === 23;
+    let cls = 'd' + (f ? ' fora' : '') + (hoje ? ' hoje' : '');
+    let dentro = '';
+    if (estilo === 'hoje') {
+      dentro = `<span class="n">${d}</span>` + (!f && FERIADO[d] ? `<span class="chip" style="background:#EDEFF3;color:var(--texto2)">⚑ ${FERIADO[d]}</span>` : '')
+        + (ferias(d, f) ? `<span class="chip" style="background:#EDEFF3;color:var(--texto2)">🎓 Férias do Natal</span>` : '')
+        + (evento(d, f) ? '<span class="chip ev">09:00 Consulta</span>' : '');
+    } else if (estilo === 'A') {
+      dentro = `<span class="n ${!f && FERIADO[d] ? 'num-f' : ''}">${d}</span>` + (ferias(d, f) || (!f && d >= 21) || (w === 4) ? '<span style="display:block;height:15px"></span>' : '')
+        + (!f && FERIADO[d] ? `<span class="chip f">${FERIADO[d]}</span>` : '')
+        + (evento(d, f) ? '<span class="chip ev">09:00 Consulta</span>' : '');
+    } else if (estilo === 'B') {
+      if (ferias(d, f)) cls += ' tinta';
+      dentro = `<span class="n ${!f && FERIADO[d] ? 'num-f' : ''}">${d}</span>` + (!f && FERIADO[d] ? `<span class="nomef">${FERIADO[d]}</span>` : '')
+        + (evento(d, f) ? '<span class="chip ev">09:00 Consulta</span>' : '');
+    } else if (estilo === 'C') {
+      cls += ''; dentro = `<span class="n ${!f && FERIADO[d] ? 'num-f' : ''}">${d}</span><div class="pontos">`
+        + (evento(d, f) ? '<i style="background:var(--rita)"></i>' : '') + (!f && FERIADO[d] ? '<i style="background:var(--feriado-fg)"></i>' : '')
+        + '</div>';
+      if (ferias(d, f)) cls += ' tinta';
+    }
+    h += `<div class="${cls}" ${estilo === 'C' ? 'style="height:40px"' : ''}>${dentro}</div>`;
+  }));
+  h += '</div>';
+  return h;
+}
+// A: faixas contínuas por cima da grelha (posição calculada por linha)
+function mesComFaixas() {
+  let h = mes('A');
+  // linha 3 (índice 2): de Qua (2) a Dom (6); linhas 4 e 5: de Seg a Dom / Seg a Qui
+  const faixas = [[2, 2, 6, 'Férias do Natal · até 31/12'], [3, 0, 6, 'Férias do Natal'], [4, 0, 3, 'Férias do Natal']];
+  const css = faixas.map(([w, a, b, t]) => `<div class="faixa" style="top:${w * 66 + 19}px; left:calc(${a} * (100% / 7) + 3px); width:calc(${b - a + 1} * (100% / 7) - 8px)">🎓 ${t}</div>`).join('');
+  return h.replace(/<\/div>$/, css + '</div>');
+}
+
+function semana(estilo) {
+  const dias = [[14,'Seg'],[15,'Ter'],[16,'Qua'],[17,'Qui'],[18,'Sex'],[19,'Sáb'],[20,'Dom']];
+  let h = '<div class="sem">' + dias.map(([d, n]) => `<div class="h"><b>${d}</b> <small>${n}</small></div>`).join('') + '</div>';
+  if (estilo === 'hoje') {
+    h += '<div class="faixaS" style="margin-left:calc(2 * (100% / 7))">🎓 Férias do Natal · até 31/12 · Calendário escolar</div>';
+    h += '<div class="sem">' + dias.map(() => '<div><div class="livre">Livre</div><div class="agendar">+ Agendar</div></div>').join('') + '</div>';
+  } else if (estilo === 'A') {
+    h += '<div class="faixaS" style="margin-left:calc(2 * (100% / 7));background:var(--escola);color:var(--escola-fg)">🎓 Férias do Natal · até 31/12</div>';
+    h += '<div class="sem">' + dias.map((x, i) => `<div style="height:70px;${i === 2 ? 'border:1px dashed var(--borda);border-radius:8px;' : ''}">${i === 2 ? '<div class="agendar" style="border:0;margin-top:20px">+ Agendar</div>' : ''}</div>`).join('') + '</div>';
+    h += '<p style="font-size:9.5px;color:var(--texto3);margin:4px 0 0">O «+ Agendar» só aparece no dia por onde passa o rato (aqui, a quarta).</p>';
+  } else if (estilo === 'B') {
+    h = h.replace(/<div class="h"><b>(1[6-9]|20)<\/b>/g, '<div class="h" style="background:#E3ECF8;border-radius:6px 6px 0 0"><b>$1</b>');
+    h += '<div style="font-size:9.5px;color:var(--escola-fg);margin:6px 0 0">🎓 Os dias tingidos são férias do Natal (16/12 – 31/12)</div>';
+    h += '<div class="sem">' + dias.map((x, i) => `<div style="height:62px;${i >= 2 ? 'background:#E3ECF8;' : ''}border-radius:0 0 6px 6px"></div>`).join('') + '</div>';
+    h += '<p style="font-size:9.5px;color:var(--texto3);margin:4px 0 0">Tocar num espaço vazio de um dia agenda nesse dia.</p>';
+  }
+  return h;
+}
+
+const ALTS = [
+  { id: 'hoje', titulo: 'Hoje', texto: 'Para comparar: o que está publicado na 1.53.0.', mes: mes('hoje'), sem: semana('hoje') },
+  { id: 'A', titulo: 'A — As férias numa faixa contínua; o «+» só onde está o rato', rec: true,
+    texto: 'Como uma agenda de papel ou o Google: as férias são <b>uma faixa por semana</b> que atravessa os dias, e não dezasseis etiquetas. Os feriados ganham cor própria (tijolo suave) e deixam de se confundir com a escola. Na semana, os dias vazios ficam calmos — sem «Livre» — e o «+ Agendar» aparece no dia por onde passa o rato (no tablet, tocar no dia vazio agenda). Muda pouco do que existe; é a mais próxima de hoje.',
+    mes: mesComFaixas(), sem: semana('A') },
+  { id: 'B', titulo: 'B — As férias como tinta de fundo, sem texto',
+    texto: 'Os dias de férias ficam <b>tingidos</b> de azul muito claro, e uma linha por cima da grelha diz o que é. Os feriados são o <b>número em tijolo</b> com o nome em letra pequena por baixo. Sobra o espaço todo para os eventos. Contra: a tinta lê-se pior no modo escuro e a quem vê mal as cores, e é preciso a linha de legenda para se saber o que é.',
+    mes: '<div style="font-size:9.5px;color:var(--escola-fg);margin-bottom:4px">🎓 Férias do Natal: 16/12 – 31/12 (os dias tingidos)</div>' + mes('B'), sem: semana('B') },
+  { id: 'C', titulo: 'C — O mês pequeno e a lista ao lado',
+    texto: 'O mês encolhe para um <b>calendário de bolso</b> — números e pontos de cor, as férias tingidas — e ao lado fica a <b>lista do mês</b>, só com os dias que têm alguma coisa. Tocar num dia da grelha leva a lista até ele. Numa casa com poucos eventos é a que mais diz em menos espaço; numa casa cheia, a lista fica comprida. A semana fica como a A.',
+    mes: `<div class="lado"><div>${mes('C')}</div><div class="lista">
+      <div class="dia"><div><b>Ter, 1</b></div><div>⚑ Restauração da Independência<small>Feriado nacional</small></div></div>
+      <div class="dia"><div><b>Qui, 3</b></div><div><span style="border-left:2px solid var(--rita);padding-left:4px">09:00 Consulta</span><small>Rita</small></div></div>
+      <div class="dia"><div><b>Ter, 8</b></div><div>⚑ Imaculada Conceição<small>Feriado nacional</small></div></div>
+      <div class="dia"><div><b>16 – 31</b></div><div>🎓 Férias do Natal<small>Calendário escolar</small></div></div>
+      <div class="dia"><div><b>Sex, 25</b></div><div>⚑ Natal<small>Feriado nacional</small></div></div>
+    </div></div>`, sem: semana('A') },
+  { id: 'D', titulo: 'D — A semana com as horas',
+    texto: 'A semana passa a ter <b>as horas na vertical</b> (das 7 às 22), e cada evento é um bloco à hora e com a duração dele — vê-se de relance onde há tempo livre, sem escrever «Livre». O que é do dia inteiro (feriados, férias, aniversários) fica numa faixa por cima das horas. O mês fica como a A. Contra: numa casa com poucos eventos, é uma grelha grande quase vazia.',
+    mes: '<p style="color:var(--texto3);font-size:10.5px">O mês é o da A.</p>',
+    sem: (() => {
+      const dias = [[14,'Seg'],[15,'Ter'],[16,'Qua'],[17,'Qui'],[18,'Sex'],[19,'Sáb'],[20,'Dom']];
+      let h = '<div class="horas"><div></div>' + dias.map(([d, n]) => `<div class="h" style="border-bottom:2px solid var(--borda)"><b style="font-size:13px;font-weight:500">${d}</b> <small style="color:var(--texto3);font-size:9px">${n}</small></div>`).join('');
+      h += '<div style="font-size:8.5px;color:var(--texto3);padding-top:4px">dia</div><div></div><div></div><div style="grid-column:span 5;margin:4px 0;background:var(--escola);color:var(--escola-fg);border-radius:6px;padding:2px 6px;font-size:8.5px">🎓 Férias do Natal · até 31/12</div>';
+      for (let hh = 8; hh <= 18; hh += 2) { h += `<div class="hh">${hh}:00</div>` + dias.map((x, i) => `<div class="cel">${hh === 10 && i === 1 ? '<div class="bloco" style="margin:0;height:38px">10:00 Dentista<br><small style="color:var(--texto3)">Léo</small></div>' : ''}</div>`).join(''); }
+      return h + '</div>';
+    })() },
+  { id: 'E', titulo: 'E — Sem grelha: a lista contínua, com os dias livres juntos',
+    texto: 'Nem mês nem semana em quadrados: uma <b>lista que corre</b>, dia a dia, só com os dias que têm alguma coisa, e os dias seguidos sem nada <b>juntos numa linha</b> («14 – 15 · livres»). O «Semana · Mês» passa a escolher quanto se mostra. É a mais calma e a que melhor se lê numa casa com pouco; perde o «ver o mês num relance».',
+    mes: `<div class="lista" style="background:#fff;border-radius:8px;padding:4px 10px">
+      <div class="dia"><div><b>Ter, 1</b></div><div>⚑ Restauração da Independência</div></div>
+      <div class="dia"><div><b>Qui, 3</b></div><div><span style="border-left:2px solid var(--rita);padding-left:4px">09:00 Consulta · Rita</span></div></div>
+      <div class="vazio">4 – 7 · livres</div>
+      <div class="dia"><div><b>Ter, 8</b></div><div>⚑ Imaculada Conceição</div></div>
+      <div class="vazio">9 – 15 · livres</div>
+      <div class="dia"><div><b>16 – 31</b></div><div>🎓 Férias do Natal</div></div>
+      <div class="dia"><div><b>Qua, 23</b> <small style="display:inline;color:var(--act-fg)">hoje</small></div><div style="color:var(--texto3)">nada marcado</div></div>
+      <div class="dia" style="border:0"><div><b>Sex, 25</b></div><div>⚑ Natal</div></div></div>`,
+    sem: '<p style="color:var(--texto3);font-size:10.5px">A semana é a mesma lista, de segunda a domingo.</p>' },
+];
+
+document.getElementById('alts').innerHTML = ALTS.map(a => `
+<section class="q"><h2>${a.titulo}${a.rec ? '<span class="rec">recomendada</span>' : ''}</h2><p>${a.texto}</p>
+<div class="par">
+  <div><div class="ecra"><div class="topo"><div><small>Dezembro de 2026</small><b>Agenda</b></div><div class="bts"><span>Semana</span><span class="on">Mês</span><span>‹</span><span>›</span><span class="on">+ Agendar evento</span></div></div>${a.mes}</div><div class="leg">O mês</div></div>
+  <div><div class="ecra"><div class="topo"><div><small>14 – 20 de dezembro de 2026</small><b>Agenda</b></div><div class="bts"><span class="on">Semana</span><span>Mês</span><span>‹</span><span>›</span><span class="on">+ Agendar evento</span></div></div>${a.sem}</div><div class="leg">A semana</div></div>
+</div></section>`).join('');
+</script>
+
+<section class="q">
+<h2>O que fica igual em todas</h2>
+<div class="nota"><ul>
+<li>o «Semana · Mês», as setas, «Feriados e escola» e «Importar do Google»; o filtro de pessoa do menu lateral;</li>
+<li>os botões de 36 com o alvo de 44 (a <code>Folga</code>); os cantos da regra de dois (16 nas peças, 24 nos cartões);</li>
+<li>o feriado vem antes das férias no mesmo dia (1.51.1) e cada um tem o seu ícone — bandeira e capelo;</li>
+<li>o telemóvel não muda.</li>
+</ul></div>
+</section>
+</body>
+</html>
