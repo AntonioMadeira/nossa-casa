@@ -56,7 +56,7 @@ import { prazoDoIrs } from '../fatura-qr';
 
 const R_INNER = RAIO_LINHA;
 const COLUNA_LATERAL = 320;
-// A coluna de leitura das Compras (desenho A, 1.54.0): uma linha que se lê.
+// A coluna de leitura das Compras (desenho A, 1.55.0): uma linha que se lê.
 const LISTA_DAS_COMPRAS = 760;
 
 // ── Componentes base ─────────────────────────────────────────────────────────
@@ -162,14 +162,43 @@ const BotaoFantasma = ({ t, label, icone = 'plus', onPress, so }) => (
 // campo. Por isso a caixa não pode ter `overflow: 'hidden'`.
 // Guarda: `__tests__/a-mesma-linha-tem-a-mesma-altura.test.js`.
 //
-// O mesmo campo serve o «Acrescentar» das Compras (1.54.0): `icone` e
+// O mesmo campo serve o «Acrescentar» das Compras (1.55.0): `icone` e
 // `largura` mudam, `onEnviar` é o Enter, `onSair` o Esc ou o foco perdido
 // com o campo vazio, e `foco` abre-o já com o cursor lá dentro.
-const Pesquisa = ({ t, valor, onMudar, label, placeholder, icone = 'search', largura = 280, onEnviar, onSair, foco }) => (
+//
+// E quando se pára de escrever (1.55.0, «deve aparecer um círculo preenchido
+// no + à esquerda e permitir adicionar, o Enter também continua ativo»), o
+// ícone passa a um círculo cheio com o «+» a branco, que acrescenta ao toque.
+// Desenha-se com 26 dentro dos 36 da caixa; o alvo tem 44 e sai do contorno
+// como o campo. O campo fica com o cursor depois de acrescentar.
+const PAUSA_DA_ESCRITA = 400;
+const LADO_DO_ENVIAR = 26;
+const Pesquisa = ({ t, valor, onMudar, label, placeholder, icone = 'search', largura = 280, onEnviar, onSair, foco }) => {
+  const campo = React.useRef(null);
+  const [parado, setParado] = useState(false);
+  const temTexto = !!(valor && valor.trim());
+  React.useEffect(() => {
+    setParado(false);
+    if (!onEnviar || !temTexto) return undefined;
+    const espera = setTimeout(() => setParado(true), PAUSA_DA_ESCRITA);
+    return () => clearTimeout(espera);
+  }, [valor]);
+  const enviar = () => { if (!onEnviar) return; onEnviar(); if (campo.current) campo.current.focus(); };
+  return (
   <View style={{ width: largura, height: VISIVEL, borderRadius: R_INNER, borderWidth: 1, borderColor: foco ? t.actBrd : t.border, backgroundColor: t.surface,
     flexDirection: 'row', alignItems: 'center', gap: S.md, paddingLeft: S.md + S.xs }}>
-    <Icon name={icone} size={16} color={foco ? t.titulo : t.text3} />
-    <TextInput value={valor || ''} onChangeText={onMudar} accessibilityLabel={label}
+    {parado && temTexto ? (
+      // 44 centrado onde estava o ícone de 16: -14 de cada lado deixa o campo no mesmo sítio
+      <Pressable onPress={enviar} accessibilityRole="button" accessibilityLabel={`Acrescentar ${valor.trim()}`} title="Acrescentar (Enter)"
+        style={({ pressed }) => ({ width: 44, height: 44, marginHorizontal: -14, marginVertical: -(44 - (VISIVEL - 2)) / 2,
+          alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+        <View style={{ width: LADO_DO_ENVIAR, height: LADO_DO_ENVIAR, borderRadius: LADO_DO_ENVIAR / 2, backgroundColor: t.accent,
+          alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icone} size={16} color="#FFFFFF" />
+        </View>
+      </Pressable>
+    ) : <Icon name={icone} size={16} color={foco ? t.titulo : t.text3} />}
+    <TextInput ref={campo} value={valor || ''} onChangeText={onMudar} accessibilityLabel={label}
       placeholder={placeholder} placeholderTextColor={t.text3} autoFocus={!!foco}
       onSubmitEditing={onEnviar} blurOnSubmit={onEnviar ? false : undefined}
       onKeyPress={onSair ? (e) => { if (e.nativeEvent.key === 'Escape') onSair(); } : undefined}
@@ -177,7 +206,8 @@ const Pesquisa = ({ t, valor, onMudar, label, placeholder, icone = 'search', lar
       style={{ flex: 1, minWidth: 0, minHeight: 44, marginVertical: -(44 - (VISIVEL - 2)) / 2,  // -5: 34 por dentro do contorno, 44 de alvo
         paddingRight: S.md + S.xs, fontFamily: FONT.body, fontSize: 14, color: t.text1, outlineStyle: 'none' }} />
   </View>
-);
+  );
+};
 // Uma ligação de texto — no título de uma secção, numa nota, na coluna lateral.
 const Ligacao = ({ t, label, onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
@@ -1230,7 +1260,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   const por = (a) => { st.porNaLista(a, user); setEntrada(''); };
   const grupos = [...corredores.map(sec => [sec, itens.filter(i => i.s === sec)]),
     ['Sem corredor', itens.filter(i => !corredores.includes(i.s))]].filter(([, l]) => l.length);
-  // A estimativa diz o que sabe (1.54.0): sem preço nenhum não é «~ 0,00 €».
+  // A estimativa diz o que sabe (1.55.0): sem preço nenhum não é «~ 0,00 €».
   const porComprar = itens.filter(i => estado(i) !== 'done');
   const semPreco = porComprar.filter(i => !(precoDe(i, loja).valor > 0)).length;
   const textoDaEstimativa = !porComprar.length ? null
@@ -1239,7 +1269,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   // E o envelope sem valor no mês está «por definir» — não «resta 0,00 €».
   const envelopeDefinido = !!(mercearia && mercearia.limit > 0);
   return (
-    // ⚠ O DESENHO A (1.54.0, `design/compras-no-computador-cinco-desenhos.dc.html`):
+    // ⚠ O DESENHO A (1.55.0, `design/compras-no-computador-cinco-desenhos.dc.html`):
     // a lista com 760 e a coluna lateral logo a seguir — a linha deixou de
     // atravessar o ecrã (o nome e o «sem preço» chegaram a 1900 px um do outro).
     // O cabeçalho vive na mesma largura, e por isso os dois botões acabam onde

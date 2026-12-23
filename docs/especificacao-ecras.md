@@ -762,13 +762,14 @@ O que se afasta dela, e porquê:
   nos grupos de urgência) com a contagem a `text3` e uma régua `border`; linhas de 48 com régua
   `divider`; uma linha de resumo de 14 px («rótulo **valor**»); a coluna lateral de 320, a 48 da
   principal; barras de 8 com o traço do ritmo de 2 px em `text1`. O menu lateral: contagens de 12/500 à direita.
-- **Compras no computador** (1.54.0, desenho A de `design/compras-no-computador-cinco-desenhos.dc.html`):
+- **Compras no computador** (1.55.0, desenho A de `design/compras-no-computador-cinco-desenhos.dc.html`):
   o ecrã inteiro tem no máximo 760 + 48 + 320 — a lista com 760 e a coluna lateral logo a seguir; o
   cabeçalho vive na mesma largura, e os dois botões acabam na borda direita da coluna lateral. Os
   dois são só ícone, 36 × 36 desenhados e 44 de alvo (`Folga`): `plus` (fantasma) e `fileDone` (o
   acento cheio). O `plus` abre a entrada rápida, a `Pesquisa` do cabeçalho com 480 × 36 e borda
   `actBrd` (forma 4 de `design/compras-a-campo-de-acrescentar.dc.html`); a tecla N abre-a fora de um
-  campo, o Esc e o foco perdido com ela vazia fecham-na. A estimativa vai para «Ida às Compras»;
+  campo, o Esc e o foco perdido com ela vazia fecham-na. Parada a escrita 400 ms, o `plus` do campo passa a
+  um círculo de 26 no acento cheio, com o `plus` a branco e 44 de alvo, que acrescenta como o Enter. A estimativa vai para «Ida às Compras»;
   sem preços diz «sem preços», e o envelope sem valor «por definir».
 - **Marca de água no desktop** (1.20.5): a `MarcaDeAgua` do telemóvel (opacidade
   `OPACIDADE_DA_MARCA`, 0,05), com 440 px, primeiro filho de uma `View` à volta do scroll do
