@@ -786,7 +786,7 @@ O que se afasta dela, e porquê:
   escolhidos). O «Terminar sessão» e os dois do «Apagar Dados» também a 36, estes à largura do
   rótulo e encostados à direita. No telemóvel nada muda.
 - **Perfil no desktop, uma coluna** (1.20.6, substitui as duas colunas da 1.20.1): uma coluna
-  com a largura toda da vista (1120; tinha 720 até à 1.20.7); em cima o avatar de 56 (abre a escolha), o email a 15 e o papel a 13/`text3`, e o botão
+  com a largura toda da vista (a do conteúdo, 1120 a 1680 desde a 1.41.3; tinha 720 até à 1.20.7); em cima o avatar de 56 (abre a escolha), o email a 15 e o papel a 13/`text3`, e o botão
   «Terminar sessão» (44, borda `border`, ícone `logout`); depois Aparência, Avisos, A Casa, A App
   e Apagar Dados — este numa caixa de borda 1 em `state.err`, canto `R.card`, fundo `surface`,
   com os dois botões lado a lado. A secção «Sessão» saiu.

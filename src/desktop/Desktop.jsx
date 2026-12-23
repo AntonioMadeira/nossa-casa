@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, TextInput } from 'react-native';
+import { View, Text, Pressable, ScrollView, TextInput, useWindowDimensions } from 'react-native';
 import { useStore, podeVerEvento } from '../store';
 import { FONT, R, S, corDoMembro } from '../theme';
 import { EUR, plural, evTime, dayLabel, TODAY, TODAY_KEY, semanaDeHoje, mesComAno, mesSeguinte,
@@ -26,7 +26,8 @@ import { prazoDoIrs } from '../fatura-qr';
 // ── A versão desktop (08/12/2026) ────────────────────────────────────────────
 //
 // Só a partir de 1200 px no navegador — abaixo disso nada daqui se desenha
-// (`useIsDesktop`). Um menu lateral fixo de 248 e o conteúdo até 1120 ao centro.
+// (`useIsDesktop`). Um menu lateral fixo de 248 e o conteúdo ao centro: até
+// 1120, e num ecrã maior cresce com a janela até 1680 (`larguraDoConteudo`).
 //
 // ⚠ O DESENHO CALMO (1.20.0, 09/12/2026, referência 3 de
 // `design/cinco-referencias-de-ux.dc.html`, simulada em
@@ -1440,11 +1441,22 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
 
 // ── A casca ──────────────────────────────────────────────────────────────────
 // `vista`: uma vista de ecrã inteiro aberta (Saúde, Equipamentos, Gestão…) —
-// desenha-se no lugar do conteúdo, até 760 de largura (1120 se for `largo`).
+// desenha-se no lugar do conteúdo, até 760 de largura (a do conteúdo se for `largo`).
 // `resultados`: a pesquisa, quando há texto escrito no campo do Início.
+// A largura do conteúdo (1.41.3, 23/12/2026, «quando o ecrã é maior»): 1120
+// era um teto fixo, e num ecrã de 2560 sobrava mais de metade da janela. Agora
+// é o espaço que há ao lado do menu, nunca abaixo de 1120 nem acima de 1680 —
+// as linhas planas levam o nome à esquerda e o valor à direita, e mais largo
+// do que isso o olho perde a linha. Até ~1470 px de janela nada muda.
+export const LARGURA_MINIMA_DO_CONTEUDO = 1120;
+export const LARGURA_MAXIMA_DO_CONTEUDO = 1680;
+export const larguraDoConteudo = (janela) =>
+  Math.min(LARGURA_MAXIMA_DO_CONTEUDO, Math.max(LARGURA_MINIMA_DO_CONTEUDO, janela - 248 - S.xl * 4));
+
 export default function DesktopShell(props) {
   const { t, user, tab, irPara, vista, caminho, membros, nomeDaCasa, onPerfil, pesquisa, resultados, sobreposicoes } = props;
   const st = useStore();
+  const largura = larguraDoConteudo(useWindowDimensions().width);
   // O «Quem» do menu lateral: filtra as Tarefas e a Agenda.
   const [quem, setQuem] = useState(null);
   const ecras = {
@@ -1492,7 +1504,7 @@ export default function DesktopShell(props) {
       <View style={{ flex: 1 }}>
         <MarcaDeAgua t={t} tamanho={440} />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: S.lg, paddingHorizontal: S.xl * 2, paddingBottom: S.xl * 2 }}>
-          <View style={{ width: '100%', maxWidth: 1120, alignSelf: 'center', gap: S.xl }}>
+          <View style={{ width: '100%', maxWidth: largura, alignSelf: 'center', gap: S.xl }}>
             <View style={{ marginBottom: -S.lg }}><Migalhas t={t} passos={passos} /></View>
             {vista ? (
               <>
@@ -1500,7 +1512,7 @@ export default function DesktopShell(props) {
                   <Text style={{ fontFamily: FONT.display, fontSize: 28, fontWeight: '500', color: t.text1 }}>{vista.titulo}</Text>
                   <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{vista.sub()}</Text>
                 </View>
-                <View style={{ width: '100%', maxWidth: vista.largo ? 1120 : 760, gap: S.xl }}>{vista.render()}</View>
+                <View style={{ width: '100%', maxWidth: vista.largo ? largura : 760, gap: S.xl }}>{vista.render()}</View>
               </>
             ) : tab === 'inicio' && pesquisa ? (
               <>

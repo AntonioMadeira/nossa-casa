@@ -605,7 +605,8 @@ oferece o que ele recusaria.
 
 ## 9.5 A versão desktop (1.19.0)
 - Num navegador com **1200 px ou mais** (`useIsDesktop`): um menu lateral fixo de 248 px com os
-  cinco separadores, a casa e os membros, e o Perfil em baixo; o conteúdo até 1120 px ao centro;
+  cinco separadores, a casa e os membros, e o Perfil em baixo; o conteúdo ao centro, com 1120 px
+  e, num ecrã maior, a crescer com a janela até 1680 (1.41.3);
   a página lisa, sem a fotografia de entrada. Abaixo de 1200 nada muda.
 - Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações
   abrem as MESMAS folhas: cada ecrã do telemóvel monta-se com `soFolhas` (só as folhas) e o

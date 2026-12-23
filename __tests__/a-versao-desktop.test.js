@@ -1,8 +1,8 @@
 /**
  * A versão desktop (08/12/2026, `NossaCasa-web-spec.md`).
  *
- * Só no navegador e a partir de 1200 px: menu lateral, conteúdo até 1120 ao
- * centro, os cinco ecrãs redesenhados. Abaixo disso — telemóvel e tablet — a
+ * Só no navegador e a partir de 1200 px: menu lateral, conteúdo ao centro
+ * (1120, e até 1680 num ecrã maior — 1.41.3), os cinco ecrãs redesenhados. Abaixo disso — telemóvel e tablet — a
  * app é a de sempre, ao píxel (medido a 375, 768 e 1024 contra o código de
  * antes: só o relógio e a fotografia de fundo mudavam).
  *
@@ -56,6 +56,24 @@ describe('o limiar', () => {
     expect(hook).toBeGreaterThan(0);
     expect(hook).toBeLessThan(primeiroReturn);
     expect(app).toMatch(/if \(isDesktop\) \{\n\s+return \(\n\s+<DesktopShell /);
+  });
+});
+
+describe('a largura do conteúdo cresce com o ecrã (1.41.3)', () => {
+  const { larguraDoConteudo } = require('../src/desktop/Desktop');
+  it('1120 enquanto não houver mais espaço, depois a janela, até 1680', () => {
+    expect(larguraDoConteudo(1200)).toBe(1120);
+    expect(larguraDoConteudo(1440)).toBe(1120);
+    expect(larguraDoConteudo(1600)).toBe(1600 - 248 - 96);
+    expect(larguraDoConteudo(1920)).toBe(1576);
+    expect(larguraDoConteudo(2560)).toBe(1680);
+  });
+  it('a casca e as vistas largas usam-na; não há 1120 escrito à mão', () => {
+    const d = ler('src/desktop/Desktop.jsx');
+    expect(d).toMatch(/const largura = larguraDoConteudo\(useWindowDimensions\(\)\.width\);/);
+    expect(d).toMatch(/maxWidth: largura, alignSelf: 'center'/);
+    expect(d).toMatch(/maxWidth: vista\.largo \? largura : 760/);
+    expect(d).not.toMatch(/maxWidth: 1120/);
   });
 });
 
