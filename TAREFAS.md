@@ -146,8 +146,12 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       cliente Google inventado quando o servidor não tem nenhum, e repõe-no no fim.
 - [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
 - [ ] **Desktop — o que ficou de fora**: o estado do ecrã (filtro de pessoa,
-      página, dia escolhido) perde-se ao atravessar os 1200 px, porque são dois ecrãs; os botões
-      ficam a 16 de canto e não em pílula (regra da casa); a app da criança não tem versão desktop.
+      página, dia escolhido) perde-se ao atravessar os 1200 px, porque são dois ecrãs; a app da
+      criança não tem versão desktop.
+- [x] **Os botões do computador ficam com canto de 16, e não em pílula** — decidido a 23/12/2026
+      com `design/botoes-em-pilula-no-computador.dc.html` (opção A). Não era uma falha: é a regra
+      de 07/09/2026, uma forma só para tudo o que se toca, nos dois aparelhos. Num botão de 36 a
+      pílula seria canto 18 — 2 px —, e a pílula só nos botões punha duas formas lado a lado.
 - [ ] **Visual novo — o que falta**: os campos de texto continuam com os cantos de sempre; a app
       da criança não o tem; a escolha não acompanha a pessoa entre aparelhos (precisa de um campo
       em `preferencias`).

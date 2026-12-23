@@ -728,6 +728,7 @@ O que se afasta dela, e porquê:
   No esquema Violeta é o desenho à letra.
 - **Botões e menu**: canto de 16, e não pílula — nesta casa um retângulo tocável não leva pílula
   (`o-canto-de-tudo-o-que-se-toca`). As pílulas ficam nas etiquetas (contagens, frequência).
+  Reconfirmado a 23/12/2026 (opção A de `design/botoes-em-pilula-no-computador.dc.html`).
 - **Grelhas e barras**: sem larguras em «%» (`o-dinheiro-diz-se-em-euros`): as grelhas são linhas
   de N casas com `flex: 1`, e as barras dois troços em proporção.
 - **Branco sobre o acento**: a transparência calcula-se (`onChrome`), não é fixa.
