@@ -740,6 +740,20 @@ O que se afasta dela, e porquê:
 - **Marca de água no desktop** (1.20.5): a `MarcaDeAgua` do telemóvel (opacidade
   `OPACIDADE_DA_MARCA`, 0,05), com 440 px, primeiro filho de uma `View` à volta do scroll do
   conteúdo — fica parada ao centro, por trás, e não apanha toque.
+- **Agenda no desktop, a grelha da semana** (1.42.0, opção B de `design/agenda-grelha-semana.dc.html`;
+  substitui a lista por dias e a coluna lateral): sete colunas `flex: 1`, sem `gap` — cada uma com
+  4 de cada lado (8 entre duas). Cabeça de cada dia: o número a 22/500 (`text1`; hoje `actFg`), o
+  dia a 13 em `text3` («Qua · hoje» a 600 em `actFg`) e uma régua de 2 em `border` (hoje `titulo`).
+  Por baixo, os «dia todo» da casa em **faixas**: 36 de alto, `surface` com borda `divider`, canto
+  `R.row`, ícone de 16 em `titulo`, o nome a 14 e quem a 13/`text3`; uma faixa de N dias é uma
+  `View` de `flex: N`, e cada faixa vai para a primeira pista onde não se sobrepõe a outra (as mais
+  longas primeiro). As férias aparecem em qualquer semana que toquem (`diasDaCasa({ cobrir })`).
+  Em cada coluna, os eventos pela hora: blocos de 44 no mínimo, enchimento 8, `surface` com borda
+  `divider` e um traço de 4 à esquerda na cor do membro; a hora a 13/`text3`, o título a 14 (até
+  duas linhas) e o avatar de 18 com quem a 13. Um dia sem eventos diz «Livre» (13/`text3`). Por
+  baixo de todos, «Agendar» (44, borda tracejada `border`, `actBrd` ao passar, ícone e texto em
+  `actFg`). Por cima da grelha, uma linha com os calendários (bola de 10, nome a 14, «N eventos» a
+  13) e, encostadas à direita, as ligações «Feriados e escola» e «Importar do Google».
 - **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto de 9 (desde a 1.33.5 — 22 % do lado,
   a proporção do ícone de app; era `RAIO_LINHA`, 16, e lia-se quase um círculo) e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
   «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.

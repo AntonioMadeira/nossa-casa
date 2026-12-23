@@ -3008,17 +3008,18 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   // as mesmas para toda a gente — o que muda é a escolha de cada um
   // (`camadasDe`). Uma criança vê-as também: o feriado e as férias são dela.
   const camadasDe = (quem) => ({ ...CAMADAS_POR_OMISSAO, ...((s.camadasByUser || {})[quem] || {}) });
-  const diasDaCasaPara = (viewer, de, ate) => {
+  // `cobrir`: ver `diasDaCasa` — a grelha da semana do computador.
+  const diasDaCasaPara = (viewer, de, ate, { cobrir = false } = {}) => {
     const criancas = Object.keys(quadro).filter(n => quadro[n] && quadro[n].kid);
     const escolar = calendarioEscolar(s.anosLetivos || []);
     const camadas = camadasDe(viewer);
     const eCrianca = !!(quadro[viewer] && quadro[viewer].kid);
     return [
-      ...diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas, criancas, escolar }),
+      ...diasDaCasa({ de, ate, hoje: TODAY_KEY, camadas, criancas, escolar, cobrir }),
       ...(camadas.aniversarios === false ? [] : aniversariosNaAgenda(s.aniversarios || [], { de, ate, eCrianca })),
     ].map(d => ({
       id: d.id, day: d.day, time: '', title: d.nome, who: d.quem, owner: null,
-      diaDaCasa: d.tipo,
+      diaDaCasa: d.tipo, ...(d.ate ? { ate: d.ate } : {}),
     }));
   };
 

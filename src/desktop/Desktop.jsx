@@ -1343,6 +1343,22 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
 // ── Agenda ───────────────────────────────────────────────────────────────────
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const vaiAo = (e, quem) => !quem || e.owner === quem || String(e.who || '').split(/,\s*|\s+e\s+/).includes(quem);
+// ⚠ A GRELHA DA SEMANA (1.42.0, 23/12/2026, opção B de
+// `design/agenda-grelha-semana.dc.html`, «faz a grelha de 7 colunas na app»).
+// Era a lista do telemóvel, um dia por secção — e com o conteúdo a 1680 (1.41.3)
+// o nome do evento e os detalhes ficavam a 1200 px um do outro. Agora:
+//   · sete colunas, uma por dia, com os eventos empilhados pela hora;
+//   · os «dia todo» da casa (feriados, escola, aniversários) numa FAIXA por
+//     cima, que atravessa os dias que ocupa — as férias são uma barra só,
+//     cada uma na primeira pista onde não se sobrepõe a outra;
+//   · os calendários (quem tem quantos eventos) numa linha por cima, e as
+//     camadas e a importação como ligações — a grelha fica com a largura toda;
+//   · cada dia tem o seu «Agendar», sempre à vista (44 de alto), e um dia sem
+//     nada diz «Livre».
+// As colunas não levam `gap`: cada uma tem 4 de cada lado (8 entre duas), e a
+// faixa de N dias é uma View com `flex: N` e o mesmo 4 — assim a barra acaba
+// exatamente onde acaba a coluna, sem medir nada.
+const MEIO_INTERVALO = S.sm;
 function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem }) {
   const st = useStore();
   const { allEvents, membros } = st;
@@ -1354,20 +1370,73 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
   const seg = new Date(hoje); seg.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) + deslocamento * 7);
   const dias = Array.from({ length: 7 }, (_, k) => { const d = new Date(seg); d.setDate(seg.getDate() + k); return d; });
   const chave = (d) => dkey(d.getFullYear(), d.getMonth(), d.getDate());
-  // E os feriados e a escola da semana (21/12/2026) — de toda a gente, e por
-  // isso fora do filtro do «Quem».
-  const visiveis = [...allEvents().filter(e => podeVerEvento(e, user, membros) && vaiAo(e, quem)),
-    ...st.diasDaCasaPara(user, chave(dias[0]), chave(dias[6]))];
-  const doDia = (k) => visiveis.filter(e => e.day === k).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const chaves = dias.map(chave);
+  // Os feriados e a escola da semana (21/12/2026) são de toda a gente, e por
+  // isso ficam fora do filtro do «Quem». Com `cobrir`, as férias que começaram
+  // antes desta semana também cá estão, e trazem o dia em que acabam.
+  const eventos = allEvents().filter(e => podeVerEvento(e, user, membros) && vaiAo(e, quem));
+  const daCasa = st.diasDaCasaPara(user, chaves[0], chaves[6], { cobrir: true });
+  const doDia = (k) => eventos.filter(e => e.day === k).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const faixas = daCasa
+    .map(e => {
+      const i = chaves.indexOf(e.day);
+      const f = !e.ate || e.ate <= e.day ? i : e.ate > chaves[6] ? 6 : chaves.indexOf(e.ate);
+      return { e, i, f: f < i ? i : f };
+    })
+    .filter(x => x.i >= 0)
+    .sort((a, b) => (b.f - b.i) - (a.f - a.i) || a.i - b.i);
+  const pistas = [];
+  faixas.forEach(x => {
+    let p = pistas.find(l => l.every(o => o.f < x.i || o.i > x.f));
+    if (!p) pistas.push(p = []);
+    p.push(x);
+  });
   const fim = dias[6];
   const intervalo = seg.getMonth() === fim.getMonth()
     ? `${seg.getDate()} – ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`
     : `${seg.getDate()} de ${MESES[seg.getMonth()]} – ${fim.getDate()} de ${MESES[fim.getMonth()]} de ${fim.getFullYear()}`;
   const nomeDoDia = (d) => `${WD_SHORT[(d.getDay() + 6) % 7]} ${d.getDate()}`;
-  const comEventos = dias.filter(d => doDia(chave(d)).length);
-  const livres = dias.filter(d => !doDia(chave(d)).length);
-  const daSemana = dias.reduce((a, d) => a.concat(doDia(chave(d))), []);
+  const daSemana = chaves.reduce((a, k) => a.concat(doDia(k)), []);
   const porPessoa = Object.keys(membros).map(n => [n, daSemana.filter(e => e.owner === n).length]);
+  const camadas = st.camadasDe(user);
+
+  const faixa = ({ e, i, f }) => (
+    <View key={e.id} style={{ flex: f - i + 1, paddingHorizontal: MEIO_INTERVALO }}>
+      <View accessibilityLabel={`${e.title}${e.who ? ` · ${e.who}` : ''}`}
+        style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md,
+          borderRadius: R.row, backgroundColor: t.surface, borderWidth: 1, borderColor: t.divider }}>
+        <Icon name={e.diaDaCasa === 'escola' ? 'escola' : e.diaDaCasa === 'aniversario' ? 'bolo' : 'feriado'} size={16} color={t.titulo} />
+        <Text numberOfLines={1} style={{ flexShrink: 1, minWidth: 0, fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>
+          {e.title}
+          {e.who ? <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{` · ${e.who}`}</Text> : null}
+        </Text>
+      </View>
+    </View>
+  );
+  const pista = (l, n) => {
+    const partes = [];
+    for (let c = 0; c < 7;) {
+      const x = l.find(o => o.i === c);
+      if (x) { partes.push(faixa(x)); c = x.f + 1; } else { partes.push(<View key={`v${c}`} style={{ flex: 1 }} />); c++; }
+    }
+    return <View key={n} style={{ flexDirection: 'row', marginTop: S.md }}>{partes}</View>;
+  };
+  const evento = (e) => (
+    <Pressable key={e.id} onPress={() => abrirEvento(e.id)} accessibilityRole="button" accessibilityLabel={`Abrir ${e.title}`}
+      style={({ pressed, hovered }) => ({ minHeight: 44, padding: S.md, gap: S.xs, borderRadius: R.row,
+        backgroundColor: hovered || pressed ? t.page : t.surface, borderWidth: 1, borderColor: t.divider,
+        borderLeftWidth: 4, borderLeftColor: corDoMembro(e.owner, membros[e.owner]?.cor) })}>
+      <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
+      <Text numberOfLines={2} style={{ fontFamily: FONT.body, fontSize: 14, lineHeight: 19, color: t.text1 }}>{e.title}</Text>
+      {e.owner || e.who ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minWidth: 0 }}>
+          <Pessoa t={t} nome={e.owner} membros={membros} tamanho={18} />
+          {e.who ? <Nota t={t}>{e.who}</Nota> : null}
+        </View>
+      ) : null}
+    </Pressable>
+  );
+
   return (
     <>
       <Cabecalho t={t} sobre={intervalo} titulo={`Agenda${quem ? ` · ${quem}` : ''}`}>
@@ -1376,63 +1445,57 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
         {deslocamento !== 0 ? <BotaoFantasma t={t} label="Esta semana" icone={null} onPress={() => setDeslocamento(0)} /> : null}
         <BotaoPrincipal t={t} label="Agendar evento" onPress={() => setPedido(pedidoDe('novo', { dia: TODAY_KEY }))} />
       </Cabecalho>
-      <Pagina
-        principal={<>
-          {comEventos.map(d => {
-            const k = chave(d);
-            const ehHoje = k === TODAY_KEY;
+      {/* Os calendários da semana, e as duas ligações que eram a coluna lateral. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: S.xl, rowGap: S.sm, marginTop: -S.md }}>
+        {porPessoa.map(([n, c]) => (
+          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 44 }}>
+            <View style={{ width: 10, height: 10, borderRadius: R.pill, backgroundColor: corDoMembro(n, membros[n]?.cor) }} />
+            <Text style={{ fontFamily: FONT.body, fontSize: 14, color: t.text1 }}>{n}</Text>
+            <Nota t={t}>{c ? plural(c, 'evento', 'eventos') : '—'}</Nota>
+          </View>
+        ))}
+        <View style={{ flexGrow: 1 }} />
+        <Ligacao t={t} label={camadas.municipal ? `Feriado de ${camadas.municipal}` : 'Feriados e escola'}
+          onPress={() => setPedido(pedidoDe('camadas'))} />
+        <Ligacao t={t} label="Importar do Google" onPress={() => setPedido(pedidoDe('importar'))} />
+      </View>
+      <View style={{ marginHorizontal: -MEIO_INTERVALO, marginTop: -S.lg }}>
+        <View style={{ flexDirection: 'row' }}>
+          {dias.map((d, i) => {
+            const ehHoje = chaves[i] === TODAY_KEY;
             return (
-              <Seccao key={k} t={t} titulo={`${nomeDoDia(d)}${ehHoje ? ' · hoje' : ''}`} cor={ehHoje ? t.actFg : t.text1}
-                contagem={doDia(k).length}
-                acao={<Ligacao t={t} label={`Agendar ${nomeDoDia(d)}`} onPress={() => setPedido(pedidoDe('novo', { dia: k }))} />}>
-                {doDia(k).map(e => e.diaDaCasa ? (
-                  <Linha key={e.id} t={t}>
-                    <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>Dia todo</Text>
-                    <Icon name={e.diaDaCasa === 'escola' ? 'escola' : e.diaDaCasa === 'aniversario' ? 'bolo' : 'feriado'} size={18} color={t.titulo} />
-                    <Texto t={t} flex>{e.title}</Texto>
-                    <Nota t={t}>{e.who}</Nota>
-                  </Linha>
-                ) : (
-                  <Linha key={e.id} t={t} onPress={() => abrirEvento(e.id)} label={`Abrir ${e.title}`}>
-                    <Text style={{ width: 52, fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>{evTime(e.time) || 'Dia todo'}</Text>
-                    <View style={{ width: S.xs, height: 22, borderRadius: R.sm, backgroundColor: corDoMembro(e.owner, membros[e.owner]?.cor) }} />
-                    <Texto t={t} flex>{e.title}</Texto>
-                    {e.who ? <Nota t={t}>{e.who}</Nota> : null}
-                    <Pessoa t={t} nome={e.owner} membros={membros} />
-                  </Linha>
-                ))}
-              </Seccao>
+              <View key={chaves[i]} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm, paddingBottom: S.md,
+                  borderBottomWidth: 2, borderBottomColor: ehHoje ? t.titulo : t.border }}>
+                  <Text style={{ fontFamily: FONT.display, fontSize: 22, fontWeight: '500', color: ehHoje ? t.actFg : t.text1 }}>{d.getDate()}</Text>
+                  <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: FONT.ui, fontSize: 13, fontWeight: ehHoje ? '600' : '400', color: ehHoje ? t.actFg : t.text3 }}>
+                    {`${WD_SHORT[(d.getDay() + 6) % 7]}${ehHoje ? ' · hoje' : ''}`}
+                  </Text>
+                </View>
+              </View>
             );
           })}
-          {!comEventos.length ? (
-            <Calmo t={t} titulo="Semana livre." texto={`Nada agendado de ${intervalo}${quem ? ` para ${quem}` : ''}.`} />
-          ) : livres.length ? (
-            <Nota t={t}>Sem nada: {livres.map(nomeDoDia).join(', ')}.</Nota>
-          ) : null}
-        </>}
-        lateral={[
-          <Seccao key="c" t={t} titulo="Calendários" contagem="esta semana">
-            {porPessoa.map(([n, c]) => (
-              <Linha key={n} t={t}>
-                <View style={{ width: 12, height: 12, borderRadius: R.pill, backgroundColor: corDoMembro(n, membros[n]?.cor) }} />
-                <Texto t={t} flex tamanho={14}>{n}</Texto>
-                <Nota t={t}>{c ? plural(c, 'evento', 'eventos') : '—'}</Nota>
-              </Linha>
-            ))}
-          </Seccao>,
-          <Seccao key="e" t={t} titulo="Camadas da Agenda">
-            <Linha t={t} onPress={() => setPedido(pedidoDe('camadas'))} label="Escolher os feriados, o calendário escolar e os aniversários">
-              <Texto t={t} flex tamanho={14}>{st.camadasDe(user).municipal ? `Feriado de ${st.camadasDe(user).municipal}` : 'Feriados e escola'}</Texto>
-              <Icon name="caretRight" size={16} color={t.text3} />
-            </Linha>
-          </Seccao>,
-          <Seccao key="g" t={t} titulo="Google Calendar">
-            <Linha t={t} onPress={() => setPedido(pedidoDe('importar'))} label="Importar do Google">
-              <Texto t={t} flex tamanho={14}>Importar do Google</Texto>
-              <Icon name="caretRight" size={16} color={t.text3} />
-            </Linha>
-          </Seccao>,
-        ]} />
+        </View>
+        {pistas.map(pista)}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: S.md }}>
+          {dias.map((d, i) => {
+            const k = chaves[i];
+            const doK = doDia(k);
+            return (
+              <View key={k} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO, gap: S.md }}>
+                {doK.map(evento)}
+                {doK.length ? null : <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3, paddingTop: S.sm }}>Livre</Text>}
+                <Pressable onPress={() => setPedido(pedidoDe('novo', { dia: k }))} accessibilityRole="button" accessibilityLabel={`Agendar ${nomeDoDia(d)}`}
+                  style={({ pressed, hovered }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
+                    borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed', borderColor: hovered ? t.actBrd : t.border, opacity: pressed ? 0.7 : 1 })}>
+                  <Icon name="plus" size={14} color={t.actFg} />
+                  <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>Agendar</Text>
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      </View>
       <AgendaMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial}
         abrirImportar={abrirImportar} onImportarAberto={onImportarAberto} />
     </>

@@ -608,6 +608,8 @@ oferece o que ele recusaria.
   cinco separadores, a casa e os membros, e o Perfil em baixo; o conteúdo ao centro, com 1120 px
   e, num ecrã maior, a crescer com a janela até 1680 (1.41.3);
   a página lisa, sem a fotografia de entrada. Abaixo de 1200 nada muda.
+- A Agenda do computador é uma grelha da semana (1.42.0): sete colunas, os eventos pela hora em
+  cada dia, e os feriados, as férias da escola e os aniversários numa faixa que atravessa os dias.
 - Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações
   abrem as MESMAS folhas: cada ecrã do telemóvel monta-se com `soFolhas` (só as folhas) e o
   `pedido` diz qual abrir. O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.
