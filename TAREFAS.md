@@ -151,16 +151,16 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       em `preferencias`).
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
-- [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
+- [x] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
       secção abaixo). Feitas na 1.44.0: «Outra loja…», o rendimento na folha do envelope e a folha
       de arranque depois de «Começar de Zero». Decididas a 23/12/2026 com
       `design/o-que-falta-decidir.dc.html` («avança com as recomendadas nas quatro»), na 1.45.0:
       os 51 `gap: 12` passaram a 8 (C; guarda `o-espacamento-e-da-escala`, que congela também os
       58 `gap` fora da escala que restam — 10, 14, 6, 5, 3, 1); a linha do envelope não fica
       tocável e há «alterar os limites» para o administrador (B); «Gerir consulta» fica o
-      acordeão (A). ⚠ A questão do selector de membro **volta a esperar**: o desenho descrevia-o
-      como pastilhas, e é o `EscolherPessoa` — as bolas que todas as folhas usam para escolher
-      uma pessoa; a pré-selecção pelo membro da ficha já existia.
+      acordeão (A). ⚠ O desenho do selector de membro descrevia-o como pastilhas, e é o
+      `EscolherPessoa` — as bolas que todas as folhas usam para escolher uma pessoa. Decidido a
+      23/12/2026, com isso à vista: «deixa as bolas de membro como estão».
 
 ## 1. NAVEGAÇÃO & LAYOUT ✅
 - [x] Navbar Storm Blue com linhas de largura total
@@ -726,9 +726,11 @@ uma consulta a sério, porque não há onde escrever o nome.
         (#5, 44 px, e o erro #6 do CLAUDE.md).
       - falta a linha com chevron para a especialidade — hoje são pastilhas em
         fila, e o protótipo tem um selector que abre
-- [ ] **PENDENTE: sem selector de membro.** A folha do protótipo não o tem —
-      quem marca está dentro de uma ficha, e é essa a pessoa (`healthWho`).
-      Tirá-lo muda a navegação da Saúde, e é decisão à parte.
+- [x] **DECIDIDO (23/12/2026): o selector de membro fica.** A folha do protótipo
+      não o tem — quem marca está dentro de uma ficha, e é essa a pessoa
+      (`healthWho`). Aqui fica o `EscolherPessoa`, as bolas de membro iguais às
+      das outras folhas, e quem vem de uma ficha já a encontra escolhida.
+      Decisão do dono da casa: «deixa as bolas de membro como estão».
 
 ### Os anexos e o arquivo
 
