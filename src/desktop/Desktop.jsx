@@ -56,8 +56,6 @@ import { prazoDoIrs } from '../fatura-qr';
 
 const R_INNER = RAIO_LINHA;
 const COLUNA_LATERAL = 320;
-// A coluna de leitura das Compras (desenho A, 1.55.0): uma linha que se lê.
-const LISTA_DAS_COMPRAS = 760;
 
 // ── Componentes base ─────────────────────────────────────────────────────────
 
@@ -1269,14 +1267,13 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   // E o envelope sem valor no mês está «por definir» — não «resta 0,00 €».
   const envelopeDefinido = !!(mercearia && mercearia.limit > 0);
   return (
-    // ⚠ O DESENHO A (1.55.0, `design/compras-no-computador-cinco-desenhos.dc.html`):
-    // a lista com 760 e a coluna lateral logo a seguir — a linha deixou de
-    // atravessar o ecrã (o nome e o «sem preço» chegaram a 1900 px um do outro).
-    // O cabeçalho vive na mesma largura, e por isso os dois botões acabam onde
-    // acabam os cartões de baixo («o iniciar compras deve estar alinhado com o
-    // quadro de baixo»). Os botões são só ícone, e o «Acrescentar» abre-se num
-    // campo de 480 (forma 4 de `design/compras-a-campo-de-acrescentar.dc.html`).
-    <View style={{ width: '100%', maxWidth: LISTA_DAS_COMPRAS + S.xl * 2 + COLUNA_LATERAL, gap: S.xl }}>
+    // ⚠ O CABEÇALHO (1.55.0, forma 4 de `design/compras-a-campo-de-acrescentar.dc.html`):
+    // dois botões só ícone, que acabam onde acaba a coluna lateral («o iniciar
+    // compras deve estar alinhado com o quadro de baixo»); o «Acrescentar»
+    // abre-se num campo de 480. O ecrã ocupa a largura toda, como os outros —
+    // a lista com 760 do desenho A foi experimentada e recusada («deve ocupar a
+    // largura toda como os outros ecrãs»).
+    <View style={{ width: '100%', gap: S.xl }}>
       <Cabecalho t={t} sobre={`${semana.curta} · ${nAdultos === 1 ? 'só um adulto na casa' : `partilhada com ${plural(nAdultos, 'adulto', 'adultos')}`}`} titulo="Lista de Compras">
         {aberto
           ? <Pesquisa t={t} valor={entrada} onMudar={setEntrada} icone="plus" largura={480} foco onEnviar={acrescentar}
