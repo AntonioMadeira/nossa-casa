@@ -152,9 +152,11 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       com `design/botoes-em-pilula-no-computador.dc.html` (opção A). Não era uma falha: é a regra
       de 07/09/2026, uma forma só para tudo o que se toca, nos dois aparelhos. Num botão de 36 a
       pílula seria canto 18 — 2 px —, e a pílula só nos botões punha duas formas lado a lado.
-- [ ] **Visual novo — o que falta**: os campos de texto continuam com os cantos de sempre; a app
-      da criança não o tem; a escolha não acompanha a pessoa entre aparelhos (precisa de um campo
-      em `preferencias`).
+- [ ] **Visual novo — o que falta**: a app da criança não o tem; a escolha não acompanha a pessoa
+      entre aparelhos (precisa de um campo em `preferencias`).
+- [x] **Os campos no visual novo têm o canto dos botões** (1.48.0, opção A de
+      `design/cantos-dos-campos-no-visual-novo.dc.html`): `raioDoCampo(t)` em 77 campos de 32
+      ficheiros; guarda `o-campo-tem-o-canto-do-botao`.
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [x] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada

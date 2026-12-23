@@ -6,7 +6,7 @@ import { buildTheme, onChrome, S, R, FONT, SCHEMES, corDoMembro, chromeDaCrianca
 import { EUR, parseKey, pad2, plural, legendaDaTarefa, TODAY_KEY, dayLabel } from './format';
 import { fazAnos } from './aniversarios';
 import Icon from './Icon';
-import { MarcaDeAgua } from './ui';
+import { MarcaDeAgua, raioDoCampo } from './ui';
 import { Card, SectionTitle, Pill, Empty, Label, Primary, Tile, Row, Avatar, avatarDe, Linha, BotaoCompacto, NumField, MarcaDeEstado, MARCA_DA_CRIANCA } from './ui';
 import Sheet from './Sheet';
 import Confirm from './Confirm';
@@ -96,7 +96,7 @@ function FolhaDoPin({ t, kid, onClose }) {
 
   const campo = {
     marginTop: S.sm, paddingHorizontal: S.md, paddingVertical: S.md, minHeight: 44,
-    borderWidth: 1, borderColor: t.border, borderRadius: R.row, backgroundColor: t.card,
+    borderWidth: 1, borderColor: t.border, borderRadius: raioDoCampo(t), backgroundColor: t.card,
     fontFamily: FONT.ui, fontSize: 16, color: t.text1, letterSpacing: 4,
   };
   // O PIN novo tem 6 dígitos, como o servidor exige (`pin.pb.js`); o atual
@@ -526,7 +526,7 @@ function FolhaPedirArtigo({ t, kid, onClose }) {
             placeholder="Ex: Iogurtes de morango" placeholderTextColor={t.text3}
             accessibilityLabel="Nome do artigo"
             style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 16,
-              color: t.text1, borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card }} />
+              color: t.text1, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card }} />
         </View>
         {/* ⚠ O mesmo campo das folhas dos adultos (25/09/2026, opção B de
             `design/escolher-corredor.dc.html`), com o `grande` ligado: a app da
@@ -623,7 +623,7 @@ function FolhaDoObjetivo({ t, kid, atual, onClose }) {
   };
   const campo = {
     minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 16,
-    color: t.text1, borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
+    color: t.text1, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
   };
   return (
     <Sheet t={t} title={atual ? 'Mudar o Objetivo' : 'O Meu Objetivo'} sub="Para que está a juntar?" onClose={onClose}

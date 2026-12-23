@@ -3,7 +3,7 @@ import { View, Text, Pressable, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, TODAY } from '../format';
-import { Label, Linha, Avatar, avatarDe, Segmented } from '../ui';
+import { Label, Linha, Avatar, avatarDe, Segmented, raioDoCampo } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { useIsDesktop } from '../desktop/useIsDesktop';
@@ -201,7 +201,7 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
                   <TextInput value={aEditar.nif} autoFocus inputMode="numeric" maxLength={9}
                     onChangeText={(v) => setAEditar({ nome, nif: v.replace(/\D/g, '') })}
                     accessibilityLabel={`NIF de ${nome}`} placeholder="9 algarismos" placeholderTextColor={t.text3}
-                    style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row, paddingHorizontal: S.md,
+                    style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: raioDoCampo(t), paddingHorizontal: S.md,
                       fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
                   {aEditar.nif && !nifValido(aEditar.nif) ? (
                     <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.state.errTexto }}>Este NIF não é válido — confira os algarismos.</Text>

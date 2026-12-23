@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY, ddmm } from '../format';
 
-import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA } from '../ui';
+import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA, raioDoCampo } from '../ui';
 import Icon from '../Icon';
 import CampoData from '../CampoData';
 import Sheet from '../Sheet';
@@ -390,7 +390,7 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
               maxLength={60}
               style={{
                 minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                 borderColor: t.border, backgroundColor: t.card,
               }}
             />
@@ -420,7 +420,7 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
                 accessibilityLabel={task.dueKey ? 'Tirar o prazo' : 'Pôr prazo para hoje'}
                 onPress={() => mudarPrazo(task.id, task.dueKey ? null : { key: TODAY_KEY, time: task.dueTime || '18:00' })}
                 style={{
-                  flex: 1, minHeight: 44, paddingHorizontal: S.md, borderRadius: R.row, borderWidth: 1,
+                  flex: 1, minHeight: 44, paddingHorizontal: S.md, borderRadius: raioDoCampo(t), borderWidth: 1,
                   borderColor: task.dueKey ? t.accent : t.border, backgroundColor: task.dueKey ? t.accent : t.card,
                   justifyContent: 'center',
                 }}>

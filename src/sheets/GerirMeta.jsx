@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, NumField, Primary, Bar, SectionTitle } from '../ui';
+import { Label, NumField, Primary, Bar, SectionTitle, raioDoCampo } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import { EUR, dayLabel } from '../format';
@@ -78,7 +78,7 @@ export default function GerirMeta({ t, meta, user, onApagar, onClose }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />
@@ -154,7 +154,7 @@ export default function GerirMeta({ t, meta, user, onApagar, onClose }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />
@@ -179,7 +179,7 @@ export default function GerirMeta({ t, meta, user, onApagar, onClose }) {
             maxLength={40}
             style={{
               minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-              fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+              fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
               borderColor: t.border, backgroundColor: t.card,
             }}
           />

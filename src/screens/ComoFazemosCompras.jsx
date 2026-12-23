@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { dayLabel, parseKey, chaveDeDMY, dmyDeChave } from '../format';
 import { Card, SectionTitle, Label, Row, Tap, Avatar, avatarDe, Tile, Empty,
-         BotaoCompacto, AddButton, Linha, Toggle } from '../ui';
+         BotaoCompacto, AddButton, Linha, Toggle, raioDoCampo } from '../ui';
 import { ListaDeEscolha } from '../CampoDeEscolha';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import Icon from '../Icon';
@@ -313,7 +313,7 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
             <TextInput value={texto} onChangeText={setTexto}
               placeholder="Ex: Continente de Belém" placeholderTextColor={t.text3}
               accessibilityLabel="Nome da loja"
-              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: R.row,
+              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: raioDoCampo(t),
                 borderWidth: 1, borderColor: t.border, fontFamily: FONT.body,
                 fontSize: 15, color: t.text1, backgroundColor: t.card }} />
             {aEditar ? (
@@ -342,7 +342,7 @@ export default function ComoFazemosCompras({ t, user, onClose }) {
             <TextInput value={texto} onChangeText={(v) => { setTexto(v); setErro(null); }}
               placeholder="Ex: Congelados" placeholderTextColor={t.text3}
               accessibilityLabel="Nome do corredor"
-              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: R.row,
+              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: raioDoCampo(t),
                 borderWidth: 1, borderColor: t.border, fontFamily: FONT.body,
                 fontSize: 15, color: t.text1, backgroundColor: t.card }} />
             {erro ? <Tile t={t} kind="err">{erro}</Tile> : null}

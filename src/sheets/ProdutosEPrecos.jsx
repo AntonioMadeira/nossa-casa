@@ -5,7 +5,7 @@ import Sheet from '../Sheet';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, plural } from '../format';
-import { SectionTitle, Empty } from '../ui';
+import { SectionTitle, Empty, raioDoCampo } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
 import { chaveDoArtigo } from '../precos';
@@ -46,7 +46,7 @@ export default function ProdutosEPrecos({ t, onClose }) {
     <Sheet t={t} title="Produtos e Preços" sub={`${plural(total, 'produto', 'produtos')} · o que a casa pagou`} onClose={onClose}>
       {total > 12 ? (
         <View style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: 14,
-          borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
+          borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
           <Icon name="search" size={18} color={t.text3} />
           <TextInput value={procurar} onChangeText={setProcurar} accessibilityLabel="Procurar um produto"
             placeholder="Procurar um produto" placeholderTextColor={t.text3}

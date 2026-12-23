@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, BotaoCompacto, NumField, Bar, Linha, Row, Avatar, avatarDe } from '../ui';
+import { Label, Primary, BotaoCompacto, NumField, Bar, Linha, Row, Avatar, avatarDe, raioDoCampo } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import { plural, dayLabel, TODAY_KEY, chaveDeDMY, dmyDeChave, daysUntil } from '../format';
@@ -121,7 +121,7 @@ export default function TomasDaReceita({ t, user, record, recipe }) {
   // `campo`, com os 44 px — o nome que o guarda `todo-campo-tem-44` reconhece.
   const campo = {
     minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15,
-    color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
+    color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
   };
 
   // Uma toma numa linha: hora · bola de quem · «tomado» · × (só a quem marcou).

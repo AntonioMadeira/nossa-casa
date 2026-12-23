@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Linha, Primary, Tile, MarcaDeEstado, MARCA } from '../ui';
+import { Label, Linha, Primary, Tile, MarcaDeEstado, MARCA, raioDoCampo } from '../ui';
 import Sheet from '../Sheet';
 import Icon from '../Icon';
 
@@ -63,7 +63,7 @@ export default function ArranqueDaCasa({ t, onEnvelopes, onFechar }) {
             <TextInput value={nome} onChangeText={setNome} onBlur={gravarNome} onSubmitEditing={gravarNome}
               placeholder="Ex.: Família Bengui" placeholderTextColor={t.text3}
               accessibilityLabel="Nome da casa"
-              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: R.row, borderWidth: 1,
+              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: raioDoCampo(t), borderWidth: 1,
                 borderColor: t.border, fontFamily: FONT.body, fontSize: 15, color: t.text1, backgroundColor: t.card }} />
           </View>
         ) : null}

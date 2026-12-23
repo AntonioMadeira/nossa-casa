@@ -6,7 +6,7 @@ import ConfirmShare from '../ConfirmShare';
 import { TIPOS_DE_MANUTENCAO, quandoDaManutencao, linhaDaManutencao } from '../manutencao';
 import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Label, Primary, NumField, Choice } from '../ui';
+import { Label, Primary, NumField, Choice, raioDoCampo } from '../ui';
 import { useCompacto } from '../densidade';
 import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
@@ -466,7 +466,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
             placeholderTextColor={t.text3}
             maxLength={60}
             style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15,
-              color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+              color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
               backgroundColor: t.card }} />
         </View>
 
@@ -744,7 +744,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                 onChangeText={(v) => setManut(m => ({ ...m, time: v }))}
                 placeholder="HH:MM" placeholderTextColor={t.text3} keyboardType="decimal-pad"
                 style={{ minHeight: 44, paddingHorizontal: S.sm, fontFamily: FONT.body, textAlign: 'center',
-                  fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                  fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
                   backgroundColor: t.card }} />
             </View>
           </View>
@@ -754,7 +754,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
               onChangeText={(v) => setManut(m => ({ ...m, notas: v }))}
               placeholder="Ex: técnico da marca, trazer o livrete" placeholderTextColor={t.text3}
               style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15,
-                color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
                 backgroundColor: t.card }} />
           </View>
           <View style={{ gap: S.sm }}>

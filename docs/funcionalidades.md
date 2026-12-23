@@ -586,6 +586,8 @@ oferece o que ele recusaria.
   nunca negativo) e as tarefas por fazer. Os eventos do dia todo e os sem hora não têm «Agora».
 - **Rodapé**: o «+» ao lado da pílula é a ação do ecrã (hoje só as Tarefas têm uma); sem ação, não
   aparece.
+- **Campos** (1.48.0): os campos de texto, de data e de escolha têm os cantos largos dos botões, e
+  não os de sempre. O visual de sempre não muda.
 - Contas em `src/visual-novo.js`; guarda em `__tests__/o-visual-novo.test.js`.
 
 ## 9.2 As fotografias de um equipamento (1.16.0)

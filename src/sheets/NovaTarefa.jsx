@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Choice, Segmented, Primary, NumField, SectionTitle } from '../ui';
+import { Label, Choice, Segmented, Primary, NumField, SectionTitle, raioDoCampo } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import CampoData from '../CampoData';
 import { useAcaoDaFolha } from '../Sheet';
@@ -71,7 +71,7 @@ export default function NovaTarefa({ t, user, onClose }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />
@@ -97,7 +97,7 @@ export default function NovaTarefa({ t, user, onClose }) {
               accessibilityLabel={form.dueKey ? 'Tirar o prazo' : 'Pôr prazo para hoje'}
               onPress={() => setForm(f => ({ ...f, dueKey: form.dueKey ? null : TODAY_KEY }))}
               style={{
-                flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, borderRadius: R.row, borderWidth: 1,
+                flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, borderRadius: raioDoCampo(t), borderWidth: 1,
                 borderColor: form.dueKey ? t.accent : t.border, backgroundColor: form.dueKey ? t.accent : t.card,
                 justifyContent: 'center',
               }}>

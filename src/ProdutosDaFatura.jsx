@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { S, R, FONT } from './theme';
 import { EUR } from './format';
-import { SectionTitle } from './ui';
+import { SectionTitle, raioDoCampo } from './ui';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
 import { SEM_CORREDOR } from './data';
@@ -103,7 +103,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
                   <TextInput value={l.produto} onChangeText={(v) => mudar(l.i, { produto: v.slice(0, 80), escrever: true })}
                     accessibilityLabel={`Nome do produto lido como ${l.lido}`} placeholder="Nome do produto"
                     placeholderTextColor={t.text3}
-                    style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row,
+                    style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: raioDoCampo(t),
                       paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
                   <CampoDeEscolha t={t} rotulo="Corredor" titulo="Corredor" sub={`Onde fica «${l.produto || l.lido}» na lista`}
                     valor={l.corredor || ''} opcoes={opcoesDeCorredor}

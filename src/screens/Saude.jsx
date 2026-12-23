@@ -4,7 +4,7 @@ import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
 import { DE } from '../data';
-import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField } from '../ui';
+import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField, raioDoCampo } from '../ui';
 import { BotaoLigar } from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -534,7 +534,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                         placeholderTextColor={t.text3}
                         style={{
                           minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                          fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                          fontSize: 14, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                           borderColor: t.border, backgroundColor: t.surface,
                         }}
                       />
@@ -546,7 +546,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                           placeholderTextColor={t.text3}
                           style={{
                             flex: 1, flexBasis: 0, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                            fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                            fontSize: 14, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                             borderColor: t.border, backgroundColor: t.surface,
                           }}
                         />
@@ -557,7 +557,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                           placeholderTextColor={t.text3}
                           style={{
                             flex: 0.5, flexBasis: 0, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                            fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                            fontSize: 14, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                             borderColor: t.border, backgroundColor: t.surface,
                           }}
                         />
@@ -570,7 +570,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                           placeholderTextColor={t.text3}
                           style={{
                             flex: 0.9, flexBasis: 0, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                            fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                            fontSize: 14, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                             borderColor: t.border, backgroundColor: t.surface,
                           }}
                         />
@@ -588,7 +588,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                         maxLength={500}
                         style={{
                           minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                          fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                          fontSize: 14, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                           borderColor: t.border, backgroundColor: t.surface,
                         }}
                       />
@@ -710,7 +710,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                             multiline
                             style={{ minHeight: 80, paddingHorizontal: S.md, paddingVertical: S.md,
                               fontFamily: FONT.body, fontSize: 13, color: t.text2,
-                              borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                              borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
                               backgroundColor: t.card, textAlignVertical: 'top' }}
                           />
                           <View style={{ flexDirection: 'row', gap: S.sm }}>
@@ -752,7 +752,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                     multiline
                     style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, paddingVertical: S.md,
                       fontFamily: FONT.body, fontSize: 13, color: t.text2,
-                      borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                      borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
                       backgroundColor: t.card, textAlignVertical: 'top' }}
                   />
                   {/* ⚠ Este é só o «+», sem palavra, e por isso não passa pelo
@@ -1239,7 +1239,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                 placeholderTextColor={t.text3}
                 accessibilityLabel="Nome do documento"
                 style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                  fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                  fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                   borderColor: t.border, backgroundColor: t.card }}
               />
             </View>
@@ -1628,7 +1628,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
             <View style={{ gap: S.sm }}>
               <Label t={t}>Médico ou clínica</Label>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
-                minHeight: 44, paddingHorizontal: S.md, borderRadius: R.row,
+                minHeight: 44, paddingHorizontal: S.md, borderRadius: raioDoCampo(t),
                 borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
                 <Icon name="idcard" size={19} color={t.text3} />
                 <TextInput
@@ -1650,7 +1650,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
             <View style={{ gap: S.sm }}>
               <Label t={t}>Nota (opcional)</Label>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
-                minHeight: 44, paddingHorizontal: S.md, borderRadius: R.row,
+                minHeight: 44, paddingHorizontal: S.md, borderRadius: raioDoCampo(t),
                 borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
                 <Icon name="edit" size={19} color={t.text3} />
                 <TextInput
@@ -1820,7 +1820,7 @@ function GerirEspecialidades({ t, user, form, setForm, onClose }) {
               placeholderTextColor={t.text3}
               style={{
                 flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                fontSize: 14, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                fontSize: 14, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                 borderColor: erro ? t.state.err : t.border, backgroundColor: t.card,
               }}
             />

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, NumField } from '../ui';
+import { Label, NumField, raioDoCampo } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import { EscolherPessoa } from '../FiltroDeMembros';
 
@@ -33,7 +33,7 @@ export default function CamposContaFixa({ t, form, onChange }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />

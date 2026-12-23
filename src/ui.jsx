@@ -15,6 +15,11 @@ import { useCompacto, FOLGA, VISIVEL } from './densidade';
 // leva, regra de `o-canto-de-tudo-o-que-se-toca`). Assim a app TODA muda de uma vez, e cada ecrã continua a
 // ser o mesmo código. Sem `t.novo` nada disto se aplica.
 const novo = (t) => !!(t && t.novo);
+// O canto de um campo — de texto, de data, de escolha (23/12/2026, opção A de
+// design/cantos-dos-campos-no-visual-novo.dc.html). Segue o dos botões: 16 no
+// visual novo, 6 no de sempre. Um campo também se toca, e a regra de 07/09 é
+// uma forma só para o que se toca. Guarda: `o-campo-tem-o-canto-do-botao`.
+export const raioDoCampo = (t) => (novo(t) ? RAIO_LINHA : R.row);
 
 // ── A marca de água ──────────────────────────────────────────────────────────
 //
@@ -133,7 +138,7 @@ export function NumField({ t, value, onChange, aoTerminar, step = 5, min = 0, ma
         // própria (~150 px), e três lado a lado saíam da folha pela direita.
         style={{ ...(estreito ? { width: 104, flexGrow: 0, flexShrink: 0 } : { flex: 1, flexBasis: 0, minWidth: 0 }),
           minHeight: 44, textAlign: 'center', fontFamily: FONT.display,
-          fontSize: compacto || estreito ? 15 : 18, color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+          fontSize: compacto || estreito ? 15 : 18, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
           ...(compacto ? { backgroundColor: t.card } : {}) }} />
       {compacto ? null : <Botao rotuloDoBotao={`Mais ${step}`} sinal="+" para={aosCentimos(Math.min(max, atual + step))} />}
     </View>

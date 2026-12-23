@@ -3,7 +3,7 @@ import { View, Text, Pressable, TextInput, ScrollView } from 'react-native';
 import { S, R, FONT } from './theme';
 import Icon from './Icon';
 import Sheet from './Sheet';
-import { Label, Linha, Empty, MarcaDeEstado, MARCA, MARCA_DA_CRIANCA } from './ui';
+import { Label, Linha, Empty, MarcaDeEstado, MARCA, MARCA_DA_CRIANCA, raioDoCampo } from './ui';
 import { normalizar } from './pesquisa';
 
 // ── UM CAMPO QUE ABRE A LISTA ────────────────────────────────────────────────
@@ -154,7 +154,7 @@ export default function CampoDeEscolha({
         accessibilityHint="Abre a lista para escolher"
         style={({ pressed }) => ({
           minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.md,
-          paddingHorizontal: 14, borderRadius: R.row, borderWidth: 1,
+          paddingHorizontal: 14, borderRadius: raioDoCampo(t), borderWidth: 1,
           borderColor: t.border, backgroundColor: t.card,
           opacity: pressed ? 0.7 : 1,
         })}>
@@ -226,7 +226,7 @@ export function ListaDeEscolha({
     <View style={{ gap: S.md }}>
       {comPesquisa ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10,
-          minHeight: 44, paddingHorizontal: 13, borderRadius: R.row,
+          minHeight: 44, paddingHorizontal: 13, borderRadius: raioDoCampo(t),
           borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
           <Icon name="search" size={17} color={t.text3} />
           <TextInput value={termo} onChangeText={setTermo}

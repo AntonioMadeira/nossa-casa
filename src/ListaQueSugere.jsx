@@ -4,7 +4,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from './store';
 import { S, R, FONT } from './theme';
 import { EUR, plural } from './format';
-import { SectionTitle, Linha, BotaoCompacto, Empty, Label } from './ui';
+import { SectionTitle, Linha, BotaoCompacto, Empty, Label, raioDoCampo } from './ui';
 import Icon from './Icon';
 import Sheet from './Sheet';
 import { sugestoes, existe, quandoFoi, ritmoDe } from './artigos-da-casa';
@@ -46,7 +46,7 @@ export function PorNaLista({ t, user, onCriar }) {
   return (
     <View style={{ gap: S.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10,
-        minHeight: 44, paddingHorizontal: 13, borderRadius: R.row,
+        minHeight: 44, paddingHorizontal: 13, borderRadius: raioDoCampo(t),
         borderWidth: 1, borderColor: t.border, backgroundColor: t.card }}>
         <Icon name="plus" size={18} color={t.titulo} />
         <TextInput value={texto} onChangeText={setTexto}
@@ -208,7 +208,7 @@ function ArrumarArtigo({ t, artigo, catalogo, aoFeito, aoMudar }) {
         <Label t={t}>Nome</Label>
         <TextInput value={nome} onChangeText={(v) => { setNome(v); setErro(''); }} autoFocus maxLength={80}
           accessibilityLabel={`Nome novo de ${artigo.nome}`} onSubmitEditing={guardar}
-          style={{ minHeight: 44, paddingHorizontal: 13, borderRadius: R.row, borderWidth: 1, borderColor: erro ? t.state.err : t.border,
+          style={{ minHeight: 44, paddingHorizontal: 13, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: erro ? t.state.err : t.border,
             backgroundColor: t.card, fontFamily: FONT.body, fontSize: 15, color: t.text2, outlineStyle: 'none' }} />
         {erro ? <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: t.state.errTexto }}>{erro}</Text>
           : <Explica t={t}>As compras, os preços e as faturas com o nome antigo continuam a contar, e a lista desta ida passa ao nome novo.</Explica>}

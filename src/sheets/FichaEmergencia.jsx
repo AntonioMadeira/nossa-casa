@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Pill, Choice, BotaoCompacto, Tile } from '../ui';
+import { Label, Primary, Pill, Choice, BotaoCompacto, Tile, raioDoCampo } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { TODAY_KEY, dmyDeChave } from '../format';
@@ -56,7 +56,7 @@ export default function FichaEmergencia({ t, member, user, onClose }) {
   // `campo`, com os 44 px — o nome que o guarda `todo-campo-tem-44` reconhece.
   const campo = {
     minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15,
-    color: t.text2, borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
+    color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card,
   };
 
   return (

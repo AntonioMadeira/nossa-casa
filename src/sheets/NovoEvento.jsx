@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore, VISIBILIDADES } from '../store';
 import CampoData from '../CampoData';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Opcao, Tile, SectionTitle, Toggle } from '../ui';
+import { Label, Primary, Opcao, Tile, SectionTitle, Toggle, raioDoCampo } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import { eTeste, disciplinaDe, etiquetaDeTeste, tituloDoTeste } from '../testes-escolares';
 import { EscolherPessoa } from '../FiltroDeMembros';
@@ -228,7 +228,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />
@@ -256,7 +256,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
             keyboardType="decimal-pad"
             style={{
               minHeight: 44, paddingHorizontal: S.sm, fontFamily: FONT.body, textAlign: 'center',
-              fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+              fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
               borderColor: t.border, backgroundColor: t.card,
             }}
           />
@@ -295,7 +295,7 @@ export default function NovoEvento({ t, user, onClose, preFillDay, evento }) {
               <TextInput accessibilityLabel="Disciplina" value={form.disciplina} autoFocus maxLength={40}
                 onChangeText={mudarDisciplina} placeholder="Ex: Educação Visual" placeholderTextColor={t.text3}
                 style={{ minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 15, color: t.text2,
-                  borderRadius: R.row, borderWidth: 1, borderColor: t.border, backgroundColor: t.card }} />
+                  borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border, backgroundColor: t.card }} />
             </View>
           ) : (
             <CampoDeEscolha t={t} rotulo="Disciplina" titulo="Disciplina" sub="Do teste"

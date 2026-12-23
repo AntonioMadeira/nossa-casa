@@ -646,6 +646,11 @@ direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
   contorno, 8 de intervalo, sem divisória; `Opcao`, `Choice`, `Segmented` e `Primary` com raio 16
   (nunca pílula: um retângulo tocável não a leva); `AddButton` cheio em `actBg`/`actBrd`, raio 16,
   52 de altura, «+» em `titulo` e rótulo em `text2`; folhas com os cantos de cima a 24.
+- **Campos** (1.48.0, opção A de `design/cantos-dos-campos-no-visual-novo.dc.html`): todo o campo
+  — de texto, `CampoData`, `CampoDeEscolha`, a caixa das notas — tem o canto de `raioDoCampo(t)`
+  (`src/ui.jsx`): 16 neste visual, 6 no de sempre, o mesmo dos botões. Os dois campos só com uma
+  linha por baixo (a pesquisa da criança e o nome de uma fotografia) não têm canto. Guarda:
+  `o-campo-tem-o-canto-do-botao`, que lê cada `<TextInput>` de `src/`.
 - **Início**: o «Agora» num cartão `chrome` de raio 24 (rótulo «AGORA»/«A SEGUIR», título de 22,
   barra de progresso quando decorre); por baixo, dois mosaicos de 112 de altura mínima — «Pode
   gastar hoje» em `actBg`/`actFg` e «Tarefas hoje» em `surface`.

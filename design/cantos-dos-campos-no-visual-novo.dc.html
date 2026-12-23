@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — os cantos dos campos de texto no visual novo (23/12/2026)</title>
+<style>
+  :root { --acento:#722ED1; --act-bg:#F3ECFB; --act-brd:#B48BE6; --act-fg:#5B1FAD; --pagina:#F5F6FA; --cartao:#FFFFFF;
+          --borda:#E3E6EE; --divisor:#EEF0F4; --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --slate:#606E90; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1100px; line-height:1.5; }
+  .lado { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  section.q { background:#fff; border-radius:12px; padding:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 16px; max-width:470px; line-height:1.5; font-size:14px; }
+  .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; vertical-align:middle; }
+  /* o telemóvel: 402 de largura, a folha com 24 de canto em cima */
+  .tel { width:402px; background:#2B2F3A; border-radius:28px; padding:0; overflow:hidden; }
+  .folha { background:var(--pagina); margin-top:40px; border-radius:24px 24px 0 0; padding:8px 24px 24px; }
+  .pega { width:40px; height:4px; border-radius:2px; background:var(--borda); margin:0 auto 12px; }
+  .ft { display:flex; align-items:center; } .ft h3 { flex:1; font-size:20px; font-weight:500; margin:0; } .x { width:44px; height:44px; display:flex; align-items:center; justify-content:center; color:var(--texto3); }
+  .lbl { font-size:12px; font-weight:600; color:var(--slate); margin:16px 0 4px; letter-spacing:.2px; }
+  .campo { min-height:44px; box-sizing:border-box; border:1px solid var(--borda); background:#fff; padding:0 12px; display:flex; align-items:center; font-size:15px; color:var(--texto2); }
+  .campo.area { min-height:88px; align-items:flex-start; padding-top:12px; color:var(--texto3); }
+  .campo .car { margin-left:auto; color:var(--texto3); }
+  .dois { display:flex; gap:8px; } .dois > * { flex:1; }
+  .seg { display:flex; border:1px solid var(--borda); background:#fff; overflow:hidden; border-radius:16px; }
+  .seg span { flex:1; height:42px; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--texto2); border-left:1px solid var(--borda); }
+  .seg span:first-child { border-left:0; } .seg .on { background:var(--acento); color:#fff; font-weight:600; }
+  .prim { margin-top:24px; height:48px; border-radius:16px; background:var(--act-bg); border:1px solid var(--act-brd); color:var(--act-fg); font-weight:600; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .A .campo { border-radius:16px; } .B .campo { border-radius:6px; }
+  .lupa { display:flex; gap:16px; margin-top:16px; align-items:flex-end; }
+  .lupa figure { margin:0; text-align:center; font-size:12px; color:var(--texto3); } .lupa .z { zoom:2; width:150px; }
+  .porque { font-size:13.5px; line-height:1.55; margin:14px 0 0; padding-left:18px; max-width:470px; } .porque li { margin-bottom:4px; }
+  table { border-collapse:collapse; font-size:13px; margin-top:24px; background:#fff; } td, th { border:1px solid var(--borda); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--pagina); }
+</style>
+</head>
+<body>
+<h1>Os cantos dos campos de texto no visual novo</h1>
+<p class="sub">O TAREFAS diz «os campos de texto continuam com os cantos de sempre». Medido no código: no visual novo, o
+<code>Primary</code>, a <code>Choice</code>, o <code>Ghost</code>, o <code>Segmented</code> e as linhas têm canto de <b>16</b>
+(<code>RAIO_LINHA</code>); os campos de texto, o campo da data e o <code>CampoDeEscolha</code> ficaram com o <b>6</b>
+(<code>R.row</code>) — 78 <code>TextInput</code> em 32 ficheiros, mais o campo da data e o de escolha, cada um com o seu estilo escrito à mão. No visual de sempre está
+tudo a 6 e não muda em nenhuma das opções. A folha abaixo é a «Agendar evento» no Violeta, a 402.</p>
+
+<div class="lado">
+<section class="q A">
+  <h2>A — Os campos seguem os botões: 16 <span class="rec">recomendada</span></h2>
+  <p>No visual novo, todo o campo — de texto, de data, de escolha, a caixa das notas — passa a 16, como o que se toca
+  ao lado. No de sempre fica 6. Um valor só, <code>raioDoCampo(t)</code>, e um guarda que enumera os campos.</p>
+  <div class="tel"><div class="folha"><div class="pega"></div>
+    <div class="ft"><h3>Agendar evento</h3><span class="x">✕</span></div>
+    <div class="lbl">TÍTULO</div><div class="campo">Natação do Léo</div>
+    <div class="dois"><div><div class="lbl">DIA</div><div class="campo">30/12/2026 <span class="car">▾</span></div></div>
+      <div><div class="lbl">HORA</div><div class="campo">17:00</div></div></div>
+    <div class="lbl">DE QUEM</div><div class="campo">Léo <span class="car">▾</span></div>
+    <div class="lbl">QUEM VÊ</div><div class="seg"><span>Só eu</span><span>Os adultos</span><span class="on">A casa toda</span></div>
+    <div class="lbl">NOTAS</div><div class="campo area">Levar a touca nova</div>
+    <div class="prim">Agendar</div>
+  </div></div>
+  <div class="lupa"><figure><div class="z"><div class="campo">Natação do Léo</div></div>campo · 16</figure>
+    <figure><div class="z"><div class="seg"><span class="on">Só eu</span><span>Adultos</span></div></div>escolha · 16</figure></div>
+  <ul class="porque"><li>A regra de 07/09 — uma forma para o que se toca — chega aos campos, que também se tocam.</li>
+    <li>A caixa das notas, com 88 de altura, fica um retângulo de cantos largos, como os cartões, e não uma pílula.</li>
+    <li>Muda só quem escolheu o visual novo.</li></ul>
+</section>
+
+<section class="q B">
+  <h2>B — Ficam a 6, e a linha fecha-se como decidida</h2>
+  <p>Nada muda na app. O argumento: um campo onde se escreve é uma coisa diferente de um botão, e o canto mais seco
+  diz-o. A linha do TAREFAS passa a «decidido», com a razão.</p>
+  <div class="tel"><div class="folha"><div class="pega"></div>
+    <div class="ft"><h3>Agendar evento</h3><span class="x">✕</span></div>
+    <div class="lbl">TÍTULO</div><div class="campo">Natação do Léo</div>
+    <div class="dois"><div><div class="lbl">DIA</div><div class="campo">30/12/2026 <span class="car">▾</span></div></div>
+      <div><div class="lbl">HORA</div><div class="campo">17:00</div></div></div>
+    <div class="lbl">DE QUEM</div><div class="campo">Léo <span class="car">▾</span></div>
+    <div class="lbl">QUEM VÊ</div><div class="seg"><span>Só eu</span><span>Os adultos</span><span class="on">A casa toda</span></div>
+    <div class="lbl">NOTAS</div><div class="campo area">Levar a touca nova</div>
+    <div class="prim">Agendar</div>
+  </div></div>
+  <div class="lupa"><figure><div class="z"><div class="campo">Natação do Léo</div></div>campo · 6</figure>
+    <figure><div class="z"><div class="seg"><span class="on">Só eu</span><span>Adultos</span></div></div>escolha · 16</figure></div>
+  <ul class="porque"><li>Na mesma folha, o «Quem vê» e o «Agendar» a 16 e os campos a 6: duas formas, uma por cima da outra.</li>
+    <li>O «De quem» e o «Dia» abrem uma lista ao toque — são escolhas, e ficam com a forma dos campos e não das escolhas.</li></ul>
+</section>
+</div>
+
+<table><tr><th></th><th>A</th><th>B</th></tr>
+<tr><td>Visual novo</td><td>campos a 16, como os botões</td><td>campos a 6, botões a 16</td></tr>
+<tr><td>Visual de sempre</td><td>tudo a 6 (não muda)</td><td>tudo a 6 (não muda)</td></tr>
+<tr><td>Trabalho</td><td>os 78 campos e os dois componentes passam a <code>raioDoCampo(t)</code>; guarda novo</td><td>uma linha no TAREFAS</td></tr></table>
+</body>
+</html>

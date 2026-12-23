@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Choice, Primary, NumField, SectionTitle } from '../ui';
+import { Label, Choice, Primary, NumField, SectionTitle, raioDoCampo } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
@@ -90,7 +90,7 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />

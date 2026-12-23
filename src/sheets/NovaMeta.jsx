@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, NumField, Primary } from '../ui';
+import { Label, NumField, Primary, raioDoCampo } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import { EUR } from '../format';
 
@@ -48,7 +48,7 @@ export default function NovaMeta({ t, user, onClose }) {
           maxLength={60}
           style={{
             minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-            fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+            fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
             borderColor: t.border, backgroundColor: t.card,
           }}
         />
@@ -75,7 +75,7 @@ export default function NovaMeta({ t, user, onClose }) {
             maxLength={40}
             style={{
               minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-              fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+              fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
               borderColor: t.border, backgroundColor: t.card,
             }}
           />

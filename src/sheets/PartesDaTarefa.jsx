@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { S, R, FONT } from '../theme';
-import { SectionTitle, Segmented, Tap, MarcaDeEstado, MARCA, Avatar, avatarDe } from '../ui';
+import { SectionTitle, Segmented, Tap, MarcaDeEstado, MARCA, Avatar, avatarDe, raioDoCampo } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import Icon from '../Icon';
 
@@ -28,7 +28,7 @@ export const contaDosPassos = (passos) => {
 
 const campo = (t) => ({
   minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-  fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+  fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
   borderColor: t.border, backgroundColor: t.card,
 });
 

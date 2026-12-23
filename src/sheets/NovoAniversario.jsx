@@ -3,7 +3,7 @@ import { View, Text, Pressable, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { MONTHS } from '../format';
-import { Label, Primary, Segmented, NumField } from '../ui';
+import { Label, Primary, Segmented, NumField, raioDoCampo } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import Sheet from '../Sheet';
@@ -42,7 +42,7 @@ export default function NovoAniversario({ t, user, aniversario, onVoltar, onClos
     if (e) setErro(e); else onVoltar();
   };
 
-  const campo = { minHeight: 44, paddingHorizontal: S.md, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+  const campo = { minHeight: 44, paddingHorizontal: S.md, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
     backgroundColor: t.card, fontFamily: FONT.body, fontSize: 16, color: t.text1 };
 
   return (

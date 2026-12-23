@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, mesComAno, mesSeguinte, dmyDeChave } from '../format';
-import { Card, SectionTitle, Linha, Label, Primary, AddButton, Row, Tap, Avatar, Tile, Segmented, Toggle, Pill, Choice, Empty, avatarDe, NumField, BotaoCompacto } from '../ui';
+import { Card, SectionTitle, Linha, Label, Primary, AddButton, Row, Tap, Avatar, Tile, Segmented, Toggle, Pill, Choice, Empty, avatarDe, NumField, BotaoCompacto, raioDoCampo } from '../ui';
 import ContactosDaCasa from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -23,7 +23,7 @@ const campo = (t) => ({
   paddingHorizontal: S.md,
   paddingVertical: S.md,
   minHeight: 44,                 // INVARIANTE #5
-  borderRadius: R.row,
+  borderRadius: raioDoCampo(t),
   borderWidth: 1,
   borderColor: t.border,
   fontFamily: FONT.body,

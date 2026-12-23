@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput, Linking } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { SectionTitle, Label, Primary, AddButton, Empty } from '../ui';
+import { SectionTitle, Label, Primary, AddButton, Empty, raioDoCampo } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -93,7 +93,7 @@ export function NovoContacto({ t, user, contacto, onClose, grupo = 'Casa', aoCri
       <Label t={t}>{rotulo}</Label>
       <TextInput value={form[chave] || ''} onChangeText={(v) => muda({ [chave]: v })} accessibilityLabel={rotulo}
         placeholderTextColor={t.text3} {...extra}
-        style={{ minHeight: 44, paddingHorizontal: S.md, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+        style={{ minHeight: 44, paddingHorizontal: S.md, borderRadius: raioDoCampo(t), borderWidth: 1, borderColor: t.border,
           backgroundColor: t.card, fontFamily: FONT.body, fontSize: 16, color: t.text1 }} />
     </View>
   );

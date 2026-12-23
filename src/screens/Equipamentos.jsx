@@ -4,7 +4,7 @@ import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { TODAY, pad2, plural, warrantyDaysLeft, daysUntil, EUR, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, NumField } from '../ui';
+import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, NumField, raioDoCampo } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import FichaEquipamento from '../sheets/FichaEquipamento';
@@ -290,7 +290,7 @@ export default function Equipamentos({ t, user = null, abrir }) {
                 placeholderTextColor={t.text3}
                 style={{
                   minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-                  fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+                  fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
                   borderColor: t.border, backgroundColor: t.card,
                 }}
               />

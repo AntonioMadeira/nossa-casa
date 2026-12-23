@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { useStore } from './store';
 import { S, R, FONT, corSobre } from './theme';
 import { EUR, plural } from './format';
-import { Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA } from './ui';
+import { Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo } from './ui';
 import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
@@ -381,7 +381,7 @@ export default function LerFatura({ t, user, onClose }) {
             <TextInput value={form.loja} onChangeText={(v) => setForm(x => ({ ...x, loja: v.slice(0, 60) }))}
               placeholder="Ex: Continente"
               placeholderTextColor={t.text3} accessibilityLabel="Nome da loja"
-              style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row, paddingHorizontal: S.md,
+              style={{ minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: raioDoCampo(t), paddingHorizontal: S.md,
                 fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
             {/* ⚠ A explicação era o texto de exemplo do campo, e no telemóvel
                 cortava-se a meio («…daqu», 22/12/2026). Passa para baixo. */}

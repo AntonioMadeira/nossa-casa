@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Tile, Avatar, avatarDe } from '../ui';
+import { Label, Primary, Tile, Avatar, avatarDe, raioDoCampo } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import * as servidor from '../pocketbase';
@@ -147,7 +147,7 @@ export default function ConfirmarAdministradores({
                       autoCapitalize="none"
                       accessibilityLabel={`Palavra-passe de ${nome}`}
                       style={{ minHeight: 44, borderWidth: 1, borderColor: t.border,
-                        borderRadius: R.row, paddingHorizontal: 14,
+                        borderRadius: raioDoCampo(t), paddingHorizontal: 14,
                         fontFamily: FONT.body, fontSize: 15, color: t.text1,
                         backgroundColor: t.surface }} />
                     {erro[nome] ? (

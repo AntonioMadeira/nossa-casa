@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.47.0';
+export const APP_VERSION = '1.48.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -160,7 +160,7 @@ export const AREAS = [
     faz: [
       'O avatar: dezasseis figuras, a cor do perfil, ou a fotografia da conta Google',
       'O aspeto claro ou escuro e o esquema de cor — cada membro escolhe o seu',
-      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões e linhas de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil, e fica neste aparelho',
+      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões, linhas, botões e campos de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil, e fica neste aparelho',
       'Os avisos das tarefas: 1 h, 2 h, 3 h, 6 h, 12 h ou 1 dia antes — chegam pela app do Google Calendar',
       'A preferência do resumo diário guarda-se, mas a app ainda não o envia',
       'Repor os dados de demonstração ou começar de zero — com a confirmação de todos os administradores, que o servidor exige; no «Começar de Zero» cada um confirma no seu telemóvel, pelo «Precisa de Si»',
@@ -196,6 +196,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.48.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'No visual novo, os campos — de texto, de data, de escolha, a caixa das notas — passaram a ter os cantos largos dos botões e das linhas, em todas as folhas. Tinham ficado com os cantos de sempre, e a mesma folha mostrava as duas formas. O visual de sempre não muda' },
   { v: '1.47.0', d: '23/12/2026', k: 'novo', a: 'Agenda', t: 'No computador, a Agenda vê o mês: «Semana · Mês» no cabeçalho. Os dias têm todos o mesmo tamanho, e o texto encolhe-se em vez de os alargar — a hora e o título numa linha, as férias numa faixa, «+N» para o que não cabe. Tocar num dia abre a semana dele, com o dia marcado. A escolha fica guardada neste computador' },
   { v: '1.46.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: '«Começar de Zero» deixou de pedir a palavra-passe dos outros administradores neste telemóvel — quem entra pela Google pode não ter nenhuma, e ficava sem poder apagar. Agora quem pede confirma com a sua sessão, e a folha espera pelos outros e atualiza-se sozinha. Quando todos confirmam, o «Apagar» acorda; «Cancelar o pedido» acaba com ele. O pedido vale 30 minutos' },
   { v: '1.46.0', d: '23/12/2026', k: 'novo', a: 'Início', t: 'Quando outro administrador pede para apagar os dados da casa, o pedido aparece em primeiro lugar no «Precisa de Si», a vermelho, com quem pediu e até quando vale. Abre o aviso inteiro, e confirma-se ou recusa-se neste telemóvel. Só os administradores o veem' },

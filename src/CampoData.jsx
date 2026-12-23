@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { S, R, FONT } from './theme';
 import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel, pad2 } from './format';
-import { Tap } from './ui';
+import { Tap, raioDoCampo } from './ui';
 import Icon from './Icon';
 
 // Um campo de data: escreve-se, ou escolhe-se no calendário.
@@ -189,10 +189,10 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
           ficha do equipamento) ficava 2 px mais baixa. Encolher a caixa de
           texto para 42 punha o botão do calendário abaixo dos 44 de alvo. */}
       <View style={{ flexDirection: 'row', alignItems: 'stretch',
-        borderRadius: R.row, overflow: 'hidden',
+        borderRadius: raioDoCampo(t), overflow: 'hidden',
         backgroundColor: t.card }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-          zIndex: 1, borderWidth: 1, borderRadius: R.row,
+          zIndex: 1, borderWidth: 1, borderRadius: raioDoCampo(t),
           borderColor: escritoMasInvalido ? t.state.err : aberto ? t.accent : t.border }} />
         <TextInput
           value={texto}

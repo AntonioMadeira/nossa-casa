@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Toggle, Linha, Row, Pill, Label, Primary, SectionTitle, Avatar, avatarDe } from '../ui';
+import { Toggle, Linha, Row, Pill, Label, Primary, SectionTitle, Avatar, avatarDe, raioDoCampo } from '../ui';
 import Icon from '../Icon';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoData from '../CampoData';
@@ -228,7 +228,7 @@ function Formulario({ t, form, muda, criancas, membros }) {
               <TextInput value={o.nome} onChangeText={(v) => mudaOutro(i, { nome: v })}
                 placeholder="Ponte, formação…" placeholderTextColor={t.text3}
                 accessibilityLabel="Nome do dia sem aulas"
-                style={{ flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: R.row,
+                style={{ flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, borderColor: t.border, borderRadius: raioDoCampo(t),
                   backgroundColor: t.surface, paddingHorizontal: S.md, fontFamily: FONT.body, fontSize: 16, color: t.text1 }} />
               <Pressable onPress={() => muda({ outros: outros.filter((_, j) => j !== i) })}
                 accessibilityRole="button" accessibilityLabel={`Tirar ${o.nome || 'este dia'}`}

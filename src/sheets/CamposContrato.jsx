@@ -3,7 +3,7 @@ import { View, Text, TextInput } from 'react-native';
 import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label } from '../ui';
+import { Label, raioDoCampo } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import { chaveDeDMY, dmyDeChave } from '../format';
 
@@ -23,7 +23,7 @@ export default function CamposContrato({ t, form, onChange }) {
   // como estilo partilhado de um `<TextInput>`, o mesmo da Gestão.
   const campo = {
     minHeight: 44, paddingHorizontal: S.md, fontFamily: FONT.body,
-    fontSize: 15, color: t.text2, borderRadius: R.row, borderWidth: 1,
+    fontSize: 15, color: t.text2, borderRadius: raioDoCampo(t), borderWidth: 1,
     borderColor: t.border, backgroundColor: t.card,
   };
 
