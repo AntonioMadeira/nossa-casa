@@ -39,10 +39,10 @@ demonstração.
 ## Provar
 
 ```bash
-npx jest                # as provas da app — 3440 em 209 ficheiros a 23/12/2026
+npx jest                # as provas da app — 3457 em 210 ficheiros a 23/12/2026
 ```
 
-As provas do **servidor** (`npm run db:provar`, 918 em 47 ficheiros a 23/12/2026, todas verdes) e as histórias de aceitação
+As provas do **servidor** (`npm run db:provar`, 931 em 48 ficheiros a 23/12/2026) e as histórias de aceitação
 (`npm run aceitacao`, 10) criam e apagam casas. **Nunca contra a casa a sério**: correm contra um
 PocketBase descartável — na VPS, noutra porta e noutra pasta, levantado com os hooks da casa e o
 esquema do `criar-colecoes.mjs`, e alcançado por um túnel SSH. O `db/README.md` tem a receita.
