@@ -9,6 +9,7 @@ import CampoDoRitmo from '../CampoDoRitmo';
 import Icon from '../Icon';
 import { EUR } from '../format';
 import { estadoDoArtigo } from '../compras-estado';
+import { nomeDoCorredor } from '../data';
 
 /**
  * Alterar um artigo da lista de compras.
@@ -72,7 +73,7 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
   // saber isso ANTES — senão arrasta a lista outra vez sem entender porquê.
   const consequencia = !rotulo ? 'Escreva um nome para o artigo'
     : !mudou ? 'Nada mudou'
-      : mudouCorredor ? `Passa para o fim de «${form.s}»`
+      : mudouCorredor ? `Passa para o fim de «${nomeDoCorredor(form.s)}»`
         : 'Fica na lista desta ida';
 
   return (
@@ -106,7 +107,7 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
       <CampoDeEscolha t={t} rotulo="Corredor" titulo="Corredor"
         sub="Onde este artigo se apanha na loja"
         valor={form.s}
-        opcoes={seccoes.map(sec => ({ valor: sec, titulo: sec, icone: iconeDaSeccao(sec) }))}
+        opcoes={seccoes.map(sec => ({ valor: sec, titulo: nomeDoCorredor(sec), icone: iconeDaSeccao(sec) }))}
         aoEscolher={(sec) => { setErro(null); setForm(f => ({ ...f, s: sec })); }}
         vazio="Esta casa ainda não tem corredores." />
 

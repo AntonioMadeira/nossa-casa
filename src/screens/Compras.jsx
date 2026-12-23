@@ -17,6 +17,7 @@ import ProdutosEPrecos from '../sheets/ProdutosEPrecos';
 import { PorNaLista, EstaNaAltura, LinhaDosArtigos, ArtigosDaCasa } from '../ListaQueSugere';
 import { estadoDoArtigo, daIda } from '../compras-estado';
 import { useNoEcra } from '../LugarDoEcra';
+import { nomeDoCorredor } from '../data';
 
 // A lista partilhada. O modo de loja saiu daqui para ModoCompras.jsx: era um
 // <Modal>, que no react-native-web escapa à raiz da app e tapava o rodapé.
@@ -305,7 +306,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                 troca-o em «Como fazemos compras». Ver `icone-do-corredor.js`. */}
             <SectionTitle t={t} icone={st.iconeDaSeccao(sec)} right={
               <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{plural(rows.length, 'artigo', 'artigos')}</Text>
-            }>{sec}</SectionTitle>
+            }>{nomeDoCorredor(sec)}</SectionTitle>
             {/* ⚠ A ordem dentro do corredor é a que a mão dá. A pressão longa
                 arma o arrasto e o artigo nunca sai do seu corredor — o
                 corredor manda nos grupos, como a urgência manda nos das
@@ -474,7 +475,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
           mais nada: mudar o nome era apagar e voltar a escrever, e com isso
           perdia-se o lugar dele no corredor e o estado desta ida. */}
       {aGerir ? (
-        <Sheet t={t} title={aGerir.label} sub={`Corredor · ${aGerir.s}`}
+        <Sheet t={t} title={aGerir.label} sub={`Corredor · ${nomeDoCorredor(aGerir.s)}`}
           onClose={() => setGerir(null)}>
           <GerirArtigo t={t} artigo={aGerir}
             onApagar={() => setAApagar(aGerir.id)}

@@ -12,7 +12,7 @@ import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
 import { Cabecalho, ItemDoMenu, MarcaDoMenu } from './PecasDoMenu';
 import { lerEntradaRapida } from './entradaRapida';
-import { SEM_CORREDOR } from '../data';
+import { SEM_CORREDOR, NOME_SEM_CORREDOR } from '../data';
 import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
 import { estadoDoArtigo, daIda, porApanhar } from '../compras-estado';
 import GraficoDoRitmo from './GraficoDoRitmo';
@@ -57,7 +57,6 @@ import { prazoDoIrs } from '../fatura-qr';
 
 const R_INNER = RAIO_LINHA;
 const COLUNA_LATERAL = 320;
-const NOME_SEM_CORREDOR = 'Sem corredor';
 
 // ── Componentes base ─────────────────────────────────────────────────────────
 

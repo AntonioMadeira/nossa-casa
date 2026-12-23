@@ -5,7 +5,7 @@ import { EUR } from './format';
 import { SectionTitle, raioDoCampo } from './ui';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
-import { SEM_CORREDOR } from './data';
+import { SEM_CORREDOR, nomeDoCorredor, NOME_SEM_CORREDOR } from './data';
 import { nomeSugerido } from './fatura-linhas';
 import { chaveDoArtigo } from './precos';
 
@@ -42,7 +42,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
     { valor: NOVO, titulo: 'Artigo novo', sub: `«${l.escrever ? l.produto : nomeSugerido(l.lido)}» — entra nos artigos da casa; escreve-se o nome e o corredor` },
     { valor: NAO_E_PRODUTO, titulo: 'Não é produto', sub: 'Um saco, uma taxa — a próxima fatura já o ignora' },
     ...catalogo.map(a => ({ valor: a.nome, titulo: a.nome,
-      sub: [a.corredor && a.corredor !== SEM_CORREDOR ? a.corredor : 'Sem corredor', a.naLista ? 'na lista desta ida' : null].filter(Boolean).join(' · ') })),
+      sub: [nomeDoCorredor(a.corredor), a.naLista ? 'na lista desta ida' : null].filter(Boolean).join(' · ') })),
   ];
   const escolherArtigo = (l, v) => {
     if (v === NAO_E_PRODUTO) mudar(l.i, { estado: 'ignorado' });
@@ -55,7 +55,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
   const ignorados = linhas.filter(l => l.estado === 'ignorado');
   const opcoesDeCorredor = [
     ...corredores.filter(c => c !== SEM_CORREDOR).map(c => ({ valor: c, titulo: c })),
-    { valor: SEM_CORREDOR, titulo: 'Sem corredor' },
+    { valor: SEM_CORREDOR, titulo: NOME_SEM_CORREDOR },
   ];
 
   const botaoPequeno = (rotulo, fn, etiqueta) => (
@@ -96,7 +96,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
                 aoEscolher={(v) => escolherArtigo(l, v)} />
               {artigo ? (
                 <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: artigo.naLista ? t.actFg : t.text3 }}>
-                  {artigo.naLista ? 'Está na lista desta ida' : `${artigo.corredor && artigo.corredor !== SEM_CORREDOR ? artigo.corredor : 'Sem corredor'} · dos artigos da casa`}
+                  {artigo.naLista ? 'Está na lista desta ida' : `${nomeDoCorredor(artigo.corredor)} · dos artigos da casa`}
                 </Text>
               ) : (
                 <>
@@ -129,7 +129,7 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
                 <View style={{ flex: 1, gap: 1 }}>
                   <Text style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }} numberOfLines={1}>{l.produto}</Text>
                   <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }} numberOfLines={1}>
-                    {`${l.corredor && l.corredor !== SEM_CORREDOR ? l.corredor : 'Sem corredor'}${quantidade(l)}${naLista(l.produto) ? ' · na lista desta ida' : ''}`}
+                    {`${nomeDoCorredor(l.corredor)}${quantidade(l)}${naLista(l.produto) ? ' · na lista desta ida' : ''}`}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 1 }}>

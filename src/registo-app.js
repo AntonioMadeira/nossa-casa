@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.56.0';
+export const APP_VERSION = '1.56.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -198,6 +198,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.56.1', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No telemóvel, os artigos sem corredor aparecem em «Sem corredor» em vez de «-»: na lista de compras, na lista das crianças, nas abas e no talão do modo compras, e na escolha do corredor ao acrescentar ou alterar um artigo' },
   { v: '1.56.0', d: '23/12/2026', k: 'alterado', a: 'Início', t: 'No Painel do computador, os círculos das sete áreas passam para cima, logo por baixo de «Mover entre envelopes» e «Registar despesa», e o pormenor da área escolhida fica por baixo deles. A faixa que dizia quantas áreas estavam urgentes saiu' },
   { v: '1.55.0', d: '23/12/2026', k: 'alterado', a: 'Compras', t: 'No computador, o cimo da lista de compras tem dois botões só com ícone, alinhados com a coluna da direita: o «+» abre o campo de acrescentar (também com a tecla N; o Esc fecha-o) e o outro inicia as compras na loja. Quando se pára de escrever, o «+» do campo passa a um círculo cheio que acrescenta o artigo ao toque; o Enter continua a servir' },
   { v: '1.55.0', d: '23/12/2026', k: 'alterado', a: 'Compras', t: 'No computador, um artigo que a casa já comprou vai para o corredor onde estava, mesmo sem o escrever no fim do nome; um corredor escrito continua a mandar. E os artigos sem corredor aparecem num grupo «Sem corredor», na lista e no Painel, em vez de «-»' },

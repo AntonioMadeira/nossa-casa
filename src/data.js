@@ -24,6 +24,12 @@ export const SECTIONS = ['Frutas & Legumes', 'Frescos', 'Mercearia', 'Casa'];
 // omissão»). NÃO é uma linha de `seccoes`: no servidor é `corredor` vazio, e
 // por isso não se renomeia, não se apaga, nem aparece na gestão dos corredores.
 export const SEM_CORREDOR = '-';
+// ⚠ O «-» é o nome INTERNO do grupo sem corredor e nunca se mostra (1.56.1):
+// aparecia como título na lista do telemóvel, na da criança, nas abas do modo
+// compras e na escolha do corredor. Todo o nome de corredor que vai para o
+// ecrã passa por aqui. Guarda: `__tests__/o-corredor-sem-nome-nao-se-mostra.test.js`.
+export const NOME_SEM_CORREDOR = 'Sem corredor';
+export const nomeDoCorredor = (c) => (!c || c === SEM_CORREDOR ? NOME_SEM_CORREDOR : c);
 
 export const ENV_BASE = [
   { name: 'Mercearia',         used: 412, limit: 550, color: '#1890FF' },

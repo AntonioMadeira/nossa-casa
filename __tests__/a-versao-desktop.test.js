@@ -204,7 +204,7 @@ describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.
   });
   it('o grupo sem corredor diz «Sem corredor» no computador, e não «-»', () => {
     const d = fs.readFileSync(path.join(__dirname, '..', 'src/desktop/Desktop.jsx'), 'utf8');
-    expect(d).toMatch(/const NOME_SEM_CORREDOR = 'Sem corredor';/);
+    expect(d).toMatch(/import \{[^}]*\bNOME_SEM_CORREDOR\b[^}]*\} from '\.\.\/data';/);
     // nenhum grupo se faz com o «-» cru: os dois sítios filtram-no dos corredores
     expect((d.match(/corredores\.filter\(c => c !== SEM_CORREDOR\)\.map/g) || []).length).toBe(2);
     expect(d).not.toMatch(/\[\.\.\.corredores\.map\(/);

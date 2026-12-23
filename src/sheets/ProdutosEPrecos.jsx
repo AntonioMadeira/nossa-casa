@@ -10,7 +10,7 @@ import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
 import { chaveDoArtigo } from '../precos';
 import Icon from '../Icon';
-import { SEM_CORREDOR } from '../data';
+import { SEM_CORREDOR, NOME_SEM_CORREDOR, nomeDoCorredor } from '../data';
 import { catalogo, resumoDoProduto, seriesDoProduto, fraseDoProduto, escritasDe, diaCurto, mesDe } from '../produtos-e-precos';
 
 /**
@@ -116,8 +116,8 @@ function FichaDoProduto({ t, nome, onVoltar, onClose }) {
   const frase = fraseDoProduto(r);
   const escritas = escritasDe(produto, (nif) => { const l = st.lojaConhecida(nif); return l ? l.nome : null; });
   const corredores = (st.seccoes || []).filter(c => c !== SEM_CORREDOR);
-  const opcoes = [...corredores.map(c => ({ valor: c, titulo: c, icone: st.iconeDaSeccao ? st.iconeDaSeccao(c) : undefined })),
-    { valor: SEM_CORREDOR, titulo: 'Sem corredor' }];
+  const opcoes = [...corredores.map(c => ({ valor: c, titulo: nomeDoCorredor(c), icone: st.iconeDaSeccao ? st.iconeDaSeccao(c) : undefined })),
+    { valor: SEM_CORREDOR, titulo: NOME_SEM_CORREDOR }];
   const corredor = produto && produto.corredor ? produto.corredor : SEM_CORREDOR;
   // O ritmo é o do artigo da casa: o que o produto guarda, ou o que o artigo
   // tem por omissão (habitual na lista → «Cada ida»; o resto, «Só quando pedir»).

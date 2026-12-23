@@ -10,6 +10,7 @@ import Sheet from './Sheet';
 import { sugestoes, existe, quandoFoi, ritmoDe } from './artigos-da-casa';
 import CampoDoRitmo from './CampoDoRitmo';
 import { ListaDeEscolha } from './CampoDeEscolha';
+import { nomeDoCorredor } from './data';
 
 // ── A lista que sugere (22/12/2026) ─────────────────────────────────────────
 //
@@ -269,7 +270,7 @@ export function ArtigosDaCasa({ t, user, onClose }) {
   const [juntando, setJuntando] = useState(false);
   const setAberto = (v) => { setAbertoAqui(v); setJuntando(false); };
   const catalogo = st.catalogoDaCasa();
-  const corredores = [...new Set(catalogo.map(a => a.corredor || 'Sem corredor'))]
+  const corredores = [...new Set(catalogo.map(a => nomeDoCorredor(a.corredor)))]
     .sort((a, b) => a.localeCompare(b, 'pt'));
   return (
     <Sheet t={t} title="Artigos da casa" sub="O que a casa já comprou, e de quanto em quanto tempo" onClose={onClose}>
@@ -277,7 +278,7 @@ export function ArtigosDaCasa({ t, user, onClose }) {
         <Empty t={t} icon="fileDone" title="Ainda não há artigos da casa."
           hint="Aparecem aqui os artigos das idas fechadas e os das faturas lidas." />
       ) : corredores.map(cor => {
-        const doCorredor = catalogo.filter(a => (a.corredor || 'Sem corredor') === cor);
+        const doCorredor = catalogo.filter(a => nomeDoCorredor(a.corredor) === cor);
         return (
           <View key={cor}>
             <SectionTitle t={t}>{`${cor} · ${doCorredor.length}`}</SectionTitle>

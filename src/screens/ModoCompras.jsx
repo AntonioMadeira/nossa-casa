@@ -10,7 +10,7 @@ import NovoArtigo from '../sheets/NovoArtigo';
 import Carrinho from '../sheets/Carrinho';
 import { ATRASO_PARA_PEGAR } from '../ListaArrastavel';
 import { ICONE_POR_ESCOLHER } from '../icone-do-corredor';
-import { SEM_CORREDOR } from '../data';
+import { SEM_CORREDOR, nomeDoCorredor } from '../data';
 import { idasQueFicam } from '../artigos-da-casa';
 import { estadoDoArtigo, daIda } from '../compras-estado';
 
@@ -148,7 +148,7 @@ export default function ModoCompras({ t, user, onClose }) {
     };
     return [...porNome.entries()]
       .sort((a, b) => ordem(a[0]) - ordem(b[0]))
-      .map(([nome, artigos]) => ({ nome: nome || 'Sem corredor', artigos }));
+      .map(([nome, artigos]) => ({ nome: nomeDoCorredor(nome), artigos }));
   })();
 
   // Um artigo tem três estados nesta lista, não dois. «Sem stock» não é o
@@ -188,7 +188,7 @@ export default function ModoCompras({ t, user, onClose }) {
     return ic && ic !== ICONE_POR_ESCOLHER ? ic : null;
   };
   const tabs = [{ i: null, label: 'Todos', icone: null },
-    ...seccoes.map(n => ({ i: n, label: n, icone: iconeDaAba(n) }))];
+    ...seccoes.map(n => ({ i: n, label: nomeDoCorredor(n), icone: iconeDaAba(n) }))];
   // Se ALGUMA aba tem ícone, TODAS reservam a ranhura dele — senão o «Todos»,
   // que nunca tem, fica com a barra e o nome a outra altura. Ver a ranhura.
   const algumIcone = tabs.some(x => !!x.icone);
@@ -681,11 +681,11 @@ export default function ModoCompras({ t, user, onClose }) {
           // diferentes. Dizer «nada em Frescos» com cinco artigos já apanhados
           // seria mentira.
           <Empty t={t} icon="fileDone"
-            title={step === null ? 'Não há nada na lista desta ida.' : `Nada em ${step}.`}
+            title={step === null ? 'Não há nada na lista desta ida.' : `Nada em ${nomeDoCorredor(step)}.`}
             hint="Toque no «+» da barra de baixo para juntar o que faltar." />
         ) : porFazer.length === 0 ? (
           <Empty t={t} icon="fileDone"
-            title={step === null ? 'Está tudo apanhado.' : `${step} está despachado.`}
+            title={step === null ? 'Está tudo apanhado.' : `${nomeDoCorredor(step)} está despachado.`}
             hint="Os preços ficam à vista no talão, se quiser rever algum." />
         ) : null}
 

@@ -22,6 +22,7 @@ import Figura from './Avatares';
 import Resultados from './screens/Resultados';
 import { indexar } from './pesquisa';
 import { estadoDoArtigo, daIda } from './compras-estado';
+import { nomeDoCorredor } from './data';
 
 // A folha «O meu perfil» — o que é da criança e só dela: o avatar (figura e
 // cor), o esquema de cor, e o PIN com que entra.
@@ -552,7 +553,7 @@ function FolhaPedirArtigo({ t, kid, onClose }) {
         <CampoDeEscolha t={t} grande rotulo="Corredor" titulo="Corredor"
           sub="Onde este artigo se apanha na loja"
           valor={seccao}
-          opcoes={seccoes.map(sec => ({ valor: sec, titulo: sec, icone: iconeDaSeccao(sec) }))}
+          opcoes={seccoes.map(sec => ({ valor: sec, titulo: nomeDoCorredor(sec), icone: iconeDaSeccao(sec) }))}
           aoEscolher={setSeccao}
           vazio="Esta casa ainda não tem corredores." />
       </View>
@@ -582,7 +583,7 @@ function KidComprasView({ t, kid }) {
         return (
           <View key={sec} style={{ marginTop: S.xl, gap: S.md }}>
             <View style={{ paddingHorizontal: 16 }}>
-              <SectionTitle t={t}>{sec}</SectionTitle>
+              <SectionTitle t={t}>{nomeDoCorredor(sec)}</SectionTitle>
             </View>
             <View style={{ marginHorizontal: 16 }}>
               {rows.map(i => {

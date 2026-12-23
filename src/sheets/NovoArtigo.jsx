@@ -6,6 +6,7 @@ import { Label, Choice, Primary, NumField, SectionTitle, raioDoCampo } from '../
 import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
+import { nomeDoCorredor } from '../data';
 
 // `inicial`: o nome já escrito — vem do «Criar «x»» do campo «Pôr na lista».
 export default function NovoArtigo({ t, user, onClose, inicial = '' }) {
@@ -102,7 +103,7 @@ export default function NovoArtigo({ t, user, onClose, inicial = '' }) {
       <CampoDeEscolha t={t} rotulo="Corredor" titulo="Corredor"
         sub="Onde este artigo se apanha na loja"
         valor={form.section}
-        opcoes={seccoes.map(sec => ({ valor: sec, titulo: sec, icone: iconeDaSeccao(sec) }))}
+        opcoes={seccoes.map(sec => ({ valor: sec, titulo: nomeDoCorredor(sec), icone: iconeDaSeccao(sec) }))}
         aoEscolher={(sec) => setForm(f => ({ ...f, section: sec, corredorTocado: true }))}
         vazio="Esta casa ainda não tem corredores." />
 
