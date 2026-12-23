@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { S, R, FONT } from './theme';
 import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, parseKey, chaveDeDMY, dmyDeChave, dayLabel, pad2 } from './format';
-import { Tap, raioDoCampo } from './ui';
+import { Tap, raioDoCampo, raioDoToque } from './ui';
 import Icon from './Icon';
 
 // Um campo de data: escreve-se, ou escolhe-se no calendário.
@@ -238,7 +238,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Tap label="Mês anterior"
               onPress={() => setYm(v => (v.m === 0 ? { y: v.y - 1, m: 11 } : { ...v, m: v.m - 1 }))}
-              style={{ borderRadius: R.row }}>
+              style={{ borderRadius: raioDoToque(t) }}>
               <Icon name="caretLeft" size={18} color={t.text2} />
             </Tap>
             <Text style={{ flex: 1, textAlign: 'center', fontFamily: FONT.display,
@@ -247,7 +247,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
             </Text>
             <Tap label="Mês seguinte"
               onPress={() => setYm(v => (v.m === 11 ? { y: v.y + 1, m: 0 } : { ...v, m: v.m + 1 }))}
-              style={{ borderRadius: R.row }}>
+              style={{ borderRadius: raioDoToque(t) }}>
               <Icon name="caretRight" size={18} color={t.text2} />
             </Tap>
           </View>
@@ -319,7 +319,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
                 <Tap label="Hora anterior"
                   onPress={() => porHora((hp.h + 23) % 24, hp.min)}
-                  style={{ borderRadius: R.row, borderWidth: 1, borderColor: t.border }}>
+                  style={{ borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border }}>
                   <Icon name="caretLeft" size={18} color={t.text2} />
                 </Tap>
                 <Text style={{ flex: 1, textAlign: 'center', fontFamily: FONT.display,
@@ -328,7 +328,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
                 </Text>
                 <Tap label="Hora seguinte"
                   onPress={() => porHora((hp.h + 1) % 24, hp.min)}
-                  style={{ borderRadius: R.row, borderWidth: 1, borderColor: t.border }}>
+                  style={{ borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border }}>
                   <Icon name="caretRight" size={18} color={t.text2} />
                 </Tap>
               </View>
@@ -341,7 +341,7 @@ export default function CampoData({ t, valor, onChange, placeholder = 'dd/mm/aaa
                       accessibilityLabel={`${doisDigitos(hp.h)}:${doisDigitos(min)}`}
                       accessibilityState={{ selected: escolhido }} aria-pressed={escolhido}
                       style={({ pressed }) => ({
-                        flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1,
+                        flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1,
                         alignItems: 'center', justifyContent: 'center',
                         borderColor: escolhido ? t.accent : t.border,
                         backgroundColor: escolhido ? t.accent : pressed ? t.subtle : 'transparent',

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { S, R, FONT, LARGURA_APP } from './theme';
 import Icon from './Icon';
+import { raioDoToque } from './ui';
 import { CaminhoDaPagina } from './desktop/Migalhas';
 
 // A confirmação de QUEM VAI VER um evento, antes de o guardar.
@@ -71,7 +72,7 @@ export default function ConfirmShare({ t, visibilidade = 'so-eu', onConfirm, onC
             <Pressable onPress={onCancel}
               accessibilityRole="button" accessibilityLabel="Cancelar, voltar a escolher quem vê"
               style={({ pressed }) => ({
-                flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
                 alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
               })}>
               <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text2 }}>
@@ -82,7 +83,7 @@ export default function ConfirmShare({ t, visibilidade = 'so-eu', onConfirm, onC
             <Pressable onPress={onConfirm}
               accessibilityRole="button" accessibilityLabel={`Guardar o evento como ${n.rotulo}`}
               style={({ pressed }) => ({
-                flex: 1, minHeight: 44, borderRadius: R.row, backgroundColor: t.accent,
+                flex: 1, minHeight: 44, borderRadius: raioDoToque(t), backgroundColor: t.accent,
                 alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
               })}>
               <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: '#FFFFFF' }}>

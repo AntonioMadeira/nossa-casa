@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, useWindowDimensions } from 'react-native';
 import { S, R, FONT, corSobre } from './theme';
-import { Primary, Segmented } from './ui';
+import { Primary, Segmented, raioDoToque } from './ui';
 import Icon from './Icon';
 import Sheet from './Sheet';
 import { MAX_BYTES } from './documentos';
@@ -292,7 +292,7 @@ export default function Digitalizar({ t, onFeito, onClose }) {
   );
   const botaoComum = (rotulo, fn, icone) => (
     <Pressable onPress={fn} disabled={ocupado} accessibilityRole="button" accessibilityLabel={rotulo}
-      style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+      style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
         flexDirection: 'row', gap: S.sm, alignItems: 'center', justifyContent: 'center',
         backgroundColor: pressed ? t.subtle : 'transparent', opacity: ocupado ? 0.6 : 1 })}>
       {icone ? <Icon name={icone} size={18} color={t.text2} /> : null}

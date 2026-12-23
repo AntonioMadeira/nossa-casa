@@ -6,7 +6,7 @@ import ConfirmShare from '../ConfirmShare';
 import { TIPOS_DE_MANUTENCAO, quandoDaManutencao, linhaDaManutencao } from '../manutencao';
 import { S, R, FONT, comAlfa, onChrome } from '../theme';
 import { plural, warrantyDaysLeft, chaveDeDMY, dmyDeChave, TODAY_KEY } from '../format';
-import { Label, Primary, NumField, Choice, raioDoCampo } from '../ui';
+import { Label, Primary, NumField, Choice, raioDoCampo, raioDoToque } from '../ui';
 import { useCompacto } from '../densidade';
 import VerFotografia from '../VerFotografia';
 import Icon from '../Icon';
@@ -227,7 +227,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
             <Icon name="trash" size={20} color="#FFFFFF" />
           </Pressable>
           <Pressable onPress={guardarNome} accessibilityRole="button" accessibilityLabel={`Guardar o nome — ${legivel}`}
-            style={({ pressed }) => ({ ...icone44, borderRadius: R.row, backgroundColor: comAlfa(t.actBg, 0.9),
+            style={({ pressed }) => ({ ...icone44, borderRadius: raioDoToque(t), backgroundColor: comAlfa(t.actBg, 0.9),
               opacity: pressed ? 0.8 : 1 })}>
             <Icon name="check" size={20} color={t.actFg} />
           </Pressable>
@@ -272,7 +272,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
         <Pressable onPress={desativado ? undefined : onPress} disabled={!!desativado} accessibilityRole="button"
           accessibilityLabel={label} accessibilityState={{ disabled: !!desativado }}
           style={({ pressed }) => ({
-            minHeight: 48, borderRadius: R.row, borderWidth: 1, paddingHorizontal: S.sm,
+            minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 1, paddingHorizontal: S.sm,
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
             // ⚠ `actBg`/`actBrd`, os tokens do botão comum — e não o `infoBg`,
             // que é um tijolo OPACO e claro nos dois aspetos: no escuro o
@@ -599,7 +599,7 @@ export default function FichaEquipamento({ t, equip, user = null, onClose }) {
                   <Pressable onPress={() => { setANomear({ k: 'foto', foto: 'foto' }); setRascunhoEtq(chapaNome || ''); }}
                     accessibilityRole="button" accessibilityLabel="Dar nome — chapa"
                     style={({ pressed }) => ({ ...icone44, position: 'absolute', top: S.sm, right: S.sm,
-                      borderRadius: R.row, backgroundColor: comAlfa(t.surface, 0.7), borderWidth: 1,
+                      borderRadius: raioDoToque(t), backgroundColor: comAlfa(t.surface, 0.7), borderWidth: 1,
                       borderColor: comAlfa(t.border, 0.6), opacity: pressed ? 0.7 : 1 })}>
                     <Icon name="edit" size={19} color={t.text2} />
                   </Pressable>

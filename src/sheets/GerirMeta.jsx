@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, NumField, Primary, Bar, SectionTitle, raioDoCampo } from '../ui';
+import { Label, NumField, Primary, Bar, SectionTitle, raioDoCampo, raioDoToque } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import { EUR, dayLabel } from '../format';
@@ -98,7 +98,7 @@ export default function GerirMeta({ t, meta, user, onApagar, onClose }) {
             disabled={!(reforco > 0) || meta.at <= 0}
             accessibilityRole="button"
             accessibilityLabel={`Retirar ${EUR(reforco)} desta meta`}
-            style={{ minHeight: 56, paddingHorizontal: 14, borderRadius: R.row, borderWidth: 1,
+            style={{ minHeight: 56, paddingHorizontal: 14, borderRadius: raioDoToque(t), borderWidth: 1,
               borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500',
               color: (reforco > 0 && meta.at > 0) ? t.text2 : t.text3 }}>
@@ -206,7 +206,7 @@ export default function GerirMeta({ t, meta, user, onApagar, onClose }) {
       <View style={{ height: 1, backgroundColor: t.divider }} />
       <Pressable onPress={onApagar}
         accessibilityRole="button" accessibilityLabel={`Apagar a meta ${meta.name}`}
-        style={{ minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+        style={{ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         <Icon name="trash" size={18} color={t.state.errTexto} />
         <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.state.errTexto }}>

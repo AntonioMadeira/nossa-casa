@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
 import { MONTHS, WD_SHORT, TODAY, TODAY_KEY, dkey, dayLabel, evTime, plural, diaCurtoDaSemana } from '../format';
 
-import { Card, SectionTitle, Linha, Avatar, Empty, AddButton, Tap, usePaged, Pager, PastilhaVisibilidade, avatarDe } from '../ui';
+import { Card, SectionTitle, Linha, Avatar, Empty, AddButton, Tap, usePaged, Pager, PastilhaVisibilidade, avatarDe, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import NovoEvento from '../sheets/NovoEvento';
@@ -269,7 +269,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
                   // confundi-los.
                   // ⚠ `R.row` e não `R.card`: é um TOCÁVEL, e todos os tocáveis
                   // desta app têm o mesmo canto (`o-canto-de-tudo-o-que-se-toca`).
-                  style={{ flex: 1, minHeight: 64, borderRadius: R.row, paddingVertical: 6,
+                  style={{ flex: 1, minHeight: 64, borderRadius: raioDoToque(t), paddingVertical: 6,
                     alignItems: 'center', justifyContent: 'center', gap: 2,
                     backgroundColor: marcado ? t.accent : hoje ? t.subtle : 'transparent' }}>
                   {/* ⚠ Sobre o acento vai BRANCO INTEIRO nas três linhas, e não
@@ -301,22 +301,22 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
           <View style={{ gap: S.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
               <Tap label="Ano anterior" onPress={() => setYm(v => ({ ...v, y: v.y - 1 }))}
-                style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row }}>
+                style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoToque(t) }}>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>‹‹</Text>
               </Tap>
               <Tap label="Mês anterior" onPress={() => setYm(v => v.m === 0 ? { y: v.y - 1, m: 11 } : { ...v, m: v.m - 1 })}
-                style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row }}>
+                style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoToque(t) }}>
                 <Icon name="caretLeft" size={16} color={t.text3} />
               </Tap>
               <Text style={{ flex: 1, textAlign: 'center', fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>
                 {MONTHS[ym.m]} de {ym.y}
               </Text>
               <Tap label="Mês seguinte" onPress={() => setYm(v => v.m === 11 ? { y: v.y + 1, m: 0 } : { ...v, m: v.m + 1 })}
-                style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row }}>
+                style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoToque(t) }}>
                 <Icon name="caretRight" size={16} color={t.text3} />
               </Tap>
               <Tap label="Ano seguinte" onPress={() => setYm(v => ({ ...v, y: v.y + 1 }))}
-                style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row }}>
+                style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoToque(t) }}>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 12, fontWeight: '600', color: t.text2 }}>››</Text>
               </Tap>
             </View>
@@ -358,7 +358,7 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
                       // Hoje passa ao tijolo do acento — a mesma solução do
                       // protótipo e a mesma do `CampoData`, que já tinha este
                       // defeito corrigido com a razão escrita lá.
-                      style={{ flex: 1, minHeight: 46, borderRadius: R.row, alignItems: 'center',
+                      style={{ flex: 1, minHeight: 46, borderRadius: raioDoToque(t), alignItems: 'center',
                         justifyContent: 'center', gap: 4,
                         backgroundColor: on ? t.accent
                           : isToday ? t.actBg : c.evs.length ? t.subtle : 'transparent',

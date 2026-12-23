@@ -40,7 +40,7 @@ describe('⚠ os filtros do registo', () => {
   it('as áreas são uma linha só de ícones de 44, a repartir a largura, e o nome da escolhida vai para o título', () => {
     expect(bloco).not.toMatch(/<ScrollView/);
     expect(bloco).not.toMatch(/Tudo/);
-    expect(bloco).toMatch(/flex: 1, minWidth: 44, height: 44, borderRadius: R\.row/);
+    expect(bloco).toMatch(/flex: 1, minWidth: 44, height: 44, borderRadius: raioDoToque\(t\)/);
     expect(bloco).toMatch(/onPress=\{\(\) => mudarArea\(on \? null : a\)\}/);
     expect(bloco).toMatch(/accessibilityLabel=\{on \? `Deixar de mostrar só \$\{a\}` : `Mostrar só \$\{a\}`\}/);
     expect(bloco).toMatch(/<Icon name=\{ICONE_DA_AREA\[a\] \|\| 'fileText'\} size=\{20\}/);

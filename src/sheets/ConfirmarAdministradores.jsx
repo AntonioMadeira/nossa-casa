@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Tile, Avatar, avatarDe, raioDoCampo } from '../ui';
+import { Label, Primary, Tile, Avatar, avatarDe, raioDoCampo, raioDoToque } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import * as servidor from '../pocketbase';
@@ -194,7 +194,7 @@ export default function ConfirmarAdministradores({
           O `Primary` não tem essa variante — e acrescentar-lhe uma por causa
           de um botão seria alargar um componente que trinta ecrãs usam. */}
       <Pressable onPress={onCancelar} accessibilityRole="button" accessibilityLabel="Cancelar"
-        style={({ pressed }) => ({ minHeight: 48, borderRadius: R.row, borderWidth: 1,
+        style={({ pressed }) => ({ minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 1,
           borderColor: t.border, alignItems: 'center', justifyContent: 'center',
           backgroundColor: pressed ? t.subtle : 'transparent' })}>
         <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text2 }}>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — os botões que ficaram a 6 no visual novo (23/12/2026)</title>
+<style>
+  :root { --acento:#722ED1; --act-bg:#F3ECFB; --act-brd:#B48BE6; --act-fg:#5B1FAD; --pagina:#F5F6FA; --cartao:#FFFFFF;
+          --borda:#E3E6EE; --divisor:#EEF0F4; --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --slate:#606E90; --err:#C62828; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1200px; line-height:1.5; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 16px; max-width:1200px; line-height:1.5; font-size:14px; }
+  .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; vertical-align:middle; }
+  .tres { display:flex; gap:20px; align-items:flex-start; }
+  .painel { width:370px; background:var(--pagina); border-radius:20px; padding:16px; box-sizing:border-box; }
+  .painel h4 { margin:0 0 10px; font-size:12px; color:var(--texto3); font-weight:600; letter-spacing:.3px; text-transform:uppercase; }
+  .cartao { background:#fff; border:1px solid var(--borda); border-radius:24px; padding:16px; }
+  .dlg { background:#fff; border-radius:24px; padding:20px; box-shadow:0 8px 24px rgba(20,20,40,.14); }
+  .dlg b { font-size:18px; font-weight:500; display:block; margin-bottom:8px; } .dlg p { margin:0 0 16px; color:var(--texto2); font-size:14px; line-height:1.45; }
+  .fila { display:flex; gap:8px; }
+  .bt { flex:1; height:44px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:500; }
+  .bt.cont { border:1px solid var(--borda); background:#fff; color:var(--texto2); }
+  .bt.comum { background:var(--act-bg); border:1px solid var(--act-brd); color:var(--act-fg); font-weight:600; }
+  .bt.err { background:var(--err); color:#fff; }
+  .bt.prim { height:48px; background:var(--act-bg); border:1px solid var(--act-brd); color:var(--act-fg); font-weight:600; border-radius:16px; margin-top:12px; }
+  .linha { background:#fff; border:1px solid var(--borda); border-radius:16px; padding:10px 12px; display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:14px; }
+  .linha span { flex:1; } .mini { height:44px; padding:0 14px; display:flex; align-items:center; font-size:13px; font-weight:600; background:var(--act-bg); color:var(--act-fg); }
+  .cal .cab { display:flex; align-items:center; gap:4px; margin-bottom:8px; font-size:15px; font-weight:500; } .cal .cab span { flex:1; text-align:center; }
+  .seta { width:44px; height:44px; box-sizing:border-box; border:1px solid var(--borda); background:#fff; display:flex; align-items:center; justify-content:center; color:var(--texto2); font-size:14px; }
+  .grelha { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .grelha div { min-height:44px; box-sizing:border-box; border:1px solid var(--divisor); background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; }
+  .grelha .sem { color:var(--texto3); font-size:11px; border:0; background:transparent; min-height:20px; }
+  .grelha .hoje { border:2px solid var(--acento); color:var(--act-fg); font-weight:600; }
+  .grelha .on { background:var(--acento); color:#fff; border-color:var(--acento); }
+  .grelha i { width:4px; height:4px; border-radius:50%; background:var(--acento); margin-top:2px; }
+  .r6 { border-radius:6px; } .r16 { border-radius:16px; }
+  .porque { font-size:13.5px; line-height:1.55; margin:14px 0 0; padding-left:18px; max-width:1150px; } .porque li { margin-bottom:4px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; } td, th { border:1px solid var(--borda); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--pagina); }
+</style>
+</head>
+<body>
+<h1>Os botões que ficaram a 6 no visual novo</h1>
+<p class="sub">Contado pela árvore do código: <b>81</b> tocáveis desenham o canto de 6 fixo (<code>R.row</code>). <b>11</b> nunca
+aparecem no visual novo (a entrada, antes de se saber quem é, e a app da criança, que não o tem) e <b>1</b> já o segue (o «+» de
+acrescentar). Ficam <b>69</b>, em 32 ficheiros — e um deles é o <code>BotaoCompacto</code>, usado em 29 sítios. São de três
+tipos, e cada painel abaixo mostra um, no Violeta, ao lado do que já está a 16 (o botão principal, as linhas, os cartões).</p>
+
+<table style="margin-bottom:24px"><tr><th>Tipo</th><th>Quantos</th><th>Exemplos</th></tr>
+<tr><td>Botões de texto</td><td>~55</td><td>«Cancelar» e «Apagar» das confirmações, o <code>BotaoCompacto</code> («Reforçar», «Pagar»…), «Terminar sessão», «Exportar», as ações do cofre, «Descarregar»</td></tr>
+<tr><td>Quadrados de ícone (44 × 44)</td><td>9</td><td>as setas do calendário e da paginação, o «−» e o «+» dos números, as setas da hora</td></tr>
+<tr><td>Células de uma grelha</td><td>5</td><td>os dias do «Ver mês», as horas do campo da data, «Exame / Receita / Relatório» na Saúde, os filtros da Documentação</td></tr></table>
+
+<section class="q">
+  <h2>Hoje — o que se vê no visual novo</h2>
+  <p>Para comparar: o «Guardar» e as linhas a 16, e tudo o resto a 6.</p>
+  <div class="tres">
+    <div class="painel"><h4>Confirmação</h4><div class="dlg"><b>Apagar a tarefa?</b><p>«Regar as plantas da varanda» sai da lista de todos.</p>
+      <div class="fila"><div class="bt cont r6">Cancelar</div><div class="bt err r6">Apagar</div></div></div></div>
+    <div class="painel"><h4>Botões numa lista</h4>
+      <div class="linha"><span>Supermercado · 312,40 €</span><div class="mini r6">Reforçar</div></div>
+      <div class="linha"><span>Luz · vence a 28/12</span><div class="mini r6">Pagar</div></div>
+      <div class="bt prim">Guardar</div></div>
+    <div class="painel cal"><h4>Ver mês</h4><div class="cartao">
+      <div class="cab"><div class="seta r6">‹</div><span>Dezembro de 2026</span><div class="seta r6">›</div></div>
+      <div class="grelha"><div class="sem">S</div><div class="sem">T</div><div class="sem">Q</div><div class="sem">Q</div><div class="sem">S</div><div class="sem">S</div><div class="sem">D</div>
+        <div class="r6">21</div><div class="r6">22</div><div class="r6 hoje">23<i></i></div><div class="r6">24<i></i></div><div class="r6 on">25</div><div class="r6">26<i></i></div><div class="r6">27</div></div></div></div>
+  </div>
+</section>
+
+<section class="q">
+  <h2>A — Tudo a 16 no visual novo <span class="rec">recomendada</span></h2>
+  <p>Os três tipos. O <code>raioDoCampo(t)</code> passa a chamar-se pelo que é — o canto de tudo o que se toca — e o guarda
+  dos campos alarga-se a todos os tocáveis. No visual de sempre fica tudo a 6.</p>
+  <div class="tres">
+    <div class="painel"><h4>Confirmação</h4><div class="dlg"><b>Apagar a tarefa?</b><p>«Regar as plantas da varanda» sai da lista de todos.</p>
+      <div class="fila"><div class="bt cont r16">Cancelar</div><div class="bt err r16">Apagar</div></div></div></div>
+    <div class="painel"><h4>Botões numa lista</h4>
+      <div class="linha"><span>Supermercado · 312,40 €</span><div class="mini r16">Reforçar</div></div>
+      <div class="linha"><span>Luz · vence a 28/12</span><div class="mini r16">Pagar</div></div>
+      <div class="bt prim">Guardar</div></div>
+    <div class="painel cal"><h4>Ver mês</h4><div class="cartao">
+      <div class="cab"><div class="seta r16">‹</div><span>Dezembro de 2026</span><div class="seta r16">›</div></div>
+      <div class="grelha"><div class="sem">S</div><div class="sem">T</div><div class="sem">Q</div><div class="sem">Q</div><div class="sem">S</div><div class="sem">S</div><div class="sem">D</div>
+        <div class="r16">21</div><div class="r16">22</div><div class="r16 hoje">23<i></i></div><div class="r16">24<i></i></div><div class="r16 on">25</div><div class="r16">26<i></i></div><div class="r16">27</div></div></div></div>
+  </div>
+  <ul class="porque"><li>Uma forma só, como decidiu a 07/09 e reconfirmou hoje.</li>
+    <li>Um quadrado de 44 com 16 de canto fica na proporção do «+» do rodapé (60 com 24) — lê-se como peça da mesma família.</li>
+    <li>Os dias do mês, com 44 de altura e cerca de 45 de largura a 402, ficam quase redondos. O dia escolhido continua cheio e o de hoje com o contorno.</li></ul>
+</section>
+
+<section class="q">
+  <h2>B — Botões de texto a 16; ícones e células ficam a 6</h2>
+  <p>Os ~55 botões de texto passam a 16; as setas, o «−/+» e as células de grelha mantêm o 6.</p>
+  <div class="tres">
+    <div class="painel"><h4>Confirmação</h4><div class="dlg"><b>Apagar a tarefa?</b><p>«Regar as plantas da varanda» sai da lista de todos.</p>
+      <div class="fila"><div class="bt cont r16">Cancelar</div><div class="bt err r16">Apagar</div></div></div></div>
+    <div class="painel"><h4>Botões numa lista</h4>
+      <div class="linha"><span>Supermercado · 312,40 €</span><div class="mini r16">Reforçar</div></div>
+      <div class="linha"><span>Luz · vence a 28/12</span><div class="mini r16">Pagar</div></div>
+      <div class="bt prim">Guardar</div></div>
+    <div class="painel cal"><h4>Ver mês</h4><div class="cartao">
+      <div class="cab"><div class="seta r6">‹</div><span>Dezembro de 2026</span><div class="seta r6">›</div></div>
+      <div class="grelha"><div class="sem">S</div><div class="sem">T</div><div class="sem">Q</div><div class="sem">Q</div><div class="sem">S</div><div class="sem">S</div><div class="sem">D</div>
+        <div class="r6">21</div><div class="r6">22</div><div class="r6 hoje">23<i></i></div><div class="r6">24<i></i></div><div class="r6 on">25</div><div class="r6">26<i></i></div><div class="r6">27</div></div></div></div>
+  </div>
+  <ul class="porque"><li>A grelha do mês continua a ler-se como uma grelha, e as setas como quadrados.</li>
+    <li>Mas volta a haver duas formas no mesmo cartão: a seta a 6 dentro de um cartão a 24, ao lado de botões a 16 — e uma lista de exceções para manter no guarda.</li></ul>
+</section>
+
+<section class="q">
+  <h2>C — Ficam como estão</h2>
+  <p>Nada muda; a falta fica registada no TAREFAS como decidida. Vê-se o painel «Hoje», acima.</p>
+</section>
+</body>
+</html>

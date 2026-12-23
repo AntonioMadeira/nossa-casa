@@ -3,6 +3,7 @@ import { View, Image, Pressable, Text } from 'react-native';
 import { R, S, FONT, comAlfa } from './theme';
 import Sheet from './Sheet';
 import Icon from './Icon';
+import { raioDoToque } from './ui';
 import { ehPDF } from './documentos';
 import { abrirDocumento } from './AnexarDocumento';
 
@@ -36,7 +37,7 @@ export default function VerFotografia({ t, uri, titulo, sub, acao, onTirar, onFe
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.md }}>
             <Icon name="fileText" size={32} color={t.text3} />
             <Pressable onPress={() => abrirDocumento(uri)} accessibilityRole="button" accessibilityLabel="Abrir o PDF"
-              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: R.row,
+              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: S.lg, borderRadius: raioDoToque(t),
                 borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg,
                 alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
               <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>Abrir o PDF</Text>
@@ -52,7 +53,7 @@ export default function VerFotografia({ t, uri, titulo, sub, acao, onTirar, onFe
               // Translúcido (08/12/2026: «o fundo do ícone deve ter alguma
               // transparência»): a fotografia vê-se por trás, e o ícone continua
               // a separar-se dela.
-              borderRadius: R.row, backgroundColor: comAlfa(t.surface, 0.7),
+              borderRadius: raioDoToque(t), backgroundColor: comAlfa(t.surface, 0.7),
               borderWidth: 1, borderColor: comAlfa(t.border, 0.6),
               alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
             <Icon name="trash" size={20} color={t.state.err} />

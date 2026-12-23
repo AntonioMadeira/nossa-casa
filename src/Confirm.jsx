@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { S, R, FONT, elev, LARGURA_APP } from './theme';
 import Icon from './Icon';
+import { raioDoToque } from './ui';
 import { CaminhoDaPagina } from './desktop/Migalhas';
 
 // Diálogo de confirmação.
@@ -58,7 +59,7 @@ export default function Confirm({
           <View style={{ flexDirection: 'row', gap: S.md }}>
             <Pressable onPress={onCancel} accessibilityRole="button" accessibilityLabel={cancelLabel}
               style={({ pressed }) => ({
-                flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
                 alignItems: 'center', justifyContent: 'center',
                 backgroundColor: pressed ? t.subtle : t.surface,
               })}>
@@ -69,7 +70,7 @@ export default function Confirm({
 
             <Pressable onPress={onConfirm} accessibilityRole="button" accessibilityLabel={confirmLabel}
               style={({ pressed }) => ({
-                flex: 1, minHeight: 44, borderRadius: R.row,
+                flex: 1, minHeight: 44, borderRadius: raioDoToque(t),
                 alignItems: 'center', justifyContent: 'center',
                 backgroundColor: cheio, opacity: pressed ? 0.85 : 1,
               })}>

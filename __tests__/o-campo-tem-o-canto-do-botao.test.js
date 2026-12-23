@@ -140,7 +140,9 @@ describe('os botões com cara de campo também', () => {
 describe('o valor', () => {
   const ui = fs.readFileSync(path.join(RAIZ, 'src', 'ui.jsx'), 'utf8');
   it('16 no visual novo, 6 no de sempre — os mesmos dois dos botões', () => {
-    expect(ui).toMatch(/export const raioDoCampo = \(t\) => \(novo\(t\) \? RAIO_LINHA : R\.row\);/);
+    // Desde a 1.49.0 o campo e o botão têm o MESMO valor, e não dois iguais.
+    expect(ui).toMatch(/export const raioDoToque = \(t\) => \(novo\(t\) \? RAIO_LINHA : R\.row\);/);
+    expect(ui).toMatch(/export const raioDoCampo = raioDoToque;/);
     const { RAIO_LINHA } = require('../src/visual-novo');
     const { R } = require('../src/theme');
     expect([RAIO_LINHA, R.row]).toEqual([16, 6]);

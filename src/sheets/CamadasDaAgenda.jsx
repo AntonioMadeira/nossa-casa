@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Toggle, Linha, Row, Pill, Label, Primary, SectionTitle, Avatar, avatarDe, raioDoCampo } from '../ui';
+import { Toggle, Linha, Row, Pill, Label, Primary, SectionTitle, Avatar, avatarDe, raioDoCampo, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoData from '../CampoData';
@@ -145,7 +145,7 @@ export default function CamadasDaAgenda({ t, user, onClose, abrirAno }) {
         {adulto ? (
           <Pressable onPress={() => setAniv(true)} accessibilityRole="button" accessibilityLabel="Novo aniversário"
             style={({ pressed }) => ({ marginTop: S.sm, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
-              borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg, borderRadius: R.row, opacity: pressed ? 0.7 : 1 })}>
+              borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg, borderRadius: raioDoToque(t), opacity: pressed ? 0.7 : 1 })}>
             <Icon name="plus" size={18} color={t.titulo} />
             <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Novo aniversário</Text>
           </Pressable>
@@ -249,7 +249,7 @@ function Formulario({ t, form, muda, criancas, membros }) {
         <Pressable onPress={() => muda({ outros: [...outros, { nome: '', de: '', ate: '' }] })}
           accessibilityRole="button" accessibilityLabel="Acrescentar outro dia sem aulas"
           style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
-            borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg, borderRadius: R.row, opacity: pressed ? 0.7 : 1 })}>
+            borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg, borderRadius: raioDoToque(t), opacity: pressed ? 0.7 : 1 })}>
           <Icon name="plus" size={18} color={t.titulo} />
           <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Outro dia sem aulas</Text>
         </Pressable>

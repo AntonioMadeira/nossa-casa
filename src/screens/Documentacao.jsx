@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import FiltroDeMembros from '../FiltroDeMembros';
-import { Card, SectionTitle, Pill, Segmented, Empty, Pager, usePaged, Choice, Label, Row, Linha as LinhaPlana, Avatar, avatarDe } from '../ui';
+import { Card, SectionTitle, Pill, Segmented, Empty, Pager, usePaged, Choice, Label, Row, Linha as LinhaPlana, Avatar, avatarDe, raioDoToque } from '../ui';
 import { tituloEDetalhe, detalheDaLinha, dobrarRepeticoes, agruparPorDia, horaDe } from '../registo-da-casa';
 import ExtractoDoMes from '../sheets/ExtractoDoMes';
 import { plural, pad2, EUR } from '../format';
@@ -177,7 +177,7 @@ const Filtros = ({ t, quemHa, areasHa, quem, area, mudarQuem, mudarArea, MEMBERS
               <Pressable key={a} onPress={() => mudarArea(on ? null : a)} accessibilityRole="button"
                 accessibilityLabel={on ? `Deixar de mostrar só ${a}` : `Mostrar só ${a}`}
                 accessibilityState={{ selected: on }} aria-pressed={on}
-                style={({ pressed }) => ({ flex: 1, minWidth: 44, height: 44, borderRadius: R.row, borderWidth: 1,
+                style={({ pressed }) => ({ flex: 1, minWidth: 44, height: 44, borderRadius: raioDoToque(t), borderWidth: 1,
                   alignItems: 'center', justifyContent: 'center',
                   backgroundColor: on ? t.accent : t.card, borderColor: on ? t.accent : t.border,
                   opacity: pressed ? 0.7 : 1 })}>

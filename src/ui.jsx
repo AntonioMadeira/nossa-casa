@@ -15,11 +15,16 @@ import { useCompacto, FOLGA, VISIVEL } from './densidade';
 // leva, regra de `o-canto-de-tudo-o-que-se-toca`). Assim a app TODA muda de uma vez, e cada ecrã continua a
 // ser o mesmo código. Sem `t.novo` nada disto se aplica.
 const novo = (t) => !!(t && t.novo);
-// O canto de um campo — de texto, de data, de escolha (23/12/2026, opção A de
-// design/cantos-dos-campos-no-visual-novo.dc.html). Segue o dos botões: 16 no
-// visual novo, 6 no de sempre. Um campo também se toca, e a regra de 07/09 é
-// uma forma só para o que se toca. Guarda: `o-campo-tem-o-canto-do-botao`.
-export const raioDoCampo = (t) => (novo(t) ? RAIO_LINHA : R.row);
+// O canto de tudo o que se toca: 16 no visual novo, 6 no de sempre. A regra
+// de 07/09/2026 é uma forma só para o que se toca, e no visual novo 69
+// botões tinham ficado com o 6 fixo — «Cancelar», «Apagar», o `BotaoCompacto`,
+// as setas, os dias do mês (23/12/2026, opção A de
+// design/botoes-a-6-no-visual-novo.dc.html). Guarda: `o-que-se-toca-tem-um-canto-so`.
+export const raioDoToque = (t) => (novo(t) ? RAIO_LINHA : R.row);
+// O de um campo — de texto, de data, de escolha (1.48.0, opção A de
+// design/cantos-dos-campos-no-visual-novo.dc.html) — é o mesmo: um campo
+// também se toca. Guarda: `o-campo-tem-o-canto-do-botao`.
+export const raioDoCampo = raioDoToque;
 
 // ── A marca de água ──────────────────────────────────────────────────────────
 //
@@ -114,7 +119,7 @@ export function NumField({ t, value, onChange, aoTerminar, step = 5, min = 0, ma
   const Botao = ({ rotuloDoBotao, sinal, para }) => (
     <Pressable onPress={() => assente(para)} accessibilityRole="button"
       accessibilityLabel={rotuloDoBotao}
-      style={{ width: 44, height: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+      style={{ width: 44, height: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
         alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: FONT.display, fontSize: 20, color: t.actFg }}>{sinal}</Text>
     </Pressable>
@@ -725,7 +730,7 @@ export function BotaoCompacto({ t, label, etiqueta, tom = 'contorno', disabled, 
         // lado de um campo — passa `largura="conteudo"`.
         ...(largura === 'conteudo' || compacto ? { paddingHorizontal: 14 } : { flex: 1 }),
         minHeight: compacto ? VISIVEL : 44,  // INVARIANTE #5 — no desktop pela `Folga`
-        borderRadius: R.row,                 // o canto de tudo o que se toca
+        borderRadius: raioDoToque(t),                 // o canto de tudo o que se toca
         borderWidth: tom === 'contorno' ? 1 : 0,
         borderColor: t.border,
         backgroundColor: fundo,
@@ -761,7 +766,7 @@ export function BotaoCompacto({ t, label, etiqueta, tom = 'contorno', disabled, 
 export const PastilhaTocavel = ({ t, label, fg, bg, border, icon = 'check', onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
     style={({ pressed }) => ({
-      minHeight: 44, borderRadius: R.row, paddingHorizontal: 12,
+      minHeight: 44, borderRadius: raioDoToque(t), paddingHorizontal: 12,
       borderWidth: 1, borderColor: border, backgroundColor: bg,
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
       opacity: pressed ? 0.7 : 1,
@@ -809,7 +814,7 @@ export const AddButton = ({ t, label, onPress, icone = 'plus' }) => (
       backgroundColor: t.actBg, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'center', gap: 8, opacity: pressed ? 0.8 : 1,
     } : {
-      minHeight: 44, borderRadius: R.row, borderWidth: 1, borderStyle: 'dashed',
+      minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderStyle: 'dashed',
       borderColor: t.titulo, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'center', gap: 8, opacity: pressed ? 0.7 : 1,
     })}>
@@ -1050,11 +1055,11 @@ export const Pager = ({ t, pg }) => !pg.paged ? null : (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingTop: S.md }}>
     <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 11.5, color: t.text3 }}>{pg.label}</Text>
     <Tap onPress={pg.prev} label="Página anterior"
-      style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row, opacity: pg.prev ? 1 : 0.35 }}>
+      style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoToque(t), opacity: pg.prev ? 1 : 0.35 }}>
       <Icon name="caretLeft" size={16} color={t.text3} />
     </Tap>
     <Tap onPress={pg.next} label="Página seguinte"
-      style={{ borderWidth: 1, borderColor: t.border, borderRadius: R.row, opacity: pg.next ? 1 : 0.35 }}>
+      style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoToque(t), opacity: pg.next ? 1 : 0.35 }}>
       <Icon name="caretRight" size={16} color={t.text3} />
     </Tap>
   </View>

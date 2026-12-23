@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Choice, Primary, NumField, SectionTitle, raioDoCampo } from '../ui';
+import { Label, Choice, Primary, NumField, SectionTitle, raioDoCampo, raioDoToque } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
 import CampoDoRitmo from '../CampoDoRitmo';
@@ -184,7 +184,7 @@ export default function GerirArtigo({ t, artigo, onApagar, onClose }) {
 
       <Pressable onPress={onApagar}
         accessibilityRole="button" accessibilityLabel={`Apagar ${artigo.label}`}
-        style={{ minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+        style={{ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         <Icon name="trash" size={18} color={t.state.errTexto} />
         <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.state.errTexto }}>

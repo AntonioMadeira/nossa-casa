@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT, PALETA_MEMBROS, corDoMembro } from '../theme';
 import Figura, { GRUPOS, figurasDoGrupo, nomeDaFigura } from '../Avatares';
 import Icon, { GoogleG } from '../Icon';
-import { Empty, Tile, Avatar, mostraFotografia } from '../ui';
+import { Empty, Tile, Avatar, mostraFotografia, raioDoToque } from '../ui';
 
 // A escolha do avatar: uma figura, uma cor, ou a fotografia da conta Google.
 //
@@ -119,7 +119,7 @@ export default function EscolherAvatar({ t, user, onFeito, comFotografia = true 
           accessibilityRole="button" accessibilityLabel="A minha inicial"
           accessibilityState={{ selected: !usarFoto && !figura }} aria-pressed={!usarFoto && !figura}
           style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: S.lg,
-            paddingHorizontal: S.lg, borderRadius: R.row,
+            paddingHorizontal: S.lg, borderRadius: raioDoToque(t),
             borderWidth: (!usarFoto && !figura) ? 2 : 1,
             borderColor: (!usarFoto && !figura) ? t.accent : t.border, backgroundColor: t.card }}>
           <View style={{ width: BOLA, height: BOLA, borderRadius: R.pill, backgroundColor: cor,
@@ -176,7 +176,7 @@ export default function EscolherAvatar({ t, user, onFeito, comFotografia = true 
             accessibilityRole="button" accessibilityLabel="Usar a fotografia da conta Google"
             accessibilityState={{ selected: usarFoto }} aria-pressed={usarFoto}
             style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: S.lg,
-              paddingHorizontal: S.lg, borderRadius: R.row, borderWidth: usarFoto ? 2 : 1,
+              paddingHorizontal: S.lg, borderRadius: raioDoToque(t), borderWidth: usarFoto ? 2 : 1,
               borderColor: usarFoto ? t.accent : t.border, backgroundColor: t.card }}>
             <Avatar size={BOLA} color={cor} initial={inicial} foto={foto} />
             <View style={{ flex: 1 }}>
@@ -223,7 +223,7 @@ export default function EscolherAvatar({ t, user, onFeito, comFotografia = true 
             }} disabled={aTrazer}
               accessibilityRole="button" accessibilityLabel="Trazer a fotografia da Google"
               accessibilityState={{ disabled: aTrazer }}
-              style={{ minHeight: 48, borderRadius: R.row, borderWidth: 2, borderColor: t.accent,
+              style={{ minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 2, borderColor: t.accent,
                 flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.md,
                 opacity: aTrazer ? 0.5 : 1 }}>
               <GoogleG size={18} />

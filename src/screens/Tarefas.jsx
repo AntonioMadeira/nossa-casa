@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { subtituloDaTarefa, legendaDaTarefa, plural, TODAY_KEY, ddmm } from '../format';
 
-import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA, raioDoCampo } from '../ui';
+import { SectionTitle, Linha, Label, Pill, Avatar, Empty, AddButton, Primary, Segmented, Toggle, usePaged, Pager, Tap, avatarDe, BotaoCompacto, NumField, MarcaDeEstado, MARCA, raioDoCampo, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import CampoData from '../CampoData';
 import Sheet from '../Sheet';
@@ -558,7 +558,7 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
           <View style={{ height: 1, backgroundColor: t.divider }} />
           <Pressable onPress={() => setAApagar(task.id)}
             accessibilityRole="button" accessibilityLabel={`Apagar ${task.title}`}
-            style={{ minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+            style={{ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Icon name="trash" size={18} color={t.state.errTexto} />
             <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.state.errTexto }}>

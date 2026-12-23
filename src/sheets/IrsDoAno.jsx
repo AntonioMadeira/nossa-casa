@@ -3,7 +3,7 @@ import { View, Text, Pressable, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, TODAY } from '../format';
-import { Label, Linha, Avatar, avatarDe, Segmented, raioDoCampo } from '../ui';
+import { Label, Linha, Avatar, avatarDe, Segmented, raioDoCampo, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import { useIsDesktop } from '../desktop/useIsDesktop';
@@ -216,7 +216,7 @@ export default function IrsDoAno({ t, onClose, anoInicial }) {
                     <Pressable disabled={!!aEditar.nif && !nifValido(aEditar.nif)}
                       onPress={() => { guardarNif(nome, aEditar.nif); setAEditar(null); faturasDoAno(ano).then(setLista).catch(() => {}); }}
                       accessibilityRole="button" accessibilityLabel={aEditar.nif ? `Guardar o NIF de ${nome}` : `Apagar o NIF de ${nome}`}
-                      style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.actBrd,
+                      style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.actBrd,
                         backgroundColor: t.actBg, alignItems: 'center', justifyContent: 'center',
                         opacity: aEditar.nif && !nifValido(aEditar.nif) ? 0.5 : pressed ? 0.7 : 1 })}>
                       <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '700', color: t.actFg }}>

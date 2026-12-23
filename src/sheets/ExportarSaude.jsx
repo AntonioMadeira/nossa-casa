@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { plural, dayLabel, TODAY_KEY } from '../format';
-import { Label, Primary, Opcao, Tile } from '../ui';
+import { Label, Primary, Opcao, Tile, raioDoToque } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import Sheet from '../Sheet';
 import CampoDeEscolha from '../CampoDeEscolha';
@@ -161,7 +161,7 @@ export default function ExportarSaude({
             <Pressable onPress={enviar} disabled={aGuardar || nada || !para}
               accessibilityRole="button"
               accessibilityLabel={para ? `Enviar por correio a ${para.nome}` : 'Enviar por correio'}
-              style={({ pressed }) => ({ minHeight: 48, borderRadius: R.row, borderWidth: 1,
+              style={({ pressed }) => ({ minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 1,
                 borderColor: t.border, alignItems: 'center', justifyContent: 'center',
                 flexDirection: 'row', gap: 8,
                 opacity: (aGuardar || nada || !para) ? 0.45 : (pressed ? 0.7 : 1) })}>

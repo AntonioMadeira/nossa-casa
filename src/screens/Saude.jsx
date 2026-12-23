@@ -4,7 +4,7 @@ import CampoData from '../CampoData';
 import { useStore } from '../store';
 import { S, R, FONT, corDoMembro } from '../theme';
 import { DE } from '../data';
-import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField, raioDoCampo } from '../ui';
+import { Card, SectionTitle, Linha, Empty, AddButton, Label, Primary, Pill, Tile, Tap, Avatar, avatarDe, BotaoCompacto, PastilhaTocavel, Segmented, NumField, raioDoCampo, raioDoToque } from '../ui';
 import { BotaoLigar } from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -719,7 +719,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                               disabled={!textoEmEdicao.trim()} onPress={guardarAEdicao} />
                             <Pressable accessibilityRole="button" accessibilityLabel="Cancelar a alteração"
                               onPress={pararDeEditar}
-                              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: S.md, borderRadius: R.row,
+                              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: S.md, borderRadius: raioDoToque(t),
                                 borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
                               <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>
                                 Cancelar
@@ -765,7 +765,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   <Pressable accessibilityRole="button" accessibilityLabel="Guardar nota"
                     onPress={() => handleAddNote(record.id)}
                     disabled={!rascunhoDe(record.id).trim()}
-                    style={{ minHeight: 44, minWidth: 44, borderRadius: R.row,
+                    style={{ minHeight: 44, minWidth: 44, borderRadius: raioDoToque(t),
                       backgroundColor: t.text1, alignItems: 'center', justifyContent: 'center',
                       opacity: !rascunhoDe(record.id).trim() ? 0.5 : 1 }}>
                     <Icon name="plus" size={19} color={t.page} />
@@ -913,7 +913,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   accessibilityLabel={`${arquivada ? 'Desarquivar' : 'Arquivar'} a consulta de ${record.specialty}`}
                   onPress={() => arquivarConsulta(record.id, !arquivada)}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center',
-                    justifyContent: 'center', gap: S.md, minHeight: 44, borderRadius: R.row,
+                    justifyContent: 'center', gap: S.md, minHeight: 44, borderRadius: raioDoToque(t),
                     borderWidth: 1, borderColor: t.border,
                     backgroundColor: pressed ? t.subtle : 'transparent' })}>
                   <Icon name="fileDone" size={18} color={t.text3} />
@@ -938,7 +938,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                   accessibilityLabel={`Apagar a consulta de ${record.specialty}`}
                   onPress={() => { setNaoApagou(null); setAApagar(record); }}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center',
-                    justifyContent: 'center', gap: S.md, minHeight: 44, borderRadius: R.row,
+                    justifyContent: 'center', gap: S.md, minHeight: 44, borderRadius: raioDoToque(t),
                     backgroundColor: pressed ? t.state.errBg : 'transparent' })}>
                   <Icon name="trash" size={18} color={t.state.errTexto} />
                   <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600',
@@ -1216,7 +1216,7 @@ export default function Saude({ t, user, onClose, onAbrirFicha, marcarPara, onMa
                         // aparecia no «Precisa de Si» como receita a expirar.
                         expires: k === 'Receita' ? f.expires : '' }))}
                       style={({ pressed }) => ({
-                        flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1,
+                        flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1,
                         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
                         borderColor: escolhido ? t.accent : t.border,
                         backgroundColor: escolhido ? t.subtle : pressed ? t.subtle : 'transparent',
@@ -1555,7 +1555,7 @@ function MarcarConsulta({ t, user, form, setForm, marcaveis, onGerirEspecialidad
               <Pressable accessibilityRole="button" accessibilityLabel="Gerir especialidades"
                 onPress={onGerirEspecialidades}
                 style={{ minHeight: 44, minWidth: 44, paddingHorizontal: S.md,
-                  borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+                  borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
                   alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.text2 }}>
                   Gerir
@@ -1827,7 +1827,7 @@ function GerirEspecialidades({ t, user, form, setForm, onClose }) {
             {aRenomear ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Cancelar edição"
                 onPress={() => { setARenomear(null); setNome(''); setErro(null); }}
-                style={{ paddingHorizontal: S.md, minWidth: 44, minHeight: 44, borderRadius: R.row,
+                style={{ paddingHorizontal: S.md, minWidth: 44, minHeight: 44, borderRadius: raioDoToque(t),
                   borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={20} color={t.text3} />
               </Pressable>

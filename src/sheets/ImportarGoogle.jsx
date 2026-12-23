@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useStore, VISIBILIDADES } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Pill, Opcao, Tile, Empty } from '../ui';
+import { Label, Primary, Pill, Opcao, Tile, Empty, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import { dayLabel } from '../format';
 import * as servidor from '../pocketbase';
@@ -207,7 +207,7 @@ export default function ImportarGoogle({ t, user, onClose }) {
                 accessibilityState={{ checked: on }} aria-checked={on}
                 accessibilityLabel={`Trazer ${e.titulo}`}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: S.md,
-                  minHeight: 44, padding: 14, borderRadius: R.row,
+                  minHeight: 44, padding: 14, borderRadius: raioDoToque(t),
                   borderWidth: 1, borderColor: on ? t.accent : t.border,
                   backgroundColor: on ? t.subtle : 'transparent' }}>
                 {/* `R.sm`, e não um 4 escrito à mão: é o mesmo número, e um

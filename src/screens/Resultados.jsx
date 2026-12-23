@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { S, R, FONT } from '../theme';
-import { SectionTitle, Linha, Empty, Pill } from '../ui';
+import { SectionTitle, Linha, Empty, Pill, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import { pesquisar, sugerir, realcar, MINIMO, AREAS_DA_PESQUISA } from '../pesquisa';
 
@@ -88,7 +88,7 @@ export default function Resultados({ t, termo, itens, onAbrir, onSugerir, areas 
           {sugestoes.map(p => (
             <Pressable key={p} onPress={() => onSugerir(p)} accessibilityRole="button"
               accessibilityLabel={`Procurar ${p}`}
-              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: R.row,
+              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: raioDoToque(t),
                 borderWidth: 1, borderColor: t.actBrd, backgroundColor: pressed ? t.subtle : t.actBg,
                 alignItems: 'center', justifyContent: 'center' })}>
               <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>{p}</Text>

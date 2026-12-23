@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput, Linking } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { SectionTitle, Label, Primary, AddButton, Empty, raioDoCampo } from '../ui';
+import { SectionTitle, Label, Primary, AddButton, Empty, raioDoCampo, raioDoToque } from '../ui';
 import CampoDeEscolha from '../CampoDeEscolha';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
@@ -32,7 +32,7 @@ export function BotaoLigar({ t, contacto, comTexto = false }) {
     <Pressable onPress={() => ligarPara(contacto.telefone)} accessibilityRole="button"
       accessibilityLabel={`Ligar a ${contacto.nome}, ${contacto.telefone}`}
       style={({ pressed }) => ({ minWidth: 44, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm,
-        paddingHorizontal: comTexto ? S.md : 0, borderRadius: R.row,
+        paddingHorizontal: comTexto ? S.md : 0, borderRadius: raioDoToque(t),
         ...(comTexto ? { borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg } : {}), opacity: pressed ? 0.6 : 1 })}>
       <Icon name="telefone" size={20} color={t.titulo} />
       {comTexto ? <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>Ligar</Text> : null}

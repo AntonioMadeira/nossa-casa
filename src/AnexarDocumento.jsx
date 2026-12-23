@@ -3,7 +3,7 @@ import { View, Text, Pressable, Image, ScrollView, Platform, Linking } from 'rea
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { S, R, FONT } from './theme';
-import { Label, Toggle } from './ui';
+import { Label, Toggle, raioDoToque } from './ui';
 import Icon from './Icon';
 import Sheet from './Sheet';
 import Digitalizar from './Digitalizar';
@@ -151,7 +151,7 @@ export function BotoesDasFontes({ t, aceitaPDF = true, onFonte, ocupado, onDigit
         <Pressable key={k} onPress={() => (k === 'digitalizar' ? setADigitalizar(true) : onFonte(k))} disabled={!!ocupado} accessibilityRole="button"
           accessibilityLabel={rotulo === 'PDF' ? 'Escolher um PDF' : rotulo === 'Galeria' ? 'Escolher da galeria'
             : rotulo === 'Digitalizar' ? 'Digitalizar um documento' : 'Fotografar'}
-          style={({ pressed }) => ({ flex: 1, minHeight: 64, borderRadius: R.row, borderWidth: 1,
+          style={({ pressed }) => ({ flex: 1, minHeight: 64, borderRadius: raioDoToque(t), borderWidth: 1,
             borderColor: t.actBrd, backgroundColor: t.actBg, alignItems: 'center', justifyContent: 'center',
             gap: S.sm, paddingVertical: S.md, opacity: ocupado ? 0.5 : pressed ? 0.85 : 1 })}>
           <Icon name={icone} size={20} color={t.titulo} />
@@ -250,7 +250,7 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
   const descarregar = (rotulo, sub, fn, desligado) => (
     <Pressable onPress={() => fazer(fn)} disabled={ocupado || desligado} accessibilityRole="button"
       accessibilityLabel={rotulo} accessibilityState={{ disabled: !!desligado }}
-      style={({ pressed }) => ({ minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.actBrd,
+      style={({ pressed }) => ({ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.actBrd,
         backgroundColor: t.actBg, alignItems: 'center', justifyContent: 'center', paddingVertical: S.xs,
         paddingHorizontal: S.md, opacity: desligado ? 0.45 : pressed || ocupado ? 0.8 : 1 })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
@@ -271,7 +271,7 @@ export function TextoLido({ t, leitura, porSubir, onLer, onApagar, onAtualizar, 
   };
   const botao = (rotulo, fn, perigo) => (
     <Pressable onPress={() => fazer(fn)} disabled={ocupado} accessibilityRole="button" accessibilityLabel={rotulo}
-      style={({ pressed }) => ({ minHeight: 44, borderRadius: R.row, borderWidth: 1,
+      style={({ pressed }) => ({ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1,
         borderColor: perigo ? t.state.err : t.border, alignItems: 'center', justifyContent: 'center',
         backgroundColor: pressed ? t.subtle : 'transparent', opacity: ocupado ? 0.6 : 1 })}>
       <Text style={{ fontFamily: FONT.ui, fontSize: 13, fontWeight: '600',

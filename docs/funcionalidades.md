@@ -588,6 +588,9 @@ oferece o que ele recusaria.
   aparece.
 - **Campos** (1.48.0): os campos de texto, de data e de escolha têm os cantos largos dos botões, e
   não os de sempre. O visual de sempre não muda.
+- **Todos os botões** (1.49.0): os que tinham ficado com os cantos de sempre — as confirmações, os
+  botões pequenos das listas, as setas, o «−/+» dos números e os dias do «Ver mês» — têm os cantos
+  largos dos outros.
 - Contas em `src/visual-novo.js`; guarda em `__tests__/o-visual-novo.test.js`.
 
 ## 9.2 As fotografias de um equipamento (1.16.0)

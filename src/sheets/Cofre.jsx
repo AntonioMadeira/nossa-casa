@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, WD, plural } from '../format';
-import { SectionTitle, Avatar, Empty, avatarDe, NumField, Primary, Label } from '../ui';
+import { SectionTitle, Avatar, Empty, avatarDe, NumField, Primary, Label, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 
@@ -80,7 +80,7 @@ export default function Cofre({ t, kid, onClose }) {
     <Pressable onPress={disabled ? undefined : onPress} disabled={!!disabled} accessibilityRole="button"
       accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({
-        minHeight: 48, borderRadius: R.row, borderWidth: 1,
+        minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 1,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.md,
         // ⚠ `actBg`/`actBrd`, os tokens do botão comum — e não o `infoBg`, um
         // tijolo OPACO e claro nos dois aspetos: no escuro «Pagar Semanada» em

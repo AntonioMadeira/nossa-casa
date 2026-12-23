@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary } from '../ui';
+import { Label, Primary, raioDoToque } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import Icon from '../Icon';
 import { EUR, dmyDeChave } from '../format';
@@ -96,7 +96,7 @@ export default function GerirContaFixa({ t, conta, user, onApagar, onClose }) {
       <View style={{ height: 1, backgroundColor: t.divider }} />
       <Pressable onPress={onApagar}
         accessibilityRole="button" accessibilityLabel={`Apagar a conta ${conta.nome}`}
-        style={{ minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+        style={{ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         <Icon name="trash" size={18} color={t.state.errTexto} />
         <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.state.errTexto }}>

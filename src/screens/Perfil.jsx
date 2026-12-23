@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { SCHEMES, S, R, FONT, buildTheme } from '../theme';
 import { plural } from '../format';
 import { FEM } from '../data';
-import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice, Regua, Folga } from '../ui';
+import { Card, SectionTitle, Label, Row, Pill, Toggle, Tap, Avatar, avatarDe, mostraFotografia, Choice, Regua, Folga, raioDoToque } from '../ui';
 import { VISIVEL } from '../densidade';
 import Icon from '../Icon';
 import { nomeDaFigura } from '../Avatares';
@@ -447,7 +447,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
             <View style={{ flexDirection: 'row', gap: S.md, ...(comoPagina ? { justifyContent: 'flex-end' } : {}) }}>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('repor'); }}
                 accessibilityRole="button" accessibilityLabel="Repor dados de demonstração"
-                style={{ ...apagarBotao, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ ...apagarBotao, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 {comoPagina ? <Folga /> : null}
                 <Icon name="refresh" size={18} color={t.state.errTexto} />
@@ -457,7 +457,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </Pressable>
               <Pressable onPress={() => { setErroAoApagar(null); setAApagar('zero'); }}
                 accessibilityRole="button" accessibilityLabel="Começar de zero, casa nova"
-                style={{ ...apagarBotao, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+                style={{ ...apagarBotao, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
                   flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 {comoPagina ? <Folga /> : null}
                 <Icon name="trash" size={18} color={t.state.errTexto} />
@@ -558,7 +558,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               </Text>
             </View>
             <Pressable onPress={onSignOut} accessibilityRole="button" accessibilityLabel="Terminar sessão"
-              style={({ pressed }) => ({ minHeight: VISIVEL, paddingHorizontal: 14, borderRadius: R.row, borderWidth: 1,
+              style={({ pressed }) => ({ minHeight: VISIVEL, paddingHorizontal: 14, borderRadius: raioDoToque(t), borderWidth: 1,
                 borderColor: t.border, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: S.sm,
                 opacity: pressed ? 0.7 : 1 })}>
               <Folga />

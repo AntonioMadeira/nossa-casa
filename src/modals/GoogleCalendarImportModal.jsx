@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { S, R, FONT, elev } from '../theme';
 import Icon, { GoogleG } from '../Icon';
 import { pad2, parseKey } from '../format';
-import { Label, Opcao } from '../ui';
+import { Label, Opcao, raioDoToque } from '../ui';
 import { VISIBILIDADES } from '../store';
 
 // Helper para formatar data para display (dd/mm)
@@ -75,8 +75,8 @@ export default function GoogleCalendarImportModal({ t, events, onImportar, onIgn
               accessibilityLabel={e.title}
               style={{
                 flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44,
-                // `R.row`: é um tocável, e o canto de tudo o que se toca é 6.
-                paddingVertical: 12, paddingHorizontal: 12, borderRadius: R.row, borderWidth: 1,
+                // `raioDoToque`: é um tocável — 6 no visual de sempre, 16 no novo.
+                paddingVertical: 12, paddingHorizontal: 12, borderRadius: raioDoToque(t), borderWidth: 1,
                 // O preenchimento de informação é claro e fixo; no modo escuro
                 // dava texto quase branco sobre azul claro. Aí a superfície é que marca.
                 // `tileInfo` faz as duas coisas sozinho: azul-claro no claro,
@@ -123,7 +123,7 @@ export default function GoogleCalendarImportModal({ t, events, onImportar, onIgn
       <View style={{ flexDirection: 'row', gap: S.md, paddingHorizontal: S.lg, paddingBottom: S.lg }}>
         <Pressable onPress={onIgnore} accessibilityRole="button" accessibilityLabel="Agora não"
           style={({ pressed }) => ({
-            flex: 1, minHeight: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+            flex: 1, minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
             alignItems: 'center', justifyContent: 'center',
             backgroundColor: pressed ? t.subtle : 'transparent',
           })}>
@@ -136,7 +136,7 @@ export default function GoogleCalendarImportModal({ t, events, onImportar, onIgn
           accessibilityRole="button" accessibilityState={{ disabled: !n }}
           accessibilityLabel={`Adicionar ${n} evento${n === 1 ? '' : 's'}`}
           style={({ pressed }) => ({
-            flex: 1.4, minHeight: 44, borderRadius: R.row,
+            flex: 1.4, minHeight: 44, borderRadius: raioDoToque(t),
             alignItems: 'center', justifyContent: 'center',
             // `actBg`, o preenchimento do botão comum — o `actFg` só é
             // garantido sobre ele. O `infoBg` é um tijolo opaco e claro nos

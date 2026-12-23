@@ -651,6 +651,11 @@ direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
   (`src/ui.jsx`): 16 neste visual, 6 no de sempre, o mesmo dos botões. Os dois campos só com uma
   linha por baixo (a pesquisa da criança e o nome de uma fotografia) não têm canto. Guarda:
   `o-campo-tem-o-canto-do-botao`, que lê cada `<TextInput>` de `src/`.
+- **Tudo o que se toca** (1.49.0, opção A de `design/botoes-a-6-no-visual-novo.dc.html`): o canto
+  de cada `<Pressable>` e `<Tap>` vem de `raioDoToque(t)` (16 neste visual, 6 no de sempre; o
+  `raioDoCampo` é o mesmo valor) — o `BotaoCompacto`, a `PastilhaTocavel`, o `Pager`, o «−/+» dos
+  números, os botões do `Confirm`, as setas e os dias do «Ver mês». Ficam a 6 a entrada e a app da
+  criança, onde este visual não chega. Guarda: `o-que-se-toca-tem-um-canto-so`.
 - **Início**: o «Agora» num cartão `chrome` de raio 24 (rótulo «AGORA»/«A SEGUIR», título de 22,
   barra de progresso quando decorre); por baixo, dois mosaicos de 112 de altura mínima — «Pode
   gastar hoje» em `actBg`/`actFg` e «Tarefas hoje» em `surface`.

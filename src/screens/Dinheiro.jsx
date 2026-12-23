@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
 import { RAIO } from '../visual-novo';
 import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY, TODAY } from '../format';
-import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe } from '../ui';
+import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe, raioDoToque } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import CampoDeEscolha from '../CampoDeEscolha';
 import Icon from '../Icon';
@@ -766,7 +766,7 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
                       accessibilityRole="button"
                       accessibilityLabel={`Reforçar ${g.name} em 50 euros`}
                       style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: 10,
-                        borderRadius: R.row, alignItems: 'center', justifyContent: 'center',
+                        borderRadius: raioDoToque(t), alignItems: 'center', justifyContent: 'center',
                         backgroundColor: pressed ? t.subtle : 'transparent' })}>
                       <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, fontWeight: '600', color: t.actFg }}>
                         + 50 €

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Label, Primary, Pill } from '../ui';
+import { Label, Primary, Pill, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
@@ -163,7 +163,7 @@ export default function FichaContrato({ t, contrato, user = null, onClose }) {
         <Pressable onPress={() => setRemover(true)} accessibilityRole="button"
           accessibilityLabel={`Remover o contrato ${contrato.nome}`}
           style={({ pressed }) => ({
-            minHeight: 48, borderRadius: R.row, borderWidth: 1, borderColor: t.state.err,
+            minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.state.err,
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.md,
             backgroundColor: t.surface, opacity: pressed ? 0.85 : 1,
           })}>

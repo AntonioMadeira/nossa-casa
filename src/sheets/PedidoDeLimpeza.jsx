@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
-import { Primary, Tile, Linha, Avatar, avatarDe, MarcaDeEstado } from '../ui';
+import { Primary, Tile, Linha, Avatar, avatarDe, MarcaDeEstado, raioDoToque } from '../ui';
 import { useAcaoDaFolha } from '../Sheet';
 import * as servidor from '../pocketbase';
 import { INTERVALO_DA_FOLHA, hora, fraseDoFim } from '../pedido-de-limpeza';
@@ -176,7 +176,7 @@ export default function PedidoDeLimpeza({ t, user, modo = 'pede', aviso, pedidoI
         return (
           <Pressable onPress={cancela ? recusar : onFechar} disabled={aFazer}
             accessibilityRole="button" accessibilityLabel={rotulo}
-            style={({ pressed }) => ({ minHeight: 48, borderRadius: R.row, borderWidth: 1,
+            style={({ pressed }) => ({ minHeight: 48, borderRadius: raioDoToque(t), borderWidth: 1,
               borderColor: t.border, alignItems: 'center', justifyContent: 'center',
               backgroundColor: pressed ? t.subtle : 'transparent' })}>
             <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: t.text2 }}>{rotulo}</Text>

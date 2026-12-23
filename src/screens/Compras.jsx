@@ -4,7 +4,7 @@ import { View, Text, Pressable, Modal } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT } from '../theme';
 import { EUR, dayLabel, parseKey, WD, plural } from '../format';
-import { Card, SectionTitle, Linha, Label, AddButton, usePaged, Tap, Empty, Avatar, avatarDe, Pill, Row, MarcaDeEstado, MARCA } from '../ui';
+import { Card, SectionTitle, Linha, Label, AddButton, usePaged, Tap, Empty, Avatar, avatarDe, Pill, Row, MarcaDeEstado, MARCA, raioDoToque } from '../ui';
 import PartilharLista from '../sheets/PartilharLista';
 import Icon, { Marca } from '../Icon';
 import Sheet from '../Sheet';
@@ -280,7 +280,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
               onPress={() => mudarPlanoDeCompras({ store: comparacao.loja })}
               accessibilityRole="button"
               accessibilityLabel={`Fazer as compras em ${comparacao.loja}`}
-              style={({ pressed }) => ({ minHeight: 44, borderRadius: R.row, borderWidth: 1,
+              style={({ pressed }) => ({ minHeight: 44, borderRadius: raioDoToque(t), borderWidth: 1,
                 borderColor: t.border, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: pressed ? t.subtle : 'transparent' })}>
               <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '600', color: t.actFg }}>

@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, elev } from '../theme';
 import { EUR, plural } from '../format';
-import { Card, SectionTitle, Empty, NumField, MarcaDeEstado, MARCA } from '../ui';
+import { Card, SectionTitle, Empty, NumField, MarcaDeEstado, MARCA, raioDoToque } from '../ui';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import NovoArtigo from '../sheets/NovoArtigo';
@@ -417,7 +417,7 @@ export default function ModoCompras({ t, user, onClose }) {
                   <Pressable key={`${sg.v}-${sg.de}`} accessibilityRole="button"
                     accessibilityLabel={`Pagou ${EUR(sg.v)}, ${sg.de}`}
                     onPress={() => { definirPrecoPago(i.id, sg.v); setPrecoAberto(null); }}
-                    style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: R.row,
+                    style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: raioDoToque(t),
                       borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg,
                       alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '600', color: t.actFg }}>
@@ -818,7 +818,7 @@ export default function ModoCompras({ t, user, onClose }) {
         {/* O «+», a seguir ao percurso, como ele pediu. */}
         <Pressable onPress={() => setNovoArtigo(true)} accessibilityRole="button"
           accessibilityLabel="Acrescentar artigo à lista"
-          style={{ width: 44, height: 44, borderRadius: R.row, borderWidth: 1, borderColor: t.border,
+          style={{ width: 44, height: 44, borderRadius: raioDoToque(t), borderWidth: 1, borderColor: t.border,
             alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="plus" size={20} color={t.actFg} />
         </Pressable>
@@ -830,7 +830,7 @@ export default function ModoCompras({ t, user, onClose }) {
         <Pressable onPress={() => setCartOpen(true)} accessibilityRole="button"
           accessibilityLabel={`Abrir o carrinho · ${plural(doneItems.length, 'artigo', 'artigos')}, ${EUR(cart)}`}
           style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.sm,
-            paddingLeft: S.md, paddingRight: S.sm, borderRadius: R.row,
+            paddingLeft: S.md, paddingRight: S.sm, borderRadius: raioDoToque(t),
             borderWidth: 1, borderColor: t.actBrd, backgroundColor: t.actBg }}>
           <View style={{ alignItems: 'flex-end' }}>
             <Text style={{ fontFamily: FONT.ui, fontSize: 11, color: t.actFg }}>No carrinho</Text>
