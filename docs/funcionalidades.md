@@ -687,7 +687,8 @@ oferece o que ele recusaria.
     as contas fixas por pagar; à direita as contas entre os dois, o extrato, as metas, os
     equipamentos e a administração do mês.
   - **Compras**: uma entrada rápida (`src/desktop/entradaRapida.js`) — o nome e, no fim,
-    o corredor, com ou sem acentos; sem corredor, o primeiro. Escreve pelo `criarArtigo`. Desde a
+    o corredor, com ou sem acentos; sem corredor escrito, o que a casa já lhe conhece (1.55.0), e
+    senão o primeiro. Escreve pelo `criarArtigo`. O grupo sem corredor diz «Sem corredor». Desde a
     1.55.0 abre-se pelo botão «+» do cabeçalho, ou pela tecla N, num campo de 480 ao lado do
     botão (só ícone) que inicia as compras na loja.
   - **Agenda**: só os dias com eventos, uma linha com os dias livres, a cor de quem vai.

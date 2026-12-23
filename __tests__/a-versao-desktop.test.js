@@ -191,6 +191,24 @@ describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.
     expect(lerEntradaRapida('limpeza', corredores)).toEqual({ label: 'Limpeza', section: 'Frutas & Legumes' });
     expect(lerEntradaRapida('   ', corredores)).toBe(null);
   });
+  // 1.55.0, «usa o corredor conhecido»: o «Dfdsf» e o «Papel cozinha» caíam no
+  // primeiro corredor mesmo quando a casa já sabia onde o artigo mora.
+  it('sem corredor escrito, um artigo que a casa conhece vai para o corredor dele', () => {
+    const conhecido = (nome) => ({ 'Papel de cozinha': 'Limpeza', Fantasma: 'Corredor que já não existe' })[nome] || null;
+    expect(lerEntradaRapida('papel de cozinha', corredores, conhecido)).toEqual({ label: 'Papel de cozinha', section: 'Limpeza' });
+    // o escrito manda sobre o conhecido
+    expect(lerEntradaRapida('papel de cozinha laticinios', corredores, conhecido)).toEqual({ label: 'Papel de cozinha', section: 'Laticínios' });
+    // um corredor que já não existe não conta; um nome novo vai para o primeiro
+    expect(lerEntradaRapida('fantasma', corredores, conhecido)).toEqual({ label: 'Fantasma', section: 'Frutas & Legumes' });
+    expect(lerEntradaRapida('dfdsf', corredores, conhecido)).toEqual({ label: 'Dfdsf', section: 'Frutas & Legumes' });
+  });
+  it('o grupo sem corredor diz «Sem corredor» no computador, e não «-»', () => {
+    const d = fs.readFileSync(path.join(__dirname, '..', 'src/desktop/Desktop.jsx'), 'utf8');
+    expect(d).toMatch(/const NOME_SEM_CORREDOR = 'Sem corredor';/);
+    // nenhum grupo se faz com o «-» cru: os dois sítios filtram-no dos corredores
+    expect((d.match(/corredores\.filter\(c => c !== SEM_CORREDOR\)\.map/g) || []).length).toBe(2);
+    expect(d).not.toMatch(/\[\.\.\.corredores\.map\(/);
+  });
   it('⚠ os dois botões tracejados das Compras não aparecem no desktop', () => {
     const c = fs.readFileSync(path.join(__dirname, '..', 'src/screens/Compras.jsx'), 'utf8');
     expect(c).toMatch(/\{noEcra\(<>\n\s+<AddButton t=\{t\} label="acrescentar artigo"/);

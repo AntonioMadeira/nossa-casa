@@ -12,6 +12,7 @@ import { precisaDeSi } from '../screens/Inicio';
 import Migalhas, { CaminhoDaPagina } from './Migalhas';
 import { Cabecalho, ItemDoMenu, MarcaDoMenu } from './PecasDoMenu';
 import { lerEntradaRapida } from './entradaRapida';
+import { SEM_CORREDOR } from '../data';
 import { sugestoes, existe, quandoFoi } from '../artigos-da-casa';
 import { estadoDoArtigo, daIda, porApanhar } from '../compras-estado';
 import GraficoDoRitmo from './GraficoDoRitmo';
@@ -56,6 +57,7 @@ import { prazoDoIrs } from '../fatura-qr';
 
 const R_INNER = RAIO_LINHA;
 const COLUNA_LATERAL = 320;
+const NOME_SEM_CORREDOR = 'Sem corredor';
 
 // ── Componentes base ─────────────────────────────────────────────────────────
 
@@ -887,8 +889,8 @@ function PalcoCompras({ t, st, dados, go }) {
   const { porComprar } = dados;
   const { corredores } = st;
   if (!porComprar.length) return <Calmo t={t} titulo="A lista está vazia." texto="O que se acrescentar à lista de compras aparece aqui, por corredor." />;
-  const grupos = [...corredores.map(c => [c, porComprar.filter(i => i.s === c).length]),
-    ['Sem corredor', porComprar.filter(i => !corredores.includes(i.s)).length]].filter(([, n]) => n);
+  const grupos = [...corredores.filter(c => c !== SEM_CORREDOR).map(c => [c, porComprar.filter(i => i.s === c).length]),
+    [NOME_SEM_CORREDOR, porComprar.filter(i => i.s === SEM_CORREDOR || !corredores.includes(i.s)).length]].filter(([, n]) => n);
   const max = Math.max(...grupos.map(([, n]) => n));
   return (
     <>
@@ -1241,8 +1243,9 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   const semana = semanaDeHoje();
   const plano = s.shopPlan || {};
   const dia = st.diaDoPlano();
+  const conhecido = (nome) => { const p = st.produtoDaCasa(nome); return p && p.corredor; };
   const acrescentar = () => {
-    const a = lerEntradaRapida(entrada, corredores);
+    const a = lerEntradaRapida(entrada, corredores, conhecido);
     if (!a || !a.label) return;
     criarArtigo({ label: a.label, section: a.section, est: 0, staple: false, by: user, vis: 'familia' });
     setEntrada('');
@@ -1252,12 +1255,14 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   // nos artigos da casa; «Está na altura» vai para a coluna da direita.
   const adulto = !!(membros[user] && !membros[user].kid);
   const catalogo = adulto ? st.catalogoDaCasa() : [];
-  const escrito = lerEntradaRapida(entrada, corredores);
+  const escrito = lerEntradaRapida(entrada, corredores, conhecido);
   const achados = escrito && escrito.label ? sugestoes(catalogo, escrito.label) : [];
   const naAltura = catalogo.filter(a => a.naAltura);
   const por = (a) => { st.porNaLista(a, user); setEntrada(''); };
-  const grupos = [...corredores.map(sec => [sec, itens.filter(i => i.s === sec)]),
-    ['Sem corredor', itens.filter(i => !corredores.includes(i.s))]].filter(([, l]) => l.length);
+  // O «-» é o nome interno do grupo sem corredor; no ecrã diz-se «Sem corredor»
+  // (1.55.0), e os artigos de um corredor que já não existe vão para lá também.
+  const grupos = [...corredores.filter(c => c !== SEM_CORREDOR).map(sec => [sec, itens.filter(i => i.s === sec)]),
+    [NOME_SEM_CORREDOR, itens.filter(i => i.s === SEM_CORREDOR || !corredores.includes(i.s))]].filter(([, l]) => l.length);
   // A estimativa diz o que sabe (1.55.0): sem preço nenhum não é «~ 0,00 €».
   const porComprar = itens.filter(i => estado(i) !== 'done');
   const semPreco = porComprar.filter(i => !(precoDe(i, loja).valor > 0)).length;
@@ -1295,7 +1300,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
               ))}
               {escrito && escrito.label && !existe(catalogo, escrito.label) ? (
                 <Linha t={t}>
-                  <Texto t={t} flex fraco>{`«${escrito.label}» é novo — Enter acrescenta-o${escrito.section && escrito.section !== '-' ? ` em ${escrito.section}` : ''}`}</Texto>
+                  <Texto t={t} flex fraco>{`«${escrito.label}» é novo — Enter acrescenta-o${escrito.section && escrito.section !== SEM_CORREDOR ? ` em ${escrito.section}` : ''}`}</Texto>
                 </Linha>
               ) : null}
             </View>
