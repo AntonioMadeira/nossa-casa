@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — a app da criança no visual novo e no computador (23/12/2026)</title>
+<style>
+  :root { --acento:#1890FF; --act-bg:#E8F3FF; --act-brd:#7DB8F5; --act-fg:#0B5CB3; --pagina:#F5F6FA; --borda:#E3E6EE; --divisor:#EEF0F4;
+          --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --cab:#0C3A6B; --leo:#1890FF; --ok:#2E7D32; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q > p { color:var(--texto3); margin:0 0 16px; max-width:1150px; line-height:1.5; font-size:14px; }
+  h3.op { font-size:15px; margin:20px 0 4px; } p.op { color:var(--texto3); font-size:13.5px; line-height:1.5; margin:0 0 12px; max-width:1100px; }
+  .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; vertical-align:middle; }
+  .cena { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+  .leg { font-size:12px; color:var(--texto3); text-align:center; margin-top:6px; }
+  /* telemóvel */
+  .tel { width:210px; height:420px; border:6px solid #2B2F3A; border-radius:26px; overflow:hidden; background:var(--pagina); font-size:10px; display:flex; flex-direction:column; position:relative; }
+  .tel .cab { background:var(--cab); color:#fff; padding:12px 10px 10px; display:flex; gap:8px; align-items:center; }
+  .tel .cab .bola { width:26px; height:26px; border-radius:50%; background:#0B5CB3; border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .tel .cab b { font-size:13px; display:block; } .tel .cab small { opacity:.75; }
+  .tel .cabn { background:var(--pagina); color:var(--texto); padding:14px 12px 8px; display:flex; gap:8px; align-items:center; }
+  .tel .cabn small { color:var(--act-fg); display:block; font-size:9px; } .tel .cabn b { font-size:19px; font-weight:700; display:block; }
+  .tel .cabn .bola { width:30px; height:30px; border-radius:50%; background:var(--leo); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; margin-left:auto; }
+  .tel .corpo { flex:1; padding:8px; overflow:hidden; }
+  .tel .rod { height:38px; background:var(--cab); display:flex; justify-content:space-around; align-items:center; font-size:8.5px; color:rgba(255,255,255,.7); }
+  .tel .rod .on { color:#fff; font-weight:700; }
+  .tel .pilula { position:absolute; left:10px; right:10px; bottom:10px; height:36px; background:#fff; border:1px solid var(--borda); border-radius:18px; display:flex; justify-content:space-around; align-items:center; font-size:8.5px; color:var(--texto3); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .tel .pilula .on { color:var(--act-fg); font-weight:700; background:var(--act-bg); border-radius:12px; padding:4px 8px; }
+  .tit { font-weight:600; color:var(--act-fg); margin:6px 0 4px; font-size:10.5px; }
+  .lin { background:#fff; border:1px solid var(--divisor); border-radius:6px; padding:6px; margin-bottom:4px; display:flex; gap:6px; align-items:center; }
+  .lin i { width:12px; height:12px; border-radius:50%; border:1.5px solid var(--texto3); flex:none; }
+  .lin.n { border-radius:16px; padding:7px 8px; }
+  .cartao { background:#fff; border-radius:8px; padding:8px; margin-bottom:6px; border:1px solid var(--divisor); }
+  .cartao.n { border-radius:20px; padding:10px; }
+  .cartao .v { font-size:18px; font-weight:700; } .cartao small { color:var(--texto3); }
+  /* folha do perfil */
+  .folha { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:16px 16px 0 0; padding:10px; box-shadow:0 -4px 16px rgba(0,0,0,.15); }
+  .folha b { font-size:12px; } .folha .l { display:flex; align-items:center; gap:6px; padding:7px 0; border-bottom:1px solid var(--divisor); }
+  .folha .l span { flex:1; } .tog { width:26px; height:15px; border-radius:8px; background:var(--acento); position:relative; } .tog::after { content:''; position:absolute; right:2px; top:2px; width:11px; height:11px; border-radius:50%; background:#fff; }
+  .tog.off { background:#C9CED8; } .tog.off::after { right:auto; left:2px; }
+  .veu { position:absolute; inset:0; background:rgba(0,0,0,.35); }
+  /* computador */
+  .pc { width:640px; height:360px; border:1px solid var(--borda); border-radius:10px; overflow:hidden; display:flex; background:var(--pagina); font-size:11px; }
+  .pc .menu { width:150px; background:#fff; border-right:1px solid var(--borda); padding:12px 8px; display:flex; flex-direction:column; gap:2px; }
+  .pc .menu .quem { display:flex; gap:6px; align-items:center; padding:4px 6px 10px; } .pc .menu .quem .bola { width:26px; height:26px; border-radius:50%; background:var(--leo); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .pc .menu .quem small { display:block; color:var(--texto3); font-size:9.5px; }
+  .pc .menu .it { padding:7px 8px; border-radius:16px; } .pc .menu .on { background:var(--act-bg); color:var(--act-fg); font-weight:600; }
+  .pc .menu .fim { margin-top:auto; color:var(--texto3); padding:7px 8px; }
+  .pc .palco { flex:1; padding:14px 18px; overflow:hidden; }
+  .pc .palco .sobre { color:var(--act-fg); font-size:10px; } .pc h4 { margin:2px 0 10px; font-size:18px; font-weight:600; }
+  .pc .duas { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+  .pc .lin { padding:7px 8px; border-radius:16px; }
+  .pc .meio { flex:1; display:flex; justify-content:center; background:#E9ECF2; }
+  .pc .meio .col { width:250px; background:var(--pagina); display:flex; flex-direction:column; border-left:1px solid var(--borda); border-right:1px solid var(--borda); }
+  .pc .meio .cab { background:var(--cab); color:#fff; padding:10px; } .pc .meio .rod { margin-top:auto; height:30px; background:var(--cab); color:rgba(255,255,255,.75); display:flex; justify-content:space-around; align-items:center; font-size:9px; }
+  .nota { font-size:12.5px; line-height:1.5; margin-top:12px; max-width:1100px; } .nota li { margin-bottom:3px; }
+  table { border-collapse:collapse; font-size:13px; background:#fff; margin-bottom:24px; } td, th { border:1px solid var(--borda); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--pagina); }
+</style>
+</head>
+<body>
+<h1>A app da criança no visual novo e no computador</h1>
+<p class="sub">O que falta da app da criança, do TAREFAS (23/12/2026): não tem o visual novo, e no computador mostra a coluna do
+telemóvel ao centro, com o resto do ecrã vazio. Duas perguntas, cada uma com uma recomendação. A criança é o Léo, no esquema Céu.
+Em todas as opções: sem orçamento, sem preços, sem saldos dos adultos — o modo criança continua a não ver dinheiro da casa.</p>
+
+<section class="q">
+<h2>1 — O visual novo: quem o liga?</h2>
+<p>O visual novo é o mesmo dos adultos: o cabeçalho claro da cor da página, com «Olá, Léo» grande; o rodapé em pílula; os
+cantos largos (24 nos cartões, 16 nas linhas). Muda o desenho, não o que se vê. A pergunta é quem o escolhe.</p>
+
+<div class="cena">
+  <div>
+    <div class="tel">
+      <div class="cab"><div class="bola">L</div><div><b>Olá, Léo</b><small>12 pontos por pagar · 8,50 € no cofre</small></div></div>
+      <div class="corpo">
+        <div class="tit">Tarefas de hoje</div>
+        <div class="lin"><i></i>Fazer a cama</div>
+        <div class="lin"><i></i>Pôr a mesa ao jantar</div>
+        <div class="lin"><i></i>Ler 20 minutos</div>
+        <div class="tit">O meu cofre</div>
+        <div class="cartao"><small>Tenho</small><div class="v">8,50 €</div></div>
+      </div>
+      <div class="rod"><span class="on">Tarefas</span><span>Compras</span><span>O Meu Cofre</span></div>
+    </div>
+    <div class="leg">Hoje — o visual de sempre</div>
+  </div>
+  <div>
+    <div class="tel">
+      <div class="cabn"><div><small>Quarta, 23/12</small><b>Olá, Léo</b></div><div class="bola">L</div></div>
+      <div class="corpo">
+        <div class="cartao n"><small>12 pontos por pagar</small><div class="v">8,50 € no cofre</div></div>
+        <div class="tit">Tarefas de hoje</div>
+        <div class="lin n"><i></i>Fazer a cama</div>
+        <div class="lin n"><i></i>Pôr a mesa ao jantar</div>
+        <div class="lin n"><i></i>Ler 20 minutos</div>
+      </div>
+      <div class="pilula"><span class="on">Tarefas</span><span>Compras</span><span>Cofre</span></div>
+    </div>
+    <div class="leg">Com o visual novo</div>
+  </div>
+  <div>
+    <div class="tel">
+      <div class="cabn"><div><small>Quarta, 23/12</small><b>Olá, Léo</b></div><div class="bola">L</div></div>
+      <div class="corpo"></div>
+      <div class="veu"></div>
+      <div class="folha"><b>O meu perfil</b>
+        <div class="l"><span>A minha figura</span>›</div>
+        <div class="l"><span>A minha cor</span>›</div>
+        <div class="l"><span>Visual novo</span><div class="tog"></div></div>
+        <div class="l" style="border:0"><span>O meu PIN</span>›</div>
+      </div>
+    </div>
+    <div class="leg">A — a linha em «O meu perfil»</div>
+  </div>
+</div>
+
+<h3 class="op">A — A criança liga-o em «O meu perfil» <span class="rec">recomendada</span></h3>
+<p class="op">Uma linha nova na folha que a bola do cabeçalho já abre, ao lado da figura, da cor e do PIN — o mesmo interruptor do
+Perfil dos adultos. Guarda-se na linha DELA em <code>preferencias</code> (o campo <code>visual</code> da 1.52.0), como a cor: a
+regra da coleção já deixa cada um escrever só a sua. Acompanha-a entre aparelhos.</p>
+<h3 class="op">B — Quem administra decide, na Gestão</h3>
+<p class="op">Um interruptor por criança na Gestão da casa. A criança não o vê. Precisa de uma regra nova no servidor (hoje ninguém
+escreve as preferências de outro) e é a única preferência que um adulto escolheria por ela.</p>
+<h3 class="op">C — Segue o de quem administra</h3>
+<p class="op">Se o dono da casa usa o visual novo, as crianças também. Sem linha nenhuma — mas a casa tem dois adultos, e se um o
+usa e o outro não, a regra fica por decidir.</p>
+</section>
+
+<section class="q">
+<h2>2 — No computador (1200 px ou mais)</h2>
+<p>Hoje a app da criança é uma coluna de 402 px ao centro do ecrã. A versão dos adultos tem menu lateral, páginas largas e botões
+compactos com o alvo de 44 (a <code>Folga</code>).</p>
+
+<h3 class="op">A — Menu lateral com as três áreas <span class="rec">recomendada</span></h3>
+<p class="op">O mesmo esqueleto dos adultos, com menos: à esquerda a bola e o nome (abre «O meu perfil»), Tarefas, Compras,
+O Meu Cofre, e «Terminar sessão» no fundo. A página usa a largura: nas Tarefas, a lista à esquerda e o cofre à direita (os pontos
+por pagar e o que tem), para a criança ver o que ganha ao fazer. Sem pesquisa no cabeçalho — fica no menu, como nos adultos.</p>
+<div class="cena">
+  <div>
+    <div class="pc">
+      <div class="menu">
+        <div class="quem"><div class="bola">L</div><div>Léo<small>O meu perfil</small></div></div>
+        <div class="it on">Tarefas</div><div class="it">Compras</div><div class="it">O Meu Cofre</div>
+        <div class="fim">Terminar sessão</div>
+      </div>
+      <div class="palco">
+        <div class="sobre">Quarta, 23/12/2026</div><h4>As minhas tarefas</h4>
+        <div class="duas">
+          <div>
+            <div class="tit">Hoje</div>
+            <div class="lin"><i></i>Fazer a cama<span style="margin-left:auto;color:var(--texto3)">2 pontos</span></div>
+            <div class="lin"><i></i>Pôr a mesa ao jantar<span style="margin-left:auto;color:var(--texto3)">3 pontos</span></div>
+            <div class="lin"><i></i>Ler 20 minutos<span style="margin-left:auto;color:var(--texto3)">2 pontos</span></div>
+            <div class="tit">Esta semana</div>
+            <div class="lin"><i></i>Arrumar o quarto<span style="margin-left:auto;color:var(--texto3)">5 pontos</span></div>
+          </div>
+          <div>
+            <div class="tit">O meu cofre</div>
+            <div class="cartao n"><small>Tenho</small><div class="v">8,50 €</div><small>12 pontos por pagar</small></div>
+            <div class="cartao n"><small>A juntar para</small><div style="font-weight:600">Bicicleta nova</div><small>8,50 € de 60,00 €</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="leg">A — a página das Tarefas a 1440</div>
+  </div>
+</div>
+
+<h3 class="op">B — A coluna do telemóvel ao centro, como hoje</h3>
+<p class="op">Nada muda: a criança usa o computador como um telemóvel grande. É o que acontece agora, e funciona — mas três quartos
+do ecrã ficam vazios, e a linha do TAREFAS fica «decidido, não se faz».</p>
+<div class="cena">
+  <div>
+    <div class="pc"><div class="meio"><div class="col">
+      <div class="cab"><b>Olá, Léo</b></div>
+      <div style="padding:8px">
+        <div class="lin"><i></i>Fazer a cama</div><div class="lin"><i></i>Pôr a mesa ao jantar</div><div class="lin"><i></i>Ler 20 minutos</div>
+      </div>
+      <div class="rod"><span>Tarefas</span><span>Compras</span><span>O Meu Cofre</span></div>
+    </div></div></div>
+    <div class="leg">B — hoje, a 1440</div>
+  </div>
+</div>
+
+<h3 class="op">C — Uma página só, sem separadores</h3>
+<p class="op">No computador cabe tudo: tarefas, cofre e o que pediu nas compras lado a lado, num ecrã só, sem menu. Mais simples de
+usar, mas é um desenho que não existe em mais lado nenhum da app, e uma lista de compras comprida empurra o resto.</p>
+
+<div class="nota"><b>O que fica igual em todas:</b><ul>
+<li>o cabeçalho e o rodapé no telemóvel (INVARIANTE #1); no computador o menu lateral faz as vezes do rodapé, como nos adultos;</li>
+<li>alvos de 44 (no computador, botões de 36 com a <code>Folga</code>);</li>
+<li>nenhuma informação de orçamento, preços ou saldos dos adultos;</li>
+<li>a criança segue o esquema e o aspeto da linha DELA em <code>preferencias</code>.</li>
+</ul></div>
+</section>
+</body>
+</html>

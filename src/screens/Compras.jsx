@@ -16,6 +16,7 @@ import IdaAsCompras from '../sheets/IdaAsCompras';
 import ProdutosEPrecos from '../sheets/ProdutosEPrecos';
 import { PorNaLista, EstaNaAltura, LinhaDosArtigos, ArtigosDaCasa } from '../ListaQueSugere';
 import { estadoDoArtigo, daIda } from '../compras-estado';
+import { useNoEcra } from '../LugarDoEcra';
 
 // A lista partilhada. O modo de loja saiu daqui para ModoCompras.jsx: era um
 // <Modal>, que no react-native-web escapa à raiz da app e tapava o rodapé.
@@ -25,7 +26,7 @@ const diaDaSemana = (k) => {
   return o ? WD[(new Date(o.y, o.m, o.d).getDay() + 6) % 7].toLowerCase() : '';
 };
 
-export default function Compras({ t, user, onModoCompras, onIda, soFolhas = false, pedido = null }) {
+export default function Compras({ t, user, onModoCompras, onIda, soFolhas = false, lugar = null, pedido = null }) {
   const st = useStore();
   const { s, set, allItems, envelopes, membros: MEMBERS, precoDe, compararLojas, removerArtigo, marcarArtigo, adiarArtigo, mudarPlanoDeCompras, corredores: seccoes } = st;
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -138,9 +139,10 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
     else if (pedido.folha === 'criar') { setNovoInicial(pedido.nome || ''); setSheetOpen(true); }
   }, [pedido]);
 
+  const noEcra = useNoEcra(soFolhas, lugar);
   return (
     <>
-      {soFolhas ? null : (<>
+      {noEcra(<>
       {/* ── A lista que sugere (22/12/2026) ──────────────────────────────────
           Desenho B de `design/compras-com-despensa.dc.html`: o campo «Pôr na
           lista» em cima, e «Está na altura» por baixo dele. Só dos adultos —
@@ -258,7 +260,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
 
           E leva uma ação: um conselho que não se pode seguir é meio conselho.
           Trocar a loja do plano é o passo que se dá a seguir a ler isto. */}
-      {!soFolhas && comparacao ? (
+      {noEcra(comparacao ? (
         <Card t={t} style={{ gap: S.md, borderLeftWidth: 4, borderLeftColor: t.state.ok }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
             <Icon name="storefront" size={22} color={t.state.okTexto} />
@@ -289,12 +291,12 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             </Pressable>
           ) : null}
         </Card>
-      ) : null}
+      ) : null)}
 
       {/* ⚠ As secções da CASA, e não a constante do `data.js`. E a comparação
           é pelo NOME: o `i.s` guardava um índice, e a partir do momento em que
           a casa pode reordenar as secções um índice aponta para outra coisa. */}
-      {!soFolhas && seccoes.map((sec) => {
+      {noEcra(seccoes.map((sec) => {
         const rows = items.filter(i => i.s === sec);
         if (!rows.length) return null;
         return (
@@ -402,14 +404,14 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             />
           </View>
         );
-      })}
+      }))}
 
       {/* ── Para a próxima ida (23/12/2026) ─────────────────────────────────
           Opção A de `design/adiar-um-artigo.dc.html`: o artigo adiado fica na
           lista, no fim, a cinzento e com o relógio no lugar do círculo. A
           LINHA traz-o de volta a esta ida; o lápis abre a folha, como nas
           outras. Ao fechar a conta volta por apanhar — o fecho limpa as marcas. */}
-      {!soFolhas && adiados.length ? (
+      {noEcra(adiados.length ? (
         <View>
           <SectionTitle t={t} icone="clock" right={
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>{plural(adiados.length, 'artigo', 'artigos')}</Text>
@@ -439,7 +441,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             </Linha>
           ))}
         </View>
-      ) : null}
+      ) : null)}
 
       {/* ⚠ Um artigo apagado não desapaga o que a casa aprendeu sobre o preço
           dele: o histórico é indexado pelo RÓTULO e não pelo id. A pergunta
@@ -482,14 +484,14 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
 
       {/* ⚠ Fora do bloco do `soFolhas`, os dois apareciam no fundo das Compras do
           desktop, repetidos — que tem os seus no cabeçalho (09/12/2026). */}
-      {soFolhas ? null : (<>
+      {noEcra(<>
         <AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} />
         <AddButton t={t} label="iniciar compras na loja" onPress={onModoCompras} />
       </>)}
 
       {/* Produtos e Preços (21/12/2026): os produtos que as faturas criaram, e
           o que a casa pagou por eles, loja a loja. Só aparece quando há. */}
-      {!soFolhas && nProdutos ? (
+      {noEcra(nProdutos ? (
         <Pressable onPress={() => setProdutosAbertos(true)} accessibilityRole="button"
           accessibilityLabel={`Produtos e preços · ${plural(nProdutos, 'produto', 'produtos')}`}
           style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: S.md,
@@ -502,12 +504,12 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
           </View>
           <Icon name="caretRight" size={18} color={t.text3} />
         </Pressable>
-      ) : null}
+      ) : null)}
       {produtosAbertos ? <ProdutosEPrecos t={t} onClose={() => setProdutosAbertos(false)} /> : null}
-      {!soFolhas && adulto ? <LinhaDosArtigos t={t} onPress={() => setArtigosAbertos(true)} /> : null}
+      {noEcra(adulto ? <LinhaDosArtigos t={t} onPress={() => setArtigosAbertos(true)} /> : null)}
       {artigosAbertos ? <ArtigosDaCasa t={t} user={user} onClose={() => setArtigosAbertos(false)} /> : null}
 
-      {!soFolhas && s.shopHistory.length ? (
+      {noEcra(s.shopHistory.length ? (
         <View>
           <SectionTitle t={t}>Histórico de Compras</SectionTitle>
           {/* Linhas planas, sem cartão — desenho C (09/09/2026).
@@ -556,7 +558,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
             })}
           </View>
         </View>
-      ) : null}
+      ) : null)}
 
       {sheetOpen ? (
         <Sheet t={t} title="Novo Artigo" sub="Acrescentar à lista de compras"

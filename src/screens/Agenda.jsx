@@ -11,10 +11,11 @@ import Sheet from '../Sheet';
 import NovoEvento from '../sheets/NovoEvento';
 import ImportarGoogle from '../sheets/ImportarGoogle';
 import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
+import { useNoEcra } from '../LugarDoEcra';
 
 // `abrir` é o id de um evento cuja folha de edição deve estar aberta à
 // chegada.
-export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, pedido = null, dia = null, onDia = null }) {
+export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto, soFolhas = false, lugar = null, pedido = null, dia = null, onDia = null }) {
   const { s, allEvents, membros: MEMBERS, podeVerEvento, podeEditarEvento, contasNaAgenda, diasDaCasaPara } = useStore();
   const [camadasAberta, setCamadasAberta] = useState(false);
   // O ano letivo a abrir já no formulário (o aviso do Painel, no computador).
@@ -225,9 +226,10 @@ export default function Agenda({ t, user, abrir, abrirImportar, onImportarAberto
     else if (pedido.folha === 'camadas') { setCamadasAno(pedido.ano || null); setCamadasAberta(true); }
   }, [pedido]);
 
+  const noEcra = useNoEcra(soFolhas, lugar);
   return (
     <>
-      {soFolhas ? null : (<>
+      {noEcra(<>
       <Card t={t} style={{ gap: S.lg }}>
         <Pressable onPress={() => setOpen(v => !v)} accessibilityRole="button"
           accessibilityLabel={open ? 'Ver semana' : 'Ver mês'}

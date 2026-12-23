@@ -113,7 +113,7 @@ describe('alterar os limites a partir do Dinheiro', () => {
 
   test('no computador: a ação da secção Envelopes', () => {
     const d = ler('src/desktop/Desktop.jsx');
-    expect(d).toMatch(/function DinheiroDesktop\(\{ t, user, onEquip, onGestao \}\)/);
+    expect(d).toMatch(/function DinheiroDesktop\(\{ t, user, onEquip, onGestao, pedirNoEcra \}\)/);
     expect(d).toMatch(/acao=\{admin && onGestao \? <Ligacao t=\{t\} label="Alterar os limites" onPress=\{\(\) => onGestao\('envelopes'\)\} \/> : null\}/);
   });
 

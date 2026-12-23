@@ -576,9 +576,10 @@ oferece o que ele recusaria.
 # 9. Acrescentos de 03/12 a 06/12/2026 (versões 1.15.0 a 1.17.0)
 
 ## 9.1 O visual novo (1.15.0)
-- Liga-se no Perfil, por cada um («Aparência» → «Visual novo»), e fica **neste aparelho**
-  (`visualByUser`, local): a coleção `preferencias` não tem campo para ele. O visual de sempre
-  continua a ser o predefinido.
+- Liga-se no Perfil, por cada um («Aparência» → «Visual novo»), e **acompanha a pessoa entre
+  aparelhos** desde a 1.52.0: `preferencias.visual` — `novo` ou `sempre`. Vazio é «ainda não
+  escolheu neste servidor», e aí o aparelho fica com o que tinha e sobe-o. Até à 1.51 ficava só
+  no aparelho. O visual de sempre continua a ser o predefinido.
 - Ligado, o tema leva `t.novo`, e é por aí que a app toda muda — os ecrãs são o mesmo código.
 - **Início**: abre com o «Agora» — o evento de hoje a decorrer (até uma hora depois da hora de
   início, porque os eventos não têm fim) ou o próximo, com quanto falta — e dois números: o que
@@ -639,10 +640,11 @@ oferece o que ele recusaria.
   corta-se para caber; o que não cabe é «+N». Tocar num dia abre a semana dele. A escolha fica
   guardada no computador, não na casa.
 - Ao rodar o tablet ou estreitar a janela (1.50.0), a pessoa escolhida e o dia da Agenda passam de
-  um ecrã ao outro. Uma folha aberta ainda se fecha ao trocar.
+  um ecrã ao outro. E desde a 1.52.0 uma folha aberta também, com o que se escreveu nela.
 - Os ecrãs desktop (`src/desktop/Desktop.jsx`) leem a mesma loja que os do telemóvel, e as ações
   abrem as MESMAS folhas: cada ecrã do telemóvel monta-se com `soFolhas` (só as folhas) e o
-  `pedido` diz qual abrir. O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.
+  `pedido` diz qual abrir. Desde a 1.52.0 as Tarefas, a Agenda, as Compras e o Dinheiro montam-se
+  UMA vez, na raiz da app, e a página do computador pede-lhes as folhas (`pedirNoEcra`). O «Precisa de Si» é a mesma função (`precisaDeSi`) nos dois.
 - As vistas de ecrã inteiro (Saúde, Equipamentos, Gestão, Documentação…) abrem no lugar do
   conteúdo, até 760 px, com a seta de voltar; a pesquisa abre por baixo do Início.
 - O «voltar» e o «avançar» do navegador andam pelos ecrãs da app (1.19.1): cada mudança de

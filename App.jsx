@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, TextInput, useColorScheme, StatusBar, Modal, Image } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Font from 'expo-font';
@@ -9,12 +9,15 @@ import { buildTheme, onChrome, chromeLine, S, R, FONT, elev, LARGURA_APP } from 
 import Icon, { Marca } from './src/Icon';
 import { AvatarDeCabecalho, Tap, MarcaDeAgua, Avatar, avatarDe } from './src/ui';
 import { AcaoDoEcra } from './src/AcaoDoEcra';
+import { criarLugar, Lugar } from './src/LugarDoEcra';
+import { Compacto } from './src/densidade';
+import { CaminhoDaPagina } from './src/desktop/Migalhas';
 import { FEM, DE } from './src/data';
 import { EUR, dayLabel, TODAY, TODAY_KEY, atualizarHoje, semanaDeHoje, plural,
          chaveRelativa, agoraNaApp } from './src/format';
 import { RAIO } from './src/visual-novo';
 import { useIsDesktop } from './src/desktop/useIsDesktop';
-import DesktopShell from './src/desktop/Desktop';
+import DesktopShell, { caminhoDaCasca } from './src/desktop/Desktop';
 import Login from './src/screens/Login';
 import Inicio from './src/screens/Inicio';
 import Dinheiro from './src/screens/Dinheiro';
@@ -107,6 +110,10 @@ const TABS = [
     sub: (ctx) => ctx.semana.intervalo },
 ];
 
+// O registo da ação do ecrã quando ela não se mostra: uma função que nada faz,
+// e não `null` — com `null` o `useAcaoDoEcra` desenhava o botão no sítio.
+const semAcao = () => {};
+
 function Shell() {
   const { s, set, importGoogleEvents, idsGoogleDaCasa, remaining, allEvents, allTasks, allItems,
           canSeeHealth, healthOf, docsOf, allEquip, contratosDaCasa, contasDoMes, membros: MEMBERS, nomeDaCasa,
@@ -121,6 +128,16 @@ function Shell() {
   const [quem, setQuem] = useState(null);
   const [diaDaAgenda, setDiaDaAgenda] = useState(null);
   useEffect(() => { setQuem(null); setDiaDaAgenda(null); }, [user]);
+  // As folhas atravessam os 1200 px (1.52.0, opção B do mesmo desenho). O ecrã
+  // do separador monta-se UMA vez, aqui na raiz (`src/LugarDoEcra.jsx`): no
+  // telemóvel entrega o conteúdo ao `lugarDoEcra`, que se desenha na área que
+  // rola; no computador só desenha as folhas, e a página pede-as. O pedido e o
+  // «abrir» de quem pede levam o separador, para um ecrã que chega não abrir a
+  // folha que se pediu ao que saiu.
+  const lugarDoEcra = useMemo(criarLugar, []);
+  const [pedidoDoEcra, setPedidoDoEcra] = useState(null);
+  const [abrirNoEcra, setAbrirNoEcra] = useState(null);
+  useEffect(() => { setPedidoDoEcra(null); setAbrirNoEcra(null); }, [tab, user]);
   // A pesquisa global (13/09/2026, opção A de design/pesquisa-global.dc.html):
   // `null` é «fechada»; uma string é o que está escrito no campo do cabeçalho
   // do Início, mesmo vazia. Enquanto estiver aberta, o conteúdo do Início são os
@@ -1003,13 +1020,45 @@ function Shell() {
     </>
   );
 
+  // ── O ecrã do separador, montado uma vez (1.52.0) ──────────────────────
+  // O MESMO elemento, no MESMO lugar da árvore, nos dois ramos de baixo: é o
+  // segundo filho do fragmento que cada um devolve. Por isso uma folha aberta
+  // — e o que se escreveu nela — atravessa os 1200 px. No computador leva o
+  // caminho e os botões compactos da casca, que as folhas leem; a casca só os
+  // dá a quem está dentro dela. A ação do ecrã só existe no telemóvel, e não
+  // por cima de uma vista de ecrã inteiro.
+  const irParaNoComputador = (k) => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(k); };
+  const comAcao = !isDesktop && !V && tab !== 'inicio';
+  const folhasDoEcra = (
+    <Compacto.Provider value={isDesktop}>
+    <CaminhoDaPagina.Provider value={isDesktop
+      ? caminhoDaCasca({ tab, quem, vista: V, caminho: caminhoDasVistas, pesquisa, irPara: irParaNoComputador }) : null}>
+    <AcaoDoEcra.Provider value={comAcao ? setAcaoDoEcra : semAcao}>
+      {Screen ? <Screen key={tabDoEcra} t={t} user={user} go={setTab} onEquip={() => setEquip(true)}
+          onGestao={(aba) => { fecharVistas(); setGestao(aba || true); }}
+          onModoCompras={() => setLoja(true)}
+          onIda={() => setIda(true)}
+          soFolhas={isDesktop} lugar={isDesktop ? null : lugarDoEcra}
+          pedido={pedidoDoEcra && pedidoDoEcra.tab === tabDoEcra ? pedidoDoEcra : null}
+          abrir={(abrirNoEcra && abrirNoEcra.tab === tabDoEcra ? abrirNoEcra.id : null)
+            || (abrirNoTab && abrirNoTab.tab === tab ? abrirNoTab.id : null)}
+          abrirImportar={tab === 'agenda' && importarNaAgenda}
+          onImportarAberto={() => setImportarNaAgenda(false)}
+          quem={quem} onQuem={setQuem} dia={diaDaAgenda} onDia={setDiaDaAgenda} /> : null}
+    </AcaoDoEcra.Provider>
+    </CaminhoDaPagina.Provider>
+    </Compacto.Provider>
+  );
+
   // ── A versão desktop ───────────────────────────────────────────────────
   // Só a partir de 1200 px no navegador. Abaixo disso, o de sempre, ao píxel.
   if (isDesktop) {
-    return (
+    return (<>
       <DesktopShell t={t} user={user} tab={tab} vista={V} caminho={caminhoDasVistas} membros={MEMBERS} nomeDaCasa={nomeDaCasa}
         quem={quem} setQuem={setQuem} diaDaAgenda={diaDaAgenda} onDiaDaAgenda={setDiaDaAgenda}
-        irPara={(k) => { setAbrirNoTab(null); setPesquisa(null); fecharVistas(); setTab(k); }}
+        pedirNoEcra={(p) => setPedidoDoEcra({ ...p, tab })}
+        abrirNaFolha={(id) => { setAbrirNoEcra(null); setTimeout(() => setAbrirNoEcra({ tab, id }), 0); }}
+        irPara={irParaNoComputador}
         onPerfil={() => { setPesquisa(null); fecharVistas(); setPerfil(true); }}
         pesquisa={pesquisa} setPesquisa={(v) => setPesquisa(v || null)}
         resultados={pesquisa ? <Resultados t={t} termo={pesquisa} itens={indice}
@@ -1023,7 +1072,8 @@ function Shell() {
         onGestao={(aba) => { fecharVistas(); setGestao(aba || true); }}
         abrirImportar={tab === 'agenda' && importarNaAgenda} onImportarAberto={() => setImportarNaAgenda(false)}
         sobreposicoes={sobreposicoes} />
-    );
+      {folhasDoEcra}
+    </>);
   }
 
   const LARGURA_MAX = LARGURA_APP;
@@ -1034,7 +1084,7 @@ function Shell() {
   //   scroll  flex: 1, minHeight: 0
   //   footer  flex: none   ← último filho da raiz, sempre
   // Se um ecrã precisar de mais espaço, encolhe o conteúdo, não o rodapé.
-  return (
+  return (<>
     <View style={{ flex: 1, backgroundColor: t.page,
       width: '100%', maxWidth: LARGURA_MAX, marginHorizontal: 'auto' }}>
       <StatusBar barStyle={novo && !dark ? 'dark-content' : 'light-content'} />
@@ -1361,14 +1411,9 @@ function Shell() {
                   pedidoDeLimpeza={pedidoParaMim} onPedidoDeLimpeza={abrirPedidoDeLimpeza}
                   onLigarAgenda={ligarAgenda}
                   visualNovo={novo} />
-              : <Screen t={t} user={user} go={setTab} onEquip={() => setEquip(true)}
-                  onGestao={(aba) => { fecharVistas(); setGestao(aba || true); }}
-                  onModoCompras={() => setLoja(true)}
-                  onIda={() => setIda(true)}
-                  abrir={abrirNoTab && abrirNoTab.tab === tab ? abrirNoTab.id : null}
-                  abrirImportar={tab === 'agenda' && importarNaAgenda}
-                  onImportarAberto={() => setImportarNaAgenda(false)}
-                  quem={quem} onQuem={setQuem} dia={diaDaAgenda} onDia={setDiaDaAgenda} />}
+              // O conteúdo do ecrã do separador — que se monta na raiz, com as
+              // folhas (`folhasDoEcra`, mais abaixo), e o entrega aqui.
+              : <Lugar lugar={lugarDoEcra} />}
         </AcaoDoEcra.Provider>
         </ScrollView>
         )}
@@ -1473,7 +1518,8 @@ function Shell() {
       {/* Perfil sheet */}
       {sobreposicoes}
     </View>
-  );
+    {folhasDoEcra}
+  </>);
 }
 
 export default function App() {

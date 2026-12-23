@@ -55,7 +55,7 @@ describe('o limiar', () => {
     const primeiroReturn = app.indexOf('if (booting || !fontsReady) {');
     expect(hook).toBeGreaterThan(0);
     expect(hook).toBeLessThan(primeiroReturn);
-    expect(app).toMatch(/if \(isDesktop\) \{\n\s+return \(\n\s+<DesktopShell /);
+    expect(app).toMatch(/if \(isDesktop\) \{\n\s+return \(<>\n\s+<DesktopShell /);
   });
 });
 
@@ -193,7 +193,7 @@ describe('o desenho calmo do desktop (1.20.0, design/simulador-desktop-calmo.dc.
   });
   it('⚠ os dois botões tracejados das Compras não aparecem no desktop', () => {
     const c = fs.readFileSync(path.join(__dirname, '..', 'src/screens/Compras.jsx'), 'utf8');
-    expect(c).toMatch(/\{soFolhas \? null : \(<>\n\s+<AddButton t=\{t\} label="acrescentar artigo"/);
+    expect(c).toMatch(/\{noEcra\(<>\n\s+<AddButton t=\{t\} label="acrescentar artigo"/);
   });
 });
 

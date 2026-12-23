@@ -170,6 +170,9 @@ const CAMPOS = [
   ['produtos', 'ainda_ha_em', { type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }],
   // Arrumar os artigos da casa (22/12/2026): o dia em que um artigo se tirou.
   ['produtos', 'fora_em', { type: 'text', max: 10, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' }],
+  // O visual novo acompanha a pessoa entre aparelhos (23/12/2026). Vazio é
+  // «ainda não escolheu»: o aparelho fica com o seu e sobe-o.
+  ['preferencias', 'visual', { type: 'select', values: ['novo', 'sempre'], maxSelect: 1 }],
 ];
 
 // As coleções que nasceram depois da base. A definição é a MESMA do

@@ -1299,6 +1299,13 @@ await criar({
     // escolar. É de cada um, como o esquema de cor. Nasce também na tabela
     // `CAMPOS` e na migração 1793500000.
     json('agenda_camadas', { maxSize: 500 }),
+    // O visual novo (23/12/2026), que acompanha a pessoa entre aparelhos.
+    // `novo` ou `sempre`; VAZIO é «ainda não escolheu neste servidor» — e aí o
+    // aparelho fica com o que tinha e sobe-o. Um booleano não sabia dizer isto:
+    // o `false` de quem nunca escolheu apagava o visual novo de quem o tinha
+    // ligado no telemóvel. Nasce também na tabela `CAMPOS` e na migração
+    // 1794400000.
+    sel('visual', ['novo', 'sempre']),
   ],
   indexes: ['CREATE UNIQUE INDEX idx_pref_membro ON preferencias (membro)'],
   // As preferências são de cada um e de mais ninguém.

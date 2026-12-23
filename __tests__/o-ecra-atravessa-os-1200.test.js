@@ -129,7 +129,7 @@ describe('a raiz da app guarda os dois, e passa-os aos dois ecrãs', () => {
     expect(desk).not.toMatch(/const \[quem, setQuem\] = useState\(null\);/);
   });
   it('o telemóvel recebe-os', () => {
-    expect(app).toMatch(/quem=\{quem\} onQuem=\{setQuem\} dia=\{diaDaAgenda\} onDia=\{setDiaDaAgenda\} \/>\}/);
+    expect(app).toMatch(/quem=\{quem\} onQuem=\{setQuem\} dia=\{diaDaAgenda\} onDia=\{setDiaDaAgenda\} \/> : null\}/);
   });
   it('o computador abre na semana e no mês do dia, e marca-o', () => {
     expect(desk).toMatch(/useState\(diaInicial \? semanasEntre\(hojeD, diaInicial\) : 0\)/);

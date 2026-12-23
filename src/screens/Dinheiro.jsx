@@ -20,6 +20,7 @@ import IrsDoAno, { anoDoIrs } from '../sheets/IrsDoAno';
 import LerFatura from '../LerFatura';
 import { prazoDoIrs } from '../fatura-qr';
 import { estadoDaConta, totalDasContas } from '../contas-fixas';
+import { useNoEcra } from '../LugarDoEcra';
 
 // ⚠ O `NumField` mudou-se para o `ui.jsx`, e continua a ser importado daqui
 // para quem o leia por este nome. Vivia neste ecrã e era o controlo partilhado
@@ -34,7 +35,7 @@ export { NumField } from '../ui';
 // Saiu com as outras duas formas de escolher um envelope.)
 
 
-export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false, pedido = null }) {
+export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false, lugar = null, pedido = null }) {
   const st = useStore();
   const { s, set, envelopes, budget, spent, remaining, mesAberto, allEquip, isAdmin, membros: MEMBERS, adultos, criancas, acerto, acertado, pagarAcerto, oNome, aoNome, moverEntreEnvelopes, registarDespesa,
           abrirMes, fecharMes, metas, reforcarMeta, apagarMeta, kidPts, pontosNasTarefas,
@@ -254,9 +255,10 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedido]);
 
+  const noEcra = useNoEcra(soFolhas, lugar);
   return (
     <>
-      {soFolhas ? null : (<>
+      {noEcra(<>
       {/* Sem título de secção — na referência 05 este cartão abre o ecrã. A
           linha da direita dizia só «de 1770,00 €»; falta-lhe o gasto, que é o
           número que explica o disponível. */}

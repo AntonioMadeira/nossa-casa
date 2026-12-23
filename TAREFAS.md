@@ -87,7 +87,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   - [x] **Na casa:** a migração 1793600000 está no servidor, e o `acrescentar-campos.mjs` por túnel de 22/12/2026 conferiu os campos sem nada a fazer
 - **1.29.0** — fatura pelo código QR, IRS por pessoa e escola/feriados na Agenda (`design/fatura-irs-escola.dc.html`; decisão de 21/12: «avança com a mistura que recomendaste» — B, C com o prazo do D, A). `src/fatura-qr.js` e `src/calendario-da-casa.js` puros, com 32 provas em `__tests__/fatura-irs-escola.test.js`; `src/LerFatura.jsx` (o `jsqr` no navegador), `src/sheets/IrsDoAno.jsx`, `src/sheets/CamadasDaAgenda.jsx`. Servidor: sete campos em `despesas` (com a âncora do `pessoa_irs`), `nifs_membros`, `irs_confirmadas` e `preferencias.agenda_camadas` — criar, acrescentar e migração 1793500000 —, 34 provas em `provar-irs.mjs`, quatro ataques novos nas relações ancoradas, e os NIF no «Começar de Zero».
   - [x] **Na casa:** os 8 campos, 2 coleções e 1 regra — pela migração 1793500000, no reinício de 21/12; o `acrescentar-campos.mjs` por túnel conferiu e não teve nada a fazer
-  - [ ] Confirmar as datas do calendário escolar 2026/27 no Diário da República (Despacho n.º 10430/2026); outras fontes dão o Natal até 31/12
+  - [x] Confirmar as datas do calendário escolar 2026/27 no Diário da República (Despacho n.º 10430/2026) — feito na 1.31.0; esta linha ficou por marcar até 23/12/2026
   - [x] Ler o código de um PDF — feito na 1.31.0 (21/12/2026): a primeira, a última e a segunda página desenham-se com o pdf.js e o código procura-se nelas (`src/ler-pdf.js`, guarda `a-fatura-le-se-de-um-pdf`). Esta linha ficou por marcar até 23/12
 - **1.28.0** — «Digitalizar» (`design/digitalizar-documento.dc.html`; decisão de 15/12: avança, ao lado do «Fotografar», em «Documento» por omissão). `src/digitalizar-imagem.js` é puro e provado em Node: a homografia, a folha encontrada como a maior mancha clara (Otsu, a maior região ligada, o contorno convexo e o quadrilátero de maior área), o endireitar bilinear com uma margem de 0,8 % para dentro, o modo «Documento» (limiar adaptativo por imagem integral, com o valor absoluto nas manchas escuras) e o PDF escrito à mão (um JPEG por página, `DCTDecode`). `src/Digitalizar.jsx` é a folha: a câmara ao vivo (`getUserMedia`), a deteção três vezes por segundo, a fotografia que se tira sozinha com a folha parada, os cantos de 44 com lupa, «Rodar», «Outra página» (até 10) e o PDF em `data:`. Só na web e só onde se aceita PDF (saúde, fatura, contrato). Sem OpenCV — o desenho previa-o (~9 MB e WebAssembly). Guarda `digitalizar` (25 provas). Provado na demonstração com uma câmara falsa do Chrome (uma folha de lado numa mesa) e o PDF aberto pelo `pdfinfo`/`pdftoppm` da VPS
   - [x] **No nginx:** `Permissions-Policy` passa de `camera=()` a `camera=(self)` — está no servidor (conferido a 22/12/2026). Sem isso o navegador recusa a câmara ao vivo, e «Digitalizar» oferece a câmara do telemóvel e a galeria, que seguem para os mesmos cantos
@@ -127,13 +127,15 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
   modo de relatório; VPS actualizada.
 
 ### Por fazer
-- [ ] **Avisos B — notificações da própria app** (push): serviço de envio na VPS, chaves VAPID,
-      registo de cada telemóvel, app instalável. Decidido usar primeiro os avisos pela Google.
+- [—] **Avisos B — notificações da própria app** (push): serviço de envio na VPS, chaves VAPID,
+      registo de cada telemóvel, app instalável. **Decidido a 23/12/2026: não é para fazer** — os
+      avisos vão pela Google.
 - [x] **Cópias no Google Drive**: sobem cifradas todas as noites às 03:30 e ficam 30 dias
       (confirmado a 02/12/2026: a de 02/12 descarregada de volta é igual à original). A chave de
       cifra está guardada também fora da VPS, num gestor de palavras-passe do dono da casa.
-- [ ] **Correio**: a TransIP bloqueia o SMTP de saída — pedir à Amen que o levante. O resto está
-      configurado (Gmail, remetente geral@anossacasa.app, SPF).
+- [—] **Correio**: a TransIP bloqueia o SMTP de saída — pedir à Amen que o levante. O resto está
+      configurado (Gmail, remetente geral@anossacasa.app, SPF). **Decidido a 23/12/2026: não é para
+      fazer.**
 - [x] **CSP**: obrigatória desde 22/12/2026. Antes ensaiou-se a app inteira com ela obrigatória
       (fatura em PDF, câmara, pré-visualização, telemóvel e computador): zero bloqueios. Cópia da
       configuração anterior em `/root/seguranca.conf.antes-csp-20261222-233535`.
@@ -144,10 +146,14 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **Provas do servidor todas verdes** (22/12/2026): 46 ficheiros, 898 provas. As 3 da agenda
       não precisavam de credencial verdadeira — o `/ligar` só monta o endereço; a prova põe um
       cliente Google inventado quando o servidor não tem nenhum, e repõe-no no fim.
-- [ ] **O resumo diário**: a preferência guarda-se, mas nada o envia.
-- [ ] **Desktop — o que ficou de fora**: uma folha aberta fecha-se ao atravessar os 1200 px, com o
-      que se escreveu (opção B de `design/o-ecra-atravessa-os-1200.dc.html`: as folhas montadas uma
-      vez, na raiz); a app da criança não tem versão desktop.
+- [—] **O resumo diário**: a preferência guarda-se, mas nada o envia. **Decidido a 23/12/2026: não é
+      para fazer** (dependia do correio).
+- [x] **Uma folha aberta atravessa os 1200 px, com o que se escreveu** (1.52.0, opção B de
+      `design/o-ecra-atravessa-os-1200.dc.html`): o ecrã do separador (Tarefas, Agenda, Compras,
+      Dinheiro) monta-se uma vez, na raiz da app; no telemóvel entrega o conteúdo a um lugar dentro da
+      área que rola (`src/LugarDoEcra.jsx`), no computador só desenha as folhas e a página pede-as.
+      Guarda `a-folha-atravessa-os-1200`; medido no navegador nos dois sentidos.
+- [ ] **A app da criança no computador**: não tem versão desktop.
 - [x] **O filtro de pessoa e o dia da Agenda atravessam os 1200 px** (1.50.0, opção A de
       `design/o-ecra-atravessa-os-1200.dc.html`): vivem na raiz da app, ao lado do separador. A
       página já ficava — esta linha dizia que se perdia, e não se perdia.
@@ -155,8 +161,10 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
       com `design/botoes-em-pilula-no-computador.dc.html` (opção A). Não era uma falha: é a regra
       de 07/09/2026, uma forma só para tudo o que se toca, nos dois aparelhos. Num botão de 36 a
       pílula seria canto 18 — 2 px —, e a pílula só nos botões punha duas formas lado a lado.
-- [ ] **Visual novo — o que falta**: a app da criança não o tem; a escolha não acompanha a pessoa
-      entre aparelhos (precisa de um campo em `preferencias`).
+- [x] **O visual novo acompanha a pessoa entre aparelhos** (1.52.0): `preferencias.visual` — `novo`
+      ou `sempre`; vazio é «ainda não escolheu», e o aparelho sobe o que tinha. Criar, acrescentar e
+      migração 1794400000. Guarda `o-visual-acompanha-a-pessoa`.
+- [ ] **Visual novo — o que falta**: a app da criança não o tem.
 - [x] **Os campos no visual novo têm o canto dos botões** (1.48.0, opção A de
       `design/cantos-dos-campos-no-visual-novo.dc.html`): `raioDoCampo(t)` em 77 campos de 32
       ficheiros; guarda `o-campo-tem-o-canto-do-botao`.
@@ -922,5 +930,5 @@ uma consulta a sério, porque não há onde escrever o nome.
 4. **Baixa (UI/UX Polish):**
    - [x] Paginação
    - [x] Confirmações de delete
-   - [ ] Resumo diário — a preferência existe, o envio não (ver «Por fazer», no topo)
+   - [—] Resumo diário — a preferência existe, o envio não; decidido a 23/12/2026 que não é para fazer
 

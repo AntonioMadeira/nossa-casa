@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.51.1';
+export const APP_VERSION = '1.52.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -161,9 +161,9 @@ export const AREAS = [
     faz: [
       'O avatar: dezasseis figuras, a cor do perfil, ou a fotografia da conta Google',
       'O aspeto claro ou escuro e o esquema de cor — cada membro escolhe o seu',
-      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões, linhas, todos os botões e campos de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil, e fica neste aparelho',
+      'O visual novo, experimental, em toda a app: o cabeçalho claro com o título grande, o rodapé em pílula com o «+» ao lado, cartões, linhas, todos os botões e campos de cantos largos, a agenda em fio, os envelopes em mosaico, e o Início a abrir com o «Agora» e o que pode gastar hoje. Liga-se e desliga-se no Perfil, e acompanha cada um de aparelho em aparelho',
       'Os avisos das tarefas: 1 h, 2 h, 3 h, 6 h, 12 h ou 1 dia antes — chegam pela app do Google Calendar',
-      'A preferência do resumo diário guarda-se, mas a app ainda não o envia',
+      'A preferência do resumo diário guarda-se, mas a app não o envia',
       'Repor os dados de demonstração ou começar de zero — com a confirmação de todos os administradores, que o servidor exige; no «Começar de Zero» cada um confirma no seu telemóvel, pelo «Precisa de Si»',
     ] },
 
@@ -197,6 +197,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.52.0', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'Uma folha aberta já não se fecha ao rodar o tablet ou ao estreitar a janela do navegador: a nova tarefa, o evento, a despesa ou o artigo que se estava a escrever passam do ecrã do computador ao do telemóvel, e de volta, abertos e com o que já lá estava escrito' },
+  { v: '1.52.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'O visual novo acompanha cada um de aparelho em aparelho: ligado no telemóvel, aparece também no tablet e no computador. Quem já o tinha ligado num aparelho não precisa de fazer nada — a escolha sobe sozinha da primeira vez' },
   { v: '1.51.1', d: '23/12/2026', k: 'corrigido', a: 'Agenda', t: 'No mês da Agenda, no computador, as férias da escola levam o capelo e os feriados a bandeira, como na semana e no telemóvel — antes liam-se todos como feriados. Num dia com feriado e férias aparecem os dois, o feriado primeiro: o Natal deixou de ficar escondido no «+1»' },
   { v: '1.51.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'Os cantos ficaram todos iguais. No visual novo, as confirmações têm os cantos largos das folhas (24), e os avisos, as miniaturas e as caixas dentro dos cartões os das linhas (16). No computador, os blocos, os dias e o «Agendar» da Agenda passaram a 16, como o resto. O visual de sempre não muda' },
   { v: '1.50.0', d: '23/12/2026', k: 'corrigido', a: 'Agenda', t: 'Ao rodar o tablet ou estreitar a janela do navegador, a app troca o ecrã do computador pelo do telemóvel — e perdia a pessoa escolhida e o dia da Agenda. Agora passam de um ecrã ao outro: o «Quem» do menu lateral é o filtro das Tarefas no telemóvel, e o dia escolhido abre na Agenda do outro lado. Uma folha aberta continua a fechar-se ao trocar' },

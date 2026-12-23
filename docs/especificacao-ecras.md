@@ -634,7 +634,9 @@ dos componentes que já existiam — nenhum valor novo no `theme.js`.
 
 ### O visual novo (1.15.0) — `design/nova-casa.dc.html`
 Liga-se no Perfil, linha «Visual novo» (ícone `visual`, um mosaico de quatro caixas; `Toggle` à
-direita, a linha não é tocável). Com ele ligado, o tema leva `t.novo` e:
+direita, a linha não é tocável). O subtítulo, ligado, diz «Ligado em todos os seus aparelhos»: a
+escolha vive em `preferencias.visual` (1.52.0) e acompanha a pessoa. Com ele ligado, o tema leva
+`t.novo` e:
 - **Cabeçalho**: fundo `page`; subtítulo de 13 px em `actFg`; título de 28 px a 700 em `text1`
   (22 nas vistas de ecrã inteiro, com a seta de voltar); lupa no Início; avatar de 44 na cor do
   membro. Continua a ser o primeiro filho da raiz.
@@ -794,8 +796,15 @@ O que se afasta dela, e porquê:
   separador, e não se guardam. O «Quem» do menu lateral é o filtro das bolas das Tarefas do
   telemóvel (`null` é «Todos»). O dia escolhido no telemóvel é o dia marcado no computador, que
   abre na semana e no mês dele; no telemóvel, um dia fora da semana de hoje abre o «Ver mês»
-  nesse mês. As setas do computador limpam-no. Recomeçam a `null` quando muda quem entrou. Uma
-  folha aberta continua a fechar-se ao trocar de ecrã (opção B, por decidir).
+  nesse mês. As setas do computador limpam-no. Recomeçam a `null` quando muda quem entrou.
+- **Uma folha aberta atravessa os 1200 px** (1.52.0, opção B do mesmo desenho): o ecrã do
+  separador (Tarefas, Agenda, Compras, Dinheiro) monta-se UMA vez, na raiz da app, como segundo
+  filho do fragmento que os dois ramos devolvem — por isso nunca desmonta ao trocar. No telemóvel
+  entrega o conteúdo a um lugar (`src/LugarDoEcra.jsx`: `useNoEcra`, `<Lugar>`) que se desenha
+  dentro da área que rola, entre o cabeçalho e o rodapé (INVARIANTE #1); no computador desenha só
+  as folhas, e a página pede-as com `pedirNoEcra` e `abrirNaFolha`. As folhas levam o caminho e os
+  botões compactos da casca (`caminhoDaCasca`, `Compacto`). A ação do ecrã só se regista no
+  telemóvel e fora das vistas de ecrã inteiro. Guarda: `a-folha-atravessa-os-1200`.
 - **Logotipo no menu lateral** (1.20.2): o ícone da app num quadrado de 40 com canto de 9 (desde a 1.33.5 — 22 % do lado,
   a proporção do ícone de app; era `RAIO_LINHA`, 16, e lia-se quase um círculo) e fundo `#001529` (o do `app.json`, nunca a cor do esquema), a `Marca` de 32 por dentro; ao lado,
   «Nossa Casa» a 20/500 e «Família …» a 12/600 em `text3`.

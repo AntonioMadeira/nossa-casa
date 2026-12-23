@@ -1014,6 +1014,9 @@ export async function puxarCasa() {
     },
     // As camadas da Agenda (21/12/2026). Sem linha, ficam as por omissão.
     camadas: minhaPref.agenda_camadas && typeof minhaPref.agenda_camadas === 'object' ? minhaPref.agenda_camadas : null,
+    // O visual novo (23/12/2026): `novo`, `sempre`, ou `null` — «ainda não
+    // escolheu neste servidor», e aí o aparelho fica com o seu e sobe-o.
+    visual: minhaPref.visual === 'novo' || minhaPref.visual === 'sempre' ? minhaPref.visual : null,
   } : null;
 
   // O mês, na forma da loja. O `monthLimits` é o `limites` da linha — um objeto
@@ -1868,7 +1871,7 @@ export async function alterarMes(idNoServidor, campos) {
 // Os valores do `aspeto` são os MESMOS dos dois lados — `claro`, `escuro`,
 // `sistema` — e por isso não há tabela de tradução. Se um dia divergirem, é
 // aqui que a tradução entra, e não em dois sítios.
-export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoAtivo, resumoHora, avisoPrazoDias, avisosTarefas, agendaCamadas }) {
+export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoAtivo, resumoHora, avisoPrazoDias, avisosTarefas, agendaCamadas, visual }) {
   if (!ligado() || !membro) return { pendente: true };
   const linha = { membro };
   if (esquemaCor !== undefined) linha.esquema_cor = Number(esquemaCor) || 0;
@@ -1879,6 +1882,9 @@ export async function preferenciasDoMembro({ membro, esquemaCor, aspeto, resumoA
   if (avisosTarefas !== undefined) linha.avisos_tarefas = Array.isArray(avisosTarefas) ? avisosTarefas : [];
   // As camadas da Agenda (21/12/2026): feriados nacionais, municipal, escola.
   if (agendaCamadas !== undefined) linha.agenda_camadas = agendaCamadas || {};
+  // O visual novo (23/12/2026): `novo` ou `sempre`, nunca vazio — vazio é
+  // «ainda não escolheu», e quem escreve já escolheu.
+  if (visual !== undefined) linha.visual = visual === 'novo' ? 'novo' : 'sempre';
 
   // ⚠ Direto, sem fila. Uma preferência é um ESTADO, não um movimento: duas
   // escritas fora de ordem deixavam a antiga a ganhar, e a fila só sabe criar.

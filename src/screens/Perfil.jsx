@@ -205,7 +205,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
               tocou (erro #6 da lista do CLAUDE.md). */}
           <Row t={t} icon="visual" title="Visual novo"
             sub={s.visualByUser?.[user]
-              ? 'Ligado neste aparelho · desligue para voltar ao de sempre'
+              ? 'Ligado em todos os seus aparelhos · desligue para voltar ao de sempre'
               : 'Experimental · rodapé em pílula e um Início com o «Agora»'}
             right={<Toggle t={t} on={!!s.visualByUser?.[user]} label="Visual novo"
               onPress={() => mudarPreferencia(user, { visual: !s.visualByUser?.[user] })} />}

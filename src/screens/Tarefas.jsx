@@ -14,6 +14,7 @@ import NovaTarefa from '../sheets/NovaTarefa';
 import { Passos, Notas, QuemVe, contaDosPassos, podemFazer } from '../sheets/PartesDaTarefa';
 import FiltroDeMembros, { EscolherPessoa } from '../FiltroDeMembros';
 import { useAcaoDoEcra } from '../AcaoDoEcra';
+import { useNoEcra } from '../LugarDoEcra';
 
 // Urgência: a caixa do número leva a cor, e a lista ordena-se por ela.
 // A forma acompanha a cor — cheia, tracejada, contorno — para não depender do matiz.
@@ -38,7 +39,7 @@ export const URG = [
 
 // `abrir` é o id de uma tarefa cuja folha de gestão deve estar aberta à
 // chegada — é o que faz uma tarefa tocada no Início levar àquela tarefa.
-export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = null, quem = null, onQuem = null }) {
+export default function Tarefas({ t, user, abrir, soFolhas = false, lugar = null, pedido = null, quem = null, onQuem = null }) {
   const st = useStore();
   const { s, set, allTasks, dueOf, isRecurring, removerTarefa, membros: MEMBERS,
           membrosDaCasa, criancas, pontosNasTarefas, editarTarefa, mudarUrgencia, mudarPrazo,
@@ -131,9 +132,10 @@ export default function Tarefas({ t, user, abrir, soFolhas = false, pedido = nul
   // telemóvel nenhum dos dois vem, e o ecrã é o de sempre.
   React.useEffect(() => { if (pedido && pedido.folha === 'nova') setSheetOpen(true); }, [pedido]);
 
+  const noEcra = useNoEcra(soFolhas, lugar);
   return (
     <>
-      {soFolhas ? null : (<>
+      {noEcra(<>
       {/* ── O filtro por membro: «Todos» e um AVATAR por pessoa ──────────────
           Opção A de design/filtro-de-membros.dc.html (12/09/2026). Vive em
           `FiltroDeMembros.jsx` desde 13/09/2026, porque a Saúde passou a usar o

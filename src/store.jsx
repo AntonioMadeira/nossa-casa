@@ -1301,6 +1301,12 @@ export function StoreProvider({ children }) {
           themeByUser: { ...x.themeByUser, [p.nome]: p.aspeto },
           notif: { ...x.notif, ...p.notif },
           ...(p.camadas ? { camadasByUser: { ...(x.camadasByUser || {}), [p.nome]: p.camadas } } : {}),
+          // O visual novo acompanha a pessoa (23/12/2026). Se o servidor ainda
+          // não sabe, este aparelho fica com o seu — e sobe-o, se tiver um
+          // (`visualPorSubir`, mais abaixo). Antes vivia só no aparelho.
+          ...(p.visual
+            ? { visualByUser: { ...(x.visualByUser || {}), [p.nome]: p.visual === 'novo' } }
+            : typeof (x.visualByUser || {})[p.nome] === 'boolean' ? { visualPorSubir: p.nome } : {}),
         }));
       }
 
@@ -1532,6 +1538,22 @@ export function StoreProvider({ children }) {
       } catch (e) { /* sem sessão: nada a ler */ }
     })();
   }, []);
+
+  // O visual novo que este aparelho tinha e o servidor ainda não sabe
+  // (23/12/2026): sobe uma vez, por quem está ligado, e o servidor passa a
+  // levá-lo aos outros aparelhos. A marca não se grava — não está nas DATA_KEYS.
+  useEffect(() => {
+    const nome = state.visualPorSubir;
+    if (!nome) return;
+    set({ visualPorSubir: null });
+    if (!sync) return;
+    const ses = sync.sessao();
+    if (!ses || ses.nome !== nome) return;
+    const v = (state.visualByUser || {})[nome];
+    if (typeof v !== 'boolean') return;
+    sync.preferenciasDoMembro({ membro: ses.membro, visual: v ? 'novo' : 'sempre' }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.visualPorSubir]);
 
   // gravar a cada alteração, sem escrever igual duas vezes
   useEffect(() => {
@@ -5387,11 +5409,6 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(campos.camadas !== undefined
         ? { camadasByUser: { ...(x.camadasByUser || {}), [quem]: { ...CAMADAS_POR_OMISSAO, ...campos.camadas } } } : {}),
     }));
-    // ⚠ O visual novo fica NESTE aparelho (04/12/2026): a coleção
-    // `preferencias` não tem campo para ele, e o PocketBase ignora em silêncio
-    // o que não conhece — mandá-lo seria fingir que subiu. Ver `o-que-sobe.js`.
-    if (campos.visual !== undefined && Object.keys(campos).length === 1) return;
-
     if (!sync) return;
     const ses = sync.sessao();
     // ⚠ Só as do próprio. Se `quem` não for quem está ligado, fica local — e é
@@ -5408,6 +5425,9 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         avisosTarefas: Array.isArray(n.avisos) ? n.avisos : [60],
       } : {}),
       ...(campos.camadas !== undefined ? { agendaCamadas: { ...CAMADAS_POR_OMISSAO, ...campos.camadas } } : {}),
+      // O visual novo (23/12/2026). Vivia só neste aparelho, porque a coleção
+      // não tinha campo para ele; desde a 1.52.0 tem — `preferencias.visual`.
+      ...(campos.visual !== undefined ? { visual: campos.visual ? 'novo' : 'sempre' } : {}),
     }).catch(() => {});
   };
 

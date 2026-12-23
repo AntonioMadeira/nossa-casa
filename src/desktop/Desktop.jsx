@@ -440,11 +440,15 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
 }
 
 // ── Dinheiro ─────────────────────────────────────────────────────────────────
-function DinheiroDesktop({ t, user, onEquip, onGestao }) {
+function DinheiroDesktop({ t, user, onEquip, onGestao, pedirNoEcra }) {
   const st = useStore();
   const { s, envelopes, budget, spent, remaining, acerto, acertado, oNome, aoNome, metas, contasDoMes,
           extractoDoMesAberto, allEquip, isAdmin, mesAberto } = st;
-  const [pedido, setPedido] = useState(null);
+  // As folhas pedem-se à raiz da app, onde o ecrã do telemóvel está montado
+  // uma vez (1.52.0): é o que as deixa atravessar os 1200 px abertas. Sem
+  // `pedirNoEcra` (uma prova que monte a casca sozinha), monta-as aqui.
+  const [pedido, setPedidoLocal] = useState(null);
+  const setPedido = pedirNoEcra || setPedidoLocal;
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
   const rendimento = s.rendimento || 0;
   const semEnvelope = Math.max(0, rendimento - budget);
@@ -555,7 +559,7 @@ function DinheiroDesktop({ t, user, onEquip, onGestao }) {
             ) : null}
           </Seccao>
         } />
-      <DinheiroMobile t={t} user={user} onEquip={onEquip} onGestao={onGestao} soFolhas pedido={pedido} />
+      {pedirNoEcra ? null : <DinheiroMobile t={t} user={user} onEquip={onEquip} onGestao={onGestao} soFolhas pedido={pedido} />}
     </>
   );
 }
@@ -1117,13 +1121,17 @@ const GRUPOS = [
   { u: 1, titulo: 'Normais', cor: (t) => t.state.warnTexto },
   { u: 2, titulo: 'Sem Pressa', cor: (t) => t.text3 },
 ];
-function TarefasDesktop({ t, user, abrirInicial, quem }) {
+function TarefasDesktop({ t, user, abrirInicial, quem, pedirNoEcra, abrirNaFolha }) {
   const st = useStore();
   const { s, allTasks, estadoDaTarefa, membros } = st;
   const [arquivo, setArquivo] = useState(false);
-  const [pedido, setPedido] = useState(null);
+  // As folhas pedem-se à raiz da app, onde o ecrã do telemóvel está montado
+  // uma vez (1.52.0): é o que as deixa atravessar os 1200 px abertas. Sem
+  // `pedirNoEcra` (uma prova que monte a casca sozinha), monta-as aqui.
+  const [pedido, setPedidoLocal] = useState(null);
+  const setPedido = pedirNoEcra || setPedidoLocal;
   const [abrir, setAbrir] = useState(null);
-  const abrirTarefa = (id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); };
+  const abrirTarefa = abrirNaFolha || ((id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); });
   const todas = allTasks();
   const ativas = todas.filter(x => !estadoDaTarefa(x).arquivada);
   const arquivadas = todas.filter(x => estadoDaTarefa(x).arquivada);
@@ -1182,17 +1190,21 @@ function TarefasDesktop({ t, user, abrirInicial, quem }) {
           <Ligacao t={t} label="Ver o arquivo" onPress={() => setArquivo(true)} />
         </View>
       ) : null}
-      <TarefasMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial} />
+      {pedirNoEcra ? null : <TarefasMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial} />}
     </>
   );
 }
 
 // ── Compras ──────────────────────────────────────────────────────────────────
 // A caixa de entrada rápida: ver `lerEntradaRapida`.
-function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
+function ComprasDesktop({ t, user, go, onModoCompras, onIda, pedirNoEcra }) {
   const st = useStore();
   const { s, allItems, envelopes, membros, precoDe, marcarArtigo, corredores, criarArtigo } = st;
-  const [pedido, setPedido] = useState(null);
+  // As folhas pedem-se à raiz da app, onde o ecrã do telemóvel está montado
+  // uma vez (1.52.0): é o que as deixa atravessar os 1200 px abertas. Sem
+  // `pedirNoEcra` (uma prova que monte a casca sozinha), monta-as aqui.
+  const [pedido, setPedidoLocal] = useState(null);
+  const setPedido = pedirNoEcra || setPedidoLocal;
   const [entrada, setEntrada] = useState('');
   const pedir = (folha, extra) => setPedido(pedidoDe(folha, extra));
   // A ida, sem os adiados (23/12/2026); esses descem para «Para a próxima ida».
@@ -1363,7 +1375,7 @@ function ComprasDesktop({ t, user, go, onModoCompras, onIda }) {
             </Linha>
           </Seccao>,
         ]} />
-      <ComprasMobile t={t} user={user} soFolhas pedido={pedido} onModoCompras={onModoCompras} onIda={onIda} />
+      {pedirNoEcra ? null : <ComprasMobile t={t} user={user} soFolhas pedido={pedido} onModoCompras={onModoCompras} onIda={onIda} />}
     </>
   );
 }
@@ -1400,7 +1412,7 @@ const ICONE_DA_CASA = { escola: 'escola', aniversario: 'bolo', feriado: 'feriado
 // Nenhum evento é alvo dentro dela (erro #6) — abrem-se na semana.
 const ALTURA_DO_DIA = 132;
 const LINHAS_DO_DIA = 3;   // faixa da casa + eventos, antes do «+N»
-function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem, dia = null, onDia = null }) {
+function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial, quem, dia = null, onDia = null, pedirNoEcra, abrirNaFolha }) {
   const st = useStore();
   const { allEvents, membros, s, set } = st;
   const emMes = !!s.agendaEmMes;
@@ -1414,9 +1426,13 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
   const [marcadoLocal, setMarcadoLocal] = useState(null);
   const marcado = onDia ? dia : marcadoLocal;             // o dia de onde se veio
   const setMarcado = onDia || setMarcadoLocal;
-  const [pedido, setPedido] = useState(null);
+  // As folhas pedem-se à raiz da app, onde o ecrã do telemóvel está montado
+  // uma vez (1.52.0): é o que as deixa atravessar os 1200 px abertas. Sem
+  // `pedirNoEcra` (uma prova que monte a casca sozinha), monta-as aqui.
+  const [pedido, setPedidoLocal] = useState(null);
+  const setPedido = pedirNoEcra || setPedidoLocal;
   const [abrir, setAbrir] = useState(null);
-  const abrirEvento = (id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); };
+  const abrirEvento = abrirNaFolha || ((id) => { setAbrir(null); setTimeout(() => setAbrir(id), 0); });
   const hoje = new Date(TODAY.y, TODAY.m, TODAY.d);
   const seg = new Date(hoje); seg.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7) + deslocamento * 7);
   const dias = Array.from({ length: 7 }, (_, k) => { const d = new Date(seg); d.setDate(seg.getDate() + k); return d; });
@@ -1640,8 +1656,8 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
         </View>
       </View>
       )}
-      <AgendaMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial}
-        abrirImportar={abrirImportar} onImportarAberto={onImportarAberto} />
+      {pedirNoEcra ? null : <AgendaMobile t={t} user={user} soFolhas pedido={pedido} abrir={abrir || abrirInicial}
+        abrirImportar={abrirImportar} onImportarAberto={onImportarAberto} />}
     </>
   );
 }
@@ -1659,6 +1675,18 @@ export const LARGURA_MINIMA_DO_CONTEUDO = 1120;
 export const LARGURA_MAXIMA_DO_CONTEUDO = 1680;
 export const larguraDoConteudo = (janela) =>
   Math.min(LARGURA_MAXIMA_DO_CONTEUDO, Math.max(LARGURA_MINIMA_DO_CONTEUDO, janela - 248 - S.xl * 4));
+
+// O caminho da página (as migalhas). Uma função à parte porque as folhas do
+// ecrã do separador vivem fora da casca, na raiz da app (1.52.0), e leem-no.
+export function caminhoDaCasca({ tab, quem, vista, caminho, pesquisa, irPara }) {
+  const inicio = { chave: 'inicio', titulo: 'Início', ir: () => irPara('inicio') };
+  const filtro = quem && FILTRAM_POR_PESSOA.includes(tab) ? ` · ${quem}` : '';
+  const separador = tab === 'inicio' ? [inicio] : [inicio, { chave: tab, titulo: rotuloDoSeparador(tab) + filtro, ir: () => irPara(tab) }];
+  const passos = vista ? [...separador, ...(caminho || [])]
+    : tab === 'inicio' && pesquisa ? [inicio, { chave: 'pesquisa', titulo: `Pesquisa: «${pesquisa}»` }]
+    : separador;
+  return passos;
+}
 
 export default function DesktopShell(props) {
   const { t, user, tab, irPara, vista, caminho, membros, nomeDaCasa, onPerfil, pesquisa, resultados, sobreposicoes } = props;
@@ -1693,12 +1721,7 @@ export default function DesktopShell(props) {
     .filter(p => p.n || p.nome === quem);
   // O caminho desta página — o mesmo que as folhas abertas sobre ela continuam
   // (`CaminhoDaPagina`, lido pela `Sheet`). O Início é a raiz de tudo.
-  const inicio = { chave: 'inicio', titulo: 'Início', ir: () => irPara('inicio') };
-  const filtro = quem && FILTRAM_POR_PESSOA.includes(tab) ? ` · ${quem}` : '';
-  const separador = tab === 'inicio' ? [inicio] : [inicio, { chave: tab, titulo: rotuloDoSeparador(tab) + filtro, ir: () => irPara(tab) }];
-  const passos = vista ? [...separador, ...(caminho || [])]
-    : tab === 'inicio' && pesquisa ? [inicio, { chave: 'pesquisa', titulo: `Pesquisa: «${pesquisa}»` }]
-    : separador;
+  const passos = caminhoDaCasca({ tab, quem, vista, caminho, pesquisa, irPara });
   return (
     <CaminhoDaPagina.Provider value={passos}>
     {/* Os botões compactos (10/12/2026): tudo o que está dentro desta casca —
