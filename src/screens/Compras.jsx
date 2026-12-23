@@ -336,6 +336,11 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                 const done = stateOf(i) === 'done';
                 // Já apanhado, já não há loja a escolher.
                 const barato = done ? null : maisBaratoNaLista(st.precos, i.label, loja);
+                // O que a casa PAGOU nesta loja, senão noutra, senão o escrito
+                // (1.59.1): o mesmo número que entra na estimativa do cimo e no
+                // Modo Compras. A linha mostrava o `i.est` escrito à mão, e com o
+                // aviso «Mais barato em…» ao lado os dois números contradiziam-se.
+                const estimado = precoDe(i, loja).valor;
                 return (
                   <Linha key={i.id} t={t}
                     // Linha plana (desenho C, 09/09/2026): o estado que era a
@@ -409,8 +414,8 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                           {/* «sem preço» e não «~ 0,00 €» (22/12/2026): zero não é uma
                               estimativa, é não saber — e um artigo que entrou pelo
                               ritmo, sem preço na casa, dizia que custava nada. */}
-                          {(done ? (i.real || i.est) : i.est) > 0
-                            ? (done ? EUR(i.real || i.est) : `~ ${EUR(i.est)}`) : 'sem preço'}
+                          {(done ? (i.real || estimado) : estimado) > 0
+                            ? (done ? EUR(i.real || estimado) : `~ ${EUR(estimado)}`) : 'sem preço'}
                         </Text>
                       </Pressable>
                       <Tap onPress={() => setGerir(i.id)} label={`Gerir ${i.label}`} size={44}>
@@ -450,7 +455,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
                     </Text>
                   </View>
                   <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>
-                    {i.est > 0 ? `~ ${EUR(i.est)}` : 'sem preço'}
+                    {precoDe(i, loja).valor > 0 ? `~ ${EUR(precoDe(i, loja).valor)}` : 'sem preço'}
                   </Text>
                 </Pressable>
                 <Tap onPress={() => setGerir(i.id)} label={`Gerir ${i.label}`} size={44}>

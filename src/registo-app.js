@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.59.0';
+export const APP_VERSION = '1.59.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -201,6 +201,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.59.1', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No telemóvel, o preço à direita de cada artigo da lista passa a ser o que a casa pagou da última vez na loja da ida (senão noutra loja, senão o escrito no artigo), como já eram a estimativa do cimo e o Modo Compras. Mostrava sempre o valor escrito à mão, e ao lado de «Mais barato em…» os dois números contradiziam-se. O mesmo para «Para a próxima ida» e para os «sem stock» do carrinho' },
   { v: '1.59.0', d: '23/12/2026', k: 'novo', a: 'Dinheiro', t: 'As despesas já se corrigem e apagam. Toque numa despesa no extrato do mês ou numa fatura no IRS do ano: a folha «Despesa» muda o valor, a descrição, o envelope, quem pagou e a divisão a meias, e tem «Apagar despesa» em baixo. Numa fatura lida pelo código, a app pergunta primeiro «Já registou no e-Fatura?» — caso contrário, os valores apresentados poderão não estar corretos. E o IRS do ano avisa sempre, no topo, que os valores podem não estar corretos e que contam os do e-Fatura' },
   { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Lê-se a fatura das compras nas próprias Compras: «ler fatura», ao lado de «acrescentar artigo» (no computador, o botão do código QR no cimo da lista). É a mesma leitura de Dinheiro — os produtos e os preços entram em «Produtos e preços», a despesa regista-se e os artigos que vieram saem da lista. Só os adultos' },
   { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Um artigo da lista que a casa já comprou mais barato noutra loja di-lo na própria linha, a verde: «Mais barato em Lidl · 0,79 €» (ao quilo quando se compara ao quilo). Compara com a loja da ida, e só quando a casa sabe o preço nas duas; diferenças abaixo de 0,05 € ou de 2 % não contam' },
