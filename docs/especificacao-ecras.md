@@ -664,6 +664,11 @@ escolha vive em `preferencias.visual` (1.52.0) e acompanha a pessoa. Com ele lig
   Agenda do computador usa `R_INNER` (16). Ficam de fora o redondo por forma, as marcas pequenas
   (`R.sm`), um quadrado de 24 × 24 na revisão da semana, a entrada e a app da criança. Guarda:
   `os-cantos-sao-dois`, que recusa um `R.row` ou um `R.card` escrito como canto.
+- **A mesma linha tem a mesma altura** (1.52.1): no cabeçalho do computador, tudo o que está ao lado
+  do título desenha-se com 36 — os botões, o `Segmented` e a pesquisa do Início, que tinha 44. O alvo
+  continua nos 44: nos botões pela `Folga`, no campo de pesquisa pelo próprio campo, que sai 5 px
+  por cima e por baixo do contorno. Guarda: `a-mesma-linha-tem-a-mesma-altura`, que recusa no
+  `<Cabecalho>` uma peça cuja altura não conhece.
 - **Início**: o «Agora» num cartão `chrome` de raio 24 (rótulo «AGORA»/«A SEGUIR», título de 22,
   barra de progresso quando decorre); por baixo, dois mosaicos de 112 de altura mínima — «Pode
   gastar hoje» em `actBg`/`actFg` e «Tarefas hoje» em `surface`.

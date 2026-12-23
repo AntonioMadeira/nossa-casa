@@ -594,6 +594,7 @@ oferece o que ele recusaria.
   largos dos outros.
 - **Os cantos** (1.51.0): dois, em toda a app — o das peças e o dos cartões. As confirmações têm o
   canto das folhas.
+- **A mesma altura** (1.52.1): no computador, a pesquisa do Início tem a altura dos botões ao lado.
 - Contas em `src/visual-novo.js`; guarda em `__tests__/o-visual-novo.test.js`.
 
 ## 9.2 As fotografias de um equipamento (1.16.0)

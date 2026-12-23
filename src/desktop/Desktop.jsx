@@ -158,6 +158,24 @@ const BotaoFantasma = ({ t, label, icone = 'plus', onPress, so }) => (
     {so ? null : <Text style={{ fontFamily: FONT.display, fontSize: 14, fontWeight: '500', color: t.text1 }}>{label}</Text>}
   </Pressable>
 );
+// O campo de pesquisa do cabeçalho (23/12/2026, 1.52.1). Mora na MESMA linha
+// dos botões, e tinha 44 de altura contra os 36 deles: «não faz sentido na
+// mesma linha teres objectos iguais ou semelhantes e de diferentes alturas».
+// A caixa desenha-se com `VISIVEL`, como eles; o campo lá dentro continua a
+// ter os 44 (INVARIANTE #5, `todo-campo-tem-44`) e sai 4 px por cima e por
+// baixo do contorno, invisível — é a `Folga` dos botões, feita pelo próprio
+// campo. Por isso a caixa não pode ter `overflow: 'hidden'`.
+// Guarda: `__tests__/a-mesma-linha-tem-a-mesma-altura.test.js`.
+const Pesquisa = ({ t, valor, onMudar, label, placeholder }) => (
+  <View style={{ width: 280, height: VISIVEL, borderRadius: R_INNER, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
+    flexDirection: 'row', alignItems: 'center', gap: S.md, paddingLeft: S.md + S.xs }}>
+    <Icon name="search" size={16} color={t.text3} />
+    <TextInput value={valor || ''} onChangeText={onMudar} accessibilityLabel={label}
+      placeholder={placeholder} placeholderTextColor={t.text3}
+      style={{ flex: 1, minWidth: 0, minHeight: 44, marginVertical: -(44 - (VISIVEL - 2)) / 2,  // -5: 34 por dentro do contorno, 44 de alvo
+        paddingRight: S.md + S.xs, fontFamily: FONT.body, fontSize: 14, color: t.text1, outlineStyle: 'none' }} />
+  </View>
+);
 // Uma ligação de texto — no título de uma secção, numa nota, na coluna lateral.
 const Ligacao = ({ t, label, onPress }) => (
   <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
@@ -342,13 +360,8 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
   return (
     <>
       <Cabecalho t={t} sobre={dayLabel(TODAY_KEY).replace('Hoje · ', '')} titulo={`${saudacao}, ${user}`}>
-        <View style={{ width: 280, minHeight: 44, borderRadius: R_INNER, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface,
-          flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.md + S.xs }}>
-          <Icon name="search" size={18} color={t.text3} />
-          <TextInput value={pesquisa || ''} onChangeText={setPesquisa} accessibilityLabel="Procurar na casa"
-            placeholder="Pesquisar tarefas, despesas, eventos" placeholderTextColor={t.text3}
-            style={{ flex: 1, minWidth: 0, minHeight: 44, fontFamily: FONT.body, fontSize: 14, color: t.text1, outlineStyle: 'none' }} />
-        </View>
+        <Pesquisa t={t} valor={pesquisa} onMudar={setPesquisa} label="Procurar na casa"
+          placeholder="Pesquisar tarefas, despesas, eventos" />
         <BotaoFantasma t={t} label="Agendar evento" onPress={() => setPedidoA(pedidoDe('novo', { dia: TODAY_KEY }))} />
         <BotaoPrincipal t={t} label="Nova tarefa" onPress={() => setPedidoT(pedidoDe('nova'))} />
       </Cabecalho>

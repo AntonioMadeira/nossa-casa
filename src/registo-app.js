@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.52.0';
+export const APP_VERSION = '1.52.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -197,6 +197,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.52.1', d: '23/12/2026', k: 'corrigido', a: 'Início', t: 'No computador, a pesquisa do Início tem a altura dos botões ao lado — era mais alta do que «Agendar evento» e «Nova tarefa», na mesma linha. Clicar em qualquer ponto da caixa põe o cursor lá dentro' },
   { v: '1.52.0', d: '23/12/2026', k: 'corrigido', a: 'A App', t: 'Uma folha aberta já não se fecha ao rodar o tablet ou ao estreitar a janela do navegador: a nova tarefa, o evento, a despesa ou o artigo que se estava a escrever passam do ecrã do computador ao do telemóvel, e de volta, abertos e com o que já lá estava escrito' },
   { v: '1.52.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'O visual novo acompanha cada um de aparelho em aparelho: ligado no telemóvel, aparece também no tablet e no computador. Quem já o tinha ligado num aparelho não precisa de fazer nada — a escolha sobe sozinha da primeira vez' },
   { v: '1.51.1', d: '23/12/2026', k: 'corrigido', a: 'Agenda', t: 'No mês da Agenda, no computador, as férias da escola levam o capelo e os feriados a bandeira, como na semana e no telemóvel — antes liam-se todos como feriados. Num dia com feriado e férias aparecem os dois, o feriado primeiro: o Natal deixou de ficar escondido no «+1»' },
