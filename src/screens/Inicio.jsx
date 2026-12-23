@@ -13,13 +13,15 @@ import CamadasDaAgenda from '../sheets/CamadasDaAgenda';
 import RevisaoDaSemana from '../sheets/RevisaoDaSemana';
 import AvisoDeAniversario from '../sheets/AvisoDeAniversario';
 import { fazAnos } from '../aniversarios';
+import { linhaDoPedido } from '../pedido-de-limpeza';
 
 // ── O «Precisa de Si» ─────────────────────────────────────────────────────────
 // A lista do que espera por quem está a olhar, por ordem de urgência. Vivia
 // dentro do Início; saiu para aqui (08/12/2026) para a versão desktop
 // (`src/desktop/`) mostrar EXATAMENTE as mesmas linhas — duas cópias da mesma
 // regra divergiam no primeiro dia. O Início do telemóvel não mudou.
-export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda, onAnoLetivo, onSemana, onAniversario }) {
+export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda, onAnoLetivo, onSemana, onAniversario,
+                                    pedidoDeLimpeza, onPedidoDeLimpeza }) {
   const { s, allTasks, envelopes, acerto, acertado, oNome, trocasDeHoje, contasAVencer,
           garantiasAExpirar, contratosARenovar, receitasAExpirar, consultasProximas, caixasAAcabar, testesProximos } = st;
   const tasks = allTasks().filter(x => !st.estadoDaTarefa(x).arquivada);
@@ -39,6 +41,12 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
   // `idcard` é o ícone das duas primeiras: neste sistema quer dizer «papel com
   // prazo» — a garantia e a receita. Não é reutilização com outro sentido.
   const needs = [];
+
+  // Outro administrador pediu para apagar os dados da casa (1.46.0, opção A de
+  // design/comecar-de-zero-no-telemovel-de-cada-um.dc.html). Antes de tudo: é
+  // a única linha desta lista que não se desfaz. Só chega aqui quando o
+  // servidor diz que ESTE administrador falta — quem decide é o App.
+  if (pedidoDeLimpeza) needs.push(linhaDoPedido(pedidoDeLimpeza, t, onPedidoDeLimpeza));
 
   // A agenda da Google por ligar.
   //
@@ -211,7 +219,7 @@ export function precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agenda
 }
 
 export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir,
-                                 agendaPorLigar, onLigarAgenda, visualNovo }) {
+                                 agendaPorLigar, onLigarAgenda, visualNovo, pedidoDeLimpeza, onPedidoDeLimpeza }) {
   const st = useStore();
   const { s, allTasks, allEvents, envelopes, budget, spent, remaining, dueOf, isRecurring,
           garantiasAExpirar, receitasAExpirar, consultasProximas, membros: MEMBERS,
@@ -240,6 +248,7 @@ export default function Inicio({ t, user, go, onSaude, onEquip, onFicha, onAbrir
   const [semana, setSemana] = useState(null);
   const [aniversario, setAniversario] = useState(null);
   const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
+    pedidoDeLimpeza, onPedidoDeLimpeza,
     onAnoLetivo: setAnoLetivo, onSemana: setSemana, onAniversario: setAniversario });
 
   const needsPg = usePaged(needs);

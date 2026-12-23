@@ -562,6 +562,11 @@ oferece o que ele recusaria.
 - **Datas**: consultas, eventos e prazos avisam quando a data já passou — aviso, não bloqueio.
 - **Entrada**: dez PINs errados seguidos bloqueiam essa conta quinze minutos.
 - **«Começar de Zero»**: o servidor só apaga com a confirmação de todos os administradores.
+  Desde a 1.46.0 cada um confirma no SEU telemóvel (`src/sheets/PedidoDeLimpeza.jsx`): quem pede
+  confirma com a sua sessão; o pedido aparece no «Precisa de Si» dos outros administradores
+  (lido de 30 em 30 s); confirmam ou recusam com o aviso inteiro à vista; e o «Apagar» de quem
+  pediu acorda quando estão todos. Vale 30 minutos. Sem servidor (a demonstração) e no «Repor»,
+  fica a folha das palavras-passe.
   Depois de apagar (1.44.0), a folha *Vamos Preparar a Casa* mostra os quatro passos — nome,
   outro adulto, crianças, envelopes —, marca os feitos e leva aos envelopes. A marca é
   `arranquePorFazer`, local; fecha-se de vez ao concluir ou ao adiar.

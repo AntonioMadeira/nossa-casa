@@ -38,6 +38,9 @@ import Resultados from './src/screens/Resultados';
 import { indexar } from './src/pesquisa';
 import { podeVerEvento } from './src/store';
 import ArranqueDaCasa from './src/sheets/ArranqueDaCasa';
+import PedidoDeLimpeza from './src/sheets/PedidoDeLimpeza';
+import Sheet from './src/Sheet';
+import { INTERVALO_DO_INICIO, AVISO_DE_COMECAR_DE_ZERO } from './src/pedido-de-limpeza';
 
 // A imagem do ecrã de entrada, reaproveitada como fundo à volta da coluna no
 // monitor. É a mesma que o `Login.jsx` usa — uma só imagem, um só sítio de onde
@@ -140,6 +143,27 @@ function Shell() {
   const [googleImport, setGoogleImport] = useState(false);
   // Abrir a folha de importação ao chegar à Agenda, vindo do Início.
   const [importarNaAgenda, setImportarNaAgenda] = useState(false);
+  // O pedido de «Começar de Zero» de outro administrador (1.46.0). Lê-se do
+  // servidor de meio em meio minuto, só por quem administra; aparece no
+  // «Precisa de Si» de quem falta confirmar, e a folha abre aqui, por cima.
+  const [pedidoDeLimpeza, setPedidoDeLimpeza] = useState(null);
+  const [aConfirmarLimpeza, setAConfirmarLimpeza] = useState(null);   // o pedido que se abriu
+  const administra = !!user && isAdmin(user);
+  useEffect(() => {
+    if (!administra || !servidor.estaLigado()) { setPedidoDeLimpeza(null); return undefined; }
+    let vivo = true;
+    const ler = async () => {
+      try {
+        const d = await servidor.auth.pedidoDeLimpeza();
+        if (vivo) setPedidoDeLimpeza(d && d.pedido ? d.pedido : null);
+      } catch (e) { /* fica o que se via; a próxima volta tenta outra vez */ }
+    };
+    ler();
+    const relogio = setInterval(ler, INTERVALO_DO_INICIO);
+    return () => { vivo = false; clearInterval(relogio); };
+  }, [administra, user]);
+  const pedidoParaMim = pedidoDeLimpeza && pedidoDeLimpeza.faltam.includes(user) ? pedidoDeLimpeza : null;
+  const abrirPedidoDeLimpeza = () => setAConfirmarLimpeza(pedidoParaMim);
   // ⚠ O scroll volta ao TOPO quando o ecrã muda (revisão de coerência de
   // 14/09/2026). Os separadores e as vistas de ecrã inteiro partilham a mesma
   // área de scroll, e ela guardava a posição: abrir a Gestão, descer até ao
@@ -862,6 +886,16 @@ function Shell() {
           `arranquePorFazer` só volta com outro Começar de Zero. «Definir os
           envelopes agora» abre a Gestão na aba dos envelopes (o `gestao` passa
           a levar o nome da aba, e `true` continua a ser a de sempre). */}
+      {/* O pedido de outro administrador para apagar os dados da casa: o
+          aviso inteiro, e confirmar ou recusar NESTE aparelho (1.46.0). */}
+      {aConfirmarLimpeza ? (
+        <Sheet t={t} title="Apagar os Dados da Casa" sub="Um pedido de outro administrador"
+          onClose={() => setAConfirmarLimpeza(null)}>
+          <PedidoDeLimpeza t={t} user={user} modo="confirma" aviso={AVISO_DE_COMECAR_DE_ZERO}
+            pedidoInicial={aConfirmarLimpeza} onFechar={() => setAConfirmarLimpeza(null)} />
+        </Sheet>
+      ) : null}
+
       {s.arranquePorFazer && user && isAdmin(user) ? (
         <ArranqueDaCasa t={t}
           onFechar={() => set({ arranquePorFazer: false })}
@@ -976,6 +1010,7 @@ function Shell() {
         abrirInicial={abrirNoTab && abrirNoTab.tab === tab ? abrirNoTab.id : null}
         onSaude={() => setSaude(true)} onEquip={(id) => setEquip(id || true)} onFicha={(m) => setFicha(m)}
         agendaPorLigar={servidor.google.porLigar()} onLigarAgenda={ligarAgenda}
+        pedidoDeLimpeza={pedidoParaMim} onPedidoDeLimpeza={abrirPedidoDeLimpeza}
         onModoCompras={() => setLoja(true)} onIda={() => setIda(true)}
         onGestao={(aba) => { fecharVistas(); setGestao(aba || true); }}
         abrirImportar={tab === 'agenda' && importarNaAgenda} onImportarAberto={() => setImportarNaAgenda(false)}
@@ -1315,6 +1350,7 @@ function Shell() {
                   // outra vez — a app já sabia qual era.
                   onAbrir={(tabAlvo, id) => { setAbrirNoTab({ tab: tabAlvo, id }); setTab(tabAlvo); }}
                   agendaPorLigar={servidor.google.porLigar()}
+                  pedidoDeLimpeza={pedidoParaMim} onPedidoDeLimpeza={abrirPedidoDeLimpeza}
                   onLigarAgenda={ligarAgenda}
                   visualNovo={novo} />
               : <Screen t={t} user={user} go={setTab} onEquip={() => setEquip(true)}

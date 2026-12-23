@@ -137,8 +137,10 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **CSP**: obrigatória desde 22/12/2026. Antes ensaiou-se a app inteira com ela obrigatória
       (fatura em PDF, câmara, pré-visualização, telemóvel e computador): zero bloqueios. Cópia da
       configuração anterior em `/root/seguranca.conf.antes-csp-20261222-233535`.
-- [ ] **«Começar de Zero»**: cada administrador confirmar no próprio telemóvel, em vez de escrever
-      a palavra-passe dos outros (que entram pela Google e podem não a saber).
+- [x] **«Começar de Zero»**: cada administrador confirma no próprio telemóvel (1.46.0, opção A de
+      `design/comecar-de-zero-no-telemovel-de-cada-um.dc.html`): o pedido aparece no «Precisa de
+      Si» dos outros administradores. Duas rotas novas no `limpar-casa.pb.js` e 9 provas;
+      ensaiado com dois navegadores contra um descartável, a 402 e a 1440.
 - [x] **Provas do servidor todas verdes** (22/12/2026): 46 ficheiros, 898 provas. As 3 da agenda
       não precisavam de credencial verdadeira — o `/ligar` só monta o endereço; a prova põe um
       cliente Google inventado quando o servidor não tem nenhum, e repõe-no no fim.

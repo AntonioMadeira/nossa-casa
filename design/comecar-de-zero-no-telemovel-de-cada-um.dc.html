@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — «Começar de Zero» confirmado no telemóvel de cada administrador (23/12/2026)</title>
+<style>
+  :root { --acento:#722ED1; --act-bg:#F3ECFB; --act-brd:#B48BE6; --act-fg:#5B1FAD; --slate:#606E90;
+          --pagina:#F5F6FA; --cartao:#FFFFFF; --borda:#E3E6EE; --texto:#1F2433; --texto2:#434343; --texto3:#656C7C;
+          --err:#CE0002; --err-bg:#FFF1F0; --err-brd:#FFA39E; --ok:#2E7D1A; --cab:#1A0F2E; --warn-bg:#FFF7E6; --warn-brd:#E8A23A; --warn:#8A5300; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 8px; max-width:980px; line-height:1.45; }
+  .hoje { background:#fff; border-radius:12px; padding:16px 24px; margin:16px 0 24px; max-width:980px; line-height:1.5; font-size:14px; }
+  section.q { background:#fff; border-radius:12px; padding:24px; margin-bottom:24px; }
+  section.q h2 { font-size:17px; margin:0 0 4px; } section.q h2 .rec { background:var(--act-bg); color:var(--act-fg); border:1px solid var(--act-brd); border-radius:999px; padding:2px 8px; font-size:12px; margin-left:8px; vertical-align:middle; }
+  section.q > p { color:var(--texto3); margin:0 0 16px; max-width:980px; line-height:1.45; }
+  .ops { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .op { width:360px; } .op h3 { font-size:13px; margin:0 0 8px; color:var(--slate); text-transform:none; }
+  .fone { background:var(--pagina); border:1px solid var(--borda); border-radius:16px; overflow:hidden; }
+  .cab { background:var(--cab); color:#fff; padding:14px 16px; font-weight:700; font-size:15px; }
+  .cab small { display:block; color:#C9C2DA; font-weight:500; font-size:12px; }
+  .corpo { padding:12px 16px; }
+  .tit { color:var(--acento); font-size:13px; font-weight:700; border-bottom:1px solid var(--borda); padding:8px 0; margin-top:4px; }
+  .folha { background:#fff; border-radius:16px 16px 0 0; padding:16px 20px; border-top:1px solid var(--borda); }
+  .folha b.t { font-size:17px; display:block; } .folha .st { color:var(--texto3); font-size:12px; display:block; margin-bottom:12px; }
+  .tile { border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.4; margin:8px 0; }
+  .tile.err { background:var(--err-bg); border:1px solid var(--err-brd); color:#8C0000; }
+  .tile.warn { background:var(--warn-bg); border:1px solid var(--warn-brd); color:var(--warn); }
+  .tile.info { background:var(--act-bg); border:1px solid var(--act-brd); color:var(--act-fg); }
+  .pessoa { display:flex; align-items:center; gap:8px; min-height:48px; border-bottom:1px solid var(--borda); font-size:15px; color:var(--texto2); }
+  .bola { width:28px; height:28px; border-radius:50%; color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+  .estado { margin-left:auto; font-size:12px; } .estado.ok { color:var(--ok); } .estado.esp { color:var(--texto3); }
+  .btn { border-radius:8px; text-align:center; padding:12px; font-weight:700; margin-top:8px; min-height:20px; font-size:14px; }
+  .btn.comum { background:var(--act-bg); border:1px solid var(--act-brd); color:var(--act-fg); }
+  .btn.perigo { background:var(--err); color:#fff; }
+  .btn.perigo.off { background:#E9E9EE; color:#9A9AA6; }
+  .btn.contorno { border:1px solid var(--borda); color:var(--texto2); font-weight:500; }
+  .campo { border:1px solid var(--borda); background:#fff; border-radius:8px; min-height:44px; display:flex; align-items:center; padding:0 12px; color:var(--texto3); font-size:14px; margin:6px 0; }
+  .nota { font-size:12px; color:var(--texto3); line-height:1.45; margin-top:8px; }
+  .porque { font-size:13px; color:var(--texto3); line-height:1.5; margin-top:8px; }
+  .seta { align-self:center; font-size:28px; color:var(--texto3); }
+  .codigo { font-size:30px; letter-spacing:8px; font-weight:700; text-align:center; padding:12px 0; color:var(--texto); }
+  table { border-collapse:collapse; font-size:13px; margin-top:8px; } td, th { border:1px solid var(--borda); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--pagina); }
+</style>
+</head>
+<body>
+<h1>«Começar de Zero» — cada administrador confirma no seu telemóvel</h1>
+<p class="sub">Hoje a folha pede a palavra-passe de <b>todos</b> os administradores no telemóvel de quem apaga. Quem entra pela Google pode não ter palavra-passe nenhuma, e por isso a limpeza fica bloqueada. Escrever a palavra-passe de outra pessoa no seu telemóvel também não é boa prática.</p>
+<div class="hoje"><b>O que o servidor já faz</b> (<code>limpar-casa.pb.js</code>, 9 provas em <code>provar-limpar-casa.mjs</code>): cada administrador pode registar a sua confirmação com a <b>sua própria sessão</b> (<code>?so_confirmar=1</code>), e as confirmações valem 30 minutos. A casa só se apaga quando estão todas. <b>O que falta:</b> o outro administrador não tem forma de <i>saber</i> que há um pedido, nem onde tocar. As três opções resolvem isso de maneiras diferentes. Em todas, as confirmações continuam a ser do servidor.</div>
+
+<!-- ─────────────────────────────── A ── -->
+<section class="q">
+  <h2>A · O pedido aparece no Início do outro administrador <span class="rec">recomendado</span></h2>
+  <p>A Rita toca «Começar de Zero» e confirma, porque já está na sessão. A folha dela fica à espera e atualiza-se sozinha. No telemóvel do Tomás, o pedido aparece em primeiro lugar no «Precisa de Si», com quem pediu e quanto tempo falta. Ele abre-o e escolhe confirmar ou recusar. A palavra-passe desaparece desta folha.</p>
+  <div class="ops">
+    <div class="op"><h3>1. Telemóvel da Rita — pede e espera</h3>
+      <div class="fone"><div class="cab">Perfil<small>Rita · administradora</small></div>
+      <div class="folha"><b class="t">Começar de Zero</b><span class="st">Apagar os dados da casa</span>
+        <div class="tile err">Apaga as tarefas, as compras, o dinheiro, a agenda, os equipamentos e a saúde. Os membros e os papéis ficam. Não se desfaz.</div>
+        <div class="pessoa"><span class="bola" style="background:#722ED1">R</span>Rita<span class="estado ok">✓ confirmado</span></div>
+        <div class="pessoa"><span class="bola" style="background:#08979C">T</span>Tomás<span class="estado esp">à espera · no telemóvel dele</span></div>
+        <p class="nota">O pedido aparece no Início do Tomás. Vale até às 14:32 (faltam 28 minutos). Esta folha atualiza-se sozinha.</p>
+        <div class="btn perigo off">Apagar os dados da casa</div>
+        <div class="btn contorno">Cancelar o pedido</div>
+      </div></div></div>
+    <div class="seta">→</div>
+    <div class="op"><h3>2. Telemóvel do Tomás — o Início</h3>
+      <div class="fone"><div class="cab">Bom dia, Tomás<small>Quarta, 23/12</small></div>
+      <div class="corpo"><div class="tit">Precisa de Si</div>
+        <div class="tile err" style="display:flex;gap:8px;align-items:flex-start"><span>⚠</span><span><b>A Rita pediu para apagar os dados da casa.</b><br>Precisa da sua confirmação até às 14:32.</span><span style="margin-left:auto">›</span></div>
+        <div class="pessoa" style="color:var(--texto3)">Tarefas de hoje · 2</div>
+      </div></div>
+      <p class="porque">É o primeiro do «Precisa de Si», em vermelho, porque não se desfaz. Só o vêem os administradores; ninguém mais sabe do pedido.</p></div>
+    <div class="seta">→</div>
+    <div class="op"><h3>3. Telemóvel do Tomás — a folha</h3>
+      <div class="fone"><div class="folha"><b class="t">Apagar os Dados da Casa</b><span class="st">Pedido pela Rita às 14:02</span>
+        <div class="tile err">Apaga as tarefas, as compras, o dinheiro, a agenda, os equipamentos e a saúde. Os membros e os papéis ficam. Não se desfaz.</div>
+        <div class="pessoa"><span class="bola" style="background:#722ED1">R</span>Rita<span class="estado ok">✓ confirmado</span></div>
+        <div class="pessoa"><span class="bola" style="background:#08979C">T</span>Tomás (o senhor)<span class="estado esp">por confirmar</span></div>
+        <div class="btn perigo">Confirmar que se apague</div>
+        <div class="btn contorno">Recusar</div>
+        <p class="nota">Ao confirmar, a Rita pode apagar. Ao recusar, o pedido acaba e nada se apaga.</p>
+      </div></div></div>
+  </div>
+  <table>
+    <tr><th>Quem apaga no fim</th><td>A Rita, que pediu. Quando todos confirmam, o botão dela acende. Assim quem decide apagar é quem o pediu, e não quem confirmou por último.</td></tr>
+    <tr><th>No servidor</th><td>Duas rotas novas: ler o pedido em curso (quem pediu, quem já confirmou, até quando) e recusar ou cancelar (apaga as confirmações). O pedido continua a viver 30 minutos. As provas: um não-administrador não lê o pedido nem o recusa, outra casa também não, e um pedido recusado não apaga.</td></tr>
+    <tr><th>O que sai</th><td>Os campos de palavra-passe nesta folha. Quem entra pela Google deixa de ficar bloqueado.</td></tr>
+    <tr><th>Uma casa com um só administrador</th><td>Igual a hoje: a pessoa confirma e apaga.</td></tr>
+    <tr><th>Sem notificações</th><td>O Tomás vê o pedido quando abre a app. Se a Rita quiser que ele o veja já, tem de o avisar ela mesma. As notificações da própria app (push) são outra tarefa do TAREFAS.</td></tr>
+  </table>
+</section>
+
+<!-- ─────────────────────────────── B ── -->
+<section class="q">
+  <h2>B · Como a A, mas a palavra-passe fica como alternativa</h2>
+  <p>O pedido aparece no Início do outro, como na A. Na linha de cada administrador em falta fica também o campo da palavra-passe, para quando os dois estão lado a lado e ele tem uma.</p>
+  <div class="ops">
+    <div class="op"><h3>Telemóvel da Rita</h3>
+      <div class="fone"><div class="folha"><b class="t">Começar de Zero</b><span class="st">Apagar os dados da casa</span>
+        <div class="pessoa"><span class="bola" style="background:#722ED1">R</span>Rita<span class="estado ok">✓ confirmado</span></div>
+        <div class="pessoa"><span class="bola" style="background:#08979C">T</span>Tomás<span class="estado esp">à espera · no telemóvel dele</span></div>
+        <div class="campo">ou escreva aqui a palavra-passe do Tomás</div>
+        <div class="btn comum">Confirmar com a palavra-passe</div>
+        <div class="btn perigo off">Apagar os dados da casa</div>
+      </div></div></div>
+  </div>
+  <p class="porque">Dá duas portas para a mesma coisa, que é o defeito que a casa já tirou noutros sítios. E o campo continua a pedir uma palavra-passe que quem entra pela Google não tem.</p>
+</section>
+
+<!-- ─────────────────────────────── C ── -->
+<section class="q">
+  <h2>C · Um código de seis dígitos</h2>
+  <p>O telemóvel da Rita mostra um código. O Tomás abre o Perfil, toca «Confirmar um pedido da casa» e escreve-o. Não aparece nada no Início.</p>
+  <div class="ops">
+    <div class="op"><h3>Telemóvel da Rita</h3>
+      <div class="fone"><div class="folha"><b class="t">Começar de Zero</b><span class="st">Peça ao Tomás que escreva este código no Perfil dele</span>
+        <div class="codigo">482 913</div>
+        <p class="nota">Vale 30 minutos.</p>
+        <div class="btn perigo off">Apagar os dados da casa</div>
+      </div></div></div>
+    <div class="op"><h3>Telemóvel do Tomás — Perfil</h3>
+      <div class="fone"><div class="folha"><b class="t">Confirmar um Pedido da Casa</b><span class="st">Escreva o código que lhe mostraram</span>
+        <div class="campo">_ _ _ _ _ _</div>
+        <div class="btn perigo">Confirmar que se apague</div>
+      </div></div></div>
+  </div>
+  <p class="porque">Obriga a ditar o código, ou a estar lado a lado. O código também prova pouco: diz que o Tomás o leu, não que percebeu o que confirma. Na A, ele vê o aviso inteiro no seu próprio ecrã antes de tocar.</p>
+</section>
+</body>
+</html>

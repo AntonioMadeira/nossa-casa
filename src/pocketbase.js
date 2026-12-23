@@ -684,6 +684,59 @@ export const auth = {
     return d;
   },
 
+  // ── O pedido de limpeza no telemóvel de cada administrador (1.46.0) ────────
+  //
+  // `design/comecar-de-zero-no-telemovel-de-cada-um.dc.html`, opção A. Quem pede
+  // confirma com a SUA sessão (`pedirLimpeza`); os outros administradores leem o
+  // pedido (`pedidoDeLimpeza`) e confirmam-no (`confirmarPedidoDeLimpeza`, com o
+  // `desde` do pedido que viram) ou recusam-no (`recusarLimpeza`) no SEU
+  // aparelho. As regras são do servidor — `db/pocketbase/provar-limpar-casa.mjs`.
+  async pedidoDeLimpeza() {
+    if (!estaLigado() || !pb.authStore.token) return null;
+    try {
+      const r = await fetch(`${URL.replace(/\/+$/, '')}/api/casa/limpar`, {
+        headers: { Authorization: pb.authStore.token },
+      });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async pedirLimpeza() {
+    if (!estaLigado()) throw new Error('Servidor não configurado.');
+    const r = await fetch(`${URL.replace(/\/+$/, '')}/api/casa/limpar?so_confirmar=1`, {
+      method: 'POST',
+      headers: { Authorization: pb.authStore.token },
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.message || 'O servidor recusou o pedido.');
+    return d;
+  },
+
+  async confirmarPedidoDeLimpeza(desde) {
+    if (!estaLigado()) throw new Error('Servidor não configurado.');
+    const r = await fetch(`${URL.replace(/\/+$/, '')}/api/casa/limpar?so_confirmar=1&pedido=${Number(desde) || 0}`, {
+      method: 'POST',
+      headers: { Authorization: pb.authStore.token },
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.message || 'O servidor recusou a confirmação.');
+    return d;
+  },
+
+  async recusarLimpeza() {
+    if (!estaLigado()) throw new Error('Servidor não configurado.');
+    const r = await fetch(`${URL.replace(/\/+$/, '')}/api/casa/limpar/recusar`, {
+      method: 'POST',
+      headers: { Authorization: pb.authStore.token },
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.message || 'O servidor recusou.');
+    return d;
+  },
+
   // Ir buscar a fotografia da conta Google, SEM terminar a sessão.
   //
   // ── Porque é preciso um pedido só para isto ─────────────────────────────────

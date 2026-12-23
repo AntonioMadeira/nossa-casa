@@ -133,6 +133,8 @@ const ECRAS = [
   ['Produtos e Preços', '../src/sheets/ProdutosEPrecos', {}],
   // A folha de arranque depois de Começar de Zero (23/12/2026).
   ['Vamos Preparar a Casa', '../src/sheets/ArranqueDaCasa', { onEnvelopes: () => {}, onFechar: () => {} }],
+  ['Começar de Zero (quem pede)', '../src/sheets/PedidoDeLimpeza', { user: 'Rita', modo: 'pede', aviso: 'Apaga os dados.', onApagar: () => {}, onFechar: () => {} }],
+  ['Apagar os Dados da Casa (quem confirma)', '../src/sheets/PedidoDeLimpeza', { user: 'Tomás', modo: 'confirma', aviso: 'Apaga os dados.', pedidoInicial: { por: 'Rita', desde: 1798000000000, ate: 1798001800000, confirmados: ['Rita'], faltam: ['Tomás'] }, onFechar: () => {} }],
   ['Semana da Criança',  '../src/sheets/RevisaoDaSemana', { kid: 'Léo' }],
   ['Ida às Compras',     '../src/sheets/IdaAsCompras', { ida: { at: Date.parse('2026-08-31T18:00:00Z'), store: 'Continente de Belém', who: 'António', items: 4, total: 62.4, artigos: [{ rotulo: 'Leite meio-gordo', corredor: 'Laticínios' }, { rotulo: 'Pão de forma', corredor: 'Padaria' }] } }],
 ];

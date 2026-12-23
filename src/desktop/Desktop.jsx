@@ -310,7 +310,7 @@ function MenuLateral({ t, tab, irPara, nomeDaCasa, membros, user, onPerfil, cont
 
 // ── Início ───────────────────────────────────────────────────────────────────
 function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
-                         pesquisa, setPesquisa }) {
+                         pesquisa, setPesquisa, pedidoDeLimpeza, onPedidoDeLimpeza }) {
   const st = useStore();
   const { s, remaining, budget, spent, acerto, acertado, oNome, aoNome, allEvents, allTasks, allItems, membros } = st;
   const [pedidoT, setPedidoT] = useState(null);
@@ -321,6 +321,7 @@ function InicioDesktop({ t, user, go, onAbrir, onEquip, onFicha, onSaude, agenda
   const [semana, setSemana] = useState(null);
   const [aniversario, setAniversario] = useState(null);
   const needs = precisaDeSi(st, t, { user, go, onEquip, onFicha, onSaude, agendaPorLigar, onLigarAgenda,
+    pedidoDeLimpeza, onPedidoDeLimpeza,
     onAnoLetivo: (ano) => setPedidoA(pedidoDe('camadas', { ano })), onSemana: setSemana, onAniversario: setAniversario });
   const hoje = allEvents().filter(e => e.day === TODAY_KEY && podeVerEvento(e, user, membros))
     .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -1560,7 +1561,8 @@ export default function DesktopShell(props) {
   const ativas = st.allTasks().filter(x => !st.estadoDaTarefa(x).arquivada
     && !st.s.done[x.id] && !st.estadoDaTarefa(x).concluida);
   const needs = precisaDeSi(st, t, { user, go: irPara, onEquip: props.onEquip, onFicha: props.onFicha, onSaude: props.onSaude,
-    agendaPorLigar: props.agendaPorLigar, onLigarAgenda: props.onLigarAgenda, onSemana: () => {} });
+    agendaPorLigar: props.agendaPorLigar, onLigarAgenda: props.onLigarAgenda, onSemana: () => {},
+    pedidoDeLimpeza: props.pedidoDeLimpeza, onPedidoDeLimpeza: props.onPedidoDeLimpeza });
   const contagens = {
     inicio: needs.length || '',
     tarefas: (quem ? ativas.filter(x => x.who === quem) : ativas).length || '',

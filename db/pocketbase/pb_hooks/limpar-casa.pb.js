@@ -39,6 +39,22 @@
 // («ids|desde») — reiniciar o servidor limpa-as, e recomeça-se. Uma casa com um
 // só administrador apaga à primeira, como sempre.
 //
+// ── O pedido no telemóvel de cada um (23/12/2026, 1.46.0) ────────────────────
+//
+// `design/comecar-de-zero-no-telemovel-de-cada-um.dc.html`, opção A. Quem entra
+// pela Google pode não ter palavra-passe, e escrever a de outra pessoa no seu
+// telemóvel nunca foi boa ideia. Agora quem pede confirma com a sua sessão, e o
+// pedido aparece no Início dos outros administradores, que o confirmam ou
+// recusam no SEU aparelho. Para isso há duas rotas a mais, em baixo:
+//   GET  /api/casa/limpar          — o pedido em curso: quem pediu (o primeiro
+//                                    da lista), quem já confirmou, quem falta,
+//                                    até quando; e como acabou o último
+//   POST /api/casa/limpar/recusar  — recusa (ou cancela, se for quem pediu):
+//                                    as confirmações saem e nada se apaga
+// E o `?pedido=<desde>` na confirmação: quem confirma a partir do Início diz A
+// QUE pedido diz que sim. Se esse pedido expirou ou foi recusado entretanto, a
+// confirmação é recusada em vez de abrir um pedido novo em nome dele.
+//
 // ⚠ Cada handler corre num contexto ISOLADO no JSVM: a lista de coleções vive
 // DENTRO do handler. Fora dele dá `ReferenceError` em cada pedido — já
 // aconteceu duas vezes neste projeto, uma delas a derrubar o servidor inteiro.
@@ -68,6 +84,12 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
     const [lista, desdeTxt] = guardado.split('|');
     const desde = Number(desdeTxt) || 0;
     const valido = desde && agora - desde < VALIDADE;
+    const pedidoDito = Number(e.request.url.query().get('pedido') || 0);
+    if (pedidoDito && (!valido || pedidoDito !== desde)) {
+      return e.json(409, { message: 'Este pedido já não está em curso. Nada foi apagado.', expirado: true });
+    }
+    // Um pedido novo apaga o desfecho do anterior («recusado», «apagado»).
+    if (!valido) $app.store().remove('limpar-fim:' + casa);
     const confirmados = new Set(valido && lista ? lista.split(',') : []);
     confirmados.add(membro.id);
 
@@ -185,5 +207,83 @@ routerAdd('POST', '/api/casa/limpar', (e) => {
   $app.logger().info('Dados da casa apagados',
     'casa', casa, 'por', membro.get('nome'), 'linhas', total);
 
+  // Os outros administradores, que estavam à espera, ficam a saber como acabou.
+  $app.store().set('limpar-fim:' + casa,
+    JSON.stringify({ como: 'apagado', por: membro.get('nome'), em: Date.now() }));
+
   return e.json(200, { casa, total, apagadas, zerado_em: zeradoEm });
+}, $apis.requireAuth('membros'));
+
+// ── O pedido em curso ─────────────────────────────────────────────────────────
+// Só para administradores, e só da sua casa. Um adulto ou uma criança não
+// sabem que alguém pediu para apagar — não é deles a decisão.
+// ⚠ Contexto isolado: tudo o que se usa vive DENTRO do handler.
+routerAdd('GET', '/api/casa/limpar', (e) => {
+  const membro = e.auth;
+  if (!membro) throw new UnauthorizedError('Entre primeiro.');
+  if (membro.get('papel') !== 'admin') {
+    throw new ForbiddenError('Só um administrador da casa pode fazer isto.');
+  }
+  const casa = membro.get('casa');
+  if (!casa) throw new BadRequestError('Este membro não tem casa.');
+
+  const VALIDADE = 30 * 60 * 1000;
+  const agora = Date.now();
+  const administradores = $app.findRecordsByFilter(
+    'membros', 'casa = {:c} && papel = "admin"', '', 0, 0, { c: casa });
+  const nomeDe = (id) => {
+    const a = administradores.find(x => x.id === id);
+    return a ? a.get('nome') : null;
+  };
+
+  let pedido = null;
+  const guardado = String($app.store().get('limpar:' + casa) || '');
+  const partes = guardado.split('|');
+  const ids = (partes[0] || '').split(',').filter(Boolean);
+  const desde = Number(partes[1]) || 0;
+  if (administradores.length > 1 && desde && agora - desde < VALIDADE && ids.length) {
+    pedido = {
+      por: nomeDe(ids[0]),
+      desde,
+      ate: desde + VALIDADE,
+      confirmados: ids.map(nomeDe).filter(Boolean),
+      faltam: administradores.filter(a => !ids.includes(a.id)).map(a => a.get('nome')),
+    };
+  }
+
+  let fim = null;
+  try {
+    const f = JSON.parse(String($app.store().get('limpar-fim:' + casa) || 'null'));
+    if (f && agora - Number(f.em) < VALIDADE) fim = f;
+  } catch (err) { fim = null; }
+
+  return e.json(200, { pedido, fim });
+}, $apis.requireAuth('membros'));
+
+// ── Recusar, ou cancelar quem pediu ───────────────────────────────────────────
+routerAdd('POST', '/api/casa/limpar/recusar', (e) => {
+  const membro = e.auth;
+  if (!membro) throw new UnauthorizedError('Entre primeiro.');
+  if (membro.get('papel') !== 'admin') {
+    throw new ForbiddenError('Só um administrador da casa pode fazer isto.');
+  }
+  const casa = membro.get('casa');
+  if (!casa) throw new BadRequestError('Este membro não tem casa.');
+
+  const VALIDADE = 30 * 60 * 1000;
+  const chave = 'limpar:' + casa;
+  const guardado = String($app.store().get(chave) || '');
+  const partes = guardado.split('|');
+  const ids = (partes[0] || '').split(',').filter(Boolean);
+  const desde = Number(partes[1]) || 0;
+  $app.store().remove(chave);
+  if (!desde || Date.now() - desde >= VALIDADE || !ids.length) {
+    return e.json(200, { recusado: false });
+  }
+  $app.store().set('limpar-fim:' + casa, JSON.stringify({
+    como: ids[0] === membro.id ? 'cancelado' : 'recusado',
+    por: membro.get('nome'),
+    em: Date.now(),
+  }));
+  return e.json(200, { recusado: true });
 }, $apis.requireAuth('membros'));

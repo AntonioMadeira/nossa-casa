@@ -61,6 +61,13 @@ const COM_ACENTO = {
     "{aExecutar ? 'A apagar…' : rotuloAcao}":
       'Apaga. Regra sem excepção.',
   },
+  'src/sheets/PedidoDeLimpeza.jsx': {
+    "{aFazer ? 'A apagar…' : 'Apagar os dados da casa'}":
+      'Apaga. Regra sem excepção — é o «Começar de Zero» de quem pediu (1.46.0).',
+    "{aFazer ? 'A confirmar…' : 'Confirmar que se apague'}":
+      'Apaga: é a chave do segundo administrador. Depois dela, o pedido de quem '
+      + 'pediu passa a apagar — confirmar aqui é dizer que sim a não se poder desfazer.',
+  },
   // ⚠ As duas entradas que aqui estavam — o «Guardar como PDF» do
   // `ExportarSaude` e o «Exportar em PDF para a escola» da `FichaEmergencia` —
   // saíram em 17/09/2026, e o acento delas mudou-se para a linha de baixo.

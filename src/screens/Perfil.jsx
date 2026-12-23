@@ -11,6 +11,8 @@ import Icon from '../Icon';
 import { nomeDaFigura } from '../Avatares';
 import Sheet from '../Sheet';
 import ConfirmarAdministradores from '../sheets/ConfirmarAdministradores';
+import PedidoDeLimpeza from '../sheets/PedidoDeLimpeza';
+import { AVISO_DE_COMECAR_DE_ZERO } from '../pedido-de-limpeza';
 import EscolherAvatar from '../sheets/EscolherAvatar';
 import EscolhaDeEsquema, { BOLA as BOLA_DO_ESQUEMA } from '../EsquemaDeCor';
 import * as servidor from '../pocketbase';
@@ -104,9 +106,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
     },
     zero: {
       titulo: 'Começar de Zero',
-      aviso: 'Esta ação apaga os dados desta casa — eventos, tarefas, despesas, '
-        + 'cofres, equipamentos e preços — NESTE APARELHO E NO SERVIDOR. '
-        + 'Os membros e os papéis ficam. Não se desfaz.',
+      aviso: AVISO_DE_COMECAR_DE_ZERO,
       rotulo: 'Apagar os dados da casa',
       // O servidor PRIMEIRO, e a loja local só depois.
       //
@@ -487,6 +487,20 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
         <Sheet t={t} title={APAGAR[aApagar].titulo}
           sub="Precisa de todos os administradores"
           onClose={() => setAApagar(null)}>
+          {/* Com servidor, o «Começar de Zero» pede aos outros administradores
+              no telemóvel DELES (1.46.0, `PedidoDeLimpeza`): quem entra pela
+              Google pode não ter palavra-passe, e a folha das palavras-passe
+              deixava-o bloqueado. Sem servidor — a demonstração — e no «Repor»,
+              fica a folha de sempre. */}
+          {aApagar === 'zero' && servidor.estaLigado() ? (
+          <PedidoDeLimpeza t={t} user={user} modo="pede" aviso={APAGAR.zero.aviso}
+            onFechar={() => setAApagar(null)}
+            onApagar={async () => {
+              await APAGAR.zero.fazer();
+              setAApagar(null);
+              onClose();
+            }} />
+          ) : (
           <ConfirmarAdministradores
             t={t} user={user}
             titulo={APAGAR[aApagar].titulo}
@@ -506,6 +520,7 @@ export default function Perfil({ t, user, onClose, onSignOut, onSaude, onDoc, on
                 setErroAoApagar(e.message || 'Não foi possível apagar.');
               }
             }} />
+          )}
         </Sheet>
       ) : null}
     </>

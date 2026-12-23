@@ -290,4 +290,105 @@ await prova('e o pedido final da Ana apaga — os dois confirmaram', async () =>
   if ((await lojasDaC()) !== 0) throw new Error('não apagou');
 });
 
+// ── O pedido no telemóvel de cada um (23/12/2026, 1.46.0) ─────────────────────
+// design/comecar-de-zero-no-telemovel-de-cada-um.dc.html, opção A: quem pede
+// confirma com a sua sessão; os outros administradores leem o pedido e dizem
+// que sim ou que não no SEU aparelho.
+console.log('\n── o pedido em curso: quem o lê, quem o recusa ──');
+await admin.collection('lojas').create({ casa: casaC.id, nome: 'Peixaria' });
+const lerPedido = async (cliente) => {
+  const r = await fetch(`${URL}/api/casa/limpar`, {
+    headers: cliente ? { Authorization: cliente.authStore.token } : {} });
+  return { estado: r.status, corpo: await r.text() };
+};
+const recusar = async (cliente) => {
+  const r = await fetch(`${URL}/api/casa/limpar/recusar`, {
+    method: 'POST', headers: { Authorization: cliente.authStore.token } });
+  return { estado: r.status, corpo: await r.text() };
+};
+const confirmarPedido = async (cliente, desde) => {
+  const r = await fetch(`${URL}/api/casa/limpar?so_confirmar=1&pedido=${desde}`, {
+    method: 'POST', headers: { Authorization: cliente.authStore.token } });
+  return { estado: r.status, corpo: await r.text() };
+};
+
+await prova('sem sessão, ninguém lê o pedido', async () => {
+  const r = await lerPedido(null);
+  if (r.estado !== 401) throw new Error(`devolveu ${r.estado}, esperava 401`);
+});
+
+await prova('⚠ um ADULTO não lê o pedido nem o recusa — a decisão não é dele', async () => {
+  const l = await lerPedido(comoAdultoA);
+  if (l.estado !== 403) throw new Error(`ler devolveu ${l.estado}, esperava 403`);
+  const r = await recusar(comoAdultoA);
+  if (r.estado !== 403) throw new Error(`recusar devolveu ${r.estado}, esperava 403`);
+});
+
+let desdeDaAna = 0;
+await prova('a Ana pede; o Rui lê quem pediu, quem confirmou, quem falta e até quando', async () => {
+  await soConfirmar(comoAna);
+  const d = json(await lerPedido(comoRui));
+  const p = d.pedido;
+  if (!p) throw new Error(`sem pedido: ${JSON.stringify(d)}`);
+  if (p.por !== 'Ana') throw new Error(`por: ${p.por}`);
+  if (JSON.stringify(p.confirmados) !== '["Ana"]') throw new Error(`confirmados: ${JSON.stringify(p.confirmados)}`);
+  if (JSON.stringify(p.faltam) !== '["Rui"]') throw new Error(`faltam: ${JSON.stringify(p.faltam)}`);
+  if (p.ate - p.desde !== 30 * 60 * 1000) throw new Error(`validade: ${p.ate - p.desde}`);
+  desdeDaAna = p.desde;
+});
+
+await prova('⚠ o administrador de OUTRA casa não vê o pedido desta, nem o recusa', async () => {
+  const d = json(await lerPedido(comoAdminB));
+  if (d.pedido) throw new Error(`a Sofia viu um pedido: ${JSON.stringify(d.pedido)}`);
+  await recusar(comoAdminB);
+  const c = json(await lerPedido(comoRui));
+  if (!c.pedido) throw new Error('o recusar da Sofia apagou o pedido da casa C');
+});
+
+await prova('o Rui confirma ESTE pedido — e nada se apaga ainda', async () => {
+  const r = await confirmarPedido(comoRui, desdeDaAna);
+  if (r.estado !== 200) throw new Error(`esperava 200, veio ${r.estado}: ${r.corpo}`);
+  if (JSON.stringify(json(r).faltam) !== '[]') throw new Error(`faltam: ${r.corpo}`);
+  if ((await lojasDaC()) !== 1) throw new Error('confirmar apagou');
+});
+
+await prova('⚠ o Rui recusa — o pedido acaba, e o «apagar» da Ana volta a ter 409', async () => {
+  const r = await recusar(comoRui);
+  if (r.estado !== 200 || !json(r).recusado) throw new Error(`recusar: ${r.estado} ${r.corpo}`);
+  const d = json(await lerPedido(comoAna));
+  if (d.pedido) throw new Error('o pedido continua lá');
+  if (!d.fim || d.fim.como !== 'recusado' || d.fim.por !== 'Rui') throw new Error(`fim: ${JSON.stringify(d.fim)}`);
+  const a = await chamar(comoAna.authStore.token);
+  if (a.estado !== 409) throw new Error(`apagar depois da recusa: ${a.estado}`);
+  if ((await lojasDaC()) !== 1) throw new Error('apagou depois da recusa');
+});
+
+await prova('⚠ confirmar um pedido que já acabou é recusado, e não entra no pedido novo', async () => {
+  const r = await confirmarPedido(comoRui, desdeDaAna);
+  if (r.estado !== 409) throw new Error(`esperava 409, veio ${r.estado}: ${r.corpo}`);
+  const d = json(await lerPedido(comoAna));
+  if (!d.pedido || !d.pedido.faltam.includes('Rui')) throw new Error(`o Rui entrou no pedido novo: ${JSON.stringify(d.pedido)}`);
+});
+
+await prova('quem pediu pode cancelar — e o desfecho diz «cancelado»', async () => {
+  await recusar(comoAna);
+  const d = json(await lerPedido(comoRui));
+  if (d.pedido) throw new Error('o pedido continua lá');
+  if (!d.fim || d.fim.como !== 'cancelado' || d.fim.por !== 'Ana') throw new Error(`fim: ${JSON.stringify(d.fim)}`);
+});
+
+await prova('o caminho inteiro: a Ana pede, o Rui confirma no seu, a Ana apaga — e o Rui fica a saber', async () => {
+  await soConfirmar(comoAna);
+  const p = json(await lerPedido(comoRui)).pedido;
+  if (!p) throw new Error('sem pedido');
+  const c = await confirmarPedido(comoRui, p.desde);
+  if (c.estado !== 200) throw new Error(`confirmar: ${c.estado} ${c.corpo}`);
+  const a = await chamar(comoAna.authStore.token);
+  if (a.estado !== 200) throw new Error(`apagar: ${a.estado} ${a.corpo}`);
+  if ((await lojasDaC()) !== 0) throw new Error('não apagou');
+  const d = json(await lerPedido(comoRui));
+  if (d.pedido) throw new Error('o pedido ficou depois de apagar');
+  if (!d.fim || d.fim.como !== 'apagado' || d.fim.por !== 'Ana') throw new Error(`fim: ${JSON.stringify(d.fim)}`);
+});
+
 resumo();
