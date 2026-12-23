@@ -152,8 +152,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 - [x] **Equipamentos**: a bateria completa de provas do servidor contra um descartável correu a
       22/12/2026 com o resto — 46 ficheiros, 898 provas, todas verdes.
 - [ ] **O que ficou das listas antigas** (conferido no código a 23/12/2026; o pormenor está em cada
-      secção abaixo): confirmar a mudança de papel;
-      «adiar» um artigo; «Outra loja…» na folha das compras; o rendimento na folha do limite do
+      secção abaixo): «adiar» um artigo; «Outra loja…» na folha das compras; o rendimento na folha do limite do
       envelope; a folha de arranque depois de «Começar de Zero»; os 46 `gap: 12` fora da escala.
       Na Saúde, duas que esperam decisão: tirar o selector de membro de «Marcar Consulta», e a
       folha «Gerir consulta».
@@ -221,7 +220,7 @@ O que mudou, versão a versão, está na própria app (Perfil → Documentação
 
 ## 4. GESTÃO DA CASA (Admin)
 - [x] Gestão da Casa — no avatar (rendimento, semanada, divisão, envelopes)
-- [ ] Papéis — mudam-se na ficha do membro (tocar na pastilha foi recusado: erro #6); **falta** a confirmação, o papel aplica-se ao toque
+- [x] Papéis — mudam-se na ficha do membro (tocar na pastilha foi recusado: erro #6); confirmação feita na 1.41.1, com as frases do protótipo
 - [x] Lojas — criar, renomear, apagar supermercados — na Gestão e em «Como fazemos as compras»
 - [x] Membros e PIN — definir PIN das crianças — `pinError` recusa iguais, sequências e repetidos
 - [x] Especialidades — em Marcar Consulta, no «Gerir» ao lado do campo (secção 8)
@@ -878,7 +877,7 @@ uma consulta a sério, porque não há onde escrever o nome.
 
 ## 13. SEGURANÇA & PAPÉIS
 - [x] PIN das crianças — sem valor de fábrica, e bloqueio — dez PINs errados bloqueiam quinze minutos (1.14.0), no servidor
-- [ ] Papéis — as transições estão certas (`canChangeRole`); **falta** a confirmação da mudança (o mesmo da secção 4)
+- [x] Papéis — as transições estão certas (`canChangeRole`), e a mudança pede confirmação (1.41.1)
 - [x] Ficha do membro — PIN e papel como linhas — 1.4.2
 
 ## PRIORIDADE DE IMPLEMENTAÇÃO

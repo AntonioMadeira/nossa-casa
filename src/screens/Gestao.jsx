@@ -8,6 +8,7 @@ import ContactosDaCasa from '../sheets/ContactosDaCasa';
 import Icon from '../Icon';
 import Sheet from '../Sheet';
 import Confirm from '../Confirm';
+import { tituloDoPapel, textoDoPapel } from '../papeis';
 
 // Com que limite nasce um envelope novo. Estava escrito no meio da chamada, sem
 // nome e sem aparecer em sítio nenhum da folha; agora tem nome e o botão diz-lhe
@@ -91,6 +92,8 @@ export default function Gestao({ t, user, onClose }) {
   const [form, setForm] = useState({ nome: '', papel: 'crianca', email: '', fem: false, segredo: '' });
   const [erro, setErro] = useState(null);
   const [aGuardar, setAGuardar] = useState(false);
+  // A mudança de papel à espera de confirmação: { de, para }.
+  const [papelPedido, setPapelPedido] = useState(null);
 
   // Validar com pinError, que só lê. setPin grava — chamá-lo aqui comprometia
   // o PIN a meio da escrita, antes de se tocar em Guardar.
@@ -788,8 +791,11 @@ export default function Gestao({ t, user, onClose }) {
                   return (
                     <View key={v} style={{ flex: 1, opacity: pode ? 1 : 0.4 }}>
                       <Choice t={t} label={r} selected={actual === v}
-                        onPress={() => { if (pode && v !== actual) executar(
-                          () => editarMembro(selectedMember, { papel: v }), () => {}); }} />
+                        onPress={() => { if (pode && v !== actual) {
+                          // O papel não se aplica ao toque: pede confirmação,
+                          // com as frases do protótipo (`roleAsk`).
+                          setErro(null); setPapelPedido({ de: actual, para: v });
+                          setModal('confirmarPapel'); } }} />
                     </View>
                   );
                 })}
@@ -813,6 +819,19 @@ export default function Gestao({ t, user, onClose }) {
             {erro ? <Tile t={t} kind="warn">{erro}</Tile> : null}
           </View>
         </Sheet>
+      )}
+
+      {/* ── Mudar o papel ─────────────────────────────────────────────────── */}
+      {modal === 'confirmarPapel' && selectedMember && papelPedido && (
+        <Confirm t={t} icon="houseGear"
+          title={tituloDoPapel(selectedMember, papelPedido.para, !!MEMBERS[selectedMember]?.fem)}
+          message={textoDoPapel(selectedMember, papelPedido.de, papelPedido.para)
+            + (erro ? `\n\n${erro}` : '')}
+          confirmLabel={aGuardar ? 'A guardar…' : 'Confirmar'}
+          onConfirm={() => { if (!aGuardar) executar(
+            () => editarMembro(selectedMember, { papel: papelPedido.para }),
+            () => { setModal(null); setPapelPedido(null); }); }}
+          onCancel={() => { setModal(null); setPapelPedido(null); setErro(null); }} />
       )}
 
       {/* ── Tirar da casa ────────────────────────────────────────────────── */}
