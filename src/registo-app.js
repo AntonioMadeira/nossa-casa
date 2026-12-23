@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.56.1';
+export const APP_VERSION = '1.57.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -47,7 +47,7 @@ export const AREAS = [
       'Divide o rendimento por envelopes — Mercearia, Casa & contas, e os que a casa criar',
       'Regista despesas, com a opção de as dividir a meias entre os adultos',
       'Move dinheiro de um envelope para outro sem mexer no total',
-      'Acerta contas entre os dois adultos: quem pagou mais recebe a diferença',
+      'Acerta contas entre os dois adultos: quem pagou mais recebe a diferença. A folha «Acertar Contas» lista as despesas partilhadas do mês, e uma dividida por engano deixa de se dividir com «Não dividir» — continua no envelope e sai do acerto',
       'Abre e fecha o mês. Fechar não apaga nada — o mês seguinte é outra contagem, e o saldo pode ir para uma meta',
       'As metas da família, em euros: um objetivo, quanto já está junto, e de onde veio',
       'Os cofres das crianças, com a semanada e os bónus',
@@ -198,6 +198,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.57.0', d: '23/12/2026', k: 'corrigido', a: 'Dinheiro', t: 'Uma despesa registada com «Dividir a meias» por engano já se desfaz: a folha «Acertar Contas» mostra as despesas partilhadas do mês, e «Não dividir» tira uma do acerto sem a tirar do envelope. E uma despesa anulada deixou de contar no gasto do mês, nos envelopes, nas contas fixas, no acerto e no extrato — contava, ao lado da que a corrigia' },
   { v: '1.56.1', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No telemóvel, os artigos sem corredor aparecem em «Sem corredor» em vez de «-»: na lista de compras, na lista das crianças, nas abas e no talão do modo compras, e na escolha do corredor ao acrescentar ou alterar um artigo' },
   { v: '1.56.0', d: '23/12/2026', k: 'alterado', a: 'Início', t: 'No Painel do computador, os círculos das sete áreas passam para cima, logo por baixo de «Mover entre envelopes» e «Registar despesa», e o pormenor da área escolhida fica por baixo deles. A faixa que dizia quantas áreas estavam urgentes saiu' },
   { v: '1.55.0', d: '23/12/2026', k: 'alterado', a: 'Compras', t: 'No computador, o cimo da lista de compras tem dois botões só com ícone, alinhados com a coluna da direita: o «+» abre o campo de acrescentar (também com a tecla N; o Esc fecha-o) e o outro inicia as compras na loja. Quando se pára de escrever, o «+» do campo passa a um círculo cheio que acrescenta o artigo ao toque; o Enter continua a servir' },

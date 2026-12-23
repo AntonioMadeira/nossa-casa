@@ -212,6 +212,16 @@ dígitos são precisos para o PIN, mas deixar um adulto proteger a casa com
 «1234» seria uma fraqueza a sério. As regras de API não olham para o valor da
 palavra-passe; por isso esta regra vive num hook.
 
+**Uma despesa corrige-se anulando, e a anulação tem duas metades.** A coleção
+`despesas` não tem `updateRule` nem `deleteRule`. Corrigir é escrever uma MARCA
+(`anula_id` = o id da despesa, `idem_key` = `anula:<id>`) e, se for o caso, uma
+cópia corrigida (o «Não dividir» da 1.57.0: `sem-meias:<id>`, igual mas sem
+`divide_meias`). Contam as linhas que não são marca **nem** foram anuladas — o
+esquema PostgreSQL de referência já o dizia (`not exists (… x.anula_id = d.id)`),
+e o cliente só tirava as marcas até 23/12/2026. No cliente a regra vive em
+`src/despesas-que-contam.js`. ⚠ As vistas `v_envelope_gasto` e `v_acerto_saldo`
+ainda só tiram as marcas; a app não as lê, mas quem as ler conta as anuladas.
+
 ## O que ficou de fora
 
 **A saúde.** `episodios_saude` e `anexos` não existem nestas coleções. O

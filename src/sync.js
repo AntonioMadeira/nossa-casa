@@ -56,6 +56,7 @@ import { eColecaoDeSaude } from './colecoes-de-saude';
 // arraste o RN parte todas elas — já aconteceu com o `Platform`.
 import { chaveDeDMY, dmyDeChave } from './format';
 import { extractosDe } from './extracto-do-mes';
+import { despesasQueContam, marcaQueAnula } from './despesas-que-contam';
 import { paraOServidor, paraALoja } from './compras-estado';
 import { SEM_CORREDOR } from './data';
 import { idDaObservacao } from './precos';
@@ -331,8 +332,11 @@ export async function puxarCasa() {
   // O que foi gasto NESTE mês: a soma das despesas não anuladas cuja data cai
   // depois de o mês ter aberto. A vista do servidor também soma; isto é para o
   // ecrã ter o número sem uma segunda ida.
-  const registered = (casa.despesas || [])
-    .filter(d => !d.anula_id && noMes(d.data))
+  // ⚠ `despesasQueContam` tira as marcas de anulação E as anuladas. Isto tirava
+  // só as marcas, e uma despesa anulada continuava a contar (23/12/2026).
+  const despesasValidas = despesasQueContam(casa.despesas);
+  const registered = despesasValidas
+    .filter(d => noMes(d.data))
     .reduce((n, d) => n + (Number(d.valor) || 0), 0);
 
   // ── O gasto POR ENVELOPE ───────────────────────────────────────────────────
@@ -350,8 +354,8 @@ export async function puxarCasa() {
   // inteiro deixa de analisar. É o mesmo erro que calou o `criar-colecoes.mjs`
   // durante dias, e desta vez a prova de fumo apanhou-o à primeira.
   const envelopePorId = Object.fromEntries((casa.envelopes || []).map(e => [e.id, e.nome]));
-  for (const d of casa.despesas || []) {
-    if (d.anula_id || !noMes(d.data)) continue;
+  for (const d of despesasValidas) {
+    if (!noMes(d.data)) continue;
     const nome = envelopePorId[d.envelope];
     if (!nome) continue;
     gastoPorEnvelope[nome] = (gastoPorEnvelope[nome] || 0) + (Number(d.valor) || 0);
@@ -443,8 +447,8 @@ export async function puxarCasa() {
   // objeto que o `puxarCasa` DEVOLVE pela primeira ocorrência dessas palavras,
   // e um `return {` no meio da função fazia-o ler a linha errada.
   const diaDaDespesa = (d) => String(d.data || '').slice(0, 10);
-  const contasPagas = (casa.despesas || [])
-    .filter(d => d.conta_fixa && !d.anula_id)
+  const contasPagas = despesasValidas
+    .filter(d => d.conta_fixa)
     .map(d => ({
       conta: d.conta_fixa,
       mes: diaDaDespesa(d).slice(0, 7),
@@ -469,13 +473,26 @@ export async function puxarCasa() {
   // Sai por NOME porque é assim que a loja conhece os membros.
   const partilhasPagas = {};
   let despesasMeias = 0;                 // quantas são, para o ecrã o poder dizer
-  for (const d of casa.despesas || []) {
-    if (d.anula_id || !d.divide_meias) continue;
+  // E a LISTA delas (23/12/2026): é o que a folha «Acertar Contas» mostra, com
+  // o «Deixar de dividir» em cada uma. Sem ela, uma despesa marcada «a meias»
+  // por engano ficava no acerto para sempre — a app não tinha sítio nenhum onde
+  // as despesas se vissem. Leva a linha CRUA (`linha`), porque desfazer é
+  // anular e recriar, e a cópia tem de ter os mesmos campos.
+  const despesasPartilhadas = [];
+  for (const d of despesasValidas) {
+    if (!d.divide_meias) continue;
     if (!noMes(d.data)) continue;
     despesasMeias += 1;
     const nome = nomeDoMembro[d.pagador];
     if (!nome) continue;
     partilhasPagas[nome] = (partilhasPagas[nome] || 0) + (Number(d.valor) || 0);
+    despesasPartilhadas.push({
+      id: d.id, idServidor: d.id, idem: d.idem_key || null,
+      valor: Number(d.valor) || 0, pagador: nome,
+      envelope: envelopePorId[d.envelope] || null,
+      descricao: d.descricao || '', dia: `d${String(d.data || '').slice(0, 10)}`,
+      linha: d,
+    });
   }
 
   // ── O acerto de contas entre os adultos ───────────────────────────────────
@@ -1034,6 +1051,7 @@ export async function puxarCasa() {
     acertoMovs,
     partilhasPagas,
     despesasMeias,
+    despesasPartilhadas,
     gastoPorEnvelope,
     seccoesDaCasa,
     iconesDeSeccao,
@@ -1126,6 +1144,64 @@ export async function despesa({ casa, envelope, valor, pagador, descricao, data,
   });
 }
 
+// ── Deixar de dividir uma despesa (23/12/2026) ───────────────────────────────
+//
+// Uma despesa marcada «a meias» por engano. Não se edita — a coleção não tem
+// `updateRule` —, anula-se e recria-se: a MARCA (`anula_id` = o id dela) tira-a
+// de todas as somas, e a CÓPIA, igual em tudo menos no `divide_meias`, devolve
+// o dinheiro ao envelope. O gasto do mês fica o mesmo; só o acerto muda.
+//
+// `linha` é a linha crua do servidor. Sem ela (a despesa acabou de se registar
+// neste aparelho e a casa ainda não se releu), procura-se pela `idem` que a
+// loja lhe deu — e se ainda não subiu, diz-se, em vez de anular às cegas.
+//
+// As duas linhas têm chave: `anula:<id>` e `sem-meias:<id>`. Dois toques, ou
+// dois telemóveis, colidem no índice único em vez de anularem duas vezes.
+// Direto e sem fila, como a confirmação do e-Fatura: é uma correção que o ecrã
+// mostra feita, e a fila não devolve se correu.
+export async function deixarDeDividir({ linha, idem }) {
+  if (!ligado()) return { erro: 'Sem ligação ao servidor da casa.' };
+  const pb = servidor.pb;
+  let d = linha || null;
+  if (!d && idem) {
+    d = await pb.collection('despesas')
+      .getFirstListItem(pb.filter('idem_key = {:k}', { k: idem }))
+      .catch(() => null);
+  }
+  if (!d) return { erro: 'A despesa ainda não chegou ao servidor. Tente daqui a pouco.' };
+  const copia = {
+    casa: d.casa, envelope: d.envelope, valor: d.valor, pagador: d.pagador,
+    descricao: d.descricao || '', data: d.data, divide_meias: false,
+    conta_fixa: d.conta_fixa || null, idem_key: `sem-meias:${d.id}`,
+    nif_emitente: d.nif_emitente || '', nif_adquirente: d.nif_adquirente || '',
+    atcud: d.atcud || '', iva: Number(d.iva) || 0, data_fatura: d.data_fatura || null,
+    ...(d.categoria_irs ? { categoria_irs: d.categoria_irs } : {}),
+    pessoa_irs: d.pessoa_irs || null,
+  };
+  // ⚠ Um 400 tanto é a chave repetida (outro toque, ou o outro telemóvel,
+  // chegou primeiro) como uma regra a recusar. Não se adivinha: procura-se a
+  // linha pela chave, e só segue se ela lá estiver.
+  const criarOuJaExiste = async (dados) => {
+    try {
+      await pb.collection('despesas').create(dados);
+      return true;
+    } catch (e) {
+      const ja = await pb.collection('despesas')
+        .getFirstListItem(pb.filter('idem_key = {:k}', { k: dados.idem_key }))
+        .catch(() => null);
+      if (ja) return true;
+      throw e;
+    }
+  };
+  try {
+    await criarOuJaExiste(marcaQueAnula(d));
+    await criarOuJaExiste(copia);
+  } catch (e) {
+    return { erro: (e && e.message) || 'Não foi possível desfazer.' };
+  }
+  return { ok: true, id: d.id };
+}
+
 // ── O IRS do ano (21/12/2026) ────────────────────────────────────────────────
 //
 // As despesas com fatura de um ano, as que já se marcaram como confirmadas no
@@ -1154,8 +1230,7 @@ export async function lerIrs(ano) {
     pb.collection('irs_confirmadas').getFullList({ batch: 500 }).catch(() => []),
     pb.collection('nifs_membros').getFullList({ batch: 100 }).catch(() => []),
   ]);
-  const anuladas = new Set(linhas.filter(d => d.anula_id).map(d => d.anula_id));
-  const despesas = linhas.filter(d => d.nif_emitente && !d.anula_id && !anuladas.has(d.id));
+  const despesas = despesasQueContam(linhas).filter(d => d.nif_emitente);
   return { despesas, confirmadas, nifs };
 }
 

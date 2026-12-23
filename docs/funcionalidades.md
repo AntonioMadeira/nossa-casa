@@ -101,6 +101,16 @@ conta. O valor máximo é o livre do envelope de origem; acima disso o botão fi
 Metade, ou valor à escolha) e o resto continua a dever-se. Casa nova começa a zero e o cartão diz
 *Está tudo acertado*.
 
+**Deixar de dividir (1.57.0).** A folha *Acertar Contas* lista as despesas partilhadas do mês
+(descrição ou envelope · valor; dia · quem pagou), cada uma com *Não dividir*. Depois de confirmar,
+a despesa continua no envelope e no gasto do mês, e sai do acerto. Uma despesa não se edita: o
+servidor ANULA a linha (uma marca com `anula_id`, chave `anula:<id>`) e recria-a sem
+`divide_meias` (chave `sem-meias:<id>`). Uma despesa acabada de registar procura-se pela chave que o
+aparelho lhe deu; se ainda não subiu, a folha diz «A despesa ainda não chegou ao servidor». O
+botão *Acertar Contas* abre também com tudo acertado quando há despesas partilhadas. E a anulação
+passou a valer inteira: as anuladas saem do gasto, dos envelopes, das contas fixas, do acerto, do
+extrato e do IRS (`src/despesas-que-contam.js`, o único ficheiro que lê o `anula_id`).
+
 ## 2.2 Semanada
 
 ```

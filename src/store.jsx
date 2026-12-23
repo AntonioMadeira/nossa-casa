@@ -346,7 +346,7 @@ const BACKUPS_ANTIGOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => `${KEY}.ant
 //
 // O guarda é `__tests__/nenhuma-chave-sem-quem-a-leia.test.js`.
 const DATA_KEYS = [
-  'done', 'pending', 'status', 'registered', 'gastoLocal', 'acertoMovs', 'partilhasPagas', 'despesasMeias', 'gastoPorEnvelope', 'vaultMoves', 'paidPts',
+  'done', 'pending', 'status', 'registered', 'gastoLocal', 'acertoMovs', 'partilhasPagas', 'despesasMeias', 'despesasPartilhadas', 'gastoPorEnvelope', 'vaultMoves', 'paidPts',
   'envMove', 'added', 'newTasks', 'taskEdits', 'taskGone', 'taskOrder', 'pontosDeTarefasApagadas',
   'newItems', 'itemGone', 'itemEdits', 'itemOrder', 'feitas', 'listasIds', 'envelopesDaCasa', 'seccoesDaCasa', 'iconesDeSeccao', 'mes',
   'metasDaCasa', 'metaMovs', 'metasProprias', 'objetivosCofre', 'pratos', 'ementa',
@@ -697,7 +697,7 @@ const FATURAS_DE_DEMONSTRACAO = () => [
 
 export const DEMO = () => ({
   done: TASKS.reduce((a, t) => (a[t.id] = !!t.done, a), {}),
-  pending: {}, status: {}, registered: 0, gastoLocal: {}, acertoMovs: [], partilhasPagas: {}, despesasMeias: 0, gastoPorEnvelope: {},
+  pending: {}, status: {}, registered: 0, gastoLocal: {}, acertoMovs: [], partilhasPagas: {}, despesasMeias: 0, despesasPartilhadas: [], gastoPorEnvelope: {},
   vaultMoves: [],
   paidPts: Object.fromEntries(Object.keys(MEMBERS).filter(n => MEMBERS[n].kid).map(n => [n, 0])),
   envMove: {}, added: [], newTasks: [], taskEdits: {}, taskGone: {}, taskOrder: {},
@@ -1224,6 +1224,10 @@ export function StoreProvider({ children }) {
         set({ iconesDeSeccao: casa.iconesDeSeccao || {} });
       }
       if (typeof casa.despesasMeias === 'number') set({ despesasMeias: casa.despesasMeias });
+      // E a lista delas, que a folha «Acertar Contas» mostra para se poder
+      // deixar de dividir uma (23/12/2026). Substitui, como o `partilhasPagas`
+      // de que é a outra face: os dois vêm da mesma volta ao servidor.
+      if (Array.isArray(casa.despesasPartilhadas)) set({ despesasPartilhadas: casa.despesasPartilhadas });
 
       // ── A agenda e as tarefas do servidor ─────────────────────────────────
       //
@@ -4893,6 +4897,13 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
   const registarDespesa = ({ envelope, valor, descricao, pagador, divideMeias, dia = TODAY_KEY, contaFixa = null, mes = null, fatura = null }) => {
     const v = Math.round(Number(valor) * 100) / 100;
     if (!(v > 0)) return;
+    // A chave da linha, dada AQUI e não pela fila (23/12/2026): é por ela que o
+    // «Deixar de dividir» encontra no servidor uma despesa que este aparelho
+    // acabou de registar e cujo id ainda não conhece.
+    const idem = `despesa:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    // Uma conta fixa paga sobe com a chave do mês dela, e é essa que se procura.
+    const chaveNoServidor = contaFixa && contaFixa.idServidor && mes
+      ? `conta-fixa:${contaFixa.idServidor}:${mes}` : idem;
 
     // ⚠ Aqui havia `acertoMovs: []`, e é a TERCEIRA cópia do mesmo apagão —
     // depois do `fecharMes` e do fecho da conta das compras. Registar uma
@@ -4942,6 +4953,12 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
       ...(divideMeias && pagador ? {
         partilhasPagas: { ...(x.partilhasPagas || {}), [pagador]: ((x.partilhasPagas || {})[pagador] || 0) + v },
         despesasMeias: (x.despesasMeias || 0) + 1,
+        // E na lista do «Acertar Contas», para se poder desfazer já — sem
+        // esperar pela leitura seguinte da casa, que é a que traz o id.
+        despesasPartilhadas: [{
+          id: idem, idServidor: null, idem: chaveNoServidor, valor: v, pagador, envelope,
+          descricao: descricao || '', dia, linha: null,
+        }, ...(x.despesasPartilhadas || [])],
       } : {}),
     }));
 
@@ -4961,7 +4978,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         descricao: descricao || '', data: dia.replace(/^d/, ''),
         divideMeias: divideMeias !== false,
         contaFixa: idConta,
-        idemKey: idConta && mes ? `conta-fixa:${idConta}:${mes}` : null,
+        idemKey: idConta && mes ? `conta-fixa:${idConta}:${mes}` : idem,
         ...(fatura ? {
           fatura: {
             nif_emitente: fatura.nifEmitente, nif_adquirente: fatura.nifAdquirente || '',
@@ -4973,6 +4990,36 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
         } : {}),
       }).catch(() => {});
     }
+  };
+
+  // ── Deixar de dividir uma despesa (23/12/2026) ──────────────────────────
+  //
+  // Registou-se uma despesa com «Dividir a meias» ligado por engano, e não
+  // havia volta: a app não mostrava as despesas em lado nenhum, e a coleção não
+  // edita nem apaga. Agora a folha «Acertar Contas» lista as partilhadas do mês
+  // e cada uma tem este botão.
+  //
+  // Não é apagar: a despesa aconteceu e continua no envelope. O servidor anula
+  // a linha e recria-a sem a divisão (`sync.deixarDeDividir`); aqui tira-se a
+  // parte dela do acerto, como a leitura seguinte da casa também fará.
+  // Devolve null, ou a frase do erro para a folha dizer.
+  const deixarDeDividir = async (dp) => {
+    if (!dp) return null;
+    const ses = sync ? sync.sessao() : null;
+    if (ses) {
+      const r = await sync.deixarDeDividir({ linha: dp.linha, idem: dp.idem });
+      if (!r || r.erro) return (r && r.erro) || 'Não foi possível desfazer.';
+    }
+    set(x => {
+      const pp = x.partilhasPagas || {};
+      return {
+        despesasPartilhadas: (x.despesasPartilhadas || []).filter(e => e.id !== dp.id),
+        partilhasPagas: { ...pp, [dp.pagador]: Math.max(0, Math.round(((pp[dp.pagador] || 0) - dp.valor) * 100) / 100) },
+        despesasMeias: Math.max(0, (x.despesasMeias || 0) - 1),
+        registo: maisRegisto(x, `Despesa de ${EUR(dp.valor)}${dp.envelope ? ` em ${dp.envelope}` : ''} deixou de ser dividida a meias`, 'Dinheiro'),
+      };
+    });
+    return null;
   };
 
   // ── Mover dinheiro entre envelopes ──────────────────────────────────────
@@ -7860,7 +7907,7 @@ function build(s, set, mapaServidor = { current: { casa: null, membros: {}, enve
     trocasDeHoje, trocasDe, tarefasParaTrocar, proporTroca, aceitarTroca, desfazerTroca,
     extractosDaCasa, extractoDoMesAberto,
     partilharLista, desfazerPartilha,
-    moverEntreEnvelopes, criarEnvelope, alterarEnvelope, apagarEnvelope, registarDespesa,
+    moverEntreEnvelopes, criarEnvelope, alterarEnvelope, apagarEnvelope, registarDespesa, deixarDeDividir,
     criarEvento, alterarEventoDaCasa, eventoNoServidor, escoarFilaGoogle,
     criarArtigo, alterarArtigo, reordenarArtigos, repetirCompra, artigosQueFaltamDaIda, artigosDaIda,
     definirObjetivo, apagarObjetivo,

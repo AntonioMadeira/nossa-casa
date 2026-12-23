@@ -31,6 +31,7 @@
 // Este módulo não filtra nada — não é ele que protege (INVARIANTE #3).
 import { MONTHS, EUR, dayLabel, dmyDeChave, plural } from './format';
 import { paginaDaApp, escapar } from './documento';
+import { despesasQueContam } from './despesas-que-contam';
 
 const dia = (x) => {
   const d = String(x || '').slice(0, 10);
@@ -124,13 +125,14 @@ export function extractosDe(casa, nomeDoMembro = {}) {
 
     // ── As despesas ─────────────────────────────────────────────────────────
     //
-    // ⚠ `!d.anula_id`, o mesmo filtro que o `sync.js` usa no `registered` e no
-    // `gastoPorEnvelope` — o número que o cartão do Dinheiro mostra. Uma
+    // ⚠ `despesasQueContam`, a mesma regra que o `sync.js` usa no `registered`
+    // e no `gastoPorEnvelope` — o número que o cartão do Dinheiro mostra. Uma
     // linha de anulação não é um movimento novo — é a marca de que outra deixou
-    // de contar. O extracto e o cartão do Dinheiro têm de concordar sobre
+    // de contar; e a que ela anula também sai (era esta metade que faltava, até
+    // 23/12/2026). O extracto e o cartão do Dinheiro têm de concordar sobre
     // setembro, e a maneira de garantir isso é filtrarem igual.
-    for (const d of casa.despesas || []) {
-      if (d.anula_id || !noMes(d.data)) continue;
+    for (const d of despesasQueContam(casa.despesas)) {
+      if (!noMes(d.data)) continue;
       const envelope = envelopePorId[d.envelope] || null;
       movs.push({
         chave: `despesa:${d.id}`,

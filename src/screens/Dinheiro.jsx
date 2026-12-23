@@ -3,7 +3,7 @@ import { View, Text, Pressable, Platform } from 'react-native';
 import { useStore } from '../store';
 import { S, R, FONT, onChrome } from '../theme';
 import { RAIO } from '../visual-novo';
-import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY, TODAY } from '../format';
+import { EUR, warrantyDaysLeft, plural, mesSeguinte, TODAY_KEY, TODAY, dmyDeChave } from '../format';
 import { Card, SectionTitle, Linha, Label, Pill, Row, Bar, Primary, AddButton, Toggle, Empty, usePaged, Pager, Opcao, NumField, BotaoCompacto, Avatar, avatarDe, raioDoToque, raioDoCartao } from '../ui';
 import { EscolherPessoa } from '../FiltroDeMembros';
 import CampoDeEscolha from '../CampoDeEscolha';
@@ -37,7 +37,7 @@ export { NumField } from '../ui';
 
 export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false, lugar = null, pedido = null }) {
   const st = useStore();
-  const { s, set, envelopes, budget, spent, remaining, mesAberto, allEquip, isAdmin, membros: MEMBERS, adultos, criancas, acerto, acertado, pagarAcerto, oNome, aoNome, moverEntreEnvelopes, registarDespesa,
+  const { s, set, envelopes, budget, spent, remaining, mesAberto, allEquip, isAdmin, membros: MEMBERS, adultos, criancas, acerto, acertado, pagarAcerto, oNome, aoNome, moverEntreEnvelopes, registarDespesa, deixarDeDividir,
           abrirMes, fecharMes, metas, reforcarMeta, apagarMeta, kidPts, pontosNasTarefas,
           contasDoMes, pagarContaFixa, apagarContaFixa, extractoDoMesAberto, extractosDaCasa } = st;
   const [sheet, setSheet] = useState(null);
@@ -50,6 +50,11 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
   const [conta, setConta] = useState(null);      // id da conta fixa com a folha aberta
   const [contaAApagar, setContaAApagar] = useState(null);
   const [erroConta, setErroConta] = useState(null);
+  // A despesa partilhada que se vai deixar de dividir (23/12/2026), e o erro do
+  // servidor, se o houver — fica na folha em vez de desaparecer num aviso.
+  const [aDesdividir, setADesdividir] = useState(null);
+  const [erroMeias, setErroMeias] = useState(null);
+  const [aDesfazer, setADesfazer] = useState(false);
   // O que vai para uma meta ao fechar o mês. Em EUROS, e nunca uma fracção.
   const [fecho, setFecho] = useState({ meta: null, valor: null });
   // ⚠ NOMES, e não índices (26/09/2026). Isto era `{ from: 0, to: 3 }` — os
@@ -637,7 +642,10 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
               border={acertado ? t.state.okBorder : t.state.info} />
           </View>
           {/* Dinheiro entre pessoas — leva o acento, e diz para onde vai. */}
-          <Primary t={t} disabled={acertado}
+          {/* ⚠ Abre também com tudo acertado quando há despesas partilhadas:
+              é na folha que se deixa de dividir uma, e uma despesa a meias
+              por engano pode acertar as contas por acaso (23/12/2026). */}
+          <Primary t={t} disabled={acertado && !(s.despesasPartilhadas || []).length}
             label={acertado ? 'Contas Acertadas' : 'Acertar Contas'}
             sub={!acertado && acerto ? `${EUR(settleBase)} ${aoNome(acerto.credor)}` : null}
             onPress={() => { setSettle({ mode: 'all', customAmount: 0 }); setSheet('settle'); }} />
@@ -870,10 +878,63 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
                     onChange={(v) => setSettle({ ...settle, customAmount: v })} />
                 </View>
               ) : null}
+
+              {/* ⚠ As despesas que fazem este montante (23/12/2026). Uma
+                  despesa registada com «Dividir a meias» por engano não tinha
+                  volta: a app não as mostrava em lado nenhum. Cada linha tem
+                  «Não dividir» — a despesa fica no envelope, só sai do acerto.
+                  Uma linha, um destino: só o botão se toca. */}
+              {(s.despesasPartilhadas || []).length ? (
+                <View style={{ gap: S.md }}>
+                  <Label t={t}>Despesas partilhadas deste mês</Label>
+                  <View>
+                    {(s.despesasPartilhadas || []).map((dp, i, todas) => (
+                      <Linha key={dp.id} t={t} last={i === todas.length - 1}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+                          <View style={{ flex: 1, gap: 2 }}>
+                            <Text numberOfLines={1} style={{ fontFamily: FONT.body, fontSize: 15, color: t.text1 }}>
+                              {`${dp.descricao || dp.envelope || 'Despesa'} · ${EUR(dp.valor)}`}
+                            </Text>
+                            <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+                              {`${dmyDeChave(dp.dia)} · pagou ${dp.pagador}`}
+                            </Text>
+                          </View>
+                          <BotaoCompacto t={t} largura="conteudo" label="Não dividir"
+                            etiqueta={`Deixar de dividir a despesa de ${EUR(dp.valor)}`}
+                            onPress={() => { setErroMeias(null); setADesdividir(dp); }} />
+                        </View>
+                      </Linha>
+                    ))}
+                  </View>
+                  {erroMeias ? (
+                    <Text style={{ fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.state.errTexto }}>
+                      {erroMeias}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
             </View>
           </Sheet>
         );
       })() : null}
+
+      {aDesdividir ? (
+        <Confirm t={t} icon="warning"
+          title={`Deixar de dividir ${EUR(aDesdividir.valor)}?`}
+          message={`A despesa${aDesdividir.envelope ? ` em ${aDesdividir.envelope}` : ''} continua no envelope, `
+            + `mas fica a cargo de ${aDesdividir.pagador} e sai da conta entre os dois. `
+            + 'Para voltar a dividi-la, registe-a outra vez.'}
+          confirmLabel={aDesfazer ? 'A desfazer…' : 'Deixar de dividir'}
+          onConfirm={async () => {
+            if (aDesfazer) return;
+            setADesfazer(true);
+            const erro = await deixarDeDividir(aDesdividir);
+            setADesfazer(false);
+            setErroMeias(erro);
+            setADesdividir(null);
+          }}
+          onCancel={() => setADesdividir(null)} />
+      ) : null}
 
       {/* Move Money Sheet */}
       {sheet === 'mover' ? (() => {

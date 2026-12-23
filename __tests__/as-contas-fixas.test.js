@@ -123,9 +123,10 @@ describe('⚠ as contas fixas: o servidor', () => {
     expect(sync).toMatch(/export async function contaFixaDaCasa\(/);
     expect(sync).toMatch(/conta_fixa: contaFixa \|\| null/);
     expect(sync).toMatch(/idem_key: idemKey/);
-    expect(sync).toMatch(/\.filter\(d => d\.conta_fixa && !d\.anula_id\)/);
+    // As anuladas saem pela regra única (`despesasQueContam`, 23/12/2026).
+    expect(sync).toMatch(/const contasPagas = despesasValidas\s*\.filter\(d => d\.conta_fixa\)/);
     const loja = semComentarios(ler('src/store.jsx'));
-    expect(loja).toMatch(/idemKey: idConta && mes \? `conta-fixa:\$\{idConta\}:\$\{mes\}` : null/);
+    expect(loja).toMatch(/idemKey: idConta && mes \? `conta-fixa:\$\{idConta\}:\$\{mes\}` : idem/);
     const sobe = ler('src/o-que-sobe.js');
     expect(sobe).toMatch(/contasFixas: \['linhas',[^\n]*'contaFixaDaCasa'\]/);
     expect(sobe).toMatch(/contasPagas: \['linhas',[^\n]*'contasPagas'\]/);
