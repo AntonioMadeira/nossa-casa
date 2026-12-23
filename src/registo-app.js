@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.51.0';
+export const APP_VERSION = '1.51.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -197,6 +197,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.51.1', d: '23/12/2026', k: 'corrigido', a: 'Agenda', t: 'No mês da Agenda, no computador, as férias da escola levam o capelo e os feriados a bandeira, como na semana e no telemóvel — antes liam-se todos como feriados. Num dia com feriado e férias aparecem os dois, o feriado primeiro: o Natal deixou de ficar escondido no «+1»' },
   { v: '1.51.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'Os cantos ficaram todos iguais. No visual novo, as confirmações têm os cantos largos das folhas (24), e os avisos, as miniaturas e as caixas dentro dos cartões os das linhas (16). No computador, os blocos, os dias e o «Agendar» da Agenda passaram a 16, como o resto. O visual de sempre não muda' },
   { v: '1.50.0', d: '23/12/2026', k: 'corrigido', a: 'Agenda', t: 'Ao rodar o tablet ou estreitar a janela do navegador, a app troca o ecrã do computador pelo do telemóvel — e perdia a pessoa escolhida e o dia da Agenda. Agora passam de um ecrã ao outro: o «Quem» do menu lateral é o filtro das Tarefas no telemóvel, e o dia escolhido abre na Agenda do outro lado. Uma folha aberta continua a fechar-se ao trocar' },
   { v: '1.49.0', d: '23/12/2026', k: 'alterado', a: 'Perfil', t: 'No visual novo, os botões que tinham ficado com os cantos de sempre passaram a ter os cantos largos dos outros: o «Cancelar» e o «Apagar» das confirmações, os botões pequenos das listas («Reforçar», «Pagar»…), as setas do calendário e das páginas, o «−» e o «+» dos números e os dias do «Ver mês». O visual de sempre não muda' },

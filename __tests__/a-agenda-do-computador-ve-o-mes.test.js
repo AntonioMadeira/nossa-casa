@@ -107,7 +107,8 @@ describe('o ecrã', () => {
     expect(mes).not.toMatch(/abrirEvento/);
   });
   it('o que não cabe vira «+N», e a conta inclui as faixas a mais', () => {
-    expect(mes).toMatch(/const resto = evs\.length - vistos\.length \+ Math\.max\(0, casa\.length - 1\);/);
+    // Desde 1.51.1 cabem DUAS da casa (o feriado e as férias), e o resto conta as que sobram.
+    expect(mes).toMatch(/const resto = evs\.length - vistos\.length \+ casa\.length - faixasDoDia\.length;/);
     expect(mes).toMatch(/`\+\$\{resto\}`/);
   });
   it('sem cores inventadas: só tokens do tema e a cor do membro', () => {

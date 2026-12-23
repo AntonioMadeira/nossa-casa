@@ -1387,6 +1387,10 @@ const vaiAo = (e, quem) => !quem || e.owner === quem || String(e.who || '').spli
 // faixa de N dias é uma View com `flex: N` e o mesmo 4 — assim a barra acaba
 // exatamente onde acaba a coluna, sem medir nada.
 const MEIO_INTERVALO = S.sm;
+// Os «dia todo» da casa no mês: o que é mais do dia vai à frente.
+const ORDEM_DA_CASA = { feriado: 0, aniversario: 1, escola: 2 };
+const ICONE_DA_CASA = { escola: 'escola', aniversario: 'bolo', feriado: 'feriado' };
+
 // ── O mês (1.47.0, opção A de design/agenda-ver-mes-no-computador.dc.html) ──
 // «Semana · Mês» no cabeçalho. Em «Mês», sete colunas por cinco ou seis
 // semanas, e cada dia é uma célula de ALTURA FIXA e largura igual (`flex: 1`):
@@ -1551,22 +1555,30 @@ function AgendaDesktop({ t, user, abrirImportar, onImportarAberto, abrirInicial,
                 );
               }
               const evs = doDia(k);
-              const casa = daCasaNoDia(k);
+              // O feriado à frente das férias (23/12/2026): o 25/12 escondia o
+              // Natal atrás do «+1» porque as férias começaram antes. Cabem duas.
+              const casa = daCasaNoDia(k).sort((a, b) => ORDEM_DA_CASA[a.diaDaCasa] - ORDEM_DA_CASA[b.diaDaCasa]);
               const ehHoje = k === TODAY_KEY;
-              const faixasDoDia = casa.slice(0, 1);
+              const faixasDoDia = casa.slice(0, 2);
               const vistos = evs.slice(0, LINHAS_DO_DIA - faixasDoDia.length);
-              const resto = evs.length - vistos.length + Math.max(0, casa.length - 1);
+              const resto = evs.length - vistos.length + casa.length - faixasDoDia.length;
               return (
                 <View key={k} style={{ flex: 1, minWidth: 0, paddingHorizontal: MEIO_INTERVALO }}>
                   <Pressable onPress={() => abrirSemanaDe(d)} accessibilityRole="button"
-                    accessibilityLabel={`${d.getDate()} de ${MESES[mes]}${evs.length ? ` · ${plural(evs.length, 'evento', 'eventos')}` : ''} — abrir a semana`}
+                    accessibilityLabel={`${d.getDate()} de ${MESES[mes]}${casa.map(e => ` · ${e.curto || e.title}`).join('')}${evs.length ? ` · ${plural(evs.length, 'evento', 'eventos')}` : ''} — abrir a semana`}
                     style={({ pressed, hovered }) => ({ height: ALTURA_DO_DIA, padding: S.md, gap: S.xs, overflow: 'hidden',
                       borderRadius: R_INNER, backgroundColor: t.surface, opacity: pressed ? 0.8 : 1,
                       borderWidth: ehHoje ? 2 : 1, borderColor: ehHoje ? t.titulo : hovered ? t.actBrd : t.divider })}>
                     <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: ehHoje ? t.actFg : t.text1 }}>{d.getDate()}</Text>
+                    {/* O sinal de cada uma (23/12/2026): o capelo da escola, a
+                        bandeira do feriado, o bolo — os da semana e do telemóvel.
+                        Sem ele, as férias liam-se como um feriado. */}
                     {faixasDoDia.map(e => (
-                      <Text key={e.id} numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.actFg,
-                        backgroundColor: t.actBg, borderRadius: R.sm, paddingHorizontal: S.sm, overflow: 'hidden' }}>{e.curto || e.title}</Text>
+                      <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs, minWidth: 0,
+                        backgroundColor: t.actBg, borderRadius: R.sm, paddingHorizontal: S.sm, overflow: 'hidden' }}>
+                        <Icon name={ICONE_DA_CASA[e.diaDaCasa] || 'feriado'} size={14} color={t.actFg} />
+                        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONT.ui, fontSize: 12, color: t.actFg }}>{e.curto || e.title}</Text>
+                      </View>
                     ))}
                     {vistos.map(e => (
                       <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, minWidth: 0 }}>
