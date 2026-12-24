@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.61.2';
+export const APP_VERSION = '1.62.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -55,7 +55,7 @@ export const AREAS = [
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
       'O extrato de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
-      'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho. Um PDF sem código lê-se pelo texto — o NIF da loja e o do cliente, a data e o total —, e o total confere-se e corrige-se antes de registar',
+      'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho. Um PDF sem código lê-se pelo texto — o NIF da loja e o do cliente, a data e o total —, e a fotografia de um talão sem código lê-se pelas letras, no próprio telemóvel; o total confere-se e corrige-se antes de registar. Um talão sem NIF da loja (o do Multibanco) regista-se só como despesa, fora do IRS',
       'O PDF de uma fatura de supermercado traz também os produtos: os novos ligam-se a um artigo da casa ou arrumam-se num corredor, os conhecidos mostram a diferença para a última vez, e a fatura avisa quando outra loja vendeu o mesmo mais barato',
       'Registar uma fatura tira da lista de compras os artigos que vieram nela — os que a fatura mostra em «Da lista desta ida», menos os desmarcados e os habituais',
       'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. No topo, um aviso fixo lembra que os valores podem não estar corretos e que contam os do e-Fatura. Em fevereiro, o Início conta os dias até 25/02',
@@ -199,6 +199,7 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  { v: '1.62.0', d: '24/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também a fotografia de um talão sem código QR: se a fotografia não apanhar o código, leem-se as letras do talão no próprio telemóvel, como nas Compras, e a despesa sai preenchida — a loja, a data, o total e os produtos. A folha avisa que os valores vieram da fotografia e deixa corrigir o total. Um talão sem NIF da loja, como o do Multibanco, regista-se só como despesa e não conta para o IRS. Com código, continua a ler-se só o código. Ao fim de 8 segundos sem código, a câmara sugere fotografar o talão inteiro, e o botão passou a «Fotografia ou PDF»' },
   { v: '1.61.2', d: '24/12/2026', k: 'novo', a: 'Compras', t: 'Na folha «Produtos da Fatura», cada produto lido tem «Tirar» ao lado do preço: uma linha mal lida sai logo, só desta leitura — não se guarda, não fica a ser ignorada nas faturas seguintes e deixa de contar na soma. As linhas tiradas ficam em «Tirados», no fim, e «Repor» devolve-as' },
   { v: '1.61.1', d: '24/12/2026', k: 'corrigido', a: 'Compras', t: 'A fotografia de um talão verdadeiro lia-se mal: o texto do verso do papel, que se vê por transparência, entrava na leitura, e o pagamento e o quadro do IVA apareciam como produtos. Agora a leitura recorta só o papel, ignora o verso e as manchas, separa o nome do preço pelo espaço entre as duas colunas, e pára onde as compras acabam. Num talão do Lidl, os dez produtos e os dez preços saem certos, e a soma bate com o total' },
   { v: '1.61.0', d: '24/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também o PDF que não traz código QR — as faturas da luz, da água, das telecomunicações e de muitas lojas online. O NIF da loja e o do cliente, a data, o total, o IVA e o ATCUD tiram-se do texto do PDF, lido no próprio aparelho. A folha diz que os valores vieram do texto e deixa corrigir o total antes de registar; se o NIF do cliente não se ler, pergunta em nome de quem é a fatura. Sem ATCUD, a mesma loja no mesmo dia com o mesmo total não entra duas vezes' },

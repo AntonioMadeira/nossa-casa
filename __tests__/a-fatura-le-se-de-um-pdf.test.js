@@ -74,7 +74,9 @@ describe('a folha', () => {
   });
 
   test('o botão e o texto falam do PDF', () => {
-    expect(f).toMatch(/'Imagem ou PDF'/);
+    // «Imagem ou PDF» passou a «Fotografia ou PDF» na 1.62.0: a fotografia do
+    // talão lê-se também sem código.
+    expect(f).toMatch(/'Fotografia ou PDF'/);
     expect(f).toMatch(/largue aqui a fotografia ou o PDF da fatura/);
     expect(f).not.toMatch(/Num PDF, faça uma captura/);
   });

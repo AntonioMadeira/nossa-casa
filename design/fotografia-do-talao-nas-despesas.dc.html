@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Nossa Casa — a fotografia do talão sem código nas despesas (24/12/2026)</title>
+<style>
+  :root { --chrome:#221A33; --acento:#8E5BD9; --act-bg:#F1EAFC; --act-brd:#A57BE3; --act-fg:#6A2FC0;
+          --pagina:#F5F6FA; --borda:#E3E6EE; --divisor:#EEF0F4; --subtle:#F7F8FB;
+          --surf:#fff; --texto:#1F2433; --texto2:#3A4152; --texto3:#656C7C; --slate:#606E90; --ok:#2E7D32; --warn:#9A5B00; }
+  * { box-sizing:border-box; }
+  body { font-family: Roboto, system-ui, sans-serif; background:#ECEEF3; color:var(--texto); margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--texto3); margin:0 0 16px; max-width:1100px; line-height:1.5; font-size:14px; }
+  .barra { position:sticky; top:0; z-index:5; background:#ECEEF3; padding:8px 0 12px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+  .grupo { display:flex; gap:4px; align-items:center; font-size:13px; color:var(--texto3); flex-wrap:wrap; }
+  .grupo > span { margin-right:4px; }
+  .grupo button { height:44px; padding:0 14px; border-radius:22px; border:1px solid var(--borda); background:#fff; color:var(--texto2); font:inherit; font-size:13px; cursor:pointer; }
+  .grupo button.on { background:var(--act-bg); border-color:var(--act-brd); color:var(--act-fg); font-weight:600; }
+  .grupo button:disabled { opacity:.4; cursor:default; }
+  .palco { display:flex; gap:32px; align-items:flex-start; flex-wrap:wrap; }
+  .notas { max-width:520px; font-size:14px; line-height:1.55; color:var(--texto2); }
+  .notas h2 { font-size:16px; margin:0 0 6px; color:var(--texto); }
+  .notas .caixa { background:#fff; border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .notas ul { margin:6px 0 0; padding-left:18px; } .notas li { margin-bottom:4px; }
+  .notas .decide { background:#FFF8EC; border:1px solid #F1D9A8; }
+  .notas b.a { color:var(--act-fg); }
+  .medida { display:inline-block; font-size:11px; color:#B0306A; border:1px dashed #E7A4C3; border-radius:4px; padding:0 5px; margin-left:6px; font-weight:500; vertical-align:middle; }
+
+  /* o telemóvel: 402 × 874, como as medições da app */
+  .tel { width:402px; height:874px; border-radius:28px; overflow:hidden; background:var(--chrome); position:relative; box-shadow:0 0 0 10px #1B1B22, 0 12px 40px rgba(0,0,0,.25); flex:none; }
+  .cab { height:72px; display:flex; align-items:center; gap:12px; padding:0 16px; color:#fff; }
+  .cab .ic { width:28px; height:22px; border:2px solid #fff; border-radius:5px; opacity:.9; }
+  .cab b { font-size:19px; font-weight:600; display:block; } .cab small { font-size:12.5px; color:rgba(255,255,255,.72); }
+  .cab .av { margin-left:auto; width:44px; height:44px; border-radius:50%; background:#9AA0AD; color:#1F2433; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .rod { position:absolute; left:0; right:0; bottom:0; height:64px; background:var(--chrome); display:flex; z-index:4; }
+  .rod div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:rgba(255,255,255,.55); font-size:11.5px; }
+  .rod div i { width:20px; height:18px; border:1.75px solid currentColor; border-radius:4px; }
+  .rod div.on { color:#fff; font-weight:600; }
+  /* a folha */
+  .folha { position:absolute; left:0; right:0; top:72px; bottom:64px; background:var(--surf); border-radius:20px 20px 0 0; display:flex; flex-direction:column; }
+  .folha .tt { padding:20px 16px 8px; display:flex; align-items:flex-start; }
+  .folha .tt h3 { margin:0; font-size:20px; font-weight:600; } .folha .tt small { display:block; color:var(--slate); font-size:12.5px; margin-top:2px; }
+  .folha .tt .x { margin-left:auto; width:44px; height:44px; display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--texto2); margin-top:-8px; }
+  .corpo { flex:1; overflow-y:auto; padding:8px 16px 16px; display:flex; flex-direction:column; gap:16px; }
+  .accao { border-top:1px solid var(--divisor); padding:12px 16px; display:flex; gap:16px; align-items:center; background:var(--surf); }
+  .btxt { min-width:76px; height:44px; display:flex; align-items:center; justify-content:center; color:var(--act-fg); font-weight:600; font-size:14px; }
+  .prim { flex:1; height:48px; border-radius:12px; border:1.5px solid var(--act-brd); background:var(--act-bg); color:var(--act-fg); font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .prim.off { opacity:.45; }
+  /* peças */
+  .visor { height:330px; border-radius:14px; background:#2a2a30 linear-gradient(160deg,#3b3b44,#1d1d22); position:relative; overflow:hidden; }
+  .visor .pil { position:absolute; top:12px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.6); color:#fff; font-size:13px; padding:6px 12px; border-radius:16px; white-space:nowrap; }
+  .visor .alvo { position:absolute; left:50%; top:50%; width:180px; height:180px; margin:-90px 0 0 -90px; border:3px solid #fff; border-radius:14px; opacity:.85; }
+  .visor .talao { position:absolute; left:120px; top:40px; width:150px; height:270px; background:#F4F1E8; transform:rotate(-4deg); border-radius:2px; padding:12px 10px; font:9px/1.5 monospace; color:#444; }
+  .zona { height:330px; border-radius:14px; border:2px dashed var(--act-brd); background:var(--subtle); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center; }
+  .zona p { margin:0; font-size:15px; line-height:22px; color:var(--texto2); } .zona small { font-size:12px; color:var(--act-fg); }
+  .zona .bar { width:220px; height:4px; border-radius:2px; background:var(--divisor); overflow:hidden; } .zona .bar i { display:block; height:100%; width:46%; background:var(--acento); }
+  .zona .mini { font-size:11.5px; color:var(--texto3); max-width:320px; }
+  .dica { display:flex; gap:12px; align-items:flex-start; font-size:14px; line-height:21px; color:var(--texto2); }
+  .dica .i { width:20px; height:20px; border:1.75px solid var(--act-fg); border-radius:5px; flex:none; margin-top:1px; }
+  .novo { outline:2px dashed #E7A4C3; outline-offset:4px; border-radius:6px; }
+  .aviso { display:flex; gap:12px; align-items:flex-start; font-size:14.5px; line-height:21px; color:var(--texto2); }
+  .aviso .tri { width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:18px solid var(--warn); flex:none; margin-top:2px; position:relative; }
+  .aviso .tri::after { content:'!'; position:absolute; left:-2px; top:3px; color:#fff; font-size:11px; font-weight:700; }
+  .cartao { border:1px solid var(--borda); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:4px; }
+  .cartao b { font-size:15px; font-weight:600; } .cartao small { font-size:12px; color:var(--texto3); }
+  .cartao hr { border:0; height:1px; background:var(--divisor); margin:8px 0; width:100%; }
+  .cartao .r { display:flex; justify-content:space-between; font-size:13px; color:var(--texto2); }
+  .cartao .r.f { font-size:15px; color:var(--texto); font-weight:600; }
+  .cartao .soma { font-size:12px; color:var(--ok); margin-top:4px; } .cartao .soma.w { color:var(--warn); }
+  .rot { font-size:12px; color:var(--slate); font-weight:500; margin-bottom:8px; }
+  .num { display:flex; gap:16px; } .num span { width:44px; height:44px; border:1px solid var(--borda); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--act-fg); font-size:20px; }
+  .num div { flex:1; height:44px; border:1px solid var(--borda); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:600; color:var(--texto2); }
+  .campo { height:44px; border:1px solid var(--borda); border-radius:10px; display:flex; align-items:center; padding:0 12px; font-size:16px; color:var(--texto3); }
+  .campo.v { color:var(--texto); justify-content:space-between; } .campo.v::after { content:'⌄'; color:var(--texto3); }
+  .ajuda { font-size:11.5px; line-height:18px; color:var(--texto3); margin-top:6px; }
+  .pess { display:flex; gap:12px; align-items:center; min-height:44px; } .pess .a { width:28px; height:28px; border-radius:50%; background:var(--acento); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .pess div b { display:block; font-size:15px; font-weight:400; } .pess div small { font-size:11.5px; color:var(--texto3); }
+  .tit { display:flex; gap:8px; align-items:center; font-size:13px; font-weight:600; color:var(--act-fg); } .tit::after { content:''; flex:1; height:1px; background:var(--borda); }
+  .prod { display:flex; justify-content:space-between; min-height:44px; align-items:center; border-bottom:1px solid var(--divisor); font-size:14.5px; }
+  .prod small { display:block; font-size:11.5px; color:var(--texto3); }
+  .sw { width:44px; height:26px; border-radius:13px; background:var(--acento); position:relative; flex:none; } .sw::after { content:''; position:absolute; right:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; }
+</style>
+</head>
+<body>
+<h1>A fotografia do talão sem código, nas despesas</h1>
+<p class="sub">Dinheiro › «ler fatura». Hoje a fotografia só procura o código QR, e sem ele a folha para em «Não se encontrou o código QR nesta imagem».
+Aqui a fotografia passa a ler as LETRAS do talão, no próprio telemóvel, como já fazem as Compras desde a 1.60.0, e a despesa sai preenchida para conferir.
+Mexa nos botões de cima. O que é novo tem um tracejado cor-de-rosa à volta. Telemóvel a 402 px, esquema Violeta, claro.</p>
+
+<div class="barra">
+  <div class="grupo" id="g-passo"><span>Passo</span>
+    <button data-v="ler" class="on">1 · Ler</button><button data-v="lendo">2 · A ler o talão</button><button data-v="conf">3 · Confirmar</button></div>
+  <div class="grupo" id="g-papel"><span>O papel</span>
+    <button data-v="sem" class="on">Talão sem código</button><button data-v="mb">Talão do Multibanco</button><button data-v="com">Talão com código</button></div>
+  <div class="grupo" id="g-prod"><span>Com código, os produtos?</span>
+    <button data-v="A" class="on">A · só o código</button><button data-v="B">B · lê também as letras</button></div>
+</div>
+
+<div class="palco">
+  <div class="tel">
+    <div class="cab"><div class="ic"></div><div><b>Dinheiro</b><small>Conta conjunta · Dezembro de 2026</small></div><div class="av">R</div></div>
+    <div class="folha" id="folha"></div>
+    <div class="rod"><div><i></i>Início</div><div class="on"><i></i>Dinheiro</div><div><i></i>Tarefas</div><div><i></i>Compras</div><div><i></i>Agenda</div></div>
+  </div>
+  <div class="notas" id="notas"></div>
+</div>
+
+<script>
+const st = { passo: 'ler', papel: 'sem', prod: 'A' };
+const $ = (s) => document.querySelector(s);
+function grupo(id, chave) {
+  document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    st[chave] = b.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b));
+    desenhar();
+  });
+}
+grupo('g-passo', 'passo'); grupo('g-papel', 'papel'); grupo('g-prod', 'prod');
+
+const aviso = (t, novo = true) => `<div class="aviso ${novo ? 'novo' : ''}"><div class="tri"></div><div>${t}</div></div>`;
+const folha = (titulo, sub, corpo, accao) => `<div class="tt"><div><h3>${titulo}</h3><small>${sub}</small></div><div class="x">✕</div></div>
+  <div class="corpo">${corpo}</div><div class="accao">${accao}</div>`;
+
+function ler() {
+  return folha('Ler Fatura', 'Aponte ao código QR da fatura', `
+    <div class="visor"><div class="talao">PINGO DOCE<br>NIF 500100144<br>19-12-2026<br>────────<br>IOG NAT PACK4 1,29<br>LEITE MG 1L 0,95<br>PAO FORMA 1,89<br>────────<br>TOTAL 23,47<br><br>MB 23,47</div>
+      <div class="pil novo">Não encontra o código? Fotografe o talão inteiro</div><div class="alvo"></div></div>
+    <div class="dica novo"><div class="i"></div><div>Sem código QR? Toque em <b>Fotografia ou PDF</b> e fotografe o talão inteiro, direito e com boa luz: as letras leem-se neste telemóvel.</div></div>`,
+    `<div class="btxt">Cancelar</div><div class="prim novo" style="max-width:240px">Fotografia ou PDF</div>`);
+}
+function lendo() {
+  const com = st.papel === 'com';
+  return folha('Ler Fatura', 'Aponte ao código QR da fatura', `
+    <div class="zona"><p>${com && st.prod === 'A' ? 'Encontrou-se o código QR.' : 'A ler as letras do talão…'}</p>
+      ${com && st.prod === 'A' ? '<small>Sem letras para ler: passa logo a confirmar.</small>' : `<div class="bar novo"><i></i></div>
+      <div class="mini">Da primeira vez descarrega o leitor de letras (cerca de 5 MB); depois fica neste aparelho. Se já leu talões nas Compras, já cá está.</div>
+      <small>As letras leem-se neste aparelho — o talão não sai daqui.</small>`}</div>`,
+    `<div class="btxt">Cancelar</div><div class="prim off" style="max-width:240px">Fotografia ou PDF</div>`);
+}
+function conf() {
+  const p = st.papel;
+  const mb = p === 'mb', com = p === 'com';
+  const comProdutos = !com || st.prod === 'B';
+  const total = mb ? '23,47 €' : '23,47 €';
+  let corpo = `<div class="cartao"><b>${mb ? 'Loja por identificar' : com ? 'Pingo Doce' : 'Loja por identificar'}</b>
+      <small>${mb ? 'NIF da loja não lido · 19/12/2026' : 'NIF 500 100 144 · 19/12/2026' + (com ? ' · FS 2026A1/1423' : '')}</small><hr>
+      ${mb ? '' : '<div class="r"><span>IVA</span><span>' + (com ? '1,33 €' : '1,33 €') + '</span></div>'}
+      <div class="r f"><span>Total</span><span>${total}</span></div>
+      ${comProdutos && !mb ? '<div class="soma">✓ As 3 linhas lidas somam 23,47 €.</div>' : ''}</div>`;
+  if (mb) corpo += aviso('Isto parece o talão do Multibanco: tem o total, mas <b>não é uma fatura</b>. Regista-se como despesa e não conta para o IRS. Se precisar da fatura, peça-a à loja.');
+  else if (!com) corpo += aviso('Este talão não tem código QR: os valores leram-se da fotografia. <b>Confira o total</b>, sobretudo os cêntimos, antes de registar.');
+  if (!com) corpo += `<div class="novo"><div class="rot">Total da fatura</div><div class="num"><span>−</span><div>23,47 €</div><span>+</span></div></div>`;
+  corpo += `<div><div class="rot">Nome da loja</div><div class="campo ${com ? 'v' : ''}" style="${com ? 'justify-content:flex-start' : ''}">${com ? 'Pingo Doce' : 'Ex: Continente'}</div>
+    <div class="ajuda">${mb ? 'Escreva o nome da loja, como vem no talão.' : com ? 'O código não traz o nome — a casa lembra-o daqui em diante.' : 'A casa lembra-o daqui em diante.'}</div></div>`;
+  if (!mb) corpo += `<div class="pess"><div class="a">R</div><div><b>Fatura em nome de Rita</b><small>Conta para o IRS desta pessoa, no e-Fatura</small></div></div>
+    <div><div class="rot">Para o IRS</div><div class="campo v">Despesas gerais familiares</div></div>`;
+  if (comProdutos && !mb) corpo += `<div class="${com ? 'novo' : ''}"><div class="tit">Produtos · 3</div>
+    <div class="prod"><span>Iogurte natural pack 4<small>É o artigo da casa</small></span><span>1,29 €</span></div>
+    <div class="prod"><span>Leite meio-gordo 1 L<small>É o artigo da casa</small></span><span>0,95 €</span></div>
+    <div class="prod"><span>Pão de forma<small>Artigo novo · Corredor por escolher</small></span><span>1,89 €</span></div></div>`;
+  else if (com) corpo += `<div class="ajuda" style="margin-top:-8px">Os produtos e os preços leem-se do PDF da fatura. De uma fotografia com código, só o código.</div>`;
+  corpo += `<div><div class="rot">Envelope</div><div class="campo v">Mercearia</div></div>
+    <div><div class="rot">Quem pagou</div><div class="pess"><div class="a">R</div><div><b>Rita</b></div><div class="a" style="background:#13A39A">T</div><div><b>Tomás</b></div></div></div>
+    <div class="pess" style="justify-content:space-between"><div><b>Dividir a meias</b><small>Metade (11,74 €) entra na conta entre os dois.</small></div><div class="sw"></div></div>`;
+  return folha('Confirmar a Fatura', 'Lida agora · nada saiu deste aparelho', corpo,
+    `<div class="btxt">Ler outra</div><div class="prim">Registar 23,47 €</div>`);
+}
+
+const NOTAS = {
+  ler: `<div class="caixa"><h2>1 · Ler</h2>Duas ajudas novas, porque a câmara ao vivo só procura o código:
+    <ul><li>a pastilha muda para <b>«Não encontra o código? Fotografe o talão inteiro»</b> depois de <b>8 s</b> sem encontrar nada;</li>
+    <li>uma frase por baixo do visor explica o botão, que passa de «Imagem ou PDF» a <b>«Fotografia ou PDF»</b>, como nas Compras.<span class="medida">alvo 48</span></li></ul>
+    No computador não muda nada: a zona de largar já aceita a fotografia.</div>`,
+  lendo: `<div class="caixa"><h2>2 · A ler o talão</h2>A mesma zona e a mesma barra das Compras (barra, nunca «45 %»). Leva ~2 s no site, medido a 24/12, e tem um prazo de 120 s.
+    Com código e a escolha <b class="a">A</b>, este passo não existe: o código lê-se num instante e passa-se logo a confirmar.</div>`,
+  conf: `<div class="caixa"><h2>3 · Confirmar</h2><ul>
+    <li><b>Sem código:</b> o mesmo que já se vê no PDF sem código (1.61.0): o aviso, e o <b>total num campo</b> para corrigir. Na fotografia o aviso pede para conferir os cêntimos, onde a leitura mais se engana.</li>
+    <li><b>Multibanco:</b> sem NIF da loja, a folha diz que não é uma fatura; o «Para o IRS» e o «em nome de» saem. Regista-se só como despesa.</li>
+    <li><b>Repetidas:</b> sem ATCUD, a mesma loja no mesmo dia com o mesmo total não entra duas vezes.</li></ul></div>`,
+};
+function desenhar() {
+  $('#folha').innerHTML = st.passo === 'ler' ? ler() : st.passo === 'lendo' ? lendo() : conf();
+  document.querySelectorAll('#g-prod button').forEach(b => b.disabled = st.papel !== 'com');
+  $('#notas').innerHTML = NOTAS[st.passo] + `<div class="caixa decide"><h2>A decidir: com código, leem-se também as letras?</h2>
+    <ul><li><b class="a">A · só o código</b> (recomendo): como hoje, rápido, sem leitor de letras. Os produtos de um talão com código não entram no catálogo; para isso há o «ler fatura» das Compras, ou o PDF.</li>
+    <li><b class="a">B · lê também as letras</b>: cada fotografia de talão traz os produtos e os preços para «Produtos e preços». Custa 2–5 s e uma lista de produtos para rever antes de registar, em cada despesa.</li></ul>
+    Escolha «Talão com código» em cima para ver as duas.</div>`;
+}
+desenhar();
+</script>
+</body>
+</html>

@@ -809,6 +809,12 @@ oferece o que ele recusaria.
     A folha avisa que os valores vieram do texto, deixa corrigir o total num `NumField` antes de
     registar, e pergunta em nome de quem é a fatura se o NIF do cliente não se leu. Sem ATCUD, a
     mesma loja no mesmo dia com o mesmo total conta como repetida.
+  - *Fotografia de um talão sem código* (1.62.0, opção A de `design/fotografia-do-talao-nas-despesas.dc.html`):
+    se a fotografia não apanha o código, `daFotografia` lê as letras (`lerTextoDaImagem`, o leitor das
+    Compras) e a despesa sai pelo caminho do texto: NIF da loja e do cliente, IVA e ATCUD de
+    `faturaDoTexto`; total, data e produtos de `dadosDoTalao` e `produtosDoTalao`. Com código, só o
+    código. Sem NIF da loja (o talão do Multibanco, cujo total é «MONTANTE»/«VALOR») regista-se sem
+    `fatura`: fora do IRS e do catálogo. A câmara ao vivo sugere a fotografia ao fim de 8 s sem código.
   - *Medicação a acabar*: quando `planoDaReceita` diz que a caixa acaba antes da receita, o «Precisa
     de Si» avisa três dias antes e depois de acabar, enquanto a receita corre (`caixasAAcabarDe`,
     com a visibilidade da ficha); no computador, o cartão da Saúde do Painel põe-na na lista e na

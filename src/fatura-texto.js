@@ -47,7 +47,11 @@ export function totalDoTexto(linhas) {
     if (!/^total\b/i.test(l) || PARCIAL.test(l)) continue;
     for (const v of valoresDe(l)) if (maior == null || v > maior) maior = v;
   }
-  return maior;
+  if (maior != null) return maior;
+  // O talão do Multibanco não diz «Total»: diz «MONTANTE», «VALOR» ou
+  // «IMPORTÂNCIA» (1.62.0, a fotografia do talão nas despesas).
+  const mb = linhas.find(l => /^(montante|valor|import[âa]ncia)\b/i.test(l) && valoresDe(l).length);
+  return mb ? valoresDe(mb)[valoresDe(mb).length - 1] : null;
 }
 
 // O IVA: o valor da linha «Total IVA» / «Total do IVA» / «IVA total».

@@ -53,6 +53,13 @@ import {
  * o NIF da loja e o do cliente, a data, o total, o IVA, o ATCUD
  * (`src/fatura-texto.js`). Menos seguro do que o código, por isso o total
  * corrige-se antes de registar, e a folha diz de onde veio.
+ *
+ * E a FOTOGRAFIA de um talão sem código (24/12/2026, 1.62.0, a opção A de
+ * `design/fotografia-do-talao-nas-despesas.dc.html`): se a fotografia não
+ * apanha o código, leem-se as letras, como nas Compras, e a despesa sai pelo
+ * mesmo caminho do PDF sem código. Com código, só o código — sem letras.
+ * Sem NIF da loja (o talão do Multibanco) não é uma fatura: regista-se só
+ * como despesa, fora do IRS.
  */
 
 const QUALQUER_IMAGEM = 'image/' + '*';
@@ -141,14 +148,15 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
     return true;
   };
 
-  const abrir = (f, linhasDoPdf) => {
+  // `prontas`: as linhas dos produtos já preparadas (as de uma fotografia).
+  const abrir = (f, linhasDoPdf, prontas = null) => {
     pararCamara();
     const conhecida = (f.nifEmitente && lojaConhecida(f.nifEmitente)) || {};
     const nomes = envelopes.map(e => e.name);
     const pessoa = pessoaDoNif(f.nifAdquirente, s.nifs);
     setFatura(f);
-    setLinhasLidas(linhasDoPdf ? linhasDaFatura(linhasDoPdf) : []);
-    setDeFoto(!linhasDoPdf);
+    setLinhasLidas(prontas || (linhasDoPdf ? linhasDaFatura(linhasDoPdf) : []));
+    setDeFoto(!linhasDoPdf && !prontas);
     setEscolhas({}); setFicam({});
     setForm({
       total: f.total,
@@ -183,6 +191,17 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       .catch(() => { if (vivo) setSemCamara('A câmara não abriu. Pode escolher uma fotografia ou o PDF da fatura.'); });
     return () => { vivo = false; pararCamara(); };
   }, [etapa, desktop]);
+
+  // Oito segundos sem código: a pastilha do visor sugere a fotografia do
+  // talão inteiro — a câmara ao vivo só procura o código (1.62.0).
+  const [tarde, setTarde] = useState(false);
+  useEffect(() => {
+    setTarde(false);
+    if (etapa !== 'ler' || semCamara || soProdutos || desktop) return undefined;
+    const id = setTimeout(() => setTarde(true), 8000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etapa, semCamara]);
 
   // Cinco vezes por segundo, numa cópia de 960 px.
   useEffect(() => {
@@ -224,6 +243,34 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       .finally(() => { setALerTalao(null); if (depois) depois(); });
   };
 
+  // ── Despesa: a fotografia sem código lê-se pelas letras (1.62.0) ─────────
+  // O NIF da loja e o do cliente, o IVA e o ATCUD vêm do leitor do texto das
+  // faturas (`faturaDoTexto`); o total, a data e os produtos, do leitor do
+  // talão (`dadosDoTalao`, `produtosDoTalao`), que foi medido num talão de
+  // papel verdadeiro e conhece os enganos da leitura («Tota])»).
+  const daFotografia = (fonte, W, H, depois) => {
+    pararCamara();
+    setSemCamara('Fotografe o talão inteiro, direito e com boa luz — ou escolha o PDF da fatura.');
+    setALerTalao(0);
+    lerTextoDaImagem(fonte, W, H, (p) => setALerTalao(p))
+      .then((texto) => {
+        const f = faturaDoTexto(texto.split(/\r?\n/), s.nifs) || {};
+        const d = dadosDoTalao(texto);
+        const total = d.total != null ? d.total : (f.total != null ? f.total : null);
+        const nif = f.nifEmitente || d.nifEmitente || '';
+        if (total == null && !nif) {
+          setErro('Não se leram nesta fotografia nem o código QR, nem o NIF da loja ou o total. Fotografe o talão inteiro, direito e com boa luz.');
+          return;
+        }
+        abrir({
+          nifEmitente: nif, nifAdquirente: f.nifAdquirente || null, data: f.data || d.data || TODAY_KEY.slice(1),
+          numero: f.numero || '', atcud: f.atcud || '', iva: f.iva || 0, total, doTexto: true, deFotografia: true,
+        }, null, produtosDoTalao(linhasDaFatura(d.linhas)));
+      })
+      .catch(() => setErro('Não foi possível ler as letras desta fotografia. Experimente outra vez, ou o PDF da fatura.'))
+      .finally(() => { setALerTalao(null); if (depois) depois(); });
+  };
+
   // ── Uma imagem: a fotografia escolhida ou largada ─────────────────────────
   const daImagem = (ficheiro) => {
     if (!ficheiro) return;
@@ -247,9 +294,9 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       // código impresso a branco sobre escuro só se lê invertido.
       const texto = codigoEm(img, img.naturalWidth, img.naturalHeight, LADO_DA_IMAGEM, 'attemptBoth')
         || codigoEm(img, img.naturalWidth, img.naturalHeight, 1000, 'attemptBoth');
-      URL.revokeObjectURL(url);
-      if (!texto) { setErro('Não se encontrou o código QR nesta imagem. Tente uma fotografia mais perto do código.'); return; }
-      if (!lido(texto)) setErro('O código desta imagem não é de uma fatura portuguesa.');
+      if (texto && lido(texto)) { URL.revokeObjectURL(url); return; }
+      // Sem código (ou com um que não é de fatura): as letras do talão.
+      daFotografia(img, img.naturalWidth, img.naturalHeight, () => URL.revokeObjectURL(url));
     };
     img.onerror = () => { URL.revokeObjectURL(url); setErro('Não foi possível abrir esta imagem.'); };
     img.src = url;
@@ -333,7 +380,10 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
   // ── O registo ─────────────────────────────────────────────────────────────
   // Do texto de um PDF, o NIF do cliente pode não se ter lido: não se sabe de
   // quem é a fatura, e pergunta-se — sem guardar NIF nenhum.
-  const semNifLido = !!(fatura && fatura.doTexto && !fatura.nifAdquirente);
+  // Sem o NIF da LOJA não é uma fatura (o talão do Multibanco): regista-se só
+  // como despesa, fora do IRS e do catálogo.
+  const semNifDaLoja = !!(fatura && fatura.doTexto && !fatura.nifEmitente);
+  const semNifLido = !!(fatura && fatura.doTexto && !semNifDaLoja && !fatura.nifAdquirente);
   const nifSemDono = fatura && !semNifLido && fatura.nifAdquirente !== CONSUMIDOR_FINAL && !pessoaDoNif(fatura.nifAdquirente, s.nifs);
   // O total que se regista: o do código, ou o do texto como estiver no campo.
   const valor = fatura && fatura.doTexto ? (form && form.total > 0 ? form.total : null) : fatura && fatura.total;
@@ -352,13 +402,13 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
     // dessa pessoa já se reconhece sozinha.
     if (nifSemDono && form.donoDoNif && nifValido(f.nifAdquirente)) guardarNif(form.donoDoNif, f.nifAdquirente);
     // Os produtos e os preços, com o dia da FATURA — é nesse dia que custou.
-    if (linhas.length) confirmarProdutos(linhas, { nif: f.nifEmitente, loja: form.loja, dia: `d${f.data}` });
+    if (linhas.length && !semNifDaLoja) confirmarProdutos(linhas, { nif: f.nifEmitente, loja: form.loja, dia: `d${f.data}` });
     // O que veio da lista sai dela, comprado (22/12/2026).
     if (saem.length) compradosNaFatura(saem.map(i => i.id), form.loja);
     registarDespesa({
       envelope: form.envelope, valor, descricao: form.loja.trim(),
       pagador: form.pagador, divideMeias: form.meias,
-      fatura: {
+      fatura: semNifDaLoja ? null : {
         nifEmitente: f.nifEmitente, nifAdquirente, atcud: f.atcud, iva: f.iva,
         data: f.data, loja: form.loja.trim(),
         categoria: nifAdquirente === CONSUMIDOR_FINAL ? 'nenhuma' : form.categoria,
@@ -416,7 +466,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       <View pointerEvents="none" style={{ position: 'absolute', top: S.md, left: 0, right: 0, alignItems: 'center' }}>
         <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: corSobre('#000000'), paddingHorizontal: S.md, paddingVertical: 6,
           borderRadius: R.pill, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.6)' }}>
-          {dica || 'Aponte ao código quadrado, no fundo da fatura'}
+          {dica || (tarde ? 'Não encontra o código? Fotografe o talão inteiro' : 'Aponte ao código quadrado, no fundo da fatura')}
         </Text>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', width: 180, height: 180,
@@ -432,7 +482,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             {botaoDeTexto('Cancelar', fechar, 'Cancelar a leitura')}
             <View style={{ flex: 1, maxWidth: 240 }}>
-              <Primary t={t} comum label={desktop ? 'Escolher o ficheiro' : soProdutos ? 'Fotografia ou PDF' : 'Imagem ou PDF'}
+              <Primary t={t} comum label={desktop ? 'Escolher o ficheiro' : 'Fotografia ou PDF'}
                 disabled={aLerTalao != null || aLerPdf}
                 onPress={() => inputImagem.current && inputImagem.current.click()} />
             </View>
@@ -440,6 +490,14 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
         )}>
         {entradaDaImagem}
         {visor}
+        {!soProdutos && !desktop ? (
+          <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
+            <Icon name="camera" size={20} color={t.titulo} />
+            <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14, lineHeight: 21, color: t.text2 }}>
+              {'Sem código QR? Toque em «Fotografia ou PDF» e fotografe o talão inteiro, direito e com boa luz: as letras leem-se neste telemóvel.'}
+            </Text>
+          </View>
+        ) : null}
         {erro ? <Aviso t={t} texto={erro} /> : null}
       </Sheet>
     );
@@ -489,7 +547,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
         <View style={{ height: 1, backgroundColor: t.divider, marginVertical: S.sm }} />
         {f.doTexto && !f.iva ? null : linhaDoTalao('IVA', EUR(f.iva))}
         {linhaDoTalao('Total', valor ? EUR(valor) : '—', true)}
-        {linhas.length && valor ? <SomaDasLinhas t={t} linhas={linhas} total={valor} doTexto={f.doTexto} /> : null}
+        {linhas.length && valor && !semNifDaLoja ? <SomaDasLinhas t={t} linhas={linhas} total={valor} doTexto={f.doTexto} /> : null}
       </View>
 
       {f.motivo ? <Aviso t={t} texto={f.motivo} /> : (
@@ -500,7 +558,13 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
               e o total corrige-se aqui antes de registar. */}
           {f.doTexto ? (
             <View style={{ gap: S.sm }}>
-              <Aviso t={t} texto="Este PDF não tem código QR: os valores leram-se do texto da fatura. Confira o total antes de registar." />
+              <Aviso t={t} texto={semNifDaLoja
+                ? (f.deFotografia
+                  ? 'Isto parece o talão do Multibanco: tem o total, mas não é uma fatura. Regista-se como despesa e não conta para o IRS. Se precisar da fatura, peça-a à loja.'
+                  : 'Não se leu o NIF da loja neste PDF: regista-se como despesa e não conta para o IRS.')
+                : f.deFotografia
+                  ? 'Este talão não tem código QR: os valores leram-se da fotografia. Confira o total, sobretudo os cêntimos, antes de registar.'
+                  : 'Este PDF não tem código QR: os valores leram-se do texto da fatura. Confira o total antes de registar.'} />
               <Label t={t}>Total da fatura</Label>
               <NumField t={t} value={form.total} vazio rotulo="Total da fatura" placeholder="Escreva o total" step={1}
                 onChange={(v) => setForm(x => ({ ...x, total: v }))} />
@@ -526,16 +590,16 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
             {/* ⚠ A explicação era o texto de exemplo do campo, e no telemóvel
                 cortava-se a meio («…daqu», 22/12/2026). Passa para baixo. */}
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-              {f.doTexto && !f.nifEmitente ? 'Escreva o nome da loja, como vem na fatura.' : `${f.doTexto ? 'A casa' : 'O código não traz o nome — a casa'} lembra-o daqui em diante.`}
+              {f.doTexto && !f.nifEmitente ? `Escreva o nome da loja, como vem ${f.deFotografia ? 'no talão' : 'na fatura'}.` : `${f.doTexto ? 'A casa' : 'O código não traz o nome — a casa'} lembra-o daqui em diante.`}
             </Text>
           </View>
 
           {/* Para o IRS de quem: o NIF da fatura diz — ou diz que não diz. */}
-          {consumidorFinal ? (
+          {semNifDaLoja ? null : consumidorFinal ? (
             <Aviso t={t} texto="Fatura sem NIF: não conta para o IRS de ninguém. Ainda pode pedir à loja uma com o NIF." />
           ) : semNifLido ? (
             <CampoDeEscolha t={t} rotulo="Fatura em nome de" titulo="Em nome de quem"
-              sub="O NIF do cliente não se leu no PDF"
+              sub={f.deFotografia ? 'O NIF do cliente não se leu no talão' : 'O NIF do cliente não se leu no PDF'}
               valor={form.pessoa || ''}
               opcoes={[...Object.keys(MEMBERS).map(n => ({ valor: n, titulo: n })), { valor: '', titulo: 'De ninguém da casa' }]}
               aoEscolher={(v) => setForm(x => ({ ...x, pessoa: v || null }))} />
@@ -554,7 +618,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
               </View>
             </View>
           )}
-          {consumidorFinal ? null : (
+          {consumidorFinal || semNifDaLoja ? null : (
             <CampoDeEscolha t={t} rotulo="Para o IRS" titulo="Para o IRS"
               sub="A categoria final é a do e-Fatura; a casa lembra esta para a loja"
               valor={form.categoria}
@@ -562,11 +626,11 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
               aoEscolher={(v) => setForm(x => ({ ...x, categoria: v }))} />
           )}
 
-          {todas.length ? (
+          {todas.length && !semNifDaLoja ? (
             <ProdutosDaFatura t={t} linhas={todas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
           ) : deFoto ? (
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
-              Os produtos e os preços leem-se do PDF da fatura. De uma fotografia, só o código.
+              Os produtos e os preços leem-se do PDF da fatura. De uma fotografia com código, só o código.
             </Text>
           ) : null}
 
