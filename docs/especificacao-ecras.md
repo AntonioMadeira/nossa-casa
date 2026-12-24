@@ -786,6 +786,10 @@ O que se afasta dela, e porquê:
   se regista o total), o aviso de «mais barato noutra loja», «Nome da loja» (campo de 44, borda
   `state.warn` quando vazio) e `ProdutosDaFatura`. Rodapé: «Ler outra» e `Primary comum largo`
   «Guardar N preços», desligado sem loja, sem preços ou com um produto novo sem nome.
+  1.61.2: cada linha de *Novos* tem «Tirar» à direita do preço (texto 14 `actFg`, alvo 56 × 44);
+  a linha tirada vai para *Tirados · N* no fim (o mesmo alternador de 44 dos *Ignorados*, linhas
+  com «Repor», que a devolve ao monte de onde veio), e sai da soma, dos avisos e do «Guardar N».
+  Também na folha de Dinheiro, que usa a mesma `ProdutosDaFatura`.
 - **Compras, a fatura e o «mais barato»** (1.58.0): no telemóvel, «ler fatura» (`AddButton`
   com `codigoQr`) partilha a linha de «acrescentar artigo», metade cada um, `gap` 8 — só na web e
   só os adultos; «iniciar compras na loja» fica por baixo, à largura toda. No computador, um

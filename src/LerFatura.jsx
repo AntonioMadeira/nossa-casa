@@ -304,7 +304,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
         vocabulario: palavras })
     // eslint-disable-next-line react-hooks/exhaustive-deps
     : []), [fatura, linhasLidas, lojaEscrita, s.produtos, precosDaCasa, chaveDasPalavras, chaveDaLista]);
-  const linhas = preparadas.map(l => {
+  const todas = preparadas.map(l => {
     const e = escolhas[l.i];
     if (!e) return l;
     const m = { ...l, ...e };
@@ -312,9 +312,13 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       m.maisBarato = m.produto ? maisBaratoNoutraLoja(precosDaCasa, m.produto, lojaEscrita, m.valor, m.quantidade) : null;
       m.diferenca = null;
     }
-    if (m.estado === 'ignorado') m.maisBarato = null;
+    if (m.estado === 'ignorado' || m.estado === 'tirado') m.maisBarato = null;
     return m;
   });
+  // «Tirar» (1.61.2): uma linha tirada sai SÓ desta leitura — não se guarda,
+  // não se ensina à casa (ao contrário de «Não é produto»), não conta na soma
+  // nem nos avisos. Fica à vista em «Tirados», para se repor.
+  const linhas = todas.filter(l => l.estado !== 'tirado');
   const mudarLinha = (i, campos) => setEscolhas(x => ({ ...x, [i]: { ...(x[i] || {}), ...campos } }));
   const novosSemNome = linhas.some(l => l.estado === 'novo' && !String(l.produto || '').trim());
   const resumo = resumoDoMaisBarato(linhas);
@@ -442,7 +446,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
   }
 
   if (soProdutos) return (
-    <ConfirmarProdutos t={t} fatura={fatura} form={form} setForm={setForm} linhas={linhas} resumo={resumo}
+    <ConfirmarProdutos t={t} fatura={fatura} form={form} setForm={setForm} linhas={linhas} todas={todas} resumo={resumo}
       seccoes={seccoes} mudarLinha={mudarLinha} catalogo={catalogo} novosSemNome={novosSemNome}
       botaoDeTexto={botaoDeTexto} outra={outra} fechar={fechar}
       guardar={(aGuardar) => {
@@ -558,8 +562,8 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
               aoEscolher={(v) => setForm(x => ({ ...x, categoria: v }))} />
           )}
 
-          {linhas.length ? (
-            <ProdutosDaFatura t={t} linhas={linhas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
+          {todas.length ? (
+            <ProdutosDaFatura t={t} linhas={todas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
           ) : deFoto ? (
             <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 18, color: t.text3 }}>
               Os produtos e os preços leem-se do PDF da fatura. De uma fotografia, só o código.
@@ -662,7 +666,7 @@ function Aviso({ t, texto }) {
 // O que se guarda são os produtos e os PREÇOS (`confirmarProdutos`), com o dia
 // do talão; a mesma compra lida duas vezes não entra duas vezes (o índice único
 // dos `precos`).
-function ConfirmarProdutos({ t, fatura: f, form, setForm, linhas, resumo, seccoes, mudarLinha, catalogo, novosSemNome,
+function ConfirmarProdutos({ t, fatura: f, form, setForm, linhas, todas, resumo, seccoes, mudarLinha, catalogo, novosSemNome,
   botaoDeTexto, outra, fechar, guardar }) {
   const aGuardar = linhas.filter(l => l.tipo !== 'desconto' && l.estado !== 'ignorado' && l.estado !== 'desconto').length;
   const semLoja = !form.loja.trim();
@@ -695,7 +699,7 @@ function ConfirmarProdutos({ t, fatura: f, form, setForm, linhas, resumo, seccoe
         ) : null}
       </View>
 
-      {!linhas.length ? (
+      {!todas.length ? (
         <Aviso t={t} texto="Não se leram produtos nesta fatura. Numa fotografia, o talão tem de estar inteiro, direito e com boa luz; o PDF que a loja envia lê-se sempre melhor." />
       ) : null}
 
@@ -719,8 +723,8 @@ function ConfirmarProdutos({ t, fatura: f, form, setForm, linhas, resumo, seccoe
         </Text>
       </View>
 
-      {linhas.length ? (
-        <ProdutosDaFatura t={t} linhas={linhas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
+      {todas.length ? (
+        <ProdutosDaFatura t={t} linhas={todas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
       ) : null}
     </Sheet>
   );

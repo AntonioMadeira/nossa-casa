@@ -22,6 +22,10 @@ import { chaveDoArtigo } from './precos';
  *                  loja, e o aviso de outra loja que o vendeu mais barato.
  *                  Tocar devolve-o aos Novos, para o corrigir.
  *   Ignorados      fechados, no fim: o saco, a tara, o que não é da casa.
+ *   Tirados        (1.61.2) fechados, no fim: o que se tirou DESTA leitura
+ *                  com «Tirar», ao lado do preço — uma linha mal lida de uma
+ *                  fotografia. Não se guarda nem se ensina à casa; «Repor»
+ *                  devolve-a ao monte de onde veio.
  *
  * As linhas e as escolhas vivem na folha (`LerFatura`); isto só desenha.
  * `linhas`: as de `prepararLinhas`, já com as escolhas por cima.
@@ -50,17 +54,20 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
     else { const a = porChave.get(chaveDoArtigo(v)); mudar(l.i, { produto: v, corredor: (a && a.corredor) || null, escrever: false }); }
   };
   const [verIgnorados, setVerIgnorados] = useState(false);
+  const [verTirados, setVerTirados] = useState(false);
   const novos = linhas.filter(l => l.estado === 'novo');
   const ligados = linhas.filter(l => l.estado === 'ligado');
   const ignorados = linhas.filter(l => l.estado === 'ignorado');
+  const tirados = linhas.filter(l => l.estado === 'tirado');
+  const tirar = (l) => mudar(l.i, { estado: 'tirado', antes: l.estado });
   const opcoesDeCorredor = [
     ...corredores.filter(c => c !== SEM_CORREDOR).map(c => ({ valor: c, titulo: c })),
     { valor: SEM_CORREDOR, titulo: NOME_SEM_CORREDOR },
   ];
 
-  const botaoPequeno = (rotulo, fn, etiqueta) => (
+  const botaoPequeno = (rotulo, fn, etiqueta, largura = 76) => (
     <Pressable onPress={fn} accessibilityRole="button" accessibilityLabel={etiqueta}
-      style={({ pressed }) => ({ minWidth: 76, minHeight: 44, alignItems: 'center', justifyContent: 'center',
+      style={({ pressed }) => ({ minWidth: largura, minHeight: 44, alignItems: 'center', justifyContent: 'center',
         paddingHorizontal: S.sm, opacity: pressed ? 0.6 : 1 })}>
       <Text style={{ fontFamily: FONT.ui, fontSize: 14, fontWeight: '600', color: t.actFg }}>{rotulo}</Text>
     </Pressable>
@@ -85,11 +92,12 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
             const artigo = artigoDe(l);
             return (
             <View key={l.i} style={{ gap: S.sm, paddingBottom: S.md, borderBottomWidth: 1, borderBottomColor: t.divider }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
                 <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
                   {`Na fatura: ${l.lido}${quantidade(l)}`}
                 </Text>
                 <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{EUR(l.valor)}</Text>
+                {botaoPequeno('Tirar', () => tirar(l), `Tirar ${l.lido} desta leitura`, 56)}
               </View>
               <CampoDeEscolha t={t} rotulo="É o artigo da casa" titulo="Que artigo da casa é este?" sub={`Na fatura: ${l.lido}`}
                 valor={artigo ? artigo.nome : NOVO} opcoes={opcoesDoArtigo(l)}
@@ -163,6 +171,27 @@ export default function ProdutosDaFatura({ t, linhas, corredores, mudar, catalog
               <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 13, color: t.text2 }} numberOfLines={1}>{l.lido}</Text>
               <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text2 }}>{EUR(l.valor)}</Text>
               {botaoPequeno('Repor', () => mudar(l.i, { estado: 'novo', produto: l.produto || nomeSugerido(l.lido) }), `Repor ${l.lido}`)}
+            </View>
+          )) : null}
+        </View>
+      ) : null}
+
+      {tirados.length ? (
+        <View>
+          <Pressable onPress={() => setVerTirados(v => !v)} accessibilityRole="button"
+            accessibilityLabel={verTirados ? 'Fechar os tirados' : 'Ver os tirados'}
+            style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: S.sm, opacity: pressed ? 0.6 : 1 })}>
+            <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 13, fontWeight: '600', color: t.actFg }}>
+              {`Tirados · ${tirados.length}`}
+            </Text>
+            <Icon name={verTirados ? 'caretUp' : 'caretDown'} size={20} color={t.titulo} />
+          </Pressable>
+          {verTirados ? tirados.map(l => (
+            <View key={l.i} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 44,
+              borderTopWidth: 1, borderTopColor: t.divider, paddingLeft: S.xs }}>
+              <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 13, color: t.text2 }} numberOfLines={1}>{l.lido}</Text>
+              <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text2 }}>{EUR(l.valor)}</Text>
+              {botaoPequeno('Repor', () => mudar(l.i, { estado: l.antes || 'novo' }), `Repor ${l.lido}`)}
             </View>
           )) : null}
         </View>

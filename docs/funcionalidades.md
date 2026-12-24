@@ -920,3 +920,19 @@ as letras leem-se **no próprio telemóvel**.
   de letras. Provas: `__tests__/o-talao-le-se-no-telemovel.test.js`, com o texto lido desse talão
   (o NIF do cliente trocado pelo do consumidor final).
 
+## 9.x Tirar um produto lido, logo a seguir à leitura (1.61.2)
+
+Pedido do dono da casa (24/12/2026), depois do primeiro talão verdadeiro: «deve ser possível remover
+itens logo após a captura». Havia uma maneira, escondida e com outro efeito: «Não é produto» no campo
+«É o artigo da casa» ensina a casa a ignorar aquela escrita nas faturas seguintes da loja — certo para
+o saco, errado para uma linha mal lida de uma fotografia.
+
+- **«Tirar»**, à direita do preço de cada produto novo (escolhido entre duas posições, «ao lado do
+  preço»). A linha tirada fica com o estado `tirado` (e `antes`, o monte de onde veio).
+- **Só desta leitura.** `LerFatura` separa `todas` (o que se desenha) de `linhas` (as que contam):
+  uma tirada não se guarda, não se ensina, não conta na soma contra o total nem no «mais barato»,
+  e não tira nada da lista de compras. Se for um produto verdadeiro, a soma diz quanto falta.
+- **Repor.** *Tirados · N*, fechado no fim da folha, devolve-a com «Repor».
+- Medido a 412 e a 1280 px com a fotografia do Lidl: 10 «Tirar» de 56 × 44, «Guardar 9 preços»
+  depois de tirar um, 9 produtos e 9 preços gravados e nenhum `ignorar`; o rodapé à vista.
+

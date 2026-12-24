@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.61.1';
+export const APP_VERSION = '1.61.2';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -199,6 +199,7 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  { v: '1.61.2', d: '24/12/2026', k: 'novo', a: 'Compras', t: 'Na folha «Produtos da Fatura», cada produto lido tem «Tirar» ao lado do preço: uma linha mal lida sai logo, só desta leitura — não se guarda, não fica a ser ignorada nas faturas seguintes e deixa de contar na soma. As linhas tiradas ficam em «Tirados», no fim, e «Repor» devolve-as' },
   { v: '1.61.1', d: '24/12/2026', k: 'corrigido', a: 'Compras', t: 'A fotografia de um talão verdadeiro lia-se mal: o texto do verso do papel, que se vê por transparência, entrava na leitura, e o pagamento e o quadro do IVA apareciam como produtos. Agora a leitura recorta só o papel, ignora o verso e as manchas, separa o nome do preço pelo espaço entre as duas colunas, e pára onde as compras acabam. Num talão do Lidl, os dez produtos e os dez preços saem certos, e a soma bate com o total' },
   { v: '1.61.0', d: '24/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também o PDF que não traz código QR — as faturas da luz, da água, das telecomunicações e de muitas lojas online. O NIF da loja e o do cliente, a data, o total, o IVA e o ATCUD tiram-se do texto do PDF, lido no próprio aparelho. A folha diz que os valores vieram do texto e deixa corrigir o total antes de registar; se o NIF do cliente não se ler, pergunta em nome de quem é a fatura. Sem ATCUD, a mesma loja no mesmo dia com o mesmo total não entra duas vezes' },
   // ── 1.29.0 ───────────────────────────────────────────────
