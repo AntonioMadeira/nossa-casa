@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.60.1';
+export const APP_VERSION = '1.61.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -55,7 +55,7 @@ export const AREAS = [
       'As contas fixas — a renda, a luz, a internet — com o dia em que vencem; marcar como paga regista a despesa no envelope, e a conta aparece na Agenda no dia e no Início dois dias antes',
       'O extrato de cada mês — cada movimento por ordem do tempo, com o saldo a seguir — exportável em PDF; os meses anteriores ficam em Documentação › Nesta casa',
       'Um envelope pode ficar a zero: é um que este mês não leva dinheiro',
-      'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho',
+      'Ler uma fatura pelo código QR, com a câmara, uma fotografia ou o PDF da loja: o valor, o IVA, a data e o NIF entram sozinhos, e a casa lembra o nome e o envelope de cada loja. O código lê-se no próprio aparelho. Um PDF sem código lê-se pelo texto — o NIF da loja e o do cliente, a data e o total —, e o total confere-se e corrige-se antes de registar',
       'O PDF de uma fatura de supermercado traz também os produtos: os novos ligam-se a um artigo da casa ou arrumam-se num corredor, os conhecidos mostram a diferença para a última vez, e a fatura avisa quando outra loja vendeu o mesmo mais barato',
       'Registar uma fatura tira da lista de compras os artigos que vieram nela — os que a fatura mostra em «Da lista desta ida», menos os desmarcados e os habituais',
       'O IRS do ano, por pessoa: as faturas com o NIF de cada um, por categoria, e uma caixa para marcar as que já se confirmaram no e-Fatura — à mão, porque a app não fala com as Finanças. No topo, um aviso fixo lembra que os valores podem não estar corretos e que contam os do e-Fatura. Em fevereiro, o Início conta os dias até 25/02',
@@ -199,6 +199,7 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  { v: '1.61.0', d: '24/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também o PDF que não traz código QR — as faturas da luz, da água, das telecomunicações e de muitas lojas online. O NIF da loja e o do cliente, a data, o total, o IVA e o ATCUD tiram-se do texto do PDF, lido no próprio aparelho. A folha diz que os valores vieram do texto e deixa corrigir o total antes de registar; se o NIF do cliente não se ler, pergunta em nome de quem é a fatura. Sem ATCUD, a mesma loja no mesmo dia com o mesmo total não entra duas vezes' },
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
   { v: '1.60.1', d: '24/12/2026', k: 'corrigido', a: 'Compras', t: 'A fotografia do talão não se lia no site publicado: a política de segurança do site não deixava correr o leitor de letras, e a folha ficava em «A ler o talão…» sem nunca acabar. O site passou a deixá-lo correr, e a leitura tem agora um prazo: se o leitor falhar, a folha diz que não conseguiu e propõe o PDF' },

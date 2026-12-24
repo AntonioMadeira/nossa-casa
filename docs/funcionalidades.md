@@ -802,6 +802,13 @@ oferece o que ele recusaria.
     se descarrega quando alguém escolhe um PDF (`src/ler-pdf.js`). Desenham-se a primeira, a
     última e a segunda página a 2000 px e procura-se o código em cada uma; o PDF abre-se com
     `isEvalSupported: false` e sem XFA, e não sai do aparelho.
+  - *PDF sem código* (1.61.0): nas despesas, um PDF em que o código não se encontra lê-se pelo
+    TEXTO (`faturaDoTexto`, `src/fatura-texto.js`): o NIF da loja e o do cliente (um NIF da casa no
+    texto é o do cliente, e a loja é o primeiro que não é — numa fatura da luz a ordem engana), a
+    data, o total («a pagar», ou o maior «Total» que não é parcial), o IVA, o ATCUD e o número.
+    A folha avisa que os valores vieram do texto, deixa corrigir o total num `NumField` antes de
+    registar, e pergunta em nome de quem é a fatura se o NIF do cliente não se leu. Sem ATCUD, a
+    mesma loja no mesmo dia com o mesmo total conta como repetida.
   - *Medicação a acabar*: quando `planoDaReceita` diz que a caixa acaba antes da receita, o «Precisa
     de Si» avisa três dias antes e depois de acabar, enquanto a receita corre (`caixasAAcabarDe`,
     com a visibilidade da ficha); no computador, o cartão da Saúde do Painel põe-na na lista e na

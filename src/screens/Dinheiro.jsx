@@ -374,7 +374,7 @@ export default function Dinheiro({ t, user, onEquip, onGestao, soFolhas = false,
           «acrescentar» na mesma app. */}
       {/* E «ler fatura» ao lado (21/12/2026, o desenho B): a câmara lê o
           código QR e a despesa sai preenchida. Só na web — a câmara ao vivo é
-          a do navegador. */}
+          a do navegador. Um PDF sem código lê-se pelo texto (1.61.0). */}
       <View style={{ flexDirection: 'row', gap: S.md }}>
         <View style={{ flex: 1 }}><AddButton t={t} label="registar despesa" onPress={() => setSheet('despesa')} /></View>
         {Platform.OS === 'web' ? (

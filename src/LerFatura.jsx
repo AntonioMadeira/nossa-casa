@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { useStore } from './store';
 import { S, R, FONT, corSobre } from './theme';
 import { EUR, plural, TODAY_KEY } from './format';
-import { Bar, Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo, raioDoCartao } from './ui';
+import { Bar, Primary, Label, Toggle, NumField, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo, raioDoCartao } from './ui';
 import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
@@ -12,6 +12,7 @@ import Sheet from './Sheet';
 import { lerPdf } from './ler-pdf';
 import { lerTextoDaImagem } from './ler-talao';
 import { dadosDoTalao } from './talao';
+import { faturaDoTexto } from './fatura-texto';
 import ProdutosDaFatura from './ProdutosDaFatura';
 import {
   linhasDaFatura, prepararLinhas, maisBaratoNoutraLoja, resumoDoMaisBarato, diferencaDoTotal, somaDasLinhas,
@@ -47,6 +48,11 @@ import {
  * montes (`ProdutosDaFatura`), e cada preço fica no histórico da casa — com o
  * aviso de outra loja que vendeu o mesmo mais barato. Uma FOTOGRAFIA dá só o
  * talão: ler letras de uma imagem neste aparelho é outro trabalho.
+ *
+ * E um PDF SEM código (24/12/2026, 1.61.0): o texto diz o que o código diria —
+ * o NIF da loja e o do cliente, a data, o total, o IVA, o ATCUD
+ * (`src/fatura-texto.js`). Menos seguro do que o código, por isso o total
+ * corrige-se antes de registar, e a folha diz de onde veio.
  */
 
 const QUALQUER_IMAGEM = 'image/' + '*';
@@ -122,8 +128,22 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
   const lido = (texto, linhasDoPdf = null) => {
     const f = lerCodigoDaFatura(texto);
     if (!f) { setDica('Este código não é de uma fatura portuguesa.'); return false; }
+    abrir(f, linhasDoPdf);
+    return true;
+  };
+
+  // Um PDF sem código: o texto, se tiver o NIF da loja ou o total. A data que
+  // o texto não diga é a de hoje; o total que não diga escreve-se na folha.
+  const doTexto = (linhasDoPdf) => {
+    const f = faturaDoTexto(linhasDoPdf, s.nifs);
+    if (!f) return false;
+    abrir({ ...f, nifEmitente: f.nifEmitente || '', data: f.data || TODAY_KEY.slice(1), doTexto: true }, linhasDoPdf);
+    return true;
+  };
+
+  const abrir = (f, linhasDoPdf) => {
     pararCamara();
-    const conhecida = lojaConhecida(f.nifEmitente) || {};
+    const conhecida = (f.nifEmitente && lojaConhecida(f.nifEmitente)) || {};
     const nomes = envelopes.map(e => e.name);
     const pessoa = pessoaDoNif(f.nifAdquirente, s.nifs);
     setFatura(f);
@@ -131,6 +151,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
     setDeFoto(!linhasDoPdf);
     setEscolhas({}); setFicam({});
     setForm({
+      total: f.total,
       loja: conhecida.nome || '',
       envelope: nomes.includes(conhecida.envelope) ? conhecida.envelope
         : (nomes.includes('Mercearia') ? 'Mercearia' : nomes[0] || null),
@@ -141,7 +162,6 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       meias: true,
     });
     setEtapa('confirmar');
-    return true;
   };
 
   // ── A câmara ao vivo ──────────────────────────────────────────────────────
@@ -248,8 +268,12 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
           comProdutos(codigo, linhas);
           return;
         }
-        if (!codigo) { setErro('Não se encontrou o código QR neste PDF. Uma fotografia da fatura também serve.'); return; }
-        if (!lido(codigo, linhas)) setErro('O código deste PDF não é de uma fatura portuguesa.');
+        if (codigo && lido(codigo, linhas)) return;
+        // Sem código (ou com um que não é de fatura): o texto do PDF.
+        if (doTexto(linhas)) return;
+        setErro(!linhas.length
+          ? 'Este PDF não tem código QR nem texto — é uma digitalização. Uma fotografia do código da fatura também serve.'
+          : 'Não se encontrou neste PDF o código QR, nem o NIF da loja ou o total. Uma fotografia do código da fatura também serve.');
       })
       .catch((e) => setErro(/password/i.test(String(e && e.name) + String(e && e.message))
         ? 'Este PDF tem palavra-passe. Abra-o, faça uma captura da página com o código e escolha-a aqui.'
@@ -303,12 +327,23 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
     [linhas.length, s.produtos, chaveDaLista]);
 
   // ── O registo ─────────────────────────────────────────────────────────────
-  const nifSemDono = fatura && fatura.nifAdquirente !== CONSUMIDOR_FINAL && !pessoaDoNif(fatura.nifAdquirente, s.nifs);
-  const repetida = fatura && fatura.atcud
-    ? (s.faturas || []).find(f => f.atcud && f.atcud === fatura.atcud && f.nifEmitente === fatura.nifEmitente) : null;
+  // Do texto de um PDF, o NIF do cliente pode não se ter lido: não se sabe de
+  // quem é a fatura, e pergunta-se — sem guardar NIF nenhum.
+  const semNifLido = !!(fatura && fatura.doTexto && !fatura.nifAdquirente);
+  const nifSemDono = fatura && !semNifLido && fatura.nifAdquirente !== CONSUMIDOR_FINAL && !pessoaDoNif(fatura.nifAdquirente, s.nifs);
+  // O total que se regista: o do código, ou o do texto como estiver no campo.
+  const valor = fatura && fatura.doTexto ? (form && form.total > 0 ? form.total : null) : fatura && fatura.total;
+  // A mesma fatura duas vezes: pelo ATCUD; e, do texto sem ATCUD, pela mesma
+  // loja, no mesmo dia, com o mesmo total.
+  const repetida = !fatura ? null : fatura.atcud
+    ? (s.faturas || []).find(f => f.atcud && f.atcud === fatura.atcud && f.nifEmitente === fatura.nifEmitente)
+    : fatura.doTexto && fatura.nifEmitente && valor
+      ? (s.faturas || []).find(fx => fx.nifEmitente === fatura.nifEmitente && fx.data === fatura.data && Number(fx.valor) === valor) : null;
   const registar = () => {
     const f = fatura;
     const pessoa = nifSemDono ? (form.donoDoNif || null) : form.pessoa;
+    // Sem NIF lido, o da pessoa escolhida, se a casa o souber.
+    const nifAdquirente = semNifLido ? ((pessoa && (s.nifs || {})[pessoa]) || '') : f.nifAdquirente;
     // O NIF de quem a casa ainda não sabia fica guardado — a próxima fatura
     // dessa pessoa já se reconhece sozinha.
     if (nifSemDono && form.donoDoNif && nifValido(f.nifAdquirente)) guardarNif(form.donoDoNif, f.nifAdquirente);
@@ -317,12 +352,12 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
     // O que veio da lista sai dela, comprado (22/12/2026).
     if (saem.length) compradosNaFatura(saem.map(i => i.id), form.loja);
     registarDespesa({
-      envelope: form.envelope, valor: f.total, descricao: form.loja.trim(),
+      envelope: form.envelope, valor, descricao: form.loja.trim(),
       pagador: form.pagador, divideMeias: form.meias,
       fatura: {
-        nifEmitente: f.nifEmitente, nifAdquirente: f.nifAdquirente, atcud: f.atcud, iva: f.iva,
+        nifEmitente: f.nifEmitente, nifAdquirente, atcud: f.atcud, iva: f.iva,
         data: f.data, loja: form.loja.trim(),
-        categoria: f.nifAdquirente === CONSUMIDOR_FINAL ? 'nenhuma' : form.categoria,
+        categoria: nifAdquirente === CONSUMIDOR_FINAL ? 'nenhuma' : form.categoria,
         pessoa,
       },
     });
@@ -437,24 +472,36 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
           {botaoDeTexto('Ler outra', outra, 'Ler outra fatura')}
           <View style={{ flex: 1 }}>
-            <Primary t={t} comum largo disabled={!form.envelope || !!repetida || novosSemNome} label={`Registar ${EUR(f.total)}${saem.length ? ` e tirar ${saem.length} da lista` : ''}`} onPress={registar} />
+            <Primary t={t} comum largo disabled={!form.envelope || !!repetida || novosSemNome || !valor}
+              label={valor ? `Registar ${EUR(valor)}${saem.length ? ` e tirar ${saem.length} da lista` : ''}` : 'Falta o total'} onPress={registar} />
           </View>
         </View>
       )}>
       <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), backgroundColor: t.surface, padding: S.lg, gap: S.xs }}>
         <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{form.loja || 'Loja por identificar'}</Text>
         <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
-          {`NIF ${formatarNif(f.nifEmitente)} · ${ddmmaaaa(f.data)}${f.numero ? ` · ${f.numero}` : ''}`}
+          {[f.nifEmitente ? `NIF ${formatarNif(f.nifEmitente)}` : 'NIF da loja não lido', ddmmaaaa(f.data), f.numero].filter(Boolean).join(' · ')}
         </Text>
         <View style={{ height: 1, backgroundColor: t.divider, marginVertical: S.sm }} />
-        {linhaDoTalao('IVA', EUR(f.iva))}
-        {linhaDoTalao('Total', EUR(f.total), true)}
-        {linhas.length ? <SomaDasLinhas t={t} linhas={linhas} total={f.total} /> : null}
+        {f.doTexto && !f.iva ? null : linhaDoTalao('IVA', EUR(f.iva))}
+        {linhaDoTalao('Total', valor ? EUR(valor) : '—', true)}
+        {linhas.length && valor ? <SomaDasLinhas t={t} linhas={linhas} total={valor} doTexto={f.doTexto} /> : null}
       </View>
 
       {f.motivo ? <Aviso t={t} texto={f.motivo} /> : (
         <>
           {repetida ? <Aviso t={t} texto={`Esta fatura já foi registada (${ddmmaaaa(repetida.data)}). Registá-la outra vez gastava o dinheiro duas vezes.`} /> : null}
+
+          {/* Um PDF sem código (1.61.0): o que está no cartão leu-se do texto,
+              e o total corrige-se aqui antes de registar. */}
+          {f.doTexto ? (
+            <View style={{ gap: S.sm }}>
+              <Aviso t={t} texto="Este PDF não tem código QR: os valores leram-se do texto da fatura. Confira o total antes de registar." />
+              <Label t={t}>Total da fatura</Label>
+              <NumField t={t} value={form.total} vazio rotulo="Total da fatura" placeholder="Escreva o total" step={1}
+                onChange={(v) => setForm(x => ({ ...x, total: v }))} />
+            </View>
+          ) : null}
 
           {resumo.n ? (
             <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
@@ -475,13 +522,19 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
             {/* ⚠ A explicação era o texto de exemplo do campo, e no telemóvel
                 cortava-se a meio («…daqu», 22/12/2026). Passa para baixo. */}
             <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
-              O código não traz o nome — a casa lembra-o daqui em diante.
+              {f.doTexto && !f.nifEmitente ? 'Escreva o nome da loja, como vem na fatura.' : `${f.doTexto ? 'A casa' : 'O código não traz o nome — a casa'} lembra-o daqui em diante.`}
             </Text>
           </View>
 
           {/* Para o IRS de quem: o NIF da fatura diz — ou diz que não diz. */}
           {consumidorFinal ? (
             <Aviso t={t} texto="Fatura sem NIF: não conta para o IRS de ninguém. Ainda pode pedir à loja uma com o NIF." />
+          ) : semNifLido ? (
+            <CampoDeEscolha t={t} rotulo="Fatura em nome de" titulo="Em nome de quem"
+              sub="O NIF do cliente não se leu no PDF"
+              valor={form.pessoa || ''}
+              opcoes={[...Object.keys(MEMBERS).map(n => ({ valor: n, titulo: n })), { valor: '', titulo: 'De ninguém da casa' }]}
+              aoEscolher={(v) => setForm(x => ({ ...x, pessoa: v || null }))} />
           ) : nifSemDono ? (
             <CampoDeEscolha t={t} rotulo={`De quem é o NIF ${formatarNif(f.nifAdquirente)}?`} titulo="De quem é este NIF"
               sub="Fica guardado para as próximas faturas"
@@ -578,7 +631,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
 // A soma das linhas lidas contra o total do código. O leitor de linhas foi
 // escrito sem as faturas verdadeiras à frente (`src/fatura-linhas.js`): é aqui
 // que um engano dele se vê. O que se regista é SEMPRE o total do código.
-function SomaDasLinhas({ t, linhas, total, guarda = null }) {
+function SomaDasLinhas({ t, linhas, total, guarda = null, doTexto = false }) {
   const falta = diferencaDoTotal(linhas, total);
   const descontos = linhas.filter(l => l.tipo === 'desconto').reduce((a, l) => a + l.valor, 0);
   const bate = falta === 0;
@@ -588,7 +641,7 @@ function SomaDasLinhas({ t, linhas, total, guarda = null }) {
       <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: bate ? t.state.okTexto : t.state.warnTexto }}>
         {bate
           ? `${linhas.length === 1 ? 'A linha lida soma' : `As ${plural(linhas.length, 'linha lida', 'linhas lidas')} somam`} ${EUR(total)}${descontos ? ` (com ${EUR(descontos)} de descontos)` : ''}.`
-          : `As linhas lidas somam ${EUR(somaDasLinhas(linhas))} — ${falta > 0 ? 'faltam' : 'sobram'} ${EUR(Math.abs(falta))}. ${guarda ? 'Confira os preços antes de os guardar.' : 'Regista-se o total do código.'}`}
+          : `As linhas lidas somam ${EUR(somaDasLinhas(linhas))} — ${falta > 0 ? 'faltam' : 'sobram'} ${EUR(Math.abs(falta))}. ${guarda ? 'Confira os preços antes de os guardar.' : doTexto ? 'Regista-se o total do campo abaixo.' : 'Regista-se o total do código.'}`}
       </Text>
     </View>
   );
