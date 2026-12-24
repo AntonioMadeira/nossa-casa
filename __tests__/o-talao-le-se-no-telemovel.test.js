@@ -3,8 +3,8 @@
 // despesas… não foi isso que pedi.»
 const fs = require('fs');
 const path = require('path');
-import { textoDoTalao, nifDoTalao, dataDoTalao, totalDoTalao, dadosDoTalao } from '../src/talao';
-import { linhasDaFatura } from '../src/fatura-linhas';
+import { textoDoTalao, nifDoTalao, dataDoTalao, totalDoTalao, dadosDoTalao, produtosDoTalao } from '../src/talao';
+import { linhasDaFatura, somaDasLinhas } from '../src/fatura-linhas';
 
 const ler = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
@@ -132,11 +132,14 @@ describe('a preparação da fotografia (medida a 24/12)', () => {
     expect(pb[10 * w + 55]).toBe(255);
     expect(pb[2 * w + 5]).toBe(255);
   });
-  test('o modo de página é o 6, e a imagem passa pelo limiar', () => {
+  test('o modo de página é o 6, e a imagem passa pelo recorte, pelo limiar relativo e pela limpeza', () => {
     const c = ler('src/ler-talao.js');
     expect(c).toMatch(/tessedit_pageseg_mode: '6'/);
     expect(c).toMatch(/recognize\(prepararImagem\(fonte, W, H\), \{ rotateAuto: true \}\)/);
-    expect(c).toMatch(/const pb = limiarAdaptativo\(cinz, w, h,/);
+    expect(c).toMatch(/const cx = caixaDaTinta\(limiarAdaptativo\(/);
+    expect(c).toMatch(/const pb = semManchas\(limiarAdaptativo\(cinz, w, h, .*, 0, FRACAO\), w, h, manchas\);/);
+    // Uma fotografia pequena amplia-se (até ao dobro); medido nos talões desenhados de 900 px.
+    expect(c).toMatch(/const f = Math\.min\(2, LADO \/ Math\.max\(sw, sh\)\);/);
   });
 });
 
@@ -187,3 +190,109 @@ describe('a política do site deixa correr o motor — e só ele', () => {
   });
 });
 
+
+// 1.60.2 — o PRIMEIRO TALÃO VERDADEIRO (do Lidl, 24/12/2026): «tudo mal». A
+// 1.60.0 tirou 3 linhas, duas delas lixo («é A MATIBANCO o FAESO» a 3,86 € e
+// uma de 1 720,29 €). O texto abaixo é o que o leitor devolve hoje dessa
+// fotografia, à letra — com o NIF do cliente trocado pelo do consumidor final.
+const LIDL = `LIDL & Cia - CANTANHEDE
+Av Prof Anibal de Oliveira - Cantanhede -
+NIF:503340855 C.S. 498.880 EUR
+Rua Pé de Mouro 18,2714-510 Sintra “df
+EE)        fia C
+FATURA SIMPLIFICADA
+Original]     Data de Venda: 2026-12-23
+NIF...: 999999990
+EUR
+KINDER JOY 3UN                        4,39 À
+PANDORO COM CREME NE LIMÃO            7,99 À
+CAPPUCCINO EM SAQUETAS                1,99 A
+BOMBONS DE MACAPAO C/RUM              1.99 À
+CAPPUCCINO CARAMELO         !      17 1,998
+BOMBONS DE MAUAPAO C/ CHOCO         1,99 À
+NESTLE AFTER EIGHT                    4,99 A
+CHOCOLATE FIND CARAMELO SAL           2,29 A
+Pao Rustico Trigo                  ' 1,95 B
+BIMBO RUSTIK BAKERY CEREAIS           3,09 B
+Total]                               32, 66
+MULTIBANCO          :               | 32, 66
+Taxa Base Imp. — Val.Total Val.IVA
+À 23%     22,46 “º 27,62       5, 16
+B 6%      4,75     "> 6560 : 0,99`;
+
+describe('o primeiro talão verdadeiro (Lidl, 24/12/2026)', () => {
+  const ler10 = (texto) => produtosDoTalao(linhasDaFatura(dadosDoTalao(texto).linhas));
+  test('saem os 10 produtos, com os 10 preços certos, e a soma é o total', () => {
+    const d = dadosDoTalao(LIDL);
+    expect(d).toMatchObject({ nifEmitente: '503340855', data: '2026-12-23', total: 32.66 });
+    const l = ler10(LIDL);
+    expect(l.map(x => x.valor)).toEqual([4.39, 7.99, 1.99, 1.99, 1.99, 1.99, 4.99, 2.29, 1.95, 3.09]);
+    expect(somaDasLinhas(l)).toBe(32.66);
+    expect(l[4].lido).toBe('CAPPUCCINO CARAMELO');   // e não «CAPPUCCINO CARAMELO ! 17»
+    expect(l[8].lido).toBe('Pao Rustico Trigo');
+  });
+  test('o lixo entre as duas colunas sai, e o nome é o pedaço com mais letras', () => {
+    expect(textoDoTalao('CAPPUCCINO CARAMELO      eso cs 1,998')).toEqual(['CAPPUCCINO CARAMELO 1,99']);
+    expect(textoDoTalao('x         PANDORO COM CREME DE LIMAO        7,99 À')).toEqual(['PANDORO COM CREME DE LIMAO 7,99']);
+    expect(textoDoTalao('BOMBONS DE MACAPAO C/ CHOCO.. 1.   1,99 A')).toEqual(['BOMBONS DE MACAPAO C/ CHOCO 1,99']);
+    expect(textoDoTalao('| — 3 BIMBO RUSTIK BAKERY CEREAIS B   3,09')).toEqual(['3 BIMBO RUSTIK BAKERY CEREAIS B 3,09']);
+    // A letra do IVA colada e lida como algarismo — mas o peso da balança fica.
+    expect(textoDoTalao('BOMBONS 1,994')).toEqual(['BOMBONS 1,99']);
+    expect(textoDoTalao('0,935 kg x 1,19 EUR/kg      1,11 C')).toEqual(['0,935 kg x 1,19 1,11']);
+  });
+  test('o «Total» mal lido também é o total', () => {
+    expect(totalDoTalao(['Tota])                32, 66'].flatMap(textoDoTalao))).toBe(32.66);
+    expect(totalDoTalao(['Total] 32,66'])).toBe(32.66);
+    expect(totalDoTalao(['Totalmente novo 3,00'])).toBeNull();
+  });
+  test('o pagamento e o quadro do IVA nunca entram, mesmo com a palavra «Total» ilegível', () => {
+    // O que a 1.60.0 mostrou no telemóvel: o total ilegível, e por isso o
+    // pagamento e os impostos tomados por produtos.
+    const l = ler10(`KINDER JOY 3UN    4,39 A
+PANDORO COM CREME DE LIMAO   7,99 A
+BIMBO RUSTIK BAKERY CEREAIS  3,09 B
+otl                 15,47
+é A MATIBANCO o FAESO ns o. Ns.   3,86
+E B 6X ist: ,50 9b oêle 82::1 : - D   1 720,29`);
+    expect(l.map(x => x.lido)).toEqual(['KINDER JOY 3UN', 'PANDORO COM CREME DE LIMAO', 'BIMBO RUSTIK BAKERY CEREAIS']);
+  });
+  test('a folha usa o corte', () => {
+    expect(ler('src/LerFatura.jsx')).toMatch(/setLinhasLidas\(produtosDoTalao\(linhasDaFatura\(d\.linhas\)\)\)/);
+  });
+  test('o corte não apanha compras que se parecem com o fim', () => {
+    const l = produtosDoTalao([
+      { lido: 'LEITE', valor: 0.95 }, { lido: 'SKIP TOTAL', valor: 2.99 },
+      { lido: 'TAXA SACO', valor: 0.10 }, { lido: 'BANCO DE COZINHA', valor: 12.5 },
+    ]);
+    expect(l.map(x => x.valor)).toEqual([0.95, 2.99, 0.10, 12.5]);
+  });
+});
+
+describe('a preparação da fotografia verdadeira (1.60.2)', () => {
+  const { limiarAdaptativo, semManchas, caixaDaTinta } = require('../src/ler-talao');
+  test('o limiar relativo deixa a tinta e apaga o verso cinzento-claro', () => {
+    // Papel a 235, o verso por transparência a 205 (13 % abaixo), a tinta a 60.
+    const w = 60, h = 20, cinz = new Float32Array(w * h).fill(235);
+    for (let y = 5; y < 15; y++) { for (let x = 10; x < 14; x++) cinz[y * w + x] = 60; for (let x = 40; x < 44; x++) cinz[y * w + x] = 205; }
+    const pb = limiarAdaptativo(cinz, w, h, 8, 0, 0.25);
+    expect(pb[10 * w + 11]).toBe(0);
+    expect(pb[10 * w + 41]).toBe(255);
+    // A folga fixa da 1.60.0 (10 níveis) apanhava o verso — era o defeito.
+    expect(limiarAdaptativo(cinz, w, h, 8, 10)[10 * w + 41]).toBe(0);
+  });
+  test('as manchas pequenas saem e as letras ficam', () => {
+    const w = 20, h = 10, pb = new Uint8ClampedArray(w * h).fill(255);
+    pb[2 * w + 2] = 0; pb[2 * w + 3] = 0;                            // um ponto de 2
+    for (let y = 2; y < 8; y++) for (let x = 10; x < 14; x++) pb[y * w + x] = 0;  // uma letra de 24
+    semManchas(pb, w, h, 5);
+    expect(pb[2 * w + 2]).toBe(255);
+    expect(pb[5 * w + 11]).toBe(0);
+  });
+  test('a caixa da tinta é o papel; uma caixa que não se percebe é a imagem inteira', () => {
+    const w = 100, h = 100, pb = new Uint8ClampedArray(w * h).fill(255);
+    for (let y = 10; y < 90; y += 2) for (let x = 30; x < 70; x++) pb[y * w + x] = 0;
+    expect(caixaDaTinta(pb, w, h)).toEqual({ x0: 30, y0: 10, x1: 69, y1: 88 });
+    const vazia = new Uint8ClampedArray(w * h).fill(255);
+    expect(caixaDaTinta(vazia, w, h)).toEqual({ x0: 0, y0: 0, x1: 99, y1: 99 });
+  });
+});

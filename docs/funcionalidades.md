@@ -877,7 +877,7 @@ as letras leem-se **no próprio telemóvel**.
   `public/tesseract/` (`npm run tesseract:copiar`; tesseract.js 7.0.0, motor 7.0.0, português
   «best_int»). Tudo vem do próprio site, sem CDN e sem `blob:`. Na primeira leitura são cerca de
   5,5 MB: um dos três motores (o navegador escolhe o que sabe correr) e o português. Depois ficam
-  guardados. A imagem fica com 2400 px no lado maior, passa a preto e branco por um **limiar
+  guardados. Na 1.60.0 (mudou na 1.61.1, em baixo) a imagem ficava com 2400 px no lado maior, passa a preto e branco por um **limiar
   adaptativo** (`limiarAdaptativo`, uma janela de ~1/60 do lado menor) e lê-se no modo de página
   **6**, com `rotateAuto`. Medido num talão inclinado 2°, com sombra: em cinzento e nos modos 4 e 3
   saía 1 produto; com o limiar e o 6, os 5, mas a banana a 1,19 (o preço ao quilo); com o
@@ -897,4 +897,26 @@ as letras leem-se **no próprio telemóvel**.
   relatório» e sem a câmara, e foi contra ela que se julgou que passava. A leitura tem um prazo
   (`PRAZO_DA_LEITURA`, 120 s, largo para os ~5,5 MB da primeira vez) e apanha o `errorHandler`
   do trabalhador. Ao rebentar, a folha diz «Não foi possível ler as letras desta fotografia…».
+- **O primeiro talão verdadeiro** (1.61.1, 24/12/2026, Lidl). A 1.60.0 foi medida num talão
+  DESENHADO, e no papel verdadeiro leu «tudo mal»: 3 linhas, duas delas lixo («é A MATIBANCO» a
+  3,86 €, uma de 1 720,29 €). O papel térmico deixa ver o verso por transparência, e a folga fixa
+  do limiar (10 níveis) apanhava-o. Medido na fotografia, variante a variante, com o mesmo Tesseract:
+  - a imagem **recorta-se ao papel** (uma passagem de 1200 px acha a caixa da tinta — `caixaDaTinta`
+    —, e só essa caixa se lê, da fotografia original, com 3200 px no lado maior; uma fotografia
+    pequena amplia-se até ao dobro);
+  - o limiar passa a **relativo**: tinta é o que está 25 % abaixo da média local, numa janela de
+    1/16 do lado. O verso, cinzento-claro, fica branco;
+  - as **manchas** com menos de 25 píxeis saem (`semManchas`): eram elas que, entre o nome e o
+    preço, se liam como letras («1,99 A» → «1,998»).
+  Resultado: 10 produtos de 10, os 10 preços certos e a soma igual ao total (32,66 €), em ~4 s; e
+  o mesmo com a fotografia reduzida a 1500 px e rodada 3°. Os dois talões desenhados continuam certos.
+- **O texto do talão** (1.61.1). `textoDoTalao` usa o **espaço largo** entre as duas colunas: o nome
+  é o pedaço com mais letras antes do preço, e o que estiver no meio sai. Tira a letra do IVA colada
+  e lida como algarismo («1,998» → «1,99»; fora da linha da balança, onde as três casas são o
+  peso), e o lixo da borda no princípio e no fim do nome. `totalDoTalao` aceita «Total» mal lido
+  («Total]», «Tota])»). E `produtosDoTalao` corta onde as compras acabam, sem depender da palavra
+  «Total» bem lida: na linha cujo valor é a **soma das de cima**, ou numa palavra do pagamento ou
+  do quadro do IVA (também mal escrita: «MATIBANCO»); e deita fora as linhas com menos de 60 %
+  de letras. Provas: `__tests__/o-talao-le-se-no-telemovel.test.js`, com o texto lido desse talão
+  (o NIF do cliente trocado pelo do consumidor final).
 

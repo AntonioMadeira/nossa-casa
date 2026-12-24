@@ -11,7 +11,7 @@ import Icon from './Icon';
 import Sheet from './Sheet';
 import { lerPdf } from './ler-pdf';
 import { lerTextoDaImagem } from './ler-talao';
-import { dadosDoTalao } from './talao';
+import { dadosDoTalao, produtosDoTalao } from './talao';
 import { faturaDoTexto } from './fatura-texto';
 import ProdutosDaFatura from './ProdutosDaFatura';
 import {
@@ -210,7 +210,7 @@ export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
       nifEmitente: nif, data: (q && q.data) || d.data || TODAY_KEY.slice(1),
       total: q && q.total != null ? q.total : d.total, numero: (q && q.numero) || null, comCodigo: !!q,
     });
-    setLinhasLidas(linhasDaFatura(d.linhas));
+    setLinhasLidas(produtosDoTalao(linhasDaFatura(d.linhas)));
     setDeFoto(false);
     setEscolhas({}); setFicam({});
     setForm({ loja: conhecida.nome || lojaDoPlano() || '' });

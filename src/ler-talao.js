@@ -20,16 +20,27 @@ export function carregarTesseract() {
   return carregamento;
 }
 
-// A imagem preparada para ler: com o lado maior em 2400 píxeis (mais pequena, as
-// letras de um talão comprido ficam com poucos píxeis; maior, um telemóvel
-// demora sem ler melhor), e a PRETO E BRANCO por um limiar ADAPTATIVO — cada
-// píxel contra a média da sua vizinhança. Medido a 24/12 num talão inclinado
-// 2°, com sombra e fundo escuro: em cinzento, os modos 4 e 3 separavam os
-// preços dos nomes (só 1 produto saía); com o limiar e o modo 6, as 8 linhas
-// saíram inteiras. A sombra de uma fotografia é lenta e as letras são rápidas:
-// o limiar local apaga a primeira e deixa as segundas.
-const LADO = 2400;
-export function limiarAdaptativo(cinz, w, h, raio, folga = 10) {
+// A imagem preparada para ler — MEDIDA a 24/12/2026 no primeiro talão
+// verdadeiro (do Lidl, fotografado num telemóvel em cima de uma mesa clara).
+//
+// Na 1.60.0 a preparação era a de um talão desenhado: toda a fotografia a
+// 2400 px e um limiar adaptativo com uma folga FIXA (10 níveis abaixo da média
+// local). No papel verdadeiro isso apanhava o texto do VERSO, que se vê por
+// transparência, e os códigos de lá: saíram 3 produtos, dois deles lixo. Agora,
+// por esta ordem, cada passo medido contra o anterior no mesmo talão:
+// 1. Recorta-se ao PAPEL: uma passagem pequena (1200 px) acha a caixa da
+//    tinta, e só essa caixa se lê, da fotografia ORIGINAL — o talão ocupa
+//    metade da largura, e as letras ganham o dobro dos píxeis.
+// 2. Limiar RELATIVO: preto só o que está 25 % abaixo da média local, numa
+//    janela larga (1/16 do lado). O verso é cinzento-claro e fica branco; a
+//    tinta do talão é preta e fica.
+// 3. Tiram-se as manchas pequenas — os pontos que sobram do verso caíam entre
+//    o nome e o preço e liam-se como letras («1,99 A» → «1,998»).
+// Resultado: 10 produtos de 10, os 10 preços certos, a soma igual ao total.
+const LADO = 3200;            // a caixa do papel, no lado maior
+const LADO_DA_PROCURA = 1200; // a passagem que acha o papel
+const FRACAO = 0.25;          // quanto abaixo da média local é tinta
+export function limiarAdaptativo(cinz, w, h, raio, folga = 10, fracao = 0) {
   const S = new Float64Array((w + 1) * (h + 1));      // a imagem integral
   for (let y = 0; y < h; y++) {
     let linha = 0;
@@ -40,27 +51,74 @@ export function limiarAdaptativo(cinz, w, h, raio, folga = 10) {
     const y0 = Math.max(0, y - raio), y1 = Math.min(h, y + raio + 1);
     for (let x = 0; x < w; x++) {
       const x0 = Math.max(0, x - raio), x1 = Math.min(w, x + raio + 1);
-      const soma = S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0];
-      saida[y * w + x] = cinz[y * w + x] < soma / ((y1 - y0) * (x1 - x0)) - folga ? 0 : 255;
+      const media = (S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0]) / ((y1 - y0) * (x1 - x0));
+      saida[y * w + x] = cinz[y * w + x] < media * (1 - fracao) - folga ? 0 : 255;
     }
   }
   return saida;
 }
-function prepararImagem(fonte, W, H) {
-  const f = Math.min(1, LADO / Math.max(W, H));
-  const w = Math.max(1, Math.round(W * f)), h = Math.max(1, Math.round(H * f));
+// Apaga (põe a branco) as manchas pretas com menos de `minimo` píxeis.
+export function semManchas(pb, w, h, minimo) {
+  const visto = new Uint8Array(w * h), fila = new Int32Array(w * h);
+  for (let s = 0; s < w * h; s++) {
+    if (pb[s] || visto[s]) continue;
+    let n = 0, i = 0;
+    fila[n++] = s; visto[s] = 1;
+    while (i < n) {
+      const p = fila[i++], x = p % w;
+      if (x > 0 && !pb[p - 1] && !visto[p - 1]) { visto[p - 1] = 1; fila[n++] = p - 1; }
+      if (x < w - 1 && !pb[p + 1] && !visto[p + 1]) { visto[p + 1] = 1; fila[n++] = p + 1; }
+      if (p >= w && !pb[p - w] && !visto[p - w]) { visto[p - w] = 1; fila[n++] = p - w; }
+      if (p < w * (h - 1) && !pb[p + w] && !visto[p + w]) { visto[p + w] = 1; fila[n++] = p + w; }
+    }
+    if (n < minimo) for (let k = 0; k < n; k++) pb[fila[k]] = 255;
+  }
+  return pb;
+}
+// A caixa da tinta: as colunas com tinta em mais de 1 % da altura, e as linhas
+// com mais de 3 píxeis. Uma caixa pequena de mais é uma fotografia que não se
+// percebeu — e então lê-se a imagem inteira, como antes.
+export function caixaDaTinta(pb, w, h) {
+  const col = new Uint32Array(w), lin = new Uint32Array(h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!pb[y * w + x]) { col[x]++; lin[y]++; }
+  const limites = (v, n) => { let a = 0, b = v.length - 1; while (a < b && v[a] < n) a++; while (b > a && v[b] < n) b--; return [a, b]; };
+  const [x0, x1] = limites(col, h * 0.01), [y0, y1] = limites(lin, 3);
+  if (x1 - x0 < w * 0.15 || y1 - y0 < h * 0.3) return { x0: 0, y0: 0, x1: w - 1, y1: h - 1 };
+  return { x0, y0, x1, y1 };
+}
+function cinzentoDe(fonte, sx, sy, sw, sh, w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(fonte, 0, 0, w, h);
+  ctx.drawImage(fonte, sx, sy, sw, sh, 0, 0, w, h);
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   const cinz = new Float32Array(w * h);
   for (let i = 0, j = 0; i < d.length; i += 4, j++) cinz[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-  // A janela cresce com a imagem: ~1/60 do lado menor (15 px num talão de 900).
-  const pb = limiarAdaptativo(cinz, w, h, Math.max(8, Math.round(Math.min(w, h) / 60)));
+  return { c, ctx, img, cinz };
+}
+function prepararImagem(fonte, W, H) {
+  // 1. O papel, numa passagem pequena.
+  const f1 = Math.min(1, LADO_DA_PROCURA / Math.max(W, H));
+  const w1 = Math.max(1, Math.round(W * f1)), h1 = Math.max(1, Math.round(H * f1));
+  const p1 = cinzentoDe(fonte, 0, 0, W, H, w1, h1);
+  const cx = caixaDaTinta(limiarAdaptativo(p1.cinz, w1, h1, Math.max(8, Math.round(Math.min(w1, h1) / 16)), 0, FRACAO), w1, h1);
+  const m = 20;   // uma margem, para não cortar a primeira letra
+  const sx = Math.max(0, (cx.x0 - m) / f1), sy = Math.max(0, (cx.y0 - m) / f1);
+  const sw = Math.min(W - sx, (cx.x1 - cx.x0 + 2 * m) / f1), sh = Math.min(H - sy, (cx.y1 - cx.y0 + 2 * m) / f1);
+  // 2. Só o papel, da fotografia original, a preto e branco. Uma fotografia
+  //    pequena AMPLIA-SE, até ao dobro: nos talões desenhados de 900 px, sem
+  //    isso, o limiar relativo comia traços finos («QUEIJO» → «AUEIJO»).
+  const f = Math.min(2, LADO / Math.max(sw, sh));
+  const w = Math.max(1, Math.round(sw * f)), h = Math.max(1, Math.round(sh * f));
+  const { c, ctx, img, cinz } = cinzentoDe(fonte, sx, sy, sw, sh, w, h);
+  // 25 píxeis numa caixa de 3200; numa fotografia mais pequena, menos — senão
+  // a vírgula de «1,99» também ia.
+  const manchas = Math.max(4, Math.round(25 * (Math.max(w, h) / LADO) ** 2));
+  const pb = semManchas(limiarAdaptativo(cinz, w, h, Math.max(8, Math.round(Math.min(w, h) / 16)), 0, FRACAO), w, h, manchas);
+  const d = img.data;
   for (let j = 0, i = 0; j < pb.length; j++, i += 4) d[i] = d[i + 1] = d[i + 2] = pb[j];
   ctx.putImageData(img, 0, 0);
   return c;
