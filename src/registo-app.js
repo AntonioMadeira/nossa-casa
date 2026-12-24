@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.60.0';
+export const APP_VERSION = '1.60.1';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -201,6 +201,7 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.60.1', d: '24/12/2026', k: 'corrigido', a: 'Compras', t: 'A fotografia do talão não se lia no site publicado: a política de segurança do site não deixava correr o leitor de letras, e a folha ficava em «A ler o talão…» sem nunca acabar. O site passou a deixá-lo correr, e a leitura tem agora um prazo: se o leitor falhar, a folha diz que não conseguiu e propõe o PDF' },
   { v: '1.60.0', d: '24/12/2026', k: 'alterado', a: 'Compras', t: '«ler fatura» nas Compras deixou de ser a leitura de Dinheiro: serve só os produtos e os preços. Lê-se o talão, revêem-se os produtos (ligar a um artigo da casa, dar-lhe corredor ou ignorar), confirma-se o nome da loja, e «Guardar N preços» põe-nos no catálogo. Sem envelope, sem IRS, sem despesa e sem mexer na lista. A despesa continua a registar-se em Dinheiro' },
   { v: '1.60.0', d: '24/12/2026', k: 'novo', a: 'Compras', t: 'O talão em papel lê-se pela fotografia: os artigos e os preços saem das letras do talão, lidas no próprio telemóvel, e a fotografia não sai dele. Na primeira leitura descarrega o leitor de letras (cerca de 5 MB, uma vez). Sem o código QR na fotografia, a loja, a data e o total tiram-se do texto do talão; a soma das linhas lidas é conferida com o total. O PDF da loja continua a ler-se, e melhor' },
   { v: '1.59.1', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No telemóvel, o preço à direita de cada artigo da lista passa a ser o que a casa pagou da última vez na loja da ida (senão noutra loja, senão o escrito no artigo), como já eram a estimativa do cimo e o Modo Compras. Mostrava sempre o valor escrito à mão, e ao lado de «Mais barato em…» os dois números contradiziam-se. O mesmo para «Para a próxima ida» e para os «sem stock» do carrinho' },

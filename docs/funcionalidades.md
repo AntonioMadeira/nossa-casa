@@ -882,3 +882,12 @@ as letras leem-se **no próprio telemóvel**.
   NIF válido depois de um rótulo), `dataDoTalao` e `totalDoTalao` dão a loja, o dia e o total.
 - **Um PDF sem código** lê-se neste modo: só o texto interessa. Um PDF digitalizado (sem texto)
   diz para usar a fotografia.
+- **A política do site** (1.60.1). No site publicado a CSP é obrigatória, e com `script-src 'self'`
+  o navegador recusava compilar o motor do Tesseract (WebAssembly). O `createWorker` nunca
+  respondia, e a 1.60.0 ficou em «A ler o talão…» para sempre. A VPS passou a
+  `script-src 'self' 'wasm-unsafe-eval'` (só WebAssembly do próprio site; nada de `eval` de
+  JavaScript), e `servidor/nginx/seguranca.conf` voltou a ser cópia da VPS: estava em «só de
+  relatório» e sem a câmara, e foi contra ela que se julgou que passava. A leitura tem um prazo
+  (`PRAZO_DA_LEITURA`, 120 s, largo para os ~5,5 MB da primeira vez) e apanha o `errorHandler`
+  do trabalhador. Ao rebentar, a folha diz «Não foi possível ler as letras desta fotografia…».
+

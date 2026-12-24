@@ -68,21 +68,39 @@ function prepararImagem(fonte, W, H) {
 
 // O texto da imagem. `aoAvancar(0..1)` diz quanto falta — a primeira leitura
 // descarrega ~5,5 MB, e um ecrã parado durante isso parece avariado.
+// ⚠ Com PRAZO (1.60.1). Na 1.60.0 publicada, a política de segurança do site
+// recusava o WebAssembly; o motor morria dentro do trabalhador e o
+// `createWorker` nunca respondia — nem sim, nem não. A folha ficou em «A ler o
+// talão…» para sempre. Agora um erro do trabalhador, ou o prazo, rebentam a
+// promessa, e a folha diz que não conseguiu.
+// O prazo é largo: a primeira leitura descarrega ~5,5 MB num telemóvel.
+export const PRAZO_DA_LEITURA = 120000;
+export function comPrazo(promessa, ms, mensagem) {
+  let id;
+  const prazo = new Promise((_, rejeitar) => { id = setTimeout(() => rejeitar(new Error(mensagem)), ms); });
+  return Promise.race([promessa, prazo]).finally(() => clearTimeout(id));
+}
 export async function lerTextoDaImagem(fonte, W, H, aoAvancar = () => {}) {
   const Tesseract = await carregarTesseract();
-  const worker = await Tesseract.createWorker('por', 1, {
-    workerPath: '/tesseract/worker.min.js',
-    corePath: '/tesseract',
-    langPath: '/tesseract',
-    gzip: true,
-    // Sem `blob:`: o trabalhador vem do site, como o resto (`script-src 'self'`).
-    workerBlobURL: false,
-    logger: (m) => {
-      if (m && m.status === 'recognizing text' && typeof m.progress === 'number') aoAvancar(0.2 + 0.8 * m.progress);
-      else if (m && /loading|initializ/i.test(String(m.status)) && typeof m.progress === 'number') aoAvancar(0.2 * m.progress);
-    },
-  });
-  try {
+  let falhou = null;
+  const falhaDoTrabalhador = new Promise((_, rejeitar) => { falhou = rejeitar; });
+  falhaDoTrabalhador.catch(() => {});
+  let worker = null;
+  const ler = async () => {
+    worker = await Tesseract.createWorker('por', 1, {
+      workerPath: '/tesseract/worker.min.js',
+      corePath: '/tesseract',
+      langPath: '/tesseract',
+      gzip: true,
+      // Sem `blob:`: o trabalhador vem do site, como o resto (`script-src 'self'`,
+      // com 'wasm-unsafe-eval' para o motor — `servidor/nginx/seguranca.conf`).
+      workerBlobURL: false,
+      logger: (m) => {
+        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') aoAvancar(0.2 + 0.8 * m.progress);
+        else if (m && /loading|initializ/i.test(String(m.status)) && typeof m.progress === 'number') aoAvancar(0.2 * m.progress);
+      },
+      errorHandler: (e) => falhou(e instanceof Error ? e : new Error(String(e))),
+    });
     // PSM 6: um bloco de texto uniforme — o nome e o preço na MESMA linha, mesmo
     // com o talão um pouco torto (medido: o 4 e o 3 partiam-nos em dois). Os
     // espaços entre palavras ficam: o preço é o que está à direita na linha.
@@ -92,7 +110,10 @@ export async function lerTextoDaImagem(fonte, W, H, aoAvancar = () => {}) {
     // preço ao quilo em vez do que se pagou.
     const { data } = await worker.recognize(prepararImagem(fonte, W, H), { rotateAuto: true });
     return String((data && data.text) || '');
+  };
+  try {
+    return await comPrazo(Promise.race([falhaDoTrabalhador, ler()]), PRAZO_DA_LEITURA, 'a leitura do talão não acabou a tempo');
   } finally {
-    await worker.terminate();
+    if (worker) worker.terminate().catch(() => {});
   }
 }

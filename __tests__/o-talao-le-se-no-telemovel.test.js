@@ -139,3 +139,51 @@ describe('a preparação da fotografia (medida a 24/12)', () => {
     expect(c).toMatch(/const pb = limiarAdaptativo\(cinz, w, h,/);
   });
 });
+
+// 1.60.1: a 1.60.0 publicada ficou em «A ler o talão…» para sempre — o site
+// recusava o WebAssembly e o `createWorker` nunca respondia.
+describe('a leitura do talão não fica à espera para sempre', () => {
+  const { comPrazo, PRAZO_DA_LEITURA } = require('../src/ler-talao');
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  test('uma promessa que nunca responde rebenta no prazo', async () => {
+    const nunca = new Promise(() => {});
+    const r = comPrazo(nunca, 5000, 'não acabou a tempo');
+    jest.advanceTimersByTime(5000);
+    await expect(r).rejects.toThrow('não acabou a tempo');
+  });
+  test('uma que responde a tempo passa, e o prazo apaga-se', async () => {
+    const r = comPrazo(Promise.resolve('LEITE 0,95'), 5000, 'x');
+    await expect(r).resolves.toBe('LEITE 0,95');
+    expect(jest.getTimerCount()).toBe(0);
+  });
+  test('o prazo é largo para a primeira leitura (~5,5 MB num telemóvel), e há um', () => {
+    expect(PRAZO_DA_LEITURA).toBeGreaterThanOrEqual(60000);
+    const c = ler('src/ler-talao.js');
+    expect(c).toMatch(/comPrazo\(Promise\.race\(\[falhaDoTrabalhador, ler\(\)\]\), PRAZO_DA_LEITURA/);
+    expect(c).toMatch(/errorHandler: \(e\) => falhou\(/);
+  });
+  test('a folha diz que não conseguiu, quando a leitura rebenta', () => {
+    expect(ler('src/LerFatura.jsx')).toMatch(/\.catch\(\(\) => setErro\('Não foi possível ler as letras desta fotografia/);
+  });
+});
+
+describe('a política do site deixa correr o motor — e só ele', () => {
+  // A cópia em `servidor/nginx/` é a da VPS (estava desatualizada: «só de
+  // relatório» e sem a câmara, e foi contra ela que se julgou que o
+  // WebAssembly passava).
+  const conf = ler('servidor/nginx/seguranca.conf');
+  test('a CSP é obrigatória e tem o wasm-unsafe-eval no script-src', () => {
+    expect(conf).toMatch(/^add_header Content-Security-Policy "/m);
+    expect(conf).not.toMatch(/^add_header Content-Security-Policy-Report-Only/m);
+    expect(conf).toMatch(/script-src 'self' 'wasm-unsafe-eval';/);
+  });
+  test('e não abre o eval de JavaScript nem scripts de fora', () => {
+    const script = /script-src([^;]*);/.exec(conf)[1];
+    expect(script.trim().split(/\s+/)).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+  });
+  test('a câmara continua permitida ao próprio site', () => {
+    expect(conf).toMatch(/Permissions-Policy "camera=\(self\)/);
+  });
+});
+
