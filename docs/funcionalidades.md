@@ -843,9 +843,8 @@ oferece o que ele recusaria.
 ## 9.x A fatura nas Compras e o «mais barato» na linha (1.58.0)
 
 - **«ler fatura» nas Compras.** Ao lado de «acrescentar artigo» (só na web, como em Dinheiro, e só
-  os adultos); no computador, um botão só ícone (`codigoQr`) no cabeçalho da lista. Abre a MESMA
-  folha (`src/LerFatura.jsx`): os produtos e os preços entram em `produtos` e `precos`, a despesa
-  regista-se no envelope, e os artigos da ida que vieram na fatura saem da lista.
+  os adultos); no computador, um botão só ícone (`codigoQr`) no cabeçalho da lista. Desde a 1.60.0
+  abre a folha no modo «produtos» (ver abaixo); na 1.58.0 era a folha de Dinheiro inteira.
 - **O aviso por artigo.** `maisBaratoNaLista(precos, rótulo, loja)` (`src/produtos-e-precos.js`)
   compara a loja da ida com a mais barata do `resumoDoProduto` — ao quilo quando todas as últimas
   compras têm quantidade. Só fala quando a casa sabe o preço NAS DUAS lojas e a diferença passa de
@@ -853,3 +852,33 @@ oferece o que ele recusaria.
   cala-se. A linha mostra «Mais barato em Lidl · 0,79 €» em `state.okTexto`: no telemóvel numa
   linha própria por baixo da frase do artigo; no computador no lugar dela. O cartão «Esta lista sai X € mais barata em Y»
   continua, para a lista inteira.
+
+## 9.x A fatura nas Compras é para o catálogo, e o talão lê-se pela fotografia (1.60.0)
+
+«A leitura de faturas das compras está igual às despesas… não foi isso que pedi.» Escolhas dele
+(24/12/2026): **só produtos e preços**; a fatura vem **das duas maneiras** (talão em papel e PDF);
+as letras leem-se **no próprio telemóvel**.
+
+- **O modo «produtos»** (`<LerFatura modo="produtos">`, só nas Compras). Sem câmara ao vivo — essa
+  procura o código QR, e aqui interessa o talão inteiro numa fotografia, tirada pelo seletor de
+  ficheiros do telemóvel («Fotografia ou PDF»). O segundo passo é `ConfirmarProdutos`: o cartão da
+  loja (NIF e data quando se sabem; o total e a conferência das linhas quando há total), o nome da
+  loja (pré-preenchido pelo NIF, senão pela loja da ida) e os produtos (`ProdutosDaFatura`).
+  «Guardar N preços» chama só o `confirmarProdutos`. Sem envelope, NIF do cliente, IRS, despesa
+  ou lista: a despesa continua a ser de Dinheiro.
+- **O talão pela fotografia.** `src/ler-talao.js` carrega o Tesseract a partir de
+  `public/tesseract/` (`npm run tesseract:copiar`; tesseract.js 7.0.0, motor 7.0.0, português
+  «best_int»). Tudo vem do próprio site, sem CDN e sem `blob:`. Na primeira leitura são cerca de
+  5,5 MB: um dos três motores (o navegador escolhe o que sabe correr) e o português. Depois ficam
+  guardados. A imagem fica com 2400 px no lado maior, passa a preto e branco por um **limiar
+  adaptativo** (`limiarAdaptativo`, uma janela de ~1/60 do lado menor) e lê-se no modo de página
+  **6**, com `rotateAuto`. Medido num talão inclinado 2°, com sombra: em cinzento e nos modos 4 e 3
+  saía 1 produto; com o limiar e o 6, os 5, mas a banana a 1,19 (o preço ao quilo); com o
+  `rotateAuto`, os 5 certos e a soma igual ao total. Cerca de 1,5 s depois de carregado.
+- **O texto lido** (`src/talao.js`, puro): `textoDoTalao` põe a vírgula portuguesa («0.95»,
+  «1, 29»), troca «O,95» por «0,95», tira a letra do IVA no fim (também lida «À») e deixa só os números na
+  linha da balança («0,935 kg x 1,19 EUR/Kkg»), para ela se juntar ao produto de cima. Daí,
+  `linhasDaFatura`, o mesmo leitor do PDF. Sem código QR na fotografia, `nifDoTalao` (o primeiro
+  NIF válido depois de um rótulo), `dataDoTalao` e `totalDoTalao` dão a loja, o dia e o total.
+- **Um PDF sem código** lê-se neste modo: só o texto interessa. Um PDF digitalizado (sem texto)
+  diz para usar a fotografia.

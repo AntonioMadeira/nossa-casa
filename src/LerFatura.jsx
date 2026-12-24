@@ -3,13 +3,15 @@ import { View, Text, Pressable, TextInput, useWindowDimensions } from 'react-nat
 import jsQR from 'jsqr';
 import { useStore } from './store';
 import { S, R, FONT, corSobre } from './theme';
-import { EUR, plural } from './format';
-import { Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo, raioDoCartao } from './ui';
+import { EUR, plural, TODAY_KEY } from './format';
+import { Bar, Primary, Label, Toggle, Avatar, avatarDe, SectionTitle, MarcaDeEstado, MARCA, raioDoCampo, raioDoCartao } from './ui';
 import { EscolherPessoa } from './FiltroDeMembros';
 import CampoDeEscolha from './CampoDeEscolha';
 import Icon from './Icon';
 import Sheet from './Sheet';
 import { lerPdf } from './ler-pdf';
+import { lerTextoDaImagem } from './ler-talao';
+import { dadosDoTalao } from './talao';
 import ProdutosDaFatura from './ProdutosDaFatura';
 import {
   linhasDaFatura, prepararLinhas, maisBaratoNoutraLoja, resumoDoMaisBarato, diferencaDoTotal, somaDasLinhas,
@@ -67,15 +69,33 @@ function codigoEm(fonte, W, H, lado, inversao = 'dontInvert') {
 
 const ddmmaaaa = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
-export default function LerFatura({ t, user, onClose }) {
-  const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida,
+// ── O modo «produtos» (24/12/2026, 1.60.0) ──────────────────────────────────
+//
+// «A leitura de faturas das compras está igual às despesas… não foi isso que
+// pedi.» Nas Compras a fatura serve o CATÁLOGO: os artigos e os preços, para a
+// casa comparar lojas — sem envelope, sem NIF do cliente, sem IRS e sem
+// despesa. E lê-se da FOTOGRAFIA do talão em papel, não só do PDF: as letras
+// leem-se neste aparelho (`src/ler-talao.js`), e o código QR, se a fotografia
+// o apanhar, só dá a loja, a data e o total.
+//
+// Sem câmara ao vivo neste modo: a câmara ao vivo procura o código, e o que
+// interessa aqui é o talão INTEIRO numa fotografia — a do próprio telemóvel,
+// pelo seletor de ficheiros, que no telemóvel oferece «Tirar fotografia».
+export default function LerFatura({ t, user, onClose, modo = 'despesa' }) {
+  const soProdutos = modo === 'produtos';
+  const { envelopes, adultos, membros: MEMBERS, s, registarDespesa, guardarNif, lojaConhecida, lojaDoPlano,
     confirmarProdutos, seccoes, palavrasDaCasa, listaParaAFatura, compradosNaFatura, catalogoDaCasa, precos: precosDaCasa } = useStore();
   const desktop = useIsDesktop();
   const { height: altJanela } = useWindowDimensions();
   const ALTURA = Math.max(240, Math.min(420, Math.round((altJanela - 86) * 0.82 - 230)));
 
   const [etapa, setEtapa] = useState('ler');          // ler | confirmar
-  const [semCamara, setSemCamara] = useState(desktop ? 'No computador, largue aqui a fotografia ou o PDF da fatura — ou escolha-o.' : null);
+  const [semCamara, setSemCamara] = useState(soProdutos
+    ? (desktop ? 'Largue aqui a fotografia do talão ou o PDF da fatura — ou escolha-o.'
+      : 'Fotografe o talão inteiro, direito e com boa luz — ou escolha o PDF que a loja enviou.')
+    : (desktop ? 'No computador, largue aqui a fotografia ou o PDF da fatura — ou escolha-o.' : null));
+  // A ler as letras do talão: 0..1, ou null.
+  const [aLerTalao, setALerTalao] = useState(null);
   const [dica, setDica] = useState(null);
   const [erro, setErro] = useState(null);
   const [fatura, setFatura] = useState(null);
@@ -126,7 +146,7 @@ export default function LerFatura({ t, user, onClose }) {
 
   // ── A câmara ao vivo ──────────────────────────────────────────────────────
   useEffect(() => {
-    if (etapa !== 'ler' || desktop) return undefined;
+    if (etapa !== 'ler' || desktop || soProdutos) return undefined;
     let vivo = true;
     const md = typeof navigator !== 'undefined' && navigator.mediaDevices;
     if (!md || !md.getUserMedia) {
@@ -157,6 +177,33 @@ export default function LerFatura({ t, user, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etapa, semCamara]);
 
+  // ── Só produtos: o que o talão diz, com ou sem código ─────────────────────
+  // `linhasDoTexto` é o texto lido (da fotografia, ou do PDF); o código QR, se
+  // houver, manda na loja, na data e no total — é o que a Autoridade Tributária
+  // assina. Sem ele, o NIF, a data e o total tiram-se do próprio texto.
+  const comProdutos = (codigo, linhasDoTexto) => {
+    const q = codigo ? lerCodigoDaFatura(codigo) : null;
+    const d = dadosDoTalao((linhasDoTexto || []).join('\n'));
+    const nif = (q && q.nifEmitente) || d.nifEmitente || null;
+    const conhecida = (nif && lojaConhecida(nif)) || {};
+    setFatura({
+      nifEmitente: nif, data: (q && q.data) || d.data || TODAY_KEY.slice(1),
+      total: q && q.total != null ? q.total : d.total, numero: (q && q.numero) || null, comCodigo: !!q,
+    });
+    setLinhasLidas(linhasDaFatura(d.linhas));
+    setDeFoto(false);
+    setEscolhas({}); setFicam({});
+    setForm({ loja: conhecida.nome || lojaDoPlano() || '' });
+    setEtapa('confirmar');
+  };
+  const lerTalao = (fonte, W, H, codigo, depois) => {
+    setALerTalao(0);
+    lerTextoDaImagem(fonte, W, H, (p) => setALerTalao(p))
+      .then((texto) => comProdutos(codigo, texto.split(/\r?\n/)))
+      .catch(() => setErro('Não foi possível ler as letras desta fotografia. Experimente outra vez, ou o PDF da fatura.'))
+      .finally(() => { setALerTalao(null); if (depois) depois(); });
+  };
+
   // ── Uma imagem: a fotografia escolhida ou largada ─────────────────────────
   const daImagem = (ficheiro) => {
     if (!ficheiro) return;
@@ -169,6 +216,12 @@ export default function LerFatura({ t, user, onClose }) {
     const url = URL.createObjectURL(ficheiro);
     const img = new window.Image();
     img.onload = () => {
+      if (soProdutos) {
+        // O código, se a fotografia o apanhou; e as letras, sempre.
+        const codigo = codigoEm(img, img.naturalWidth, img.naturalHeight, LADO_DA_IMAGEM, 'attemptBoth');
+        lerTalao(img, img.naturalWidth, img.naturalHeight, codigo, () => URL.revokeObjectURL(url));
+        return;
+      }
       // Grande primeiro, e se não der, mais pequena e com as cores trocadas:
       // um código pequeno numa fotografia grande lê-se melhor ampliado, e um
       // código impresso a branco sobre escuro só se lê invertido.
@@ -189,6 +242,12 @@ export default function LerFatura({ t, user, onClose }) {
     lerPdf(ficheiro, LADO_DA_IMAGEM, (c) => codigoEm(c, c.width, c.height, LADO_DA_IMAGEM, 'attemptBoth')
       || codigoEm(c, c.width, c.height, 1000, 'attemptBoth'))
       .then(({ codigo, linhas }) => {
+        if (soProdutos) {
+          // Um PDF digitalizado é uma fotografia dentro de um PDF: não tem texto.
+          if (!linhas.length) { setErro('Este PDF não tem texto — é uma digitalização. Uma fotografia do talão também serve.'); return; }
+          comProdutos(codigo, linhas);
+          return;
+        }
         if (!codigo) { setErro('Não se encontrou o código QR neste PDF. Uma fotografia da fatura também serve.'); return; }
         if (!lido(codigo, linhas)) setErro('O código deste PDF não é de uma fatura portuguesa.');
       })
@@ -292,7 +351,25 @@ export default function LerFatura({ t, user, onClose }) {
   },
   <Icon name="codigoQr" size={32} color={t.titulo} />,
   <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: t.text2, textAlign: 'center', maxWidth: 360 }}>{semCamara}</Text>,
-  <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3, textAlign: 'center' }}>{aLerPdf ? 'A ler o PDF…' : 'O código lê-se neste aparelho — a fatura não sai daqui.'}</Text>,
+  <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: aLerTalao != null ? t.actFg : t.text3, textAlign: 'center' }}>
+    {aLerTalao != null ? 'A ler o talão…'
+      : aLerPdf ? 'A ler o PDF…'
+        : soProdutos ? 'As letras leem-se neste aparelho — o talão não sai daqui.'
+          : 'O código lê-se neste aparelho — a fatura não sai daqui.'}
+  </Text>,
+  // O andamento é uma BARRA e não «45 %»: a casa não escreve proporções em
+  // percentagem (`o-dinheiro-diz-se-em-euros`, «as barras ficam»).
+  aLerTalao != null ? (
+    <View accessibilityRole="progressbar" accessibilityLabel="A ler o talão"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(aLerTalao * 100) }} style={{ width: 220 }}>
+      <Bar t={t} pct={Math.max(4, aLerTalao * 100)} color={t.titulo} height={4} />
+    </View>
+  ) : null,
+  aLerTalao != null && aLerTalao < 0.2 ? (
+    <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, color: t.text3, textAlign: 'center', maxWidth: 320 }}>
+      {'Da primeira vez descarrega o leitor de letras (cerca de 5\u00A0MB); depois fica neste aparelho.'}
+    </Text>
+  ) : null,
   ) : (
     <View style={{ height: ALTURA, borderRadius: raioDoCartao(t), overflow: 'hidden', backgroundColor: t.chrome }}>
       {React.createElement('video', { ref: video, playsInline: true, muted: true, autoPlay: true,
@@ -310,12 +387,14 @@ export default function LerFatura({ t, user, onClose }) {
 
   if (etapa === 'ler') {
     return (
-      <Sheet t={t} title="Ler Fatura" sub={desktop ? 'Largue a fotografia ou o PDF da fatura' : 'Aponte ao código QR da fatura'} onClose={fechar}
+      <Sheet t={t} title="Ler Fatura" sub={soProdutos ? 'Os produtos e os preços, para o catálogo'
+        : desktop ? 'Largue a fotografia ou o PDF da fatura' : 'Aponte ao código QR da fatura'} onClose={fechar}
         action={(
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             {botaoDeTexto('Cancelar', fechar, 'Cancelar a leitura')}
             <View style={{ flex: 1, maxWidth: 240 }}>
-              <Primary t={t} comum label={desktop ? 'Escolher o ficheiro' : 'Imagem ou PDF'}
+              <Primary t={t} comum label={desktop ? 'Escolher o ficheiro' : soProdutos ? 'Fotografia ou PDF' : 'Imagem ou PDF'}
+                disabled={aLerTalao != null || aLerPdf}
                 onPress={() => inputImagem.current && inputImagem.current.click()} />
             </View>
           </View>
@@ -326,6 +405,16 @@ export default function LerFatura({ t, user, onClose }) {
       </Sheet>
     );
   }
+
+  if (soProdutos) return (
+    <ConfirmarProdutos t={t} fatura={fatura} form={form} setForm={setForm} linhas={linhas} resumo={resumo}
+      seccoes={seccoes} mudarLinha={mudarLinha} catalogo={catalogo} novosSemNome={novosSemNome}
+      botaoDeTexto={botaoDeTexto} outra={outra} fechar={fechar}
+      guardar={(aGuardar) => {
+        confirmarProdutos(linhas, { nif: fatura.nifEmitente, loja: form.loja.trim(), dia: `d${fatura.data}` });
+        fechar();
+      }} />
+  );
 
   // ── O talão ───────────────────────────────────────────────────────────────
   const f = fatura;
@@ -489,7 +578,7 @@ export default function LerFatura({ t, user, onClose }) {
 // A soma das linhas lidas contra o total do código. O leitor de linhas foi
 // escrito sem as faturas verdadeiras à frente (`src/fatura-linhas.js`): é aqui
 // que um engano dele se vê. O que se regista é SEMPRE o total do código.
-function SomaDasLinhas({ t, linhas, total }) {
+function SomaDasLinhas({ t, linhas, total, guarda = null }) {
   const falta = diferencaDoTotal(linhas, total);
   const descontos = linhas.filter(l => l.tipo === 'desconto').reduce((a, l) => a + l.valor, 0);
   const bate = falta === 0;
@@ -499,7 +588,7 @@ function SomaDasLinhas({ t, linhas, total }) {
       <Text style={{ flex: 1, fontFamily: FONT.ui, fontSize: 12, lineHeight: 17, color: bate ? t.state.okTexto : t.state.warnTexto }}>
         {bate
           ? `${linhas.length === 1 ? 'A linha lida soma' : `As ${plural(linhas.length, 'linha lida', 'linhas lidas')} somam`} ${EUR(total)}${descontos ? ` (com ${EUR(descontos)} de descontos)` : ''}.`
-          : `As linhas lidas somam ${EUR(somaDasLinhas(linhas))} — ${falta > 0 ? 'faltam' : 'sobram'} ${EUR(Math.abs(falta))}. Regista-se o total do código.`}
+          : `As linhas lidas somam ${EUR(somaDasLinhas(linhas))} — ${falta > 0 ? 'faltam' : 'sobram'} ${EUR(Math.abs(falta))}. ${guarda ? 'Confira os preços antes de os guardar.' : 'Regista-se o total do código.'}`}
       </Text>
     </View>
   );
@@ -512,5 +601,74 @@ function Aviso({ t, texto }) {
       <Icon name="warning" size={20} color={t.state.warnTexto} />
       <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.text2 }}>{texto}</Text>
     </View>
+  );
+}
+
+// O segundo passo do modo «produtos» (1.60.0): a loja, os produtos e «Guardar».
+// Nada de envelope, de NIF do cliente, de IRS nem de lista — é o catálogo.
+// O que se guarda são os produtos e os PREÇOS (`confirmarProdutos`), com o dia
+// do talão; a mesma compra lida duas vezes não entra duas vezes (o índice único
+// dos `precos`).
+function ConfirmarProdutos({ t, fatura: f, form, setForm, linhas, resumo, seccoes, mudarLinha, catalogo, novosSemNome,
+  botaoDeTexto, outra, fechar, guardar }) {
+  const aGuardar = linhas.filter(l => l.tipo !== 'desconto' && l.estado !== 'ignorado' && l.estado !== 'desconto').length;
+  const semLoja = !form.loja.trim();
+  return (
+    <Sheet t={t} title="Produtos da Fatura" sub="Lida agora · nada saiu deste aparelho" onClose={fechar}
+      action={(
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+          {botaoDeTexto('Ler outra', outra, 'Ler outra fatura')}
+          <View style={{ flex: 1 }}>
+            <Primary t={t} comum largo disabled={!aGuardar || semLoja || novosSemNome}
+              label={aGuardar ? `Guardar ${plural(aGuardar, 'preço', 'preços')}` : 'Nada para guardar'}
+              onPress={() => guardar(aGuardar)} />
+          </View>
+        </View>
+      )}>
+      <View style={{ borderWidth: 1, borderColor: t.border, borderRadius: raioDoCartao(t), backgroundColor: t.surface, padding: S.lg, gap: S.xs }}>
+        <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{form.loja.trim() || 'Loja por identificar'}</Text>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 12, color: t.text3 }}>
+          {[f.nifEmitente ? `NIF ${formatarNif(f.nifEmitente)}` : null, ddmmaaaa(f.data), f.numero].filter(Boolean).join(' · ')}
+        </Text>
+        {f.total != null ? (
+          <>
+            <View style={{ height: 1, backgroundColor: t.divider, marginVertical: S.sm }} />
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
+              <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>Total</Text>
+              <Text style={{ fontFamily: FONT.display, fontSize: 15, color: t.text1 }}>{EUR(f.total)}</Text>
+            </View>
+            {linhas.length ? <SomaDasLinhas t={t} linhas={linhas} total={f.total} guarda="preços" /> : null}
+          </>
+        ) : null}
+      </View>
+
+      {!linhas.length ? (
+        <Aviso t={t} texto="Não se leram produtos nesta fatura. Numa fotografia, o talão tem de estar inteiro, direito e com boa luz; o PDF que a loja envia lê-se sempre melhor." />
+      ) : null}
+
+      {resumo.n ? (
+        <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'flex-start' }}>
+          <Icon name="storefront" size={20} color={t.state.warnTexto} />
+          <Text style={{ flex: 1, fontFamily: FONT.body, fontSize: 14.5, lineHeight: 21, color: t.text1 }}>
+            {`${resumo.n === 1 ? 'Um produto foi mais barato' : `${resumo.n} produtos foram mais baratos`} noutra loja — poupava ${EUR(resumo.poupanca)}.`}
+          </Text>
+        </View>
+      ) : null}
+
+      <View style={{ gap: S.sm }}>
+        <Label t={t}>Nome da loja</Label>
+        <TextInput value={form.loja} onChangeText={(v) => setForm(x => ({ ...x, loja: v.slice(0, 60) }))}
+          placeholder="Ex: Continente" placeholderTextColor={t.text3} accessibilityLabel="Nome da loja"
+          style={{ minHeight: 44, borderWidth: 1, borderColor: semLoja ? t.state.warn : t.border, borderRadius: raioDoCampo(t), paddingHorizontal: S.md,
+            fontFamily: FONT.body, fontSize: 16, color: t.text1, backgroundColor: t.surface }} />
+        <Text style={{ fontFamily: FONT.ui, fontSize: 11.5, lineHeight: 18, color: t.text3 }}>
+          {semLoja ? 'Escreva a loja: é por ela que a casa compara os preços.' : 'É por ela que a casa compara os preços.'}
+        </Text>
+      </View>
+
+      {linhas.length ? (
+        <ProdutosDaFatura t={t} linhas={linhas} corredores={seccoes || []} mudar={mudarLinha} catalogo={catalogo} />
+      ) : null}
+    </Sheet>
   );
 }

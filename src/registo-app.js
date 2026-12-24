@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.59.1';
+export const APP_VERSION = '1.60.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -92,7 +92,7 @@ export const AREAS = [
       'Fechar a conta regista a despesa e guarda a ida no histórico. Passam para a ida seguinte os habituais e tudo o que não se apanhou — por apanhar ou sem stock —, outra vez por apanhar; só sai o que se comprou e não é habitual. E entram nela, sozinhos, os artigos cujo ritmo vence até ao dia da próxima ida',
       'Os preços pagos ficam por artigo e por loja, para se saber onde é mais barato — no servidor da casa, os mesmos nos dois telemóveis',
       'Um artigo da lista que a casa já comprou mais barato noutra loja do que na da ida di-lo na própria linha, a verde, com a loja e o preço',
-      '«ler fatura», ao lado de «acrescentar artigo»: a mesma leitura de Dinheiro, que põe os produtos e os preços no catálogo, regista a despesa e tira da lista o que veio. Só os adultos',
+      '«ler fatura», ao lado de «acrescentar artigo», é para o CATÁLOGO: os produtos e os preços de uma fatura, sem envelope, sem IRS e sem registar despesa. Lê o PDF da loja e também a FOTOGRAFIA do talão em papel — as letras leem-se no próprio telemóvel e a fotografia não sai dele (na primeira leitura descarrega cerca de 5 MB). Se a fotografia apanhar o código QR, a loja, a data e o total vêm dele; senão, do texto do talão. Só os adultos',
       'Um artigo novo com o nome de um produto que a casa já arrumou numa fatura vem com o corredor dele',
       'Uma fatura lida em PDF propõe para cada produto o artigo da lista com o mesmo nome, e ao registá-la saem da lista os que vieram — menos os habituais e os que se desmarcarem',
       '«Pôr na lista», no topo: ao escrever aparecem os artigos que a casa já comprou, com «Pôr»; só se cria um novo quando o nome não existe. Só os adultos',
@@ -201,6 +201,8 @@ export const AREAS = [
 export const REGISTO_APP = [
   // ── 1.29.0 ───────────────────────────────────────────────
   // A fatura pelo código, o IRS e a escola (design/fatura-irs-escola.dc.html).
+  { v: '1.60.0', d: '24/12/2026', k: 'alterado', a: 'Compras', t: '«ler fatura» nas Compras deixou de ser a leitura de Dinheiro: serve só os produtos e os preços. Lê-se o talão, revêem-se os produtos (ligar a um artigo da casa, dar-lhe corredor ou ignorar), confirma-se o nome da loja, e «Guardar N preços» põe-nos no catálogo. Sem envelope, sem IRS, sem despesa e sem mexer na lista. A despesa continua a registar-se em Dinheiro' },
+  { v: '1.60.0', d: '24/12/2026', k: 'novo', a: 'Compras', t: 'O talão em papel lê-se pela fotografia: os artigos e os preços saem das letras do talão, lidas no próprio telemóvel, e a fotografia não sai dele. Na primeira leitura descarrega o leitor de letras (cerca de 5 MB, uma vez). Sem o código QR na fotografia, a loja, a data e o total tiram-se do texto do talão; a soma das linhas lidas é conferida com o total. O PDF da loja continua a ler-se, e melhor' },
   { v: '1.59.1', d: '23/12/2026', k: 'corrigido', a: 'Compras', t: 'No telemóvel, o preço à direita de cada artigo da lista passa a ser o que a casa pagou da última vez na loja da ida (senão noutra loja, senão o escrito no artigo), como já eram a estimativa do cimo e o Modo Compras. Mostrava sempre o valor escrito à mão, e ao lado de «Mais barato em…» os dois números contradiziam-se. O mesmo para «Para a próxima ida» e para os «sem stock» do carrinho' },
   { v: '1.59.0', d: '23/12/2026', k: 'novo', a: 'Dinheiro', t: 'As despesas já se corrigem e apagam. Toque numa despesa no extrato do mês ou numa fatura no IRS do ano: a folha «Despesa» muda o valor, a descrição, o envelope, quem pagou e a divisão a meias, e tem «Apagar despesa» em baixo. Numa fatura lida pelo código, a app pergunta primeiro «Já registou no e-Fatura?» — caso contrário, os valores apresentados poderão não estar corretos. E o IRS do ano avisa sempre, no topo, que os valores podem não estar corretos e que contam os do e-Fatura' },
   { v: '1.58.0', d: '23/12/2026', k: 'novo', a: 'Compras', t: 'Lê-se a fatura das compras nas próprias Compras: «ler fatura», ao lado de «acrescentar artigo» (no computador, o botão do código QR no cimo da lista). É a mesma leitura de Dinheiro — os produtos e os preços entram em «Produtos e preços», a despesa regista-se e os artigos que vieram saem da lista. Só os adultos' },

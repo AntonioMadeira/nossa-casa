@@ -17,7 +17,8 @@
     "db:colecoes": "node db/pocketbase/criar-colecoes.mjs && node db/pocketbase/criar-credenciais-agenda.mjs",
     "db:campos": "node db/pocketbase/acrescentar-campos.mjs",
     "db:google": "node db/pocketbase/configurar-google.mjs",
-    "pdfjs:copiar": "node scripts/copiar-pdfjs.mjs"
+    "pdfjs:copiar": "node scripts/copiar-pdfjs.mjs",
+    "tesseract:copiar": "node scripts/copiar-tesseract.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -44,8 +45,11 @@
   },
   "private": true,
   "devDependencies": {
+    "@tesseract.js-data/por": "1.0.0",
     "jest-expo": "^57.0.4",
     "pdfjs-dist": "6.5.438",
-    "puppeteer-core": "^25.9.0"
+    "puppeteer-core": "^25.9.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
   }
 }

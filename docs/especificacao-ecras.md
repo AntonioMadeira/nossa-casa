@@ -774,6 +774,18 @@ O que se afasta dela, e porquê:
   campo, o Esc e o foco perdido com ela vazia fecham-na. Parada a escrita 400 ms, o `plus` do campo passa a
   um círculo de 26 no acento cheio, com o `plus` a branco e 44 de alvo, que acrescenta como o Enter. A estimativa vai para «Ida às Compras»;
   sem preços diz «sem preços», e o envelope sem valor «por definir».
+- **Ler Fatura no modo «produtos»** (1.60.0, só nas Compras): primeiro passo, o mesmo visor
+  tracejado do computador também no telemóvel (altura `ALTURA`, borda 2 tracejada `actBrd`, ícone
+  `codigoQr` 32 em `titulo`), com «Fotografe o talão inteiro, direito e com boa luz — ou escolha
+  o PDF que a loja enviou.» a 15 `text2` e, por baixo, a 12, «As letras leem-se neste aparelho — o
+  talão não sai daqui.» em `text3`. A ler: «A ler o talão…» em `actFg` e, por baixo, a `Bar` de 220 × 4 (enchida em `titulo`). Abaixo dos 20 %
+  aparece também, a 11,5 `text3`, «Da primeira vez descarrega o leitor de letras (cerca de 5 MB)…».
+  Rodapé: «Cancelar» e `Primary comum` «Fotografia ou PDF», desligado durante a leitura. Segundo
+  passo, «Produtos da Fatura»: o cartão da loja (15 `display`; NIF · data · número a 12 `text3`;
+  com total, a régua, «Total» e `SomaDasLinhas`, que manda conferir os preços em vez de dizer que
+  se regista o total), o aviso de «mais barato noutra loja», «Nome da loja» (campo de 44, borda
+  `state.warn` quando vazio) e `ProdutosDaFatura`. Rodapé: «Ler outra» e `Primary comum largo`
+  «Guardar N preços», desligado sem loja, sem preços ou com um produto novo sem nome.
 - **Compras, a fatura e o «mais barato»** (1.58.0): no telemóvel, «ler fatura» (`AddButton`
   com `codigoQr`) partilha a linha de «acrescentar artigo», metade cada um, `gap` 8 — só na web e
   só os adultos; «iniciar compras na loja» fica por baixo, à largura toda. No computador, um

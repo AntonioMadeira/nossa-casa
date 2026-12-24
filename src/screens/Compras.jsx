@@ -41,8 +41,9 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
   // artigos acrescentados sem aviso são uma lista que ninguém reconhece.
   const [aRepetir, setARepetir] = useState(null);
   const [produtosAbertos, setProdutosAbertos] = useState(false);
-  // Ler a fatura das compras aqui mesmo (23/12/2026, 1.58.0): a mesma folha de
-  // Dinheiro — os produtos e os preços entram no catálogo e a despesa regista-se.
+  // Ler a fatura das compras aqui mesmo (23/12/2026, 1.58.0). Desde a 1.60.0 no
+  // modo «produtos»: só o catálogo — os artigos e os preços —, sem despesa, e
+  // também da FOTOGRAFIA do talão (as letras leem-se no telemóvel).
   const [faturaAberta, setFaturaAberta] = useState(false);
   const nProdutos = (s.produtos || []).filter(p => !p.ignorar).length;
   const [gerir, setGerir] = useState(null);   // id do artigo com a folha aberta
@@ -509,8 +510,8 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
       {/* ⚠ Fora do bloco do `soFolhas`, os dois apareciam no fundo das Compras do
           desktop, repetidos — que tem os seus no cabeçalho (09/12/2026). */}
       {noEcra(<>
-        {/* «ler fatura» ao lado (1.58.0), como em Dinheiro: só na web, e só os
-            adultos — registar a fatura regista uma despesa. */}
+        {/* «ler fatura» ao lado (1.58.0): só na web, e só os adultos — os preços
+            são dos adultos (o modo criança não tem preços). */}
         <View style={{ flexDirection: 'row', gap: S.md }}>
           <View style={{ flex: 1 }}><AddButton t={t} label="acrescentar artigo" onPress={() => setSheetOpen(true)} /></View>
           {adulto && Platform.OS === 'web' ? (
@@ -537,7 +538,7 @@ export default function Compras({ t, user, onModoCompras, onIda, soFolhas = fals
         </Pressable>
       ) : null)}
       {produtosAbertos ? <ProdutosEPrecos t={t} onClose={() => setProdutosAbertos(false)} /> : null}
-      {faturaAberta ? <LerFatura t={t} user={user} onClose={() => setFaturaAberta(false)} /> : null}
+      {faturaAberta ? <LerFatura t={t} user={user} modo="produtos" onClose={() => setFaturaAberta(false)} /> : null}
       {noEcra(adulto ? <LinhaDosArtigos t={t} onPress={() => setArtigosAbertos(true)} /> : null)}
       {artigosAbertos ? <ArtigosDaCasa t={t} user={user} onClose={() => setArtigosAbertos(false)} /> : null}
 

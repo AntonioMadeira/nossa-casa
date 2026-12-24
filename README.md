@@ -39,7 +39,7 @@ demonstração.
 ## Provar
 
 ```bash
-npx jest                # as provas da app — 3457 em 210 ficheiros a 23/12/2026
+npx jest                # as provas da app — 3470 em 211 ficheiros a 24/12/2026
 ```
 
 As provas do **servidor** (`npm run db:provar`, 931 em 48 ficheiros a 23/12/2026) e as histórias de aceitação
@@ -62,6 +62,9 @@ O `app.json` já tem o `baseUrl` na raiz (09/12/2026): a publicação no GitHub 
 
 Depois copia-se a pasta para `/var/www/anossacasa.novo` na VPS e troca-se com a actual. As páginas
 `/privacidade` e `/termos` vêm de `public/` e entram em cada construção.
+Também vêm de lá o leitor de PDF (`public/pdfjs/`, `npm run pdfjs:copiar`) e, desde a 1.60.0, o
+leitor de letras dos talões (`public/tesseract/`, `npm run tesseract:copiar`). Os dois saem das
+versões em `devDependencies`: depois de as subir, copia-se outra vez, e um guarda confere a cópia.
 
 ## Mudar o servidor da casa
 
