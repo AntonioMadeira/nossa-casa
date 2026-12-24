@@ -31,7 +31,8 @@ describe('o «Tirar» da folha de produtos', () => {
     for (const d of desenhos) expect(d).toMatch(/linhas=\{todas\}/);
     // E o que se guarda, soma ou avisa é das que contam.
     expect(lf).toMatch(/confirmarProdutos\(linhas, \{ nif: fatura\.nifEmitente/);
-    expect(lf).toMatch(/if \(linhas\.length\) confirmarProdutos\(linhas,/);
+    // A 1.62.0 juntou-lhe a condição do talão sem NIF da loja (fora do catálogo).
+    expect(lf).toMatch(/if \(linhas\.length(?: && !semNifDaLoja)?\) confirmarProdutos\(linhas,/);
     expect(lf).toMatch(/const resumo = resumoDoMaisBarato\(linhas\);/);
     expect(lf).toMatch(/const vieram = linhas\.length \? vieramNaFatura\(linhas, lista\)/);
     expect(lf).not.toMatch(/SomaDasLinhas t=\{t\} linhas=\{todas\}/);
