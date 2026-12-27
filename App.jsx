@@ -7,7 +7,7 @@ import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { StoreProvider, useStore } from './src/store';
 import { buildTheme, onChrome, chromeLine, S, R, FONT, elev, LARGURA_APP } from './src/theme';
 import Icon, { Marca } from './src/Icon';
-import { AvatarDeCabecalho, Tap, MarcaDeAgua, Avatar, avatarDe } from './src/ui';
+import { AvatarDeCabecalho, Tap, MarcaDeAgua, Avatar, avatarDe, Primary } from './src/ui';
 import { AcaoDoEcra } from './src/AcaoDoEcra';
 import { criarLugar, Lugar } from './src/LugarDoEcra';
 import { Compacto } from './src/densidade';
@@ -43,6 +43,7 @@ import { podeVerEvento } from './src/store';
 import ArranqueDaCasa from './src/sheets/ArranqueDaCasa';
 import PedidoDeLimpeza from './src/sheets/PedidoDeLimpeza';
 import Sheet from './src/Sheet';
+import { membrosDoRascunho } from './src/criar-casa';
 import { INTERVALO_DO_INICIO, AVISO_DE_COMECAR_DE_ZERO } from './src/pedido-de-limpeza';
 
 // A imagem do ecrã de entrada, reaproveitada como fundo à volta da coluna no
@@ -117,9 +118,12 @@ const semAcao = () => {};
 function Shell() {
   const { s, set, importGoogleEvents, idsGoogleDaCasa, remaining, allEvents, allTasks, allItems,
           canSeeHealth, healthOf, docsOf, allEquip, contratosDaCasa, contasDoMes, membros: MEMBERS, nomeDaCasa,
-          lerDoServidor, removerEvento, eventosQueSairamDaGoogle, isAdmin } = useStore();
+          lerDoServidor, removerEvento, eventosQueSairamDaGoogle, isAdmin, acrescentarMembro } = useStore();
   const sysDark = useColorScheme() === 'dark';
   const [user, setUser] = useState(null);      // nome do membro ligado
+  // Uma casa acabada de criar: o que se acrescentou, e os PIN que as crianças
+  // receberam — mostram-se UMA vez, porque o servidor só guarda o resumo.
+  const [boasVindas, setBoasVindas] = useState(null);
   const [tab, setTab] = useState('inicio');
   // O filtro de pessoa e o dia escolhido da Agenda (1.50.0, opção A de
   // design/o-ecra-atravessa-os-1200.dc.html). Vivem aqui, como o separador,
@@ -360,6 +364,32 @@ function Shell() {
     })();
     return () => { vivo = false; };
   }, []);
+
+  // ── Uma casa acabada de criar (de outubro, trazido a 27/12/2026) ──────────
+  //
+  // «Criar a minha casa» não cria nada até a Google confirmar quem é a pessoa:
+  // o servidor cria a casa e faz dela administradora. Só aí é que se podem
+  // acrescentar as crianças e os outros adultos que ela escreveu — porque só
+  // uma administradora os acrescenta. Corre uma vez (`tomarRascunho`
+  // esvazia-se) e depois de `user` estar posto: o `entrar` lê a casa do
+  // servidor ANTES do nome, e por isso o `acrescentarMembro` já sabe qual é.
+  useEffect(() => {
+    if (!user) return;
+    const rascunho = servidor.auth.tomarRascunho();
+    if (!rascunho) return;
+    (async () => {
+      const { membros, pins } = membrosDoRascunho(rascunho);
+      const pinsDados = {};
+      const erros = [];
+      for (const m of membros) {
+        const erro = await acrescentarMembro(m);
+        if (erro) erros.push(`${m.nome}: ${erro}`);
+        else if (m.papel === 'crianca') pinsDados[m.nome] = pins[m.nome];
+      }
+      setBoasVindas({ casa: rascunho.nomeCasa, pins: pinsDados, erros });
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   // A importação da agenda, ao entrar.
   //
@@ -924,6 +954,39 @@ function Shell() {
         <ArranqueDaCasa t={t}
           onFechar={() => set({ arranquePorFazer: false })}
           onEnvelopes={() => { set({ arranquePorFazer: false }); fecharVistas(); setGestao('envelopes'); }} />
+      ) : null}
+
+      {boasVindas ? (
+        <Sheet t={t} title={`A casa ${boasVindas.casa} está pronta`}
+          sub={Object.keys(boasVindas.pins).length ? 'Guarde os PIN das crianças: não voltam a aparecer' : 'É administrador(a) desta casa'}
+          onClose={() => setBoasVindas(null)}
+          action={<Primary t={t} comum label={Object.keys(boasVindas.pins).length ? 'Já anotei' : 'Começar'} onPress={() => setBoasVindas(null)} />}>
+          <View style={{ gap: S.md, paddingBottom: S.lg }}>
+            <Text style={{ fontFamily: FONT.body, fontSize: 14, lineHeight: 21, color: t.text2 }}>
+              Pode acrescentar mais gente, e mudar o PIN de cada criança, em Gestão da Casa.
+            </Text>
+            {Object.keys(boasVindas.pins).map((n) => (
+              <View key={n} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+                minHeight: 48, paddingHorizontal: S.lg, borderRadius: R.row, backgroundColor: t.subtle }}>
+                <Text style={{ fontFamily: FONT.body, fontSize: 16, color: t.text1 }}>{n}</Text>
+                <Text selectable accessibilityLabel={`PIN de ${n}`} style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: '700', letterSpacing: 3, color: t.text1 }}>
+                  {boasVindas.pins[n]}
+                </Text>
+              </View>
+            ))}
+            {boasVindas.erros.length ? (
+              <View style={{ gap: S.xs }}>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.state.errTexto }}>
+                  Não foi possível acrescentar:
+                </Text>
+                {boasVindas.erros.map((e) => (
+                  <Text key={e} style={{ fontFamily: FONT.ui, fontSize: 13, color: t.state.errTexto }}>{e}</Text>
+                ))}
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.text3 }}>Tente outra vez em Gestão da Casa.</Text>
+              </View>
+            ) : null}
+          </View>
+        </Sheet>
       ) : null}
 
       {signOut ? (

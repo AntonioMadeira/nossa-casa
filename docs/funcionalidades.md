@@ -942,3 +942,33 @@ o saco, errado para uma linha mal lida de uma fotografia.
 - Medido a 412 e a 1280 px com a fotografia do Lidl: 10 «Tirar» de 56 × 44, «Guardar 9 preços»
   depois de tirar um, 9 produtos e 9 preços gravados e nenhum `ignorar`; o rodapé à vista.
 
+## 9.x Criar uma casa nova na app (1.63.0)
+
+Pergunta do dono da casa (27/12/2026): «como começo uma casa nova?». A resposta era «não se começa»:
+o servidor sabia criar casas desde outubro (`casa-criar.pb.js`, a migração da responsabilidade e os
+campos `casas.responsabilidade_*`, iguais no `main` e na VPS), mas o lado da app ficou nos commits de
+16/10 do ramo `origin/main-ate-21-10` (717eeb3, e6b3e62, 2f43e9b, bb04c28) e nunca chegou ao `main`.
+«Traz a criação de casa de outubro para o main.»
+
+- **Dois caminhos, uma passagem pela Google.** A: «Criar a minha casa» no ecrã de entrada, o
+  formulário, e a Google com `nova_casa` em `createData` (o rascunho atravessa o redireccionamento no
+  `sessionStorage`, só com nomes). B: «Continuar com Google» com uma conta sem casa — o servidor recusa
+  mas dá um **bilhete** (40 caracteres, 15 minutos, uso único, ligado ao e-mail que a Google confirmou);
+  a app pergunta «Quer criar uma casa?» e chama `POST /api/casa/criar` sem voltar à Google.
+- **O cliente não escolhe a casa nem o papel**: diz que quer criar, o nome da casa e o seu; o servidor
+  cria a casa e o administrador de uma vez (e apaga a casa se o administrador falhar).
+- **A responsabilidade pelos dados** (texto `v1`, `src/criar-casa.js`): sem o «aceito» a casa não nasce;
+  o servidor guarda a versão, a data e o e-mail, e nem o administrador os reescreve.
+- **Depois de entrar**, a app acrescenta as crianças (PIN de 6 dígitos ao acaso, sem iguais nem
+  sequências) e os adultos (entram pela Google com o e-mail escrito), e mostra os PIN uma vez.
+- **O que mudou em relação a outubro**: os cantos vêm do tema (`raioDoToque`, `raioDoCampo`) e o
+  espaçamento é o da escala, como pedem os guardas de hoje; a dica do nome da casa pede só o apelido
+  (a app acrescenta «Família»); e o subtítulo neutro do ecrã de entrada veio também. Do resto dos 19
+  commits de outubro, nada mais entrou.
+- **Desenvolvimento**: `scripts/oidc-falso.mjs` faz de Google contra um PocketBase LOCAL
+  (`EXPO_PUBLIC_OAUTH_PROVIDER=oidc`); recusa servidores que não sejam locais.
+- **Provado** num PocketBase descartável: `provar-criar-casa.mjs`, 34 provas (os dois caminhos, o
+  bilhete de uso único, o e-mail que não se escolhe, as coleções fechadas); e na app, a 412 px, os dois
+  caminhos de ponta a ponta — a casa, o registo da responsabilidade, o administrador, uma adulta e uma
+  criança com PIN no servidor, a folha dos PIN, o rodapé à vista e nenhum erro na página.
+- ⚠ **`CASAS_PERMITIDAS`**: sem esta variável no servidor, qualquer conta Google pode criar uma casa.

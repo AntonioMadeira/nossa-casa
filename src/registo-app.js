@@ -6,7 +6,7 @@
 // Não confundir com `s.registo`, que é o histórico de alterações que a
 // FAMÍLIA faz à casa. São duas coisas diferentes, e o ecrã mostrava a segunda
 // onde a referência 17 mostra a primeira.
-export const APP_VERSION = '1.62.0';
+export const APP_VERSION = '1.63.0';
 
 // ── O que a app é, e o que cada área faz ─────────────────────────────────────
 //
@@ -174,6 +174,7 @@ export const AREAS = [
     o: 'Como cada um entra na casa.',
     faz: [
       'Os adultos entram com a Conta Google',
+      'Quem ainda não tem casa cria a sua: «Criar a minha casa» no ecrã de entrada, ou a pergunta «Quer criar uma casa?» depois de entrar pela Google com uma conta que não está em nenhuma. Diz-se o nome da casa e o seu, quem mais vive lá (pode ficar para depois) e aceita-se a responsabilidade pelos dados, que fica registada. Quem a cria é o administrador, e os PIN das crianças aparecem uma vez',
       'As crianças entram com um PIN, e vão para um modo próprio — sem orçamento nenhum à vista',
       'Dez PINs errados seguidos bloqueiam essa entrada quinze minutos',
     ] },
@@ -199,6 +200,7 @@ export const AREAS = [
 ];
 
 export const REGISTO_APP = [
+  { v: '1.63.0', d: '27/12/2026', k: 'novo', a: 'Entrada', t: 'Uma casa nova cria-se na app. O ecrã de entrada tem «Criar a minha casa», e quem entra pela Google com uma conta que não está em nenhuma casa é perguntado se quer criar uma, sem voltar à Google. Em quatro passos: o nome da casa, o seu nome, as crianças e os outros adultos (pode saltar-se) e a confirmação, onde se aceita a responsabilidade pelos dados da casa, que fica registada com a data e o e-mail. Quem a cria fica administrador, e os PIN das crianças mostram-se uma vez. Enquanto o aparelho não conhece nenhuma casa, o ecrã de entrada já não diz «Família Bengui»' },
   { v: '1.62.0', d: '24/12/2026', k: 'novo', a: 'Dinheiro', t: '«Ler fatura» lê também a fotografia de um talão sem código QR: se a fotografia não apanhar o código, leem-se as letras do talão no próprio telemóvel, como nas Compras, e a despesa sai preenchida — a loja, a data, o total e os produtos. A folha avisa que os valores vieram da fotografia e deixa corrigir o total. Um talão sem NIF da loja, como o do Multibanco, regista-se só como despesa e não conta para o IRS. Com código, continua a ler-se só o código. Ao fim de 8 segundos sem código, a câmara sugere fotografar o talão inteiro, e o botão passou a «Fotografia ou PDF»' },
   { v: '1.61.2', d: '24/12/2026', k: 'novo', a: 'Compras', t: 'Na folha «Produtos da Fatura», cada produto lido tem «Tirar» ao lado do preço: uma linha mal lida sai logo, só desta leitura — não se guarda, não fica a ser ignorada nas faturas seguintes e deixa de contar na soma. As linhas tiradas ficam em «Tirados», no fim, e «Repor» devolve-as' },
   { v: '1.61.1', d: '24/12/2026', k: 'corrigido', a: 'Compras', t: 'A fotografia de um talão verdadeiro lia-se mal: o texto do verso do papel, que se vê por transparência, entrava na leitura, e o pagamento e o quadro do IVA apareciam como produtos. Agora a leitura recorta só o papel, ignora o verso e as manchas, separa o nome do preço pelo espaço entre as duas colunas, e pára onde as compras acabam. Num talão do Lidl, os dez produtos e os dez preços saem certos, e a soma bate com o total' },

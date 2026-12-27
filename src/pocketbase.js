@@ -38,12 +38,34 @@ import { terminaSessao } from './sessao.js';
 // dois lados da fila: aqui, no envio, e no `sync.js`, na entrada.
 import { A_SAUDE_SOBE, PORQUE_NAO_SOBE } from './endereco.js';
 import { eColecaoDeSaude } from './colecoes-de-saude.js';
+import { TERMOS_VERSAO, bilheteDoErro } from './criar-casa.js';
 
 // O armazenamento é injetável para este módulo poder ser exercitado fora do
 // React Native — é assim que db/pocketbase/provar-cliente.mjs o testa a sério,
 // contra um servidor, em vez de eu afirmar que funciona.
 let guarda = AsyncStorage;
 let URL = process.env.EXPO_PUBLIC_PB_URL;
+
+// O fornecedor da entrada. É a Google. Só se muda (EXPO_PUBLIC_OAUTH_PROVIDER)
+// para desenvolver e mostrar a entrada SEM credenciais da Google, contra o
+// fornecedor falso de `scripts/oidc-falso.mjs` ligado ao PocketBase como `oidc`.
+const PROVEDOR = process.env.EXPO_PUBLIC_OAUTH_PROVIDER || 'google';
+
+// ── Criar uma casa (de outubro, trazido para aqui a 27/12/2026) ───────────────
+//
+// O que a pessoa preencheu em «Criar a minha casa» e ainda falta aplicar: as
+// crianças e os outros adultos só se podem acrescentar DEPOIS de a casa existir
+// e de ela ser administradora, ou seja, depois do login. Vive em memória, uma
+// só vez (`tomarRascunho`), e não leva segredo nenhum — os PIN geram-se depois.
+let rascunhoDaCasa = null;
+// O pedido de «criar casa» em curso: posto por `prepararNovaCasa` antes de ir à
+// Google, lido pelo caminho que conclui a entrada. `null` é a entrada normal.
+let novaCasaPedida = null;
+// O bilhete de quem entrou pela Google e NÃO está em nenhuma casa: o servidor
+// recusa a entrada mas dá-lhe isto, e com isto cria-se a casa sem voltar à
+// Google (`criarCasaComBilhete`). Só em memória: se a página recarregar, perde-se
+// e a pessoa volta a entrar pela Google. Vale 15 minutos e usa-se uma vez.
+let bilheteSemCasa = null;
 
 export const configurar = (opts = {}) => {
   if (opts.storage) guarda = opts.storage;
@@ -321,6 +343,16 @@ const tokenDaAgenda = async () => {
 
 // ─── Sessão ──────────────────────────────────────────────────────────────────
 
+// O que o servidor precisa para criar a casa: que se pediu, o nome dela, e o
+// nome de quem a cria. A casa e o papel de administrador NÃO vão daqui — quem
+// os decide é o gancho do servidor (`casa-criar.pb.js`).
+const dadosDaNovaCasa = (n) => ({
+  nova_casa: true, nome_casa: n.nomeCasa, nome: n.nome,
+  // A pessoa aceitou ser a responsável pelos dados (e o texto que aceitou): o
+  // servidor recusa criar a casa sem isto, e regista-o.
+  responsabilidade_aceite: n.responsabilidade === true, termos: TERMOS_VERSAO,
+});
+
 export const auth = {
   // Os adultos entram por e-mail.
   entrarAdulto: (email, password) => (estaLigado()
@@ -375,7 +407,7 @@ export const auth = {
     if (!retorno) return false;
 
     const m = await pb.collection('membros').listAuthMethods();
-    const g = (m.oauth2?.providers || []).find(p => p.name === 'google');
+    const g = (m.oauth2?.providers || []).find(p => p.name === PROVEDOR);
     if (!g) throw new Error('A entrada pela Google não está configurada neste servidor.');
 
     // ⚠ O `redirect_uri` é O DESTA APP, e tem de estar registado na consola da
@@ -416,6 +448,9 @@ export const auth = {
       // troca do código tem de repetir o mesmo, senão a Google recusa-a.
       window.sessionStorage.setItem(CHAVE_DO_RETORNO, JSON.stringify({
         codeVerifier: g.codeVerifier, state: g.state, retorno,
+        // «Criar a minha casa»: o que a pessoa escreveu antes de ir à Google.
+        // Só nomes — nenhum segredo atravessa a ida e volta.
+        novaCasa: novaCasaPedida,
       }));
     } catch (e) {
       throw new Error('O navegador não deixa guardar a entrada. Saia do modo privado e tente outra vez.');
@@ -423,6 +458,62 @@ export const auth = {
 
     window.location.assign(url.toString());
     return true;
+  },
+
+  // O bilhete de quem entrou pela Google e não está em nenhuma casa — ou `null`.
+  // `{ bilhete, email, nome }`: o e-mail é o que a Google confirmou, para a app o
+  // mostrar («A conta ana@… ainda não faz parte de nenhuma casa»).
+  bilheteSemCasa() {
+    return bilheteSemCasa;
+  },
+  esquecerBilhete() {
+    bilheteSemCasa = null;
+  },
+
+  // Cria a casa com o bilhete, SEM voltar à Google: o servidor faz da pessoa
+  // administradora e devolve a sessão, que se guarda como a de qualquer entrada.
+  // O bilhete só se gasta se a criação resultar; um erro do formulário (sem
+  // nome, sem aceite) deixa corrigir e repetir.
+  async criarCasaComBilhete(rascunho) {
+    if (!estaLigado()) return semLigacao();
+    if (!bilheteSemCasa) throw new Error('Esta entrada expirou. Entre outra vez pela Google.');
+    let r;
+    try {
+      r = await pb.send('/api/casa/criar', {
+        method: 'POST',
+        body: {
+          bilhete: bilheteSemCasa.bilhete,
+          nome_casa: rascunho.nomeCasa,
+          nome: rascunho.nome,
+          responsabilidade_aceite: rascunho.responsabilidade === true,
+          termos: TERMOS_VERSAO,
+        },
+      });
+    } catch (e) {
+      // Um bilhete gasto ou expirado não volta a servir.
+      if (/expirou/i.test((e && e.message) || '')) bilheteSemCasa = null;
+      throw e;
+    }
+    pb.authStore.save(r.token, r.record);
+    bilheteSemCasa = null;
+    agendaLigada = null;
+    erroDaFotografia = null;
+    rascunhoDaCasa = rascunho;
+    return r;
+  },
+
+  // «Criar a minha casa» põe aqui o que a pessoa preencheu ANTES de ir à Google
+  // (ou `null`, para uma entrada normal). É lido pelos dois caminhos de entrada.
+  prepararNovaCasa(rascunho) {
+    novaCasaPedida = rascunho && rascunho.nomeCasa ? rascunho : null;
+  },
+
+  // O rascunho de «Criar a minha casa», uma só vez: quem o pede leva-o e ele
+  // deixa de existir. Existe depois de uma entrada que criou a casa.
+  tomarRascunho() {
+    const r = rascunhoDaCasa;
+    rascunhoDaCasa = null;
+    return r;
   },
 
   // A Google devolveu-nos alguma coisa? Lê-se o endereço, e mais nada.
@@ -477,10 +568,15 @@ export const auth = {
     }
 
     try {
+      const novaCasa = guardado.novaCasa || null;
       const r = await pb.collection('membros').authWithOAuth2Code(
-        'google', code, guardado.codeVerifier, guardado.retorno,
+        PROVEDOR, code, guardado.codeVerifier, guardado.retorno,
+        // O servidor é que cria a casa e o administrador (`casa-criar.pb.js`);
+        // aqui só se diz que foi isso que a pessoa pediu, e como se chama.
+        novaCasa ? dadosDaNovaCasa(novaCasa) : undefined,
       );
       limpar();
+      if (novaCasa) rascunhoDaCasa = novaCasa;
       agendaLigada = null;
       erroDaFotografia = null;
       // A fotografia da conta, como no outro caminho: falhar aqui não estraga
@@ -496,6 +592,8 @@ export const auth = {
       return { ok: true, record: r.record };
     } catch (e) {
       limpar();
+      // Sem casa: o servidor recusa, mas com um bilhete para a criar (`casa-criar.pb.js`).
+      bilheteSemCasa = bilheteDoErro(e);
       return { ok: false, erro: (e && e.message) || 'Não foi possível concluir a entrada.' };
     }
   },
@@ -532,7 +630,8 @@ export const auth = {
     const janela = abrirNoGesto('nossa-casa-google');
     try {
       const r = await pb.collection('membros').authWithOAuth2({
-      provider: 'google',
+      provider: PROVEDOR,
+      ...(novaCasaPedida ? { createData: dadosDaNovaCasa(novaCasaPedida) } : {}),
       ...(janela ? { urlCallback: (url) => { janela.location.href = url; } } : {}),
       scopes: calendario
         // `calendar.events` e não `calendar.readonly`: a app passou a criar
@@ -581,11 +680,13 @@ export const auth = {
         if (typeof console !== 'undefined') console.warn('[avatar]', erroDaFotografia);
       }
     }
+      if (novaCasaPedida) rascunhoDaCasa = novaCasaPedida;
       return r;
     } catch (e) {
       // A janela em branco não pode ficar pendurada por cima da app quando a
       // entrada falha ou é cancelada.
       if (janela) { try { janela.close(); } catch (x) { /* já fechada */ } }
+      bilheteSemCasa = bilheteDoErro(e);
       throw e;
     }
   },
@@ -614,7 +715,9 @@ export const auth = {
       return {
         alcancavel: true,
         semServidor: false,
-        lista: (m.oauth2?.providers || []).map(p => p.name),
+        // O fornecedor de desenvolvimento (`oidc`) faz de Google para o ecrã de
+        // entrada, que só conhece «google».
+        lista: (m.oauth2?.providers || []).map(p => (p.name === PROVEDOR ? 'google' : p.name)),
       };
     } catch {
       return { alcancavel: false, semServidor: false, lista: [] };

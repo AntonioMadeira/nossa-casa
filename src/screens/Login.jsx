@@ -21,11 +21,19 @@ import { useStore } from '../store';
 import * as sync from '../sync';
 import * as servidor from '../pocketbase';
 import { Pill } from '../ui';
+import CriarCasa from '../CriarCasa';
+import { semCasa } from '../criar-casa';
 
 export default function Login({ t, onEnter, erroInicial = null }) {
   const { s, entrarCrianca, temPin, membros: MEMBERS, nomeDaCasa, criancas, adultos } = useStore();
   const insets = useSafeAreaInsets();
-  const [step, setStep] = useState(erroInicial ? 'contas' : 'login');   // login | contas | criancas | pin
+  // «Bengui» é a casa de demonstração: com servidor ligado, é o valor de antes
+  // de se saber de que casa é este aparelho, e não o nome de ninguém — quem
+  // está a criar a sua casa lia «Família Bengui» por cima (outubro, e6b3e62).
+  const subtitulo = sync.ligado() && nomeDaCasa === 'Bengui'
+    ? 'Agenda, tarefas e dinheiro da família'
+    : `Família ${nomeDaCasa} · agenda, tarefas e dinheiro`;
+  const [step, setStep] = useState(erroInicial ? 'contas' : 'login');   // login | convite | criar | contas | criancas | pin
   const [kid, setKid] = useState(null);
   const [pin, setPin] = useState('');
   const [tries, setTries] = useState(0);
@@ -35,6 +43,15 @@ export default function Login({ t, onEnter, erroInicial = null }) {
   // não neste ecrã. E começa-se no passo das CONTAS, porque quem acabou de
   // falhar a entrada pela Google precisa do caminho local à vista.
   const [erroGoogle, setErroGoogle] = useState(erroInicial);
+  // A Google confirmou quem é a pessoa mas o e-mail não está em nenhuma casa: não
+  // é uma falha, é o princípio de uma casa nova (de outubro, trazido a 27/12/2026).
+  // Com bilhete, pergunta-se se quer, e cria-se SEM voltar à Google. Sem bilhete
+  // (um servidor mais antigo) abre-se o formulário, e a criação passa pela Google.
+  useEffect(() => {
+    if (servidor.auth.bilheteSemCasa()) setStep('convite');
+    else if (semCasa(erroInicial)) setStep('criar');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // A razão crua, por baixo da frase. É o que uma captura tem de trazer
   // para se saber o que correu mal sem adivinhar.
   const [detalheDoErro, setDetalheDoErro] = useState(null);
@@ -90,8 +107,14 @@ export default function Login({ t, onEnter, erroInicial = null }) {
   //
   // Os scopes da agenda pedem-se AQUI: o token traz as permissões dadas no
   // consentimento, não as que se queiram mais tarde.
-  const entrarComGoogle = async () => {
-    if (!sync.ligado()) return setStep('contas');
+  // O argumento é o rascunho de «Criar a minha casa»; o `onPress` do botão da
+  // Google passa-lhe o evento, que não é um rascunho, e então é a entrada normal.
+  const entrarComGoogle = async (arg) => {
+    const novaCasa = arg && arg.nomeCasa ? arg : null;
+    if (!sync.ligado()) {
+      if (novaCasa) return setErroGoogle('Criar uma casa precisa de um servidor, e esta app está a correr sem ele.');
+      return setStep('contas');
+    }
     setErroGoogle(null);
     setDetalheDoErro(null);
     // ── UM CLIQUE TEM SEMPRE UMA CONSEQUÊNCIA ──────────────────────────
@@ -144,6 +167,7 @@ export default function Login({ t, onEnter, erroInicial = null }) {
       // ⚠ O relógio NÃO se pára aqui quando isto devolve `true`: a página
       // está a navegar para a Google e vai desaparecer com ele. Se a
       // navegação falhar por alguma razão, o relógio dispara e diz.
+      servidor.auth.prepararNovaCasa(novaCasa);
       if (await servidor.auth.comecarEntradaGoogle()) return;
       const r = await servidor.auth.entrarComGoogle();
       pararOSilencio();
@@ -185,7 +209,13 @@ export default function Login({ t, onEnter, erroInicial = null }) {
       // responde» sobre um bloqueador de janelas manda a pessoa reiniciar um
       // servidor que está bom. Foi o que aconteceu em 18/09/2026.
       const bloqueada = /bloqueou a janela/i.test(e.message || '');
+      // O e-mail é de uma conta Google válida mas não está em nenhuma casa: não é
+      // um erro, é o início de uma casa nova.
+      const semCasaAinda = semCasa(e && e.message);
       setErroGoogle(
+        semCasaAinda
+          ? e.message
+        :
         // Cinco causas, e nenhuma se deduz da frase do erro. O «não responde»
         // era dito como «não está configurada», e mandou-nos à consola da
         // Google procurar um problema que era o servidor estar desligado.
@@ -204,9 +234,37 @@ export default function Login({ t, onEnter, erroInicial = null }) {
           : 'A Google autorizou, mas o servidor não conseguiu concluir a entrada. '
             + 'A abrir as contas desta casa.');
       setDetalheDoErro(cru);
-      setStep('contas');
+      if (semCasaAinda) setDetalheDoErro(null);   // não é uma falha: não há razão crua a mostrar
+      // Quem estava a criar uma casa fica no formulário, com a razão: mandá-la
+      // para a lista de contas era mandá-la para uma casa que não é a dela.
+      if (novaCasa || semCasaAinda) {
+        setErroGoogle((m) => String(m).replace(' A abrir as contas desta casa.', ''));
+        setStep(semCasaAinda && servidor.auth.bilheteSemCasa() ? 'convite' : 'criar');
+      } else {
+        setStep('contas');
+      }
     }
   };
+  const criarCasa = (rascunho) => entrarComGoogle(rascunho);
+
+  // Quem entrou pela Google sem estar em nenhuma casa e aceitou criar uma: o
+  // servidor cria-a com o bilhete e devolve a sessão. Não há segunda ida à Google.
+  const criarComBilhete = async (rascunho) => {
+    setErroGoogle(null);
+    setAAbrirGoogle(true);
+    try {
+      const r = await servidor.auth.criarCasaComBilhete(rascunho);
+      setAAbrirGoogle(false);
+      onEnter(r.record.nome);
+    } catch (e) {
+      setAAbrirGoogle(false);
+      const m = (e && e.message) || 'Não foi possível criar a casa. Tente outra vez.';
+      setErroGoogle(m);
+      // Um bilhete expirado não volta a servir: recomeça-se pela entrada.
+      if (/expirou/i.test(m)) setStep('login');
+    }
+  };
+  const bilhete = servidor.auth.bilheteSemCasa();
 
   const press = (k) => {
     if (k === '←') return setPin(p => p.slice(0, -1));
@@ -261,7 +319,7 @@ export default function Login({ t, onEnter, erroInicial = null }) {
       <View style={{ flex: 1, width: '100%', maxWidth: LARGURA_APP, marginHorizontal: 'auto' }}>
       <View style={{ position: 'absolute', top: insets.top + 30, left: 16, gap: 4 }}>
         <Text style={{ fontFamily: FONT.display, fontSize: 32, fontWeight: '500', color: '#FFFFFF', letterSpacing: 0.25 }}>Nossa Casa</Text>
-        <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>Família {nomeDaCasa} · agenda, tarefas e dinheiro</Text>
+        <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>{subtitulo}</Text>
       </View>
 
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingBottom: Math.max(insets.bottom, 14) }}>
@@ -314,6 +372,13 @@ export default function Login({ t, onEnter, erroInicial = null }) {
               Ao continuar, a Nossa Casa recebe o seu nome e endereço de e-mail. Nenhum dado bancário é partilhado com a Google.
             </Text>
             <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.2)' }} />
+            <Pressable onPress={() => { setErroGoogle(null); setDetalheDoErro(null); setStep('criar'); }}
+              accessibilityRole="button" accessibilityLabel="Criar a minha casa"
+              style={{ minHeight: 48, borderRadius: R.row, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)',
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.md }}>
+              <Icon name="home" size={20} color="#FFFFFF" />
+              <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: '#FFFFFF', letterSpacing: 0.4 }}>Criar a minha casa</Text>
+            </Pressable>
             <Pressable onPress={() => setStep('criancas')} accessibilityRole="button" accessibilityLabel="Entrar como criança"
               style={{ minHeight: 48, borderRadius: R.row, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)',
                 flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
@@ -327,9 +392,49 @@ export default function Login({ t, onEnter, erroInicial = null }) {
               seguir — sem ela o ecrã é uma porta fechada sem indicação. */}
           <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 19,
             color: 'rgba(255,255,255,0.62)', paddingHorizontal: 4 }}>
-            Ainda não faz parte desta casa? Peça o convite ao administrador da família.
+            Ainda não faz parte de uma casa? Peça o convite ao administrador da família, ou crie a sua.
           </Text>
           </>
+        ) : step === 'convite' && bilhete ? (
+          // A Google confirmou quem é, mas o e-mail não está em nenhuma casa. Não é
+          // um erro: pergunta-se o que a pessoa quer fazer.
+          <View style={glass}>
+            <Text style={{ fontFamily: FONT.display, fontSize: 24, fontWeight: '500', color: '#FFFFFF' }}>
+              Ainda não está numa casa
+            </Text>
+            <Text style={{ fontFamily: FONT.body, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.85)' }}>
+              A conta {bilhete.email || 'da Google'} entrou, mas ainda não faz parte de nenhuma casa.
+              Quer criar uma agora?
+            </Text>
+            <Pressable onPress={() => { setErroGoogle(null); setStep('criar'); }}
+              accessibilityRole="button" accessibilityLabel="Sim, criar uma casa"
+              style={{ minHeight: 56, borderRadius: R.row, backgroundColor: '#FFFFFF',
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.md, ...elev(3) }}>
+              <Icon name="home" size={22} color={CLARO.text1} />
+              <Text style={{ fontFamily: FONT.display, fontSize: 16, fontWeight: '700', color: CLARO.text1, letterSpacing: 0.4 }}>
+                Sim, criar uma casa
+              </Text>
+            </Pressable>
+            <Text style={{ fontFamily: FONT.ui, fontSize: 12, lineHeight: 19, color: 'rgba(255,255,255,0.62)' }}>
+              Se foi convidado para uma casa que já existe, peça a quem a administra que acrescente
+              este e-mail, e entre outra vez.
+            </Text>
+            <Pressable onPress={() => { servidor.auth.esquecerBilhete(); setErroGoogle(null); setStep('login'); }}
+              accessibilityRole="button" accessibilityLabel="Não, voltar"
+              style={{ minHeight: 48, borderRadius: R.row, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)',
+                alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontFamily: FONT.display, fontSize: 15, fontWeight: '500', color: '#FFFFFF', letterSpacing: 0.4 }}>
+                Não, voltar
+              </Text>
+            </Pressable>
+          </View>
+        ) : step === 'criar' ? (
+          <CriarCasa t={t} glass={glass} semGoogle={!!bilhete}
+            nomeInicial={bilhete ? bilhete.nome : ''}
+            onVoltar={() => { setErroGoogle(null); setDetalheDoErro(null); setStep(bilhete ? 'convite' : 'login'); }}
+            onCriar={bilhete ? criarComBilhete : criarCasa} ocupado={aAbrirGoogle}
+            aviso={!bilhete && semCasa(erroGoogle) ? erroGoogle : null}
+            erro={!bilhete && semCasa(erroGoogle) ? null : erroGoogle} />
         ) : step === 'contas' ? (
           <View style={glass}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
